@@ -240,6 +240,9 @@ and metadata.
 
 `L2_AUDIO` preserves filter state across continuously evaluated listening paths and clears filter histories on source reset. Signed microphone samples are normalized once and saturated only at output conversion, with clipping counters.
 
+The [listening filter and BPM analysis design](audio-processing.md) defines the filter
+characteristics, the switching between listening filters and the analysis input.
+
 BPM analysis estimates heart rate from whole-cycle periodicity after the BPM filter and excludes missing blocks from every window. Invalid windows are rejected with a reason rather than producing a numeric estimate. Session coverage is the union of accepted window intervals clipped to the session bounds.
 
 ![Coverage as the clipped union of accepted analysis windows](rendered/shared_analysis_coverage.svg)
