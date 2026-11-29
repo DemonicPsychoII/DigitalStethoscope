@@ -365,6 +365,61 @@ The worker increments a progress count each time it has handled its pending bits
 unchanged progress count ([P29-WORKER](parameters.md)). An update takes at most 10 ms, so 2 s
 separates a stall from normal load.
 
+## Library interfaces
+
+Both libraries are pure C: no Zephyr header, no heap, no logging. Every state is a structure that
+the caller allocates and passes in; the libraries keep no global state.
+
+### `L1_FILTER`
+
+| Interface | Inputs | Behavior |
+| --- | --- | --- |
+| `enum filter_kind` | – | `FILTER_KIND_MURMUR`, `FILTER_KIND_BPM` |
+| `struct filter_instance` | – | The kind and two state values per second-order section |
+| `filter_initialize(instance, kind)` | instance, kind | Selects the generated coefficients of the kind and clears the state |
+| `filter_clear(instance)` | instance | Clears the state; the kind stays |
+| `filter_processBlock(instance, input, output, sampleCount)` | `const float *input`, `float *output`, which may be the same array | Runs the sections of the kind over the samples in order |
+| `struct filter_envelope` | – | The states of the two one-pole low-passes |
+| `filter_clearEnvelope(envelope)` | envelope | Clears both states |
+| `filter_smoothEnvelope(envelope, rectified, smoothed, sampleCount)` | `const float *rectified`, `float *smoothed`, which may be the same array | Runs both one-pole low-passes over the samples in order |
+
+The generated coefficient table is a constant array per kind; no interface writes it.
+
+### `L1_BPM` envelope part, audio thread
+
+| Interface | Inputs | Behavior |
+| --- | --- | --- |
+| `struct bpm_envelope` | – | The `filter_envelope` state and the counter of samples since the last kept value |
+| `struct bpm_envelope_store` | – | 900 envelope values and `writtenCount`, an `atomic_uint` of the values written since the session begin |
+| `bpm_beginEnvelope(envelope, store)` | – | Clears the envelope state and sets `writtenCount` to 0 |
+| `bpm_addFilteredBlock(envelope, store, filteredSamples, sampleCount)` | output of the BPM filter | Stage A over the samples; writes each kept value into the store and then advances `writtenCount` with a release store; returns the new `writtenCount` |
+
+The audio thread signals an update when the returned count passed a multiple of 100 from 800 on.
+
+### `L1_BPM` estimate part, BPM worker
+
+| Interface | Inputs | Behavior |
+| --- | --- | --- |
+| `struct bpm_estimator` | – | Scratch window, correlation, hold rule and stage E |
+| `struct bpm_window_quality` | – | `clippedSamples`, `silentSamples` of the window |
+| `enum bpm_reason` | – | `BPM_REASON_NONE`, `BPM_REASON_NO_REPEAT`, `BPM_REASON_OUTSIDE_RANGE`, `BPM_REASON_CLIPPING`, `BPM_REASON_NO_MICROPHONE_SIGNAL`, `BPM_REASON_WEAK_REPEAT`, `BPM_REASON_ANALYSIS_LATE` |
+| `struct bpm_window_decision` | – | `accepted`, `beatsPerMinute`, `strength`, `reason`, `firstSample`, `lastSample` |
+| `struct bpm_session_result` | – | `valid`, `beatsPerMinute`, `reason`, `coveredSamples` |
+| `bpm_beginSession(estimator)` | – | Clears stages C to E |
+| `bpm_copyWindow(estimator, store, updateCount)` | count of the update | Copies the 800 values before `updateCount` into the scratch window, reads `writtenCount` again with an acquire load and returns false when new values reached the copied ones |
+| `bpm_decideWindow(estimator, quality, updateCount)` | quality totals, count of the update | Stages C and D on the scratch window and stage E collection; returns the window decision. The interval follows from the count: the window covers samples `(updateCount − 800) × 160` to `updateCount × 160 − 1` of the session |
+| `bpm_addSkippedWindows(estimator, skippedCount)` | count | Counts the windows as rejected with `BPM_REASON_ANALYSIS_LATE` |
+| `bpm_finalizeSession(estimator, sessionLengthSamples)` | session length | The validity rule of stage E; returns the session result |
+
+### `L2_AUDIO` session policy
+
+| Interface | Inputs | Behavior |
+| --- | --- | --- |
+| `enum audio_bpm_session_state` | – | `AUDIO_BPM_SESSION_IDLE`, `AUDIO_BPM_SESSION_COLLECTING`, `AUDIO_BPM_SESSION_MINIMUM_REACHED` |
+| `enum audio_bpm_signal` | – | `AUDIO_BPM_SIGNAL_BEGIN`, `AUDIO_BPM_SIGNAL_UPDATE`, `AUDIO_BPM_SIGNAL_MINIMUM_REACHED`, `AUDIO_BPM_SIGNAL_END` |
+| `enum audio_bpm_action` | – | `AUDIO_BPM_ACTION_IGNORE`, `AUDIO_BPM_ACTION_BEGIN`, `AUDIO_BPM_ACTION_ESTIMATE`, `AUDIO_BPM_ACTION_REPORT_MINIMUM`, `AUDIO_BPM_ACTION_CANCEL`, `AUDIO_BPM_ACTION_FINALIZE` |
+| `audio_decideBpmAction(state, signal, nextState)` | current state, signal | Returns the action of the [policy table](#order-and-session-policy) and writes the next state; no other effect |
+
 ## Expected verification
 
 | Scenario | Basis | Expected result |
