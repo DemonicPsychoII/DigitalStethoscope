@@ -85,6 +85,10 @@ Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one se
 *How is 16 kHz audio reduced to the envelope in the analysis window?* Source:
 [puml/analysis-input-reduction.puml](puml/analysis-input-reduction.puml)
 
+The BPM worker runs the BPM filter and stage A on each analysis block as it arrives, never on the
+audio thread. Only the 800 envelope values are kept; the log step and stages C and D run once per
+second on a copy of the whole window ([stage C](#stage-c-period-estimate)).
+
 `L1_BPM` stage A takes the output of the analysis BPM filter, sample by sample:
 
 1. **Rectify:** the absolute value of each sample.
