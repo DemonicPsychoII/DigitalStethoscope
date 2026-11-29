@@ -22,26 +22,30 @@ skinparam artifact {
  FontColor<<pool>> #e6edf7
 }
 title Listening and analysis paths
-left to right direction
-component "L2_AUDIO audio thread\nlistening filter of the switch position\ntransition, volume, session markers" as audio <<thread>>
-artifact "Analysis hand-off\ncopied blocks with sequence numbers\nbegin / end markers in order" as handoff <<pool>>
-component "L2_AUDIO BPM worker\nBPM filter, quality summary\ngap detection, session length, finalize / cancel" as worker <<thread>>
+top to bottom direction
+component "L2_AUDIO audio thread\nlistening filter of the switch position, transition, volume\nBPM filter, quality summary, envelope, session boundaries" as audio <<thread>>
+artifact "Analysis signals\nbegin, update, minimum length,\nend with session length" as signals <<pool>>
+artifact "Envelope store\nmost recent envelope values\nand their running count" as store <<pool>>
+component "L2_AUDIO BPM worker\nestimate per update\nfinalize / cancel" as worker <<thread>>
 component "L1_FILTER\nMurmur, BPM, envelope low-pass" as filter <<library>>
-component "L1_BPM\nenvelope, window, estimate\naggregation, coverage" as bpm <<library>>
+component "L1_BPM\nenvelope part" as envelopePart <<library>>
+component "L1_BPM\nestimate part" as estimatePart <<library>>
 component "L2_CONTROL\nswitch position\nsession lifecycle" as control <<thread>>
 component "MONITOR" as monitor
-audio --> handoff : copy before filter and volume,\nsession markers
-handoff --> worker : blocks of the session
-audio --> filter
-worker --> filter : BPM filter
-worker --> bpm : filtered samples, quality summary\nfinalize, cancel
-bpm --> filter : envelope smoothing
+audio --> envelopePart
+envelopePart --> filter : envelope smoothing
+audio --> filter : Murmur, BPM
+audio --> signals
+audio --> store : envelope values
+store --> worker : copy of the window,\nonce per update
+signals --> worker
+worker --> estimatePart
 control --> audio : switch position, volume,\nsession begin / end
 worker --> control : validity updates,\nminimum length reached, outcome
 monitor --> control : BPM worker stall
 monitor ..> worker : stall detection
 legend bottom
-  Light blue = thread. Green = pure C library with caller-owned state. Dark grey = bounded hand-off. Blue = module.
+  Light blue = thread. Green = pure C library with caller-owned state. Dark grey = hand-off. Blue = module.
   Solid arrow = call or message. Dashed arrow = observation.
 endlegend
 @enduml

@@ -19,17 +19,17 @@ analysis paths ([puml/signal-paths.puml](puml/signal-paths.puml)) and the BPM es
 | `L2_AUDIO` audio thread | The block loop: take the left slot, run the processing step, write the result into both TX slots; return every block it borrowed before the next block; report started, stopped and faults | Mode, session decisions or volume state; driver calls other than through `L1_I2S` |
 | `L2_CONTROL` | Start and Stop commands and the session begin and end to `L2_AUDIO`; the error indication for reported faults | Audio data |
 
-The processing step applies the selected listening filter (`L1_FILTER`) and the volume. The audio
-thread hands copies of the original-rate blocks to the BPM worker shown in the
-[threads view](../system/firmware-structure.md#threads-and-hand-offs). Listening filter, volume control and the analysis fan-out leave
-the transport boundary unchanged. The [listening filter and BPM analysis architecture](audio-processing.md)
+The processing step applies the selected listening filter (`L1_FILTER`) and the volume, and reduces
+the analysis input to its envelope for the BPM worker shown in the
+[threads view](../system/firmware-structure.md#threads-and-hand-offs). Listening filter, volume
+control and the analysis input leave the transport boundary unchanged. The [listening filter and BPM analysis architecture](audio-processing.md)
 defines both signal paths.
 
 ## Data path and block ownership
 
 - Every block has exactly one holder at a time: the driver (DMA or queue), `L1_I2S`, or the audio
   thread. `L2_AUDIO` holds at most one received block and one TX block per iteration. No transport
-  block leaves the audio thread; BPM analysis receives copies.
+  block leaves the audio thread; BPM analysis receives envelope values.
 - Both pools are fixed at build time in internal, DMA-capable RAM without PSRAM.
 - The Zephyr ESP32 I2S driver supports only two-slot frames [1]. RX blocks therefore contain a
   filled left slot and an unused right slot, and TX blocks carry both slots.
