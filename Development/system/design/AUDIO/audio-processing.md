@@ -147,13 +147,31 @@ smoothing has already removed.
 2. **Log step:** each value becomes `log(1 + value / window mean)`, then the window mean is
    subtracted. The logarithm compresses loud peaks, so one loud beat, a knock or a single loud heart
    sound does not dominate the correlation, and the pattern of every beat counts.
-3. **Normalised autocorrelation** for the shifts 29 to 201. 30 to 200 values are the periods of
-   200 to 30 BPM; shifts 29 and 201 are the neighbours that the peak search and the refinement need.
-   173 shifts with 599 to 771 products each are about 119,000 multiply-adds per update.
+3. **Normalised autocorrelation** for every shift from 29 to 201 values:
+   - A heart rate of R BPM repeats after 60 ÷ R seconds, which is 6,000 ÷ R envelope values. 200 BPM
+     is therefore a shift of 30 values and 30 BPM a shift of 200 values. Shifts 30 to 200 hold every
+     period of the range, so no other shift can be the result.
+   - Shift 29 and shift 201 are computed only as neighbours: step 5 compares each shift with both
+     neighbours to find a peak, and the refinement in stage D fits a parabola through a peak and its
+     neighbours.
+   - No longer shift is needed. A heartbeat pattern also produces peaks at 2, 3, … periods, but the
+     true period is always the shortest of them, and stage D only ever looks for a shorter period
+     below the highest peak, never for a longer one.
+   - At shift s, 800 − s values overlap, so each shift costs 800 − s multiply-adds: 771 at shift 29
+     and 599 at shift 201. All 173 shifts together are about 119,000 multiply-adds per update.
 4. **Shift weighting:** each value is multiplied by `(800 − shift) / 800`, the share of the window
    that overlaps at that shift. Every multiple of the period also produces a peak; the weighting
    makes the peak at the true period higher than the peaks at its multiples.
-5. **Peaks:** every local maximum of the weighted correlation between shifts 30 and 200.
+5. **Peaks:** every shift between 30 and 200 whose weighted correlation is higher than at the
+   shift before it and at least as high as at the shift after it.
+
+For a heart rate of 60 BPM, the weighted correlation typically shows:
+
+| Shift | Peak from | Height |
+| --- | --- | --- |
+| 100 | the period: each beat matches the next one | highest |
+| 200 | two periods: each beat matches the one after next | lower, through the weighting |
+| about 30 to 70 | S1 matching S2 of the same beat, when S1 and S2 are separate | clearly lower; its shift depends on the spacing of S1 and S2 |
 
 ### Stage D: window decision
 
@@ -162,10 +180,12 @@ smoothing has already removed.
    peak within ±10 % of the highest peak's shift ÷ divisor is a candidate. The first candidate that
    reaches 0.6 of the highest peak replaces it. When the highest peak already lies at 70 BPM or more,
    the candidate must reach 0.95.
-   - At a slow rate, the period of two beats can produce the highest peak; the check finds the
-     single-beat period below it, so the rate is not halved.
-   - From 70 BPM on, a peak at half the period is mostly the spacing of S1 and S2; the strict
-     fraction keeps that spacing from doubling the rate.
+   - Example: the highest peak lies at shift 200 (30 BPM). Shift 100 ± 10 % is the candidate for the
+     divisor 2. If its peak reaches 0.6 of the highest, the result is 60 BPM. The check thus finds the
+     single-beat period below a two-beat peak, so the rate is not halved.
+   - From 70 BPM on, a peak at half the period is mostly S1 matching S2; the strict fraction of 0.95
+     keeps that peak from doubling the rate. A peak of S1 and S2 that lies outside ±10 % of half
+     the period is no candidate at all.
 3. **Hold rule:** stage D keeps the held shift, the number of updates in disagreement, and the
    number of updates without a usable window.
    - When the new shift differs from the held shift by more than 15 % and a peak within 15 % of the
