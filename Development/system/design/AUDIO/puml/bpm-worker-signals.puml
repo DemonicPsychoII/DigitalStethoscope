@@ -28,18 +28,18 @@ participant "Envelope store" as store
 participant "Pending bits\nand records" as pending
 participant "L2_AUDIO\nBPM worker" as worker
 control -> audio : session begin
-audio -> pending : set begin
+audio -> pending : update record count 0, begin record, set begin
 audio -> worker : give semaphore
 worker -> pending : take all bits (busy flag set)
 worker -> worker : clear stages C to E
 loop every block
- audio -> store : envelope values, then the count
+ audio -> store : per value: started count, then the value
 end
 loop every 100 values from 800 on
  audio -> pending : write update record (sequence number)
  audio -> worker : give semaphore
  worker -> pending : read the newest update record
- worker -> store : copy the window, read the count again
+ worker -> store : copy the window, then read the started count
  worker -> worker : stages C to E
  worker ->> control : validity update (event queue)
 end

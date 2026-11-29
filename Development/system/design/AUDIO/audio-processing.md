@@ -139,14 +139,16 @@ smoothing has already removed.
 
 ### Stage B: window
 
-- The envelope store is a ring of 900 values and a 32-bit count of the values written since the
-  session begin. The window of an update is the 800 values before its count, 8 s
-  ([P29-WINDOW](parameters.md)); the other 100 values are the slack for one update interval.
+- The envelope store is a ring of 900 values and a 32-bit started count: the number of values
+  whose write has started since the session begin. The window of an update is the 800 values before
+  its count, 8 s ([P29-WINDOW](parameters.md)); the other 100 values are the slack for one update
+  interval.
 - The audio thread signals an update each time the count reaches a multiple of 100, once per second,
   from 800 on. The first estimate of a session therefore comes 8 s after its first block.
-- The BPM worker copies the 800 values of the update and then reads the count again. New values
-  first fill the 100 slack values, so the copy is intact when the count has grown by at most 100.
-  Otherwise the window counts as rejected with the reason analysis late.
+- The BPM worker copies the 800 values of the update and then reads the started count. New values
+  first fill the 100 slack values, so the copy is intact when the started count lies at most 100
+  beyond the count of the update. Otherwise the window counts as rejected with the reason analysis
+  late.
 - Each update is identified by its count. The worker remembers the count of the last update it
   handled; a newer update record whose count lies more than 100 beyond it means that the audio
   thread replaced updates in between, and each replaced update counts as analysis late. Every due
@@ -173,9 +175,11 @@ smoothing has already removed.
    - At shift s, 800 − s values overlap, so each shift costs 800 − s multiply-adds: 771 at shift 29
      and 599 at shift 201, 118,505 for all 173 shifts.
    - The normalisation divides by the square root of the energies of both overlapping parts. Both
-     start as the energy of the whole window, one pass of 800 multiply-adds, and lose one value each
-     per shift, so they cost 2 multiply-adds per shift. One update therefore needs about 119,700
-     multiply-adds, 800 logarithms and 173 square roots.
+     are summed upward, starting at shift 201 with 599 values each and adding one value each per
+     smaller shift, so every partial sum only grows and stays non-negative in single precision. This
+     costs 2 × 599 + 2 × 172 = 1,542 multiply-adds. When either energy is 0, the correlation at that
+     shift is 0. One update therefore needs about 120,000 multiply-adds, 800 logarithms and 173
+     square roots.
 4. **Shift weighting:** each value is multiplied by `(800 − shift) / 800`, the share of the window
    that overlaps at that shift. Every multiple of the period also produces a peak; the weighting
    makes the peak at the true period higher than the peaks at its multiples.
@@ -214,10 +218,12 @@ For a heart rate of 60 BPM, the weighted correlation typically shows:
    - The rule keeps a stable rate through single windows in which a rival period wins, and still
      follows a real change of the heart rate after 10 s.
 4. **Refinement:** a parabola through the unweighted correlation at the chosen shift and its two
-   neighbours places the period between two shifts. Without a curvature downward, the shift itself
-   is the period. BPM = 60 × 100 ÷ period in values.
-5. **Checks.** The first two run before stage C, the zero-energy check inside it, the last three
-   after the refinement. The first failed check is the rejection reason, and no later step runs:
+   neighbours places the period between two shifts. The offset from the chosen shift is limited to
+   ±0.5: the peak was chosen on the weighted correlation, and the unweighted values around it can
+   rise to one side, which would move an unlimited offset far from the peak. Without a curvature
+   downward, the shift itself is the period. BPM = 60 × 100 ÷ period in values.
+5. **Checks.** The first two run before stage C, the next two inside it and the last two after the
+   refinement. The first failed check is the rejection reason, and no later step runs:
 
 | Check | When | Rejection reason | Reason for the check |
 | --- | --- | --- | --- |
@@ -228,9 +234,9 @@ For a heart rate of 60 BPM, the weighted correlation typically shows:
 | 30 ≤ BPM ≤ 200 | after the refinement | outside range | The refinement can move a peak at the range limit beyond it |
 | Strength ≥ 0.1 | after the refinement | weak repeat | Below it, the repeat is not distinguishable from rubbing, breathing and noise |
 
-A window rejected before the peak search and a window counted as analysis late leave the hold rule
-unchanged. A window that reaches the peak search updates it as step 3 describes, also when a later
-check rejects it.
+A window rejected up to and including the peak search, and a window counted as analysis late, leave
+the hold rule unchanged. A window with a peak updates it in step 3, before the range and strength
+checks, so it does so also when one of these two rejects the window.
 
 An accepted window gives its BPM value, its strength and its interval. A rejected window gives its
 reason and no BPM value.
@@ -325,7 +331,7 @@ Source: [puml/bpm-worker-signals.puml](puml/bpm-worker-signals.puml)
 | Priority | 7, below `L2_CONTROL` (5) and above `L2_COMMUNICATION` (10) | Analysis load delays neither the audio blocks nor the control events |
 | Stack | 2,048 B in internal RAM | Stages C to E keep their buffers outside the stack. The deepest call chain is the worker loop, `bpm_decideWindow`, one stage and one helper: 4 frames of at most 256 B each, 1,024 B, which leaves half of the stack as reserve for the saved thread context. Thread stacks stay in internal RAM ([queues and memory](../cross-module.md#queues-and-memory)) |
 | Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 692 B and stage E 6,852 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
-| Processor time per update | At most 4 ms | About 119,700 multiply-adds at about 4 cycles each, with two loads per product, and 800 logarithms at about 150 cycles each: about 600,000 cycles, 2.5 ms at 240 MHz |
+| Processor time per update | At most 4 ms | About 120,000 multiply-adds at about 4 cycles each, with two loads per product, and 800 logarithms at about 150 cycles each: about 600,000 cycles, 2.5 ms at 240 MHz |
 | Time from signal to decision | At most 100 ms | The audio thread may use 3 of every 4 ms ([P02](parameters.md)), which leaves the worker at least a quarter of the processor: 4 ms of work end within 16 ms. 100 ms keeps a margin for `L2_CONTROL` and stays a tenth of the 1 s that the 100 values of slack cover |
 
 ### Signals from the audio thread
@@ -335,21 +341,31 @@ worker clears, then gives the worker's semaphore, which counts at most to 1:
 
 | Signal | Place | Content | When the worker has not taken the previous one |
 | --- | --- | --- | --- |
-| Session begin | pending bit | session identity | not possible: Start is refused while Analysing |
+| Session begin | pending bit and begin record | session identity | not possible: Start is refused while Analysing |
 | Update | update record | count of the update; clipped and silent totals of the window | the new record replaces the old one; the worker counts the replaced update from the counts |
 | Minimum length reached | pending bit | none | once per session |
 | Session end | pending bit and end record | session length in samples; count of the last update signalled | once per session |
 
-- The pending bits are one atomic word. The worker takes all of them with one atomic exchange.
-- The update record carries a sequence number that the audio thread makes odd before it writes the
-  record and even after. The worker reads the sequence number, the fields and the sequence number
-  again, and repeats the read when the number was odd or changed.
-- Every location that both threads access is an atomic object: the bits, the sequence number, the
-  record fields, the count and each value of the envelope store, which holds the 32-bit pattern of
-  the float. Values and record fields use relaxed loads and stores; the count and the sequence
-  number use release stores and acquire loads, so a count or sequence number that the worker reads
-  orders every value and field written before it. On the single-core target, a relaxed access is a
-  plain load or store.
+- Every location that both threads access is an atomic object: the pending bits, the record
+  fields, the sequence number, the started count, the last handled count and each value of the
+  envelope store, which holds the 32-bit pattern of the float. Plain accesses use relaxed order; the
+  fences below order them. On the single-core target, a relaxed access is a plain load or store and
+  a fence only keeps the compiler from moving accesses across it.
+- **Pending bits:** the audio thread writes the begin or end record, then sets the bit with a
+  release fetch-or. The worker takes all bits with one acquire-release exchange and then reads the
+  records.
+- **Update record**, a sequence lock: the audio thread makes the sequence number odd, issues a
+  release fence, writes the fields and makes the number even with a release store. The worker loads
+  the number with acquire, reads the fields, issues an acquire fence and loads the number again; it
+  repeats the read when the number was odd or changed. The release store also publishes every
+  envelope value written before the record.
+- **Envelope store:** for each value, the audio thread first advances the started count, issues a
+  release fence and then writes the value. The worker copies the values, issues an acquire fence and
+  then loads the started count. A copied value that a new write replaced is therefore always
+  followed by a started count that shows that write.
+- **Session begin:** the audio thread writes an update record with count 0 before it sets the begin
+  bit. The worker sets its last handled count to 700, the count before the first update of 800, so
+  the first update counts no late one and no record of the previous session looks new.
 - At the session end, the worker first handles a newer update record, then counts every update
   between the last one it handled and the last one signalled as analysis late.
 
@@ -385,8 +401,8 @@ cannot fail, so a full event queue delays neither report.
 The worker keeps an atomic busy flag and a progress count. It sets the flag before it takes the
 signals, clears it after it has published every report for them, and then increments the count.
 `MONITOR` reports `HEART_RATE_WORKER_STALL` to `L2_CONTROL` when, with an unchanged progress count
-for more than 2 s, the busy flag is set, a pending bit is set or the update record is newer than the
-last handled update ([P29-WORKER](parameters.md)). A taken end therefore stays watched until its
+for more than 2 s, the busy flag is set, a pending bit is set or the count in the update record lies
+beyond the worker's last handled count ([P29-WORKER](parameters.md)). A taken end therefore stays watched until its
 outcome is published. A decision takes at most 100 ms, so 2 s separates a stall from normal load.
 
 ## Library interfaces
@@ -414,9 +430,9 @@ The generated coefficient table is a constant array per kind; no interface write
 | Interface | Inputs | Behavior |
 | --- | --- | --- |
 | `struct bpm_envelope` | – | The `filter_envelope` state and the counter of samples since the last kept value |
-| `struct bpm_envelope_store` | – | 900 envelope values, each an `atomic_uint` holding the bit pattern of the float, and `writtenCount`, an `atomic_uint` of the values written since the session begin |
-| `bpm_beginEnvelope(envelope, store)` | – | Clears the envelope state and sets `writtenCount` to 0 |
-| `bpm_addFilteredBlock(envelope, store, filteredSamples, sampleCount)` | output of the BPM filter | Stage A over the samples; writes each kept value into the store with a relaxed store and then advances `writtenCount` with a release store; returns the new `writtenCount` |
+| `struct bpm_envelope_store` | – | 900 envelope values, each an `atomic_uint` holding the bit pattern of the float, and `startedCount`, an `atomic_uint` of the values whose write has started since the session begin |
+| `bpm_beginEnvelope(envelope, store)` | – | Clears the envelope state and sets `startedCount` to 0 |
+| `bpm_addFilteredBlock(envelope, store, filteredSamples, sampleCount)` | output of the BPM filter | Stage A over the samples; for each kept value advances `startedCount`, issues a release fence and writes the value; returns the number of values written |
 
 The audio thread signals an update when the returned count passed a multiple of 100 from 800 on.
 
@@ -430,7 +446,7 @@ The audio thread signals an update when the returned count passed a multiple of 
 | `struct bpm_window_decision` | – | `accepted`, `beatsPerMinute`, `strength`, `reason`, `firstSample`, `lastSample` |
 | `struct bpm_session_result` | – | `valid`, `beatsPerMinute`, `reason`, `coveredSamples` |
 | `bpm_beginSession(estimator)` | – | Clears stages C to E |
-| `bpm_copyWindow(estimator, store, updateCount)` | count of the update | Copies the 800 values before `updateCount` into the scratch window with relaxed loads, reads `writtenCount` again with an acquire load and returns false when new values reached the copied ones |
+| `bpm_copyWindow(estimator, store, updateCount)` | count of the update | Copies the 800 values before `updateCount` into the scratch window, issues an acquire fence, loads `startedCount` and returns false when it lies more than 100 beyond `updateCount` |
 | `bpm_decideWindow(estimator, quality, updateCount)` | quality totals, count of the update | Stages C and D on the scratch window and stage E collection; returns the window decision. The interval follows from the count: the window covers samples `(updateCount − 800) × 160` to `updateCount × 160 − 1` of the session |
 | `bpm_addSkippedWindows(estimator, skippedCount)` | count | Counts the windows as rejected with `BPM_REASON_ANALYSIS_LATE` |
 | `bpm_finalizeSession(estimator, sessionLengthSamples)` | session length | The validity rule of stage E; returns the session result |
@@ -468,6 +484,9 @@ The audio thread signals an update when the returned count passed a multiple of 
 | 15 s session with 3 of 8 windows accepted, 5 rejected for weak repeat | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid, weak repeat, no BPM value |
 | BPM worker held back for 2 s during a 15 s session | VT-06 | Every due update is counted once: handled or analysis late; the session end still reaches the worker |
 | Worker takes the update of count 800, the audio thread publishes 900 before the worker reads the record | VT-06 | The update of 900 is handled once; 800 counts as analysis late |
+| Second session after a session of 20 s | VT-06 | The first update of the new session is 800; no late update and no stall report before it |
+| Unweighted correlation rising to one side of a weighted peak | VT-06 | The refined period lies within ±0.5 shifts of the peak |
+| Envelope window with long runs of equal values | VT-06 | No negative energy, no division by zero; correlation 0 where an overlapping part has no energy |
 | Audio thread writes 50 envelope values while the worker copies a window | VT-06 | The copy equals the window of the update |
 | Audio thread writes 101 envelope values while the worker copies a window | VT-06 | The window counts as analysis late; stages C and D do not run for it |
 | Rubbing or open air for a whole 30 s session | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid with the most frequent rejection reason, no BPM value |
