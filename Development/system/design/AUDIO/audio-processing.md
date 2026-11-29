@@ -367,7 +367,9 @@ worker clears, then gives the worker's semaphore, which counts at most to 1:
   bit. The worker sets its last handled count to 700, the count before the first update of 800, so
   the first update counts no late one and no record of the previous session looks new.
 - At the session end, the worker first handles a newer update record, then counts every update
-  between the last one it handled and the last one signalled as analysis late.
+  between the last one it handled and the last one signalled as analysis late. When it cancels, it
+  handles no update and sets its last handled count to the count in the update record, so no update
+  of the cancelled session stays open for `MONITOR`.
 
 ### Order and session policy
 
@@ -485,6 +487,7 @@ The audio thread signals an update when the returned count passed a multiple of 
 | BPM worker held back for 2 s during a 15 s session | VT-06 | Every due update is counted once: handled or analysis late; the session end still reaches the worker |
 | Worker takes the update of count 800, the audio thread publishes 900 before the worker reads the record | VT-06 | The update of 900 is handled once; 800 counts as analysis late |
 | Second session after a session of 20 s | VT-06 | The first update of the new session is 800; no late update and no stall report before it |
+| Stop at 12 s with an update record newer than the last handled one | [REQ-07](../../requirements/system-requirements.md#req-07), VT-06 | Cancelled; no stall report afterwards |
 | Unweighted correlation rising to one side of a weighted peak | VT-06 | The refined period lies within ±0.5 shifts of the peak |
 | Envelope window with long runs of equal values | VT-06 | No negative energy, no division by zero; correlation 0 where an overlapping part has no energy |
 | Audio thread writes 50 envelope values while the worker copies a window | VT-06 | The copy equals the window of the update |

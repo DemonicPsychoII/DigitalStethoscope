@@ -57,6 +57,6 @@ endif
 stop
 legend bottom
  Shifts are envelope values of 10 ms. Every rejection carries its reason and no BPM value.
- Rejections before the peak search leave the hold rule unchanged.
+ Rejections up to and including the peak search leave the hold rule unchanged.
 endlegend
 @enduml
