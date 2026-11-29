@@ -28,7 +28,7 @@ title BPM estimation stages
 left to right direction
 component "L2_AUDIO audio thread\nblocks of the session" as audio <<thread>>
 component "L1_FILTER\nBPM filter" as bandFilter <<library>>
-component "Quality summary\nclipped and silent samples\nof the unfiltered block" as quality <<thread>>
+component "Clipping and silence counts\nclipped and silent samples\nof the unfiltered block" as quality <<thread>>
 rectangle "L1_BPM envelope part, audio thread, every block" {
  component "A Envelope\nloudness curve\nat the envelope rate" as envelope <<library>>
  component "B Window\nenvelope store" as window <<library>>
@@ -47,7 +47,7 @@ envelope --> envelopeFilter : smoothing
 envelope --> window : envelope values
 window --> period : copy of the window,\nonce per update
 period --> decision : candidate period\nand its strength
-quality --> decision : quality summary\nof the window
+quality --> decision : clipping and silence\ncounts of the window
 decision --> aggregation : window estimate\nwith its interval
 aggregation --> outcome : at the session end
 legend bottom

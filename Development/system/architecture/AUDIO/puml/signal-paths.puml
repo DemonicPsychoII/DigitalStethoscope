@@ -23,7 +23,7 @@ skinparam artifact {
 }
 title Listening and analysis paths
 top to bottom direction
-component "L2_AUDIO audio thread\nlistening filter of the switch position, transition, volume\nBPM filter, quality summary, envelope, session boundaries" as audio <<thread>>
+component "L2_AUDIO audio thread\nlistening filter of the switch position, transition, volume\nBPM filter, clipping and silence counts, envelope, session boundaries" as audio <<thread>>
 artifact "Analysis signals\nbegin, update, minimum length,\nend with session length" as signals <<pool>>
 artifact "Envelope store\nmost recent envelope values\nand their running count" as store <<pool>>
 component "L2_AUDIO BPM worker\nestimate per update\nfinalize / cancel" as worker <<thread>>

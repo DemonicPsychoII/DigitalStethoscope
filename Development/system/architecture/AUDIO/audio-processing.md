@@ -23,8 +23,8 @@ analysis sees the session boundaries at the exact block boundary.
 | --- | --- | --- |
 | `L1_FILTER` | Band filters as caller-owned instances: fixed characteristics, filter state, processing a block of samples, clearing the state | Which filter a path selects; the switch position; threads; transitions between filters |
 | `L1_BPM` | Heart-rate estimation as caller-owned state, in two parts. The envelope part: the envelope and the envelope store that holds the analysis window. The estimate part: the period estimate, one estimate or one rejection reason per window, and the session aggregation with its coverage | The BPM filter in front of it; threads; session boundaries; indication |
-| `L2_AUDIO` audio thread | The listening path: the listening filter of the switch position, the transition between filters, the volume. The analysis input: the BPM filter on every block, the quality summary of each unfiltered block and the envelope part of `L1_BPM` for the blocks of a session. The session boundaries: the begin and end of `L2_CONTROL` at the next block boundary, and the session length in samples. Signalling the BPM worker | Session decisions; estimates; waiting for the BPM worker |
-| `L2_AUDIO` BPM worker | The estimate part of `L1_BPM`: on each update, copying the analysis window and its quality summary and running the estimate; at the session end, finalizing or cancelling the session. Reporting the minimum length, the validity updates and the outcome to `L2_CONTROL` | Signal processing on audio blocks; starting or stopping a session; listening; delivery |
+| `L2_AUDIO` audio thread | The listening path: the listening filter of the switch position, the transition between filters, the volume. The analysis input: the BPM filter on every block, the clipping and silence counts of each unfiltered block and the envelope part of `L1_BPM` for the blocks of a session. The session boundaries: the begin and end of `L2_CONTROL` at the next block boundary, and the session length in samples. Signalling the BPM worker | Session decisions; estimates; waiting for the BPM worker |
+| `L2_AUDIO` BPM worker | The estimate part of `L1_BPM`: on each update, copying the analysis window and its clipping and silence counts and running the estimate; at the session end, finalizing or cancelling the session. Reporting the minimum length, the validity updates and the outcome to `L2_CONTROL` | Signal processing on audio blocks; starting or stopping a session; listening; delivery |
 | `L2_CONTROL` | The switch position and the session lifecycle: sending the session begin with its identity and frozen settings and the session end on Stop to the audio thread; the indication of the minimum length and of the outcome | Signal processing; measuring the session length |
 | `MONITOR` | Detecting a stalled BPM worker | Recovering the worker |
 
@@ -72,12 +72,12 @@ does not matter: the estimate looks for how often the pattern repeats.
 | A Envelope | audio thread, every block | rectifying the filtered samples, smoothing them with the envelope low-pass and reducing the rate | envelope values at the envelope rate |
 | B Window | audio thread, every block | keeping the most recent envelope values in the envelope store; the envelope is the only signal `L1_BPM` stores | the window of an update, copied by the BPM worker |
 | C Period estimate | BPM worker, every update | finding the repeat period of the whole window, its strength and its rival periods | candidate period and strength |
-| D Window decision | BPM worker, every update | accepting the candidate or rejecting it with a reason, using its strength, its rivals, the quality summary of the window and the previous estimates | one window estimate with its time interval, or one rejection reason |
+| D Window decision | BPM worker, every update | accepting the candidate or rejecting it with a reason, using its strength, its rivals, the clipping and silence counts of the window and the previous estimates | one window estimate with its time interval, or one rejection reason |
 | E Session aggregation | BPM worker, every update and at the session end | collecting the accepted window estimates and their intervals; at the session end, the coverage and one valid value or one rejection reason | the measurement result |
 
 - A session begin clears every stage, A to E, including the previous estimates that stage D keeps.
-- Clipping cuts parts out of the microphone signal, and the BPM filter hides it. The quality
-  summary therefore comes from the unfiltered block and reaches stage D next to the window.
+- Clipping cuts parts out of the microphone signal, and the BPM filter hides it. The clipping and
+  silence counts therefore come from the unfiltered block and reach stage D next to the window.
 - Every rejection carries a reason and never a number.
 - Stages C to E never run on the audio thread. Stages A and B take a fixed, small amount of work per
   block, inside the processing budget of the audio thread.
@@ -86,11 +86,11 @@ does not matter: the estimate looks for how often the pattern repeats.
 
 - On Start, `L2_CONTROL` sends the session begin with the session identity and the frozen settings to
   the audio thread. At the next block boundary, the audio thread clears stages A and B and the
-  quality summary, starts counting the session length in samples and signals the begin to the BPM
+  clipping and silence counts, starts counting the session length in samples and signals the begin to the BPM
   worker, which clears stages C to E.
 - The audio thread signals an update to the BPM worker each time the update interval of new envelope
   values is complete and the window is full. The BPM worker copies the window of that update and its
-  quality summary and runs stages C to E.
+  clipping and silence counts and runs stages C to E.
 - When the session length reaches the minimum, the audio thread signals it once; the BPM worker
   reports it to `L2_CONTROL`, which changes the indication.
 - On Stop, `L2_CONTROL` sends the session end. At the next block boundary, the audio thread stops
@@ -101,10 +101,9 @@ does not matter: the estimate looks for how often the pattern repeats.
   value, or invalid with a reason and no numeric value.
 - The indication and the decision at the session end use the same sample count of the audio thread,
   so a session that shows the minimum is never cancelled for being too short.
-- The worker takes the pending signals of a session in the order begin, update, minimum length
-  reached, end. At the end, it first runs or skips the pending update, then finalizes or cancels.
-  The audio thread writes no envelope value of the session after the end, so the window of the
-  last update is still intact at that point.
+- When several signals of a session are pending, the worker handles them in the order in which
+  they occurred, so an update due before the end is included in the outcome. The audio thread
+  writes no envelope value of the session after the end.
 - The worker reports the outcome to `L2_CONTROL`: cancelled, or the measurement result.
 - A previous estimate or result is never reused for a new session.
 
@@ -113,8 +112,8 @@ does not matter: the estimate looks for how often the pattern repeats.
 | Hand-off | From | To | Carries | Receiver falls behind |
 | --- | --- | --- | --- | --- |
 | Session begin and end | `L2_CONTROL` | `L2_AUDIO` audio thread | session identity, frozen settings | a full queue refuses the command; `L2_CONTROL` keeps its previous state |
-| Envelope store | `L2_AUDIO` audio thread | `L2_AUDIO` BPM worker | envelope values and a running count of the values written | the audio thread never waits. The store holds more values than one window, so new values overwrite the window of an update only after a delay. The audio thread advances the running count after each value it writes, so a count that the worker reads after its copy includes every write that could have reached the copied values. A window that new values overwrote is discarded without an estimate and counts as a skipped window decision |
-| Analysis signals | `L2_AUDIO` audio thread | `L2_AUDIO` BPM worker | session begin; update with the count of its last envelope value and the quality summary of its window; minimum length reached; session end with the session length | an update due while the previous one is still pending replaces it, and the replaced update counts as a skipped window decision; begin, minimum length and end are never dropped: each has a place that only the worker clears by reading it |
+| Envelope store | `L2_AUDIO` audio thread | `L2_AUDIO` BPM worker | envelope values and their running count | the audio thread never waits. The store holds more values than one window, so new values overwrite the window of an update only after a delay. The worker detects a copy that new values reached; that window is discarded without an estimate and counts as a skipped window decision |
+| Analysis signals | `L2_AUDIO` audio thread | `L2_AUDIO` BPM worker | session begin; update with the count of its last envelope value and the clipping and silence counts of its window; minimum length reached; session end with the session length | an update due while the previous one is still pending replaces it, and the replaced update counts as a skipped window decision; begin, minimum length and end are never dropped: each has a place that only the worker clears by reading it |
 | Validity updates | `L2_AUDIO` BPM worker | `L2_CONTROL` | values tagged with the session identity | posted without waiting; a validity update is dropped when the queue is full; `L2_CONTROL` ignores values of an earlier session |
 | Minimum length reached, session outcome | `L2_AUDIO` BPM worker | `L2_CONTROL` | values tagged with the session identity | posted without waiting and never dropped: each has a place that only `L2_CONTROL` clears by reading it; `L2_CONTROL` ignores values of an earlier session |
 
@@ -137,6 +136,9 @@ outcome of the previous one.
   leaves the device Busy.
 
 ## Verification allocation
+
+In the Trace column, REQ-nn is the requirement and VT-nn the test case of the device verification
+that runs the scenario.
 
 | Scenario | Trace | Expected outcome |
 | --- | --- | --- |
