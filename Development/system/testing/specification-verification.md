@@ -81,10 +81,21 @@ The [documentation check](ci/validate_docs.py) requires each VT ID to occur in a
 
 - VT-01: Not yet covered — startup fault procedures need to be added.
 - VT-02: Not yet covered — target timing and resource procedures need to be added.
-- VT-03: Not yet covered — application DSP (digital signal processing) cases need to be added. Before final REQ-03 acceptance, the filter study (TICKET-189 / design decision D06) must freeze the listening coefficients, tone frequencies and expected pass/attenuated classifications in the run configuration. No approved study result or quantitative attenuation threshold exists in this baseline; that filter demonstration remains blocked. REQ-03 is an audible selector/filter demonstration, not a filter-superiority claim.
-- VT-06: Not yet covered — BPM (beats per minute) session cases need to be added. Freeze signal-validity criteria and reference selection before recording or excluding sessions; REQ-06 acceptance is blocked until then (TICKET-208).
 - VT-10: Not yet covered — filter comparison procedure needs to be added.
 - VT-12: Not yet covered — electrical inspection procedure needs to be added.
+
+VT-03 host cases cover only L1_FILTER: the static check of the generated coefficients against P08,
+the sine gain of the Murmur and BPM filters against the double-precision design, block-size and
+in-place processing, clearing and the envelope low-pass, in [the filter batch](../coding/app/tests/host/l1_filter/test_filter.py).
+The L2_AUDIO listening path (Raw identity, saturation, switch transitions) and all target checks remain uncovered.
+Before final REQ-03 acceptance, the filter study (TICKET-189 / design decision D06) must freeze the listening coefficients, tone frequencies and expected pass/attenuated classifications in the run configuration. No approved study result or quantitative attenuation threshold exists in this baseline; that filter demonstration remains blocked. REQ-03 is an audible selector/filter demonstration, not a filter-superiority claim.
+
+VT-06 host cases cover only L1_BPM with synthetic envelopes and signals: stage A, the window estimate
+with its checks, hold rule and refinement, the envelope store copy and the session result, in
+[the BPM batch](../coding/app/tests/host/l1_bpm/test_bpm.py). The white-noise case is recorded as
+XFAIL: most 8 s windows of white microphone noise reach the strength limit of P29-DECISION. The
+L2_AUDIO BPM worker, the session policy, recorded sessions against a reference and all target checks
+remain uncovered. Freeze signal-validity criteria and reference selection before recording or excluding sessions; REQ-06 acceptance is blocked until then (TICKET-208).
 
 VT-04 host cases cover only the input decoding of L1_PHYSICALINTERFACE: switch decoding and debounce,
 volume clamping and reporting, and failed or absent inputs, in [the physical interface batch](../coding/app/tests/host/l1_physicalinterface/test_physicalinterface.py).
