@@ -229,8 +229,8 @@ datasheets [2] [3]. The
 and 128-frame blocks.
 
 The internal RAM figure counts the transport blocks and the mono working buffer before DMA
-descriptors, alignment and driver overhead. A mono int32 analysis block is 256 bytes plus handles
-and metadata.
+descriptors, alignment and driver overhead. The BPM analysis memory is part of the
+[BPM worker design](audio-processing.md#thread-and-memory).
 
 ## DSP and measurement design
 

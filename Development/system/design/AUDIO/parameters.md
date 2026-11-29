@@ -16,5 +16,6 @@ These parameters define the timing, processing and measurement values of `L2_AUD
 | P29-WINDOW | BPM window | 800 envelope values (8 s) in an envelope store of 900; one update per 100 new values (1 s) once the window is full | [Stage B](audio-processing.md#stage-b-window) | L1_BPM |
 | P29-SEARCH | BPM period search | 30–200 BPM (shifts 30–200, correlation at 29–201); log step `log(1 + value / mean)`, then mean removal; normalised autocorrelation weighted by `(800 − shift) / 800`; parabolic refinement | [Stage C](audio-processing.md#stage-c-period-estimate) | L1_BPM |
 | P29-DECISION | BPM window decision | Faster-rate check over divisors 4, 3, 2 within ±10 %, fraction 0.6, 0.95 from 70 BPM; hold rule 15 %, 0.2 of the highest peak, 10 updates; strength ≥0.1; clipped and silent samples each ≤1 % of the window | [Stage D](audio-processing.md#stage-d-window-decision) | L1_BPM, L2_AUDIO |
+| P29-WORKER | BPM worker | Priority 7; stack 2,048 B; at most 10 ms per update; stall when a pending signal stays unhandled for more than 2 s | [BPM worker](audio-processing.md#bpm-worker) | L2_AUDIO, MONITOR |
 | P17 | Test recording format | Host-side mono PCM WAV | – | L2_AUDIO, L1_BPM |
 | P20 | Startup mode | Idle at zero gain; explicit Start listening | [REQ-01](../../requirements/system-requirements.md#req-01) | L2_CONTROL, L2_AUDIO |

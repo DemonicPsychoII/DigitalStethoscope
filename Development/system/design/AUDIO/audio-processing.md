@@ -3,8 +3,8 @@
 The [listening filter and BPM analysis architecture](../../architecture/AUDIO/audio-processing.md)
 assigns the filters to `L1_FILTER`, the listening path to the `L2_AUDIO` audio thread and the
 analysis path to the `L2_AUDIO` BPM worker and `L1_BPM`. The filter characteristics, the switching
-between listening filters, the reduction of the analysis input to the envelope, the window estimate
-and the session result use the parameters [P07, P08, P09 and P29](parameters.md).
+between listening filters, the reduction of the analysis input to the envelope, the window estimate,
+the session result and the BPM worker use the parameters [P07, P08, P09 and P29](parameters.md).
 
 ## Terms
 
@@ -297,6 +297,74 @@ of the heart rate during the session, such as recovery after exercise, still giv
 | Knock at 5 s, clipped | 8 | 0 | 0 % | invalid, clipping |
 | Knock at 12 s, clipped | 8 | 4 (8 to 11 s) | 11 s, 73 % | invalid, clipping |
 
+## BPM worker
+
+![BPM worker signals and reports](rendered/bpm_worker_signals.svg)
+
+*How do the audio thread, the BPM worker and `L2_CONTROL` exchange session signals and reports?*
+Source: [puml/bpm-worker-signals.puml](puml/bpm-worker-signals.puml)
+
+### Thread and memory
+
+| Item | Value | Reason |
+| --- | --- | --- |
+| Priority | 7, below `L2_CONTROL` (5) and above `L2_COMMUNICATION` (10) | Analysis load delays neither the audio blocks nor the control events |
+| Stack | 2,048 B in internal RAM | Stages C to E keep their buffers outside the stack, so the stack holds only call frames and locals; thread stacks stay in internal RAM ([queues and memory](../cross-module.md#queues-and-memory)) |
+| Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 692 B and stage E 3,450 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
+| Time per update | At most 10 ms | About 119,000 multiply-adds plus the copy; one update per second leaves the worker idle almost all the time |
+
+### Signals from the audio thread
+
+The audio thread never waits for the worker. It publishes each signal in a place that only the
+worker clears, then gives the worker's semaphore, which counts at most to 1:
+
+| Signal | Place | Content | When the worker has not taken the previous one |
+| --- | --- | --- | --- |
+| Session begin | pending bit | session identity | not possible: Start is refused while Analysing |
+| Update | pending bit and update record | count of the last envelope value; clipped and silent totals of the window | the new record replaces the old one; the audio thread adds 1 to the skipped count |
+| Minimum length reached | pending bit | none | once per session |
+| Session end | pending bit and end record | session length in samples; skipped count | once per session |
+
+- The pending bits are one atomic word. The worker takes all of them with one atomic exchange.
+- The update record carries a sequence number that the audio thread makes odd before it writes the
+  record and even after. The worker reads the record again when the number was odd or changed
+  during its read.
+- The audio thread writes each envelope value before it advances the count of the envelope store,
+  with an atomic store, so a count the worker reads includes every value before it.
+
+### Order and session policy
+
+The worker handles the bits it took in the order begin, update, minimum length reached, end. A pure
+function of the session state and the signal gives the action; it has no side effects and is tested
+on the host:
+
+| State | Begin | Update | Minimum length reached | End |
+| --- | --- | --- | --- | --- |
+| Idle | clear C to E; Collecting | ignore | ignore | ignore |
+| Collecting | clear C to E; Collecting | copy the window, run C to E, post a validity update | report the minimum length; Minimum reached | cancel, report cancelled; Idle |
+| Minimum reached | clear C to E; Collecting | copy the window, run C to E, post a validity update | ignore | add the skipped count to stage E, finalize, report the result; Idle |
+
+The session length decides at the end as well: an end in Minimum reached always carries a length of
+at least the minimum, because the audio thread signals the minimum from the same count.
+
+### Reports to `L2_CONTROL`
+
+| Report | Path | Content | Rule |
+| --- | --- | --- | --- |
+| Validity update | control event queue ([P11](../cross-module.md#parameters)), posted without waiting | session identity; accepted with BPM value or rejected with reason | dropped when the queue is full |
+| Minimum length reached | slot, then the control signal | session identity | never dropped; `L2_CONTROL` clears the slot by reading it |
+| Outcome | slot, then the control signal | session identity; cancelled, valid with BPM value and interval, or invalid with reason | never dropped; `L2_CONTROL` clears the slot by reading it |
+
+`L2_CONTROL` waits on its event queue and on the control signal together. Raising the signal
+cannot fail, so a full event queue delays neither report.
+
+### Stall
+
+The worker increments a progress count each time it has handled its pending bits. `MONITOR` reports
+`HEART_RATE_WORKER_STALL` to `L2_CONTROL` when a pending bit stays set for more than 2 s with an
+unchanged progress count ([P29-WORKER](parameters.md)). An update takes at most 10 ms, so 2 s
+separates a stall from normal load.
+
 ## Expected verification
 
 | Scenario | Basis | Expected result |
@@ -324,6 +392,13 @@ of the heart rate during the session, such as recovery after exercise, still giv
 | Audio thread writes 101 envelope values while the worker copies a window | VT-06 | The window counts as analysis late |
 | Rubbing or open air for a whole 30 s session | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid with the most frequent rejection reason, no BPM value |
 | Session begin after a finalized session | VT-06 | Histogram, counts and coverage start from zero |
+| Session policy function for every state and signal on the host | VT-06 | The actions and next states of the policy table |
+| Begin, update, minimum length reached and end pending together | [REQ-07](../../requirements/system-requirements.md#req-07), VT-06 | The update is included before the outcome; one minimum-length report, then one outcome |
+| Update record rewritten while the worker reads it | VT-06 | The worker reads it again and uses the new record |
+| Control event queue full when the outcome is ready | VT-06 | `L2_CONTROL` reads the outcome from the slot; Busy ends |
+| Longest update on the target over a 10 min session | VT-06 | At most 10 ms |
+| BPM worker stack watermark after a 10 min session | VT-06 | At least 25 % of 2,048 B unused |
+| BPM worker blocked for 3 s after Stop | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s of the pending end; Busy ends |
 
 ## Sources
 

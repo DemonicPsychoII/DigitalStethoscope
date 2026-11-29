@@ -19,7 +19,7 @@ skinparam note {
 }
 title How is 16 kHz audio reduced to the envelope in the analysis window?
 left to right direction
-rectangle "**Analysis block**\n64 samples, 16,000 per second\nconverted to float\n\n8 s: 128,000 values, 512 KB" as block
+rectangle "**Microphone block**\n64 samples, 16,000 per second\nconverted to float\n\n8 s: 128,000 values, 512 KB" as block
 rectangle "**BPM filter**\n40 to 150 Hz\n2 second-order sections\n\nnot stored" as bandpass
 rectangle "**Rectify**\nabsolute value\n\nnot stored" as rectify
 rectangle "**Smooth**\ntwo one-pole low-passes\nat 5 Hz\n\nnot stored" as smooth
