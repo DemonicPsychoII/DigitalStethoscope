@@ -21,11 +21,21 @@ the session result and the BPM worker use the parameters [P07, P08, P09 and P29]
 
 ## Sample format
 
-`L2_AUDIO` converts each left-aligned 32-bit working sample to single-precision floating point by
-multiplying it by 2⁻³¹, so full scale is ±1. The 24 bits of the microphone sample fit the 24-bit
-significand of a single-precision value, so the conversion is exact. At the output limit the value
-is multiplied by 2³¹, saturated to the 32-bit range, and bits 7 to 0 are cleared. Raw at 100 % volume
-therefore passes every sample unchanged.
+- **Input:** `L2_AUDIO` shifts the left-aligned 32-bit working sample right by 8 bits, keeping its
+  sign, and converts the resulting 24-bit integer, −8,388,608 to 8,388,607, to single-precision
+  floating point. The significand of a single-precision value holds 24 bits, so the conversion is
+  exact.
+- **Units:** the filters, the volume and the envelope work in these 24-bit units, without a scale
+  factor. The filters are linear, so their coefficients do not depend on the unit, and the log step
+  of stage C divides by the window mean, so the estimate does not depend on it either.
+- **Output:** at the output limit, the value is rounded to the nearest integer, saturated to
+  −8,388,608 to 8,388,607 and shifted left by 8 bits into the 32-bit slot. Raw at 100 % volume
+  therefore passes every sample unchanged.
+- **Floating point rather than integers:** the poles of the 40 Hz high-pass lie at a radius of
+  0.989 (a1 = −1.9778, a2 = 0.9780, computed with `scipy.signal.butter` [3]), so its output
+  depends on small differences between large state values. In integer arithmetic, the state needs
+  extra fraction bits and every section needs a scaling against overflow; in single precision, the
+  exponent provides both.
 
 ## Filter characteristics
 
@@ -241,7 +251,7 @@ checks, so it does so also when one of these two rejects the window.
 An accepted window gives its BPM value, its strength and its interval. A rejected window gives its
 reason and no BPM value.
 
-### Quality summary
+### Clipping and silence counts
 
 - For every unfiltered block of a session, the audio thread counts the clipped samples, at the
   most positive or most negative 24-bit code, and the silent samples, exactly 0.
@@ -258,7 +268,7 @@ reason and no BPM value.
 | Envelope store, 900 values and the count | 3,604 B |
 | Scratch window, 800 values | 3,200 B |
 | Correlation, 173 shifts | 692 B |
-| Quality sums, hold rule, envelope state | under 100 B |
+| Clipping and silence sums, hold rule, envelope state | under 100 B |
 
 ## Session result
 
@@ -434,7 +444,7 @@ The generated coefficient table is a constant array per kind; no interface write
 | `struct bpm_envelope` | – | The `filter_envelope` state and the counter of samples since the last kept value |
 | `struct bpm_envelope_store` | – | 900 envelope values, each an `atomic_uint` holding the bit pattern of the float, and `startedCount`, an `atomic_uint` of the values whose write has started since the session begin |
 | `bpm_beginEnvelope(envelope, store)` | – | Clears the envelope state and sets `startedCount` to 0 |
-| `bpm_addFilteredBlock(envelope, store, filteredSamples, sampleCount)` | output of the BPM filter | Stage A over the samples; for each kept value advances `startedCount`, issues a release fence and writes the value; returns the number of values written |
+| `bpm_addFilteredBlock(envelope, store, filteredSamples, sampleCount)` | output of the BPM filter | Stage A over the samples; for each kept value advances `startedCount`, issues a release fence and writes the value; returns `startedCount` after the block |
 
 The audio thread signals an update when the returned count passed a multiple of 100 from 800 on.
 
@@ -443,13 +453,13 @@ The audio thread signals an update when the returned count passed a multiple of 
 | Interface | Inputs | Behavior |
 | --- | --- | --- |
 | `struct bpm_estimator` | – | Scratch window, correlation, hold rule and stage E |
-| `struct bpm_window_quality` | – | `clippedSamples`, `silentSamples` of the window |
+| `struct bpm_clipping_and_silence_counts` | – | `clippedSamples`, `silentSamples` of the window |
 | `enum bpm_reason` | – | `BPM_REASON_NONE`, `BPM_REASON_NO_REPEAT`, `BPM_REASON_OUTSIDE_RANGE`, `BPM_REASON_CLIPPING`, `BPM_REASON_NO_MICROPHONE_SIGNAL`, `BPM_REASON_WEAK_REPEAT`, `BPM_REASON_ANALYSIS_LATE` |
 | `struct bpm_window_decision` | – | `accepted`, `beatsPerMinute`, `strength`, `reason`, `firstSample`, `lastSample` |
 | `struct bpm_session_result` | – | `valid`, `beatsPerMinute`, `reason`, `coveredSamples` |
 | `bpm_beginSession(estimator)` | – | Clears stages C to E |
 | `bpm_copyWindow(estimator, store, updateCount)` | count of the update | Copies the 800 values before `updateCount` into the scratch window, issues an acquire fence, loads `startedCount` and returns false when it lies more than 100 beyond `updateCount` |
-| `bpm_decideWindow(estimator, quality, updateCount)` | quality totals, count of the update | Stages C and D on the scratch window and stage E collection; returns the window decision. The interval follows from the count: the window covers samples `(updateCount − 800) × 160` to `updateCount × 160 − 1` of the session |
+| `bpm_decideWindow(estimator, clippingAndSilenceCounts, updateCount)` | clipping and silence counts of the window, count of the update | Stages C and D on the scratch window and stage E collection; returns the window decision. The interval follows from the count: the window covers samples `(updateCount − 800) × 160` to `updateCount × 160 − 1` of the session |
 | `bpm_addSkippedWindows(estimator, skippedCount)` | count | Counts the windows as rejected with `BPM_REASON_ANALYSIS_LATE` |
 | `bpm_finalizeSession(estimator, sessionLengthSamples)` | session length | The validity rule of stage E; returns the session result |
 
@@ -464,11 +474,16 @@ The audio thread signals an update when the returned count passed a multiple of 
 
 ## Expected verification
 
+In the Basis column, REQ-nn is the requirement and VT-nn the test case of the device verification
+that runs the scenario.
+
 | Scenario | Basis | Expected result |
 | --- | --- | --- |
 | Generated coefficient file changed by hand, or a value in P08 changed without regenerating | VT-03 | The static check fails |
 | Sine tones from 10 Hz to 4 kHz through the Murmur and the BPM filter on the host | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | The gain of the single-precision routine differs from the double-precision design by at most 0.1 dB wherever the design is above −40 dB |
 | Raw position, 100 % volume, known RX block | VT-03 | Both TX slots equal the left RX slot with bits 7 to 0 cleared |
+| Raw position, 100 % volume, the samples −8,388,608 and 8,388,607 | VT-03 | Both pass unchanged |
+| Murmur position with an output beyond 8,388,607 | VT-03 | The TX sample is 8,388,607 shifted left by 8 bits; no wrap-around |
 | Switch from Raw to Murmur while a tone plays | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | For 320 samples the output is `(1 − g)` · Raw + `g` · Murmur, with `g` rising by 1/320 per sample; afterwards Murmur alone |
 | Switch held between two positions for 2 s while listening | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | The last filter stays; no mute and no error |
 | Tone bursts repeating at 75 BPM through stage A | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | 100 envelope values per second; the envelope repeats every 80 values |
@@ -501,7 +516,7 @@ The audio thread signals an update when the returned count passed a multiple of 
 | Update record rewritten while the worker reads it | VT-06 | The worker reads it again and uses the new record |
 | Control event queue full when the outcome is ready | VT-06 | `L2_CONTROL` reads the outcome from the slot; Busy ends |
 | Longest update on the target over a 10 min session | VT-06 | At most 4 ms of processor time and at most 100 ms from signal to decision |
-| Longest audio block with stage A and the quality counts on the target | VT-02 | Within the 3 ms of [P02](parameters.md) |
+| Longest audio block with stage A and the clipping and silence counts on the target | VT-02 | Within the 3 ms of [P02](parameters.md) |
 | BPM worker stack watermark after a 10 min session | VT-06 | At least 25 % of 2,048 B unused |
 | BPM worker blocked for 3 s after Stop, before it takes the end | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s of the pending end; Busy ends |
 | BPM worker blocked for 3 s after it took the end, before the outcome | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s; Busy ends |
