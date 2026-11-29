@@ -3,8 +3,8 @@
 The [listening filter and BPM analysis architecture](../../architecture/AUDIO/audio-processing.md)
 assigns the filters to `L1_FILTER`, the listening path to the `L2_AUDIO` audio thread and the
 analysis path to the `L2_AUDIO` BPM worker and `L1_BPM`. The filter characteristics, the switching
-between listening filters, the reduction of the analysis input to the envelope and the window
-estimate use the parameters [P08, P09 and P29](parameters.md).
+between listening filters, the reduction of the analysis input to the envelope, the window estimate
+and the session result use the parameters [P07, P08, P09 and P29](parameters.md).
 
 ## Terms
 
@@ -210,6 +210,66 @@ reason and no BPM value.
 | Correlation, 173 shifts | 692 B |
 | Quality sums, hold rule, envelope state | under 100 B |
 
+## Session result
+
+Stage E collects every window decision of the session and, at the end marker, gives one valid BPM
+value or one rejection reason ([P07](parameters.md)).
+
+### Collection
+
+For each window decision, stage E keeps:
+
+| Item | Content | Size |
+| --- | --- | --- |
+| Window count | accepted and rejected windows | 2 × 4 B |
+| Rejection count per reason | no repeat, outside range, clipping, no microphone signal, weak repeat | 5 × 4 B |
+| BPM histogram | one 16-bit count per 0.1 BPM from 30.0 to 200.0 BPM, 1,701 bins; each accepted BPM value is rounded to the nearest bin | 3,402 B |
+| Coverage | covered samples and the end of the covered span | 2 × 8 B |
+
+The histogram has a fixed size for any session length and gives the median to 0.1 BPM, 50 times
+finer than the ±5 BPM of [P06](parameters.md). A 16-bit count holds 65,535 estimates, more than
+18 hours at one estimate per second.
+
+Coverage needs no list of intervals. Windows arrive in time order, each starting after the previous
+one, so a new accepted interval either extends the covered span or starts a new one:
+
+- If it starts after the end of the covered span, its full length is added.
+- Otherwise, only the part beyond the end of the covered span is added.
+
+Every window lies between the begin and the end marker, so its interval already lies within the
+session bounds.
+
+### Validity
+
+At the end marker of a session of at least the minimum length ([P05](parameters.md)):
+
+| Condition | Rule |
+| --- | --- |
+| Accepted share | At least half of the window decisions are accepted |
+| Coverage | Covered samples are at least 80 % of the session length in samples |
+| Value | The median of the accepted BPM values: the middle bin, or for an even count the mean of the two middle bins |
+
+Both conditions hold: the result is valid with the median. Otherwise the result is invalid with
+one reason:
+
+- the most frequent rejection reason among the windows; on equal counts, the reason that comes
+  first in the [check table](#stage-d-window-decision);
+- **missing audio** when no window was rejected, because gaps left too little coverage;
+- **no complete window** when the session produced no window decision at all.
+
+Both conditions are needed. Each window spans 8 s, so the first and the last accepted window alone
+can cover the whole session; the accepted share then fails a session that was rubbed or silent in
+between. The share alone would pass a session whose accepted windows all fall into a short part of
+it after gaps; coverage fails that session. The median ignores single wrong windows. A real change
+of the heart rate during the session, such as recovery after exercise, still gives a result.
+
+| Session of 15 s | Window decisions | Accepted | Coverage | Result |
+| --- | --- | --- | --- | --- |
+| Clean signal | 8, at 8 to 15 s | 8 | 15 s, 100 % | valid, median of 8 |
+| Rubbing from 9 to 13 s | 8 | 2 (8 s and 9 s) | 9 s, 60 % | invalid, weak repeat |
+| Knock at 5 s, clipped | 8 | 0 | 0 % | invalid, clipping |
+| Knock at 12 s, clipped | 8 | 4 (8 to 11 s) | 11 s, 73 % | invalid, clipping |
+
 ## Expected verification
 
 | Scenario | Basis | Expected result |
@@ -229,6 +289,12 @@ reason and no BPM value.
 | Window of exact zeros | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Rejected with no microphone signal, no BPM value |
 | White noise for 8 s | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Rejected with weak repeat or no repeat, no BPM value |
 | Same window on the host and on the target | VT-06 | Identical BPM value, strength and reason |
+| 15 s session with 8 accepted windows of 71.0, 71.2, 71.4, 71.6, 71.8, 72.0, 72.2 and 90.0 BPM | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid, 71.7 BPM |
+| 15 s session with 4 of 8 windows accepted, covering 12 s | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid |
+| 15 s session with 3 of 8 windows accepted, 5 rejected for weak repeat | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid, weak repeat, no BPM value |
+| Session with 4 of 4 windows accepted, covering 11 s of 15 s after gaps | VT-06 | Invalid, missing audio |
+| Rubbing or open air for a whole 30 s session | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid with the most frequent rejection reason, no BPM value |
+| Begin marker after a finalized session | VT-06 | Histogram, counts and coverage start from zero |
 
 ## Sources
 
