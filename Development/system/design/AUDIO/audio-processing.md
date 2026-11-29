@@ -34,7 +34,7 @@ Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one se
 | Filter | Sections | Used by |
 | --- | --- | --- |
 | Murmur | high-pass 40 Hz, then low-pass 1 kHz | listening, Murmur position |
-| BPM | high-pass 40 Hz, then low-pass 150 Hz | listening, BPM position; BPM worker |
+| BPM | high-pass 40 Hz, then low-pass 150 Hz | listening, BPM position, and analysis input; one instance on the audio thread |
 | Envelope low-pass | two one-pole low-passes at 5 Hz in a row | `L1_BPM` stage A |
 
 | Edge | Reason |
@@ -65,8 +65,9 @@ Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one se
 
 ## Listening paths and switching
 
-- All three listening paths run on every block: Raw, the Murmur instance and the listening BPM
-  instance. When the switch moves, the newly selected filter has already settled.
+- All three listening paths run on every block: Raw, the Murmur instance and the BPM instance,
+  whose output also feeds the analysis. When the switch moves, the newly selected filter has
+  already settled.
 - On a new switch position, the output fades linearly from the old path to the new one over 20 ms,
   which is 320 samples or 5 blocks ([P09](parameters.md)). The gain of the new path rises by 1/320
   per sample. Both paths filter the same microphone signal, so in their shared band they output
@@ -85,11 +86,12 @@ Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one se
 *How is 16 kHz audio reduced to the envelope in the analysis window?* Source:
 [puml/analysis-input-reduction.puml](puml/analysis-input-reduction.puml)
 
-The BPM worker runs the BPM filter and stage A on each analysis block as it arrives, never on the
-audio thread. Only the 800 envelope values are kept; the log step and stages C and D run once per
-second on a copy of the whole window ([stage C](#stage-c-period-estimate)).
+The audio thread runs stage A on the output of the BPM filter for each block of a session as it
+arrives; it costs 2 multiply-adds per sample. Only envelope values are kept; the log step and
+stages C to E run once per second on the BPM worker, on a copy of the whole window
+([stage C](#stage-c-period-estimate)).
 
-`L1_BPM` stage A takes the output of the analysis BPM filter, sample by sample:
+`L1_BPM` stage A takes the output of the BPM filter, sample by sample:
 
 1. **Rectify:** the absolute value of each sample.
 2. **Smooth:** two one-pole low-passes in a row, each `state = state + 0.001962 · (input − state)`.
@@ -136,9 +138,16 @@ smoothing has already removed.
 
 ### Stage B: window
 
-- The window is a ring of the 800 most recent envelope values, 8 s ([P29-WINDOW](parameters.md)).
-- An update runs every 100 new envelope values, once per second, as soon as the ring is full. The
-  first estimate of a session or after a gap therefore comes 8 s after its first block.
+- The envelope store is a ring of 900 values and a 32-bit count of the values written since the
+  session begin. The window of an update is the 800 values before its count, 8 s
+  ([P29-WINDOW](parameters.md)); the other 100 values are the slack for one update interval.
+- The audio thread signals an update each time the count reaches a multiple of 100, once per second,
+  from 800 on. The first estimate of a session therefore comes 8 s after its first block.
+- The BPM worker copies the 800 values of the update and then reads the count again. New values
+  first fill the 100 slack values, so the copy is intact when the count has grown by at most 100.
+  Otherwise the window counts as skipped.
+- If an update is signalled while the previous one is still pending, the new one replaces it, and
+  the audio thread counts the replaced one as skipped.
 - Each estimate covers the interval from the first to the last microphone sample of its 800 values.
 
 ### Stage C: period estimate
@@ -214,25 +223,26 @@ reason and no BPM value.
 
 ### Quality summary
 
-- For every unfiltered analysis block, the BPM worker counts the clipped samples, at the most
-  positive or most negative 24-bit code, and the silent samples, exactly 0.
-- Stage D sums both counts per update interval of 1 s and keeps the last 8 sums, one window.
-  Its share is the sum over the window divided by its 128,000 microphone samples.
-- A begin marker clears the sums, the held shift and both counters of the hold rule. A gap clears the
-  window, the envelope state and the sums, but keeps the hold rule.
+- For every unfiltered block of a session, the audio thread counts the clipped samples, at the
+  most positive or most negative 24-bit code, and the silent samples, exactly 0.
+- It sums both counts per update interval of 1 s, keeps the last 8 sums, one window, and passes
+  the window's totals with the update. Stage D divides them by the window's 128,000 microphone
+  samples.
+- A session begin clears the envelope state, the store, the sums, the held shift and both counters
+  of the hold rule.
 
 ### Memory
 
 | Item | Size |
 | --- | --- |
-| Window ring, 800 values | 3,200 B |
+| Envelope store, 900 values and the count | 3,604 B |
 | Scratch window, 800 values | 3,200 B |
 | Correlation, 173 shifts | 692 B |
 | Quality sums, hold rule, envelope state | under 100 B |
 
 ## Session result
 
-Stage E collects every window decision of the session and, at the end marker, gives one valid BPM
+Stage E collects every window decision of the session and, at the session end, gives one valid BPM
 value or one rejection reason ([P07](parameters.md)).
 
 ### Collection
@@ -241,8 +251,8 @@ For each window decision, stage E keeps:
 
 | Item | Content | Size |
 | --- | --- | --- |
-| Window count | accepted and rejected windows | 2 × 4 B |
-| Rejection count per reason | no repeat, outside range, clipping, no microphone signal, weak repeat | 5 × 4 B |
+| Window count | accepted and rejected windows, skipped windows included | 2 × 4 B |
+| Rejection count per reason | no repeat, outside range, clipping, no microphone signal, weak repeat, analysis late | 6 × 4 B |
 | BPM histogram | one 16-bit count per 0.1 BPM from 30.0 to 200.0 BPM, 1,701 bins; each accepted BPM value is rounded to the nearest bin | 3,402 B |
 | Coverage | covered samples and the end of the covered span | 2 × 8 B |
 
@@ -256,12 +266,12 @@ one, so a new accepted interval either extends the covered span or starts a new 
 - If it starts after the end of the covered span, its full length is added.
 - Otherwise, only the part beyond the end of the covered span is added.
 
-Every window lies between the begin and the end marker, so its interval already lies within the
-session bounds.
+A skipped window counts as rejected with the reason analysis late. Every window lies between the
+session begin and end, so its interval already lies within the session bounds.
 
 ### Validity
 
-At the end marker of a session of at least the minimum length ([P05](parameters.md)):
+At the end of a session of at least the minimum length ([P05](parameters.md)):
 
 | Condition | Rule |
 | --- | --- |
@@ -270,17 +280,14 @@ At the end marker of a session of at least the minimum length ([P05](parameters.
 | Value | The median of the accepted BPM values: the middle bin, or for an even count the mean of the two middle bins |
 
 Both conditions hold: the result is valid with the median. Otherwise the result is invalid with
-one reason:
-
-- the most frequent rejection reason among the windows; on equal counts, the reason that comes
-  first in the [check table](#stage-d-window-decision);
-- **missing audio** when no window was rejected, because gaps left too little coverage;
-- **no complete window** when the session produced no window decision at all.
+the most frequent rejection reason among the windows; on equal counts, the reason that comes first
+in the [check table](#stage-d-window-decision), and analysis late last. A session of at least the
+minimum length always has window decisions, because the minimum is longer than one window.
 
 Both conditions are needed. Each window spans 8 s, so the first and the last accepted window alone
 can cover the whole session; the accepted share then fails a session that was rubbed or silent in
-between. The share alone would pass a session whose accepted windows all fall into a short part of
-it after gaps; coverage fails that session. The median ignores single wrong windows. A real change
+between. The share alone would pass a session whose accepted windows all fall into its first part, as
+after a knock near its end; coverage fails that session. The median ignores single wrong windows. A real change
 of the heart rate during the session, such as recovery after exercise, still gives a result.
 
 | Session of 15 s | Window decisions | Accepted | Coverage | Result |
@@ -312,9 +319,11 @@ of the heart rate during the session, such as recovery after exercise, still giv
 | 15 s session with 8 accepted windows of 71.0, 71.2, 71.4, 71.6, 71.8, 72.0, 72.2 and 90.0 BPM | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid, 71.7 BPM |
 | 15 s session with 4 of 8 windows accepted, covering 12 s | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid |
 | 15 s session with 3 of 8 windows accepted, 5 rejected for weak repeat | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid, weak repeat, no BPM value |
-| Session with 4 of 4 windows accepted, covering 11 s of 15 s after gaps | VT-06 | Invalid, missing audio |
+| BPM worker held back for 2 s during a 15 s session | VT-06 | The replaced updates count as analysis late; the session end still reaches the worker |
+| Audio thread writes 50 envelope values while the worker copies a window | VT-06 | The copy equals the window of the update |
+| Audio thread writes 101 envelope values while the worker copies a window | VT-06 | The window counts as analysis late |
 | Rubbing or open air for a whole 30 s session | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid with the most frequent rejection reason, no BPM value |
-| Begin marker after a finalized session | VT-06 | Histogram, counts and coverage start from zero |
+| Session begin after a finalized session | VT-06 | Histogram, counts and coverage start from zero |
 
 ## Sources
 

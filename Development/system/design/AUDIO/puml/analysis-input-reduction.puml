@@ -24,8 +24,8 @@ rectangle "**BPM filter**\n40 to 150 Hz\n2 second-order sections\n\nnot stored" 
 rectangle "**Rectify**\nabsolute value\n\nnot stored" as rectify
 rectangle "**Smooth**\ntwo one-pole low-passes\nat 5 Hz\n\nnot stored" as smooth
 rectangle "**Keep every 160th value**\n100 per second\none every 10 ms\n\n8 s: 800 values, 3.2 KB" as decimate
-rectangle "**Analysis window**\nmost recent 800 values" as window
-block --> bandpass : BPM worker
+rectangle "**Envelope store**\n900 values: the window\nof 800 and 100 of slack" as window
+block --> bandpass : audio thread
 bandpass --> rectify : L1_BPM stage A
 rectify --> smooth
 smooth --> decimate
