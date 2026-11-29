@@ -19,6 +19,9 @@ from build_support import BOARD, bin_dir, build_env, toolchain_workspace
 
 ROOT = Path(__file__).resolve().parents[4]
 APP = ROOT / "Development/system/coding/app"
+FILTER_COEFFICIENT_GENERATOR = (
+    ROOT / "Development/system/coding/tools/generate_filter_coefficients.py"
+)
 ARTIFACTS = ROOT / "artifacts"
 
 
@@ -126,9 +129,12 @@ def static() -> None:
     python_sources = (
         "Development/system/testing",
         "Development/system/coding/tools/toolchain",
+        "Development/system/coding/tools/generate_filter_coefficients.py",
     )
     run([sys.executable, "-m", "ruff", "check", *python_sources])
     run([sys.executable, "-m", "ruff", "format", "--check", *python_sources])
+    # The L1_FILTER coefficients must match P08 of the AUDIO design parameters.
+    run([sys.executable, str(FILTER_COEFFICIENT_GENERATOR), "--check"])
     clang_format = shutil.which("clang-format")
     if clang_format and (APP / "CMakeLists.txt").is_file():
         maintained_sources = sorted(
