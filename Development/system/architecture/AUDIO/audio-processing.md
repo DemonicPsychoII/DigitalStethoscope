@@ -101,9 +101,9 @@ does not matter: the estimate looks for how often the pattern repeats.
   value, or invalid with a reason and no numeric value.
 - The indication and the decision at the session end use the same sample count of the audio thread,
   so a session that shows the minimum is never cancelled for being too short.
-- When several signals of a session are pending, the worker handles them in the order in which
-  they occurred, so an update due before the end is included in the outcome. The audio thread
-  writes no envelope value of the session after the end.
+- When several signals of a session are pending, the worker handles the begin first and the end
+  last, so an update due before the end is included in the outcome. The audio thread writes no
+  envelope value of the session after the end.
 - The worker reports the outcome to `L2_CONTROL`: cancelled, or the measurement result.
 - A previous estimate or result is never reused for a new session.
 
