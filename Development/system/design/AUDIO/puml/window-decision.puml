@@ -21,8 +21,20 @@ skinparam note {
 }
 title How does one update turn the window into an estimate or a rejection?
 start
+if (Clipped samples over 1 % of the window?) then (yes)
+ :Reject: clipping;
+ stop
+endif
+if (Silent samples over 1 % of the window?) then (yes)
+ :Reject: no microphone signal;
+ stop
+endif
 :Copy the 800 window values in time order;
 :Log step: log(1 + value / window mean),\nthen subtract the mean;
+if (Mean 0 or all values equal?) then (yes)
+ :Reject: no repeat;
+ stop
+endif
 :Normalised autocorrelation for shifts of 29 to 201 values;
 :Weight each shift by (800 − shift) / 800;
 if (Local maximum of the weighted\ncorrelation between 30 and 200?) then (no)
@@ -37,14 +49,6 @@ if (BPM between 30 and 200?) then (no)
  :Reject: outside range;
  stop
 endif
-if (Clipped samples over 1 % of the window?) then (yes)
- :Reject: clipping;
- stop
-endif
-if (Silent samples over 1 % of the window?) then (yes)
- :Reject: no microphone signal;
- stop
-endif
 if (Correlation at the peak below 0.1?) then (yes)
  :Reject: weak repeat;
  stop
@@ -53,5 +57,6 @@ endif
 stop
 legend bottom
  Shifts are envelope values of 10 ms. Every rejection carries its reason and no BPM value.
+ Rejections before the peak search leave the hold rule unchanged.
 endlegend
 @enduml

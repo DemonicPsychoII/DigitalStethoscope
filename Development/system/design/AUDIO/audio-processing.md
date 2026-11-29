@@ -48,7 +48,7 @@ Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one se
 - Below 10 Hz a 2nd-order edge at 40 Hz already weakens the signal by more than 24 dB.
 - A steeper edge rings longer after a short sound and delays its low part more. For the 150 Hz
   low-pass, a step overshoots by 4.3 % at 2nd order and by 10.8 % at 4th order. For the 40 Hz
-  high-pass, the delay at 60 Hz is 3.0 ms at 2nd order and 6.7 ms at 4th order. Heart sounds are
+  high-pass, the delay at 60 Hz is 3.0 ms at 2nd order and 6.0 ms at 4th order. Heart sounds are
   short bursts, so a 2nd-order edge keeps their onsets sharp for listening and their timing in the
   envelope.
 - Each edge is one second-order section, so one routine processes every band filter.
@@ -73,7 +73,8 @@ Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one se
   per sample. Both paths filter the same microphone signal, so in their shared band they output
   nearly the same signal, and the linear fade keeps the level. A new position reaches the audio
   thread at least 30 ms after the previous one ([P10](../cross-module.md#parameters)), so a fade
-  always ends before the next one starts.
+  normally ends before the next one starts. A position that arrives during a fade ends that fade at
+  once and starts a new fade from the path that was fading in.
 - A new volume applies from the next block on, without a ramp.
 - A switch with no closed contact, between two positions, keeps the last stable position and is no
   failure. The [input rules](../cross-module.md#design-constraints) define the switch reading.
@@ -112,7 +113,7 @@ An 8-second window then holds 800 values, 3.2 KB, instead of 128,000 samples, 51
 
 | Heart rate | Period | Values per period | One step changes the result by | Error of the nearest step at most |
 | --- | --- | --- | --- | --- |
-| 30 BPM | 2.0 s | 200 | 0.3 BPM | 0.15 BPM |
+| 30 BPM | 2.0 s | 200 | 0.15 BPM | 0.075 BPM |
 | 60 BPM | 1.0 s | 100 | 0.6 BPM | 0.3 BPM |
 | 100 BPM | 0.6 s | 60 | 1.7 BPM | 0.8 BPM |
 | 200 BPM | 0.3 s | 30 | 6.5 BPM | 3.3 BPM |
@@ -145,16 +146,19 @@ smoothing has already removed.
   from 800 on. The first estimate of a session therefore comes 8 s after its first block.
 - The BPM worker copies the 800 values of the update and then reads the count again. New values
   first fill the 100 slack values, so the copy is intact when the count has grown by at most 100.
-  Otherwise the window counts as skipped.
-- If an update is signalled while the previous one is still pending, the new one replaces it, and
-  the audio thread counts the replaced one as skipped.
+  Otherwise the window counts as rejected with the reason analysis late.
+- Each update is identified by its count. The worker remembers the count of the last update it
+  handled; a newer update record whose count lies more than 100 beyond it means that the audio
+  thread replaced updates in between, and each replaced update counts as analysis late. Every due
+  update is thereby counted exactly once, whether it was handled, replaced or overwritten.
 - Each estimate covers the interval from the first to the last microphone sample of its 800 values.
 
 ### Stage C: period estimate
 
 1. **Copy:** the 800 values in time order into a scratch window of 3.2 KB; the ring stays unchanged.
 2. **Log step:** each value becomes `log(1 + value / window mean)`, then the window mean is
-   subtracted. The logarithm compresses loud peaks, so one loud beat, a knock or a single loud heart
+   subtracted. A window whose mean is 0, or whose values are all equal after the log step, has no
+   pattern; it is rejected with the reason no repeat before step 3. The logarithm compresses loud peaks, so one loud beat, a knock or a single loud heart
    sound does not dominate the correlation, and the pattern of every beat counts.
 3. **Normalised autocorrelation** for every shift from 29 to 201 values:
    - A heart rate of R BPM repeats after 60 ÷ R seconds, which is 6,000 ÷ R envelope values. 200 BPM
@@ -167,7 +171,11 @@ smoothing has already removed.
      true period is always the shortest of them, and stage D only ever looks for a shorter period
      below the highest peak, never for a longer one.
    - At shift s, 800 − s values overlap, so each shift costs 800 − s multiply-adds: 771 at shift 29
-     and 599 at shift 201. All 173 shifts together are about 119,000 multiply-adds per update.
+     and 599 at shift 201, 118,505 for all 173 shifts.
+   - The normalisation divides by the square root of the energies of both overlapping parts. Both
+     start as the energy of the whole window, one pass of 800 multiply-adds, and lose one value each
+     per shift, so they cost 2 multiply-adds per shift. One update therefore needs about 119,700
+     multiply-adds, 800 logarithms and 173 square roots.
 4. **Shift weighting:** each value is multiplied by `(800 − shift) / 800`, the share of the window
    that overlaps at that shift. Every multiple of the period also produces a peak; the weighting
    makes the peak at the true period higher than the peaks at its multiples.
@@ -208,15 +216,21 @@ For a heart rate of 60 BPM, the weighted correlation typically shows:
 4. **Refinement:** a parabola through the unweighted correlation at the chosen shift and its two
    neighbours places the period between two shifts. Without a curvature downward, the shift itself
    is the period. BPM = 60 × 100 ÷ period in values.
-5. **Checks,** in this order; the first failed check is the rejection reason:
+5. **Checks.** The first two run before stage C, the zero-energy check inside it, the last three
+   after the refinement. The first failed check is the rejection reason, and no later step runs:
 
-| Check | Rejection reason | Reason for the check |
-| --- | --- | --- |
-| A peak exists between shifts 30 and 200 | no repeat | Without a peak, the window has no repeat period in the range |
-| 30 ≤ BPM ≤ 200 | outside range | The refinement can move a peak at the range limit beyond it |
-| Clipped samples ≤ 1 % of the window | clipping | Clipping cuts the loudest parts out of the envelope and distorts its pattern |
-| Silent samples ≤ 1 % of the window | no microphone signal | A run of exact zeros means that the microphone delivers no signal |
-| Strength ≥ 0.1 | weak repeat | Below it, the repeat is not distinguishable from rubbing, breathing and noise |
+| Check | When | Rejection reason | Reason for the check |
+| --- | --- | --- | --- |
+| Clipped samples ≤ 1 % of the window | before stage C | clipping | Clipping cuts the loudest parts out of the envelope and distorts its pattern |
+| Silent samples ≤ 1 % of the window | before stage C | no microphone signal | A run of exact zeros means that the microphone delivers no signal |
+| Window mean above 0 and values not all equal after the log step | stage C, step 2 | no repeat | A window without variation has no pattern, and its correlation is undefined |
+| A peak exists between shifts 30 and 200 | stage C, step 5 | no repeat | Without a peak, the window has no repeat period in the range |
+| 30 ≤ BPM ≤ 200 | after the refinement | outside range | The refinement can move a peak at the range limit beyond it |
+| Strength ≥ 0.1 | after the refinement | weak repeat | Below it, the repeat is not distinguishable from rubbing, breathing and noise |
+
+A window rejected before the peak search and a window counted as analysis late leave the hold rule
+unchanged. A window that reaches the peak search updates it as step 3 describes, also when a later
+check rejects it.
 
 An accepted window gives its BPM value, its strength and its interval. A rejected window gives its
 reason and no BPM value.
@@ -253,12 +267,12 @@ For each window decision, stage E keeps:
 | --- | --- | --- |
 | Window count | accepted and rejected windows, skipped windows included | 2 × 4 B |
 | Rejection count per reason | no repeat, outside range, clipping, no microphone signal, weak repeat, analysis late | 6 × 4 B |
-| BPM histogram | one 16-bit count per 0.1 BPM from 30.0 to 200.0 BPM, 1,701 bins; each accepted BPM value is rounded to the nearest bin | 3,402 B |
+| BPM histogram | one 32-bit count per 0.1 BPM from 30.0 to 200.0 BPM, 1,701 bins; each accepted BPM value is rounded to the nearest bin | 6,804 B |
 | Coverage | covered samples and the end of the covered span | 2 × 8 B |
 
 The histogram has a fixed size for any session length and gives the median to 0.1 BPM, 50 times
-finer than the ±5 BPM of [P06](parameters.md). A 16-bit count holds 65,535 estimates, more than
-18 hours at one estimate per second.
+finer than the ±5 BPM of [P06](parameters.md). At one estimate per second, a 32-bit count
+overflows only after more than 136 years.
 
 Coverage needs no list of intervals. Windows arrive in time order, each starting after the previous
 one, so a new accepted interval either extends the covered span or starts a new one:
@@ -294,7 +308,7 @@ of the heart rate during the session, such as recovery after exercise, still giv
 | --- | --- | --- | --- | --- |
 | Clean signal | 8, at 8 to 15 s | 8 | 15 s, 100 % | valid, median of 8 |
 | Rubbing from 9 to 13 s | 8 | 2 (8 s and 9 s) | 9 s, 60 % | invalid, weak repeat |
-| Knock at 5 s, clipped | 8 | 0 | 0 % | invalid, clipping |
+| Knock at 7 s, clipped; every window from 0–8 s to 7–15 s contains it | 8 | 0 | 0 % | invalid, clipping |
 | Knock at 12 s, clipped | 8 | 4 (8 to 11 s) | 11 s, 73 % | invalid, clipping |
 
 ## BPM worker
@@ -309,9 +323,10 @@ Source: [puml/bpm-worker-signals.puml](puml/bpm-worker-signals.puml)
 | Item | Value | Reason |
 | --- | --- | --- |
 | Priority | 7, below `L2_CONTROL` (5) and above `L2_COMMUNICATION` (10) | Analysis load delays neither the audio blocks nor the control events |
-| Stack | 2,048 B in internal RAM | Stages C to E keep their buffers outside the stack, so the stack holds only call frames and locals; thread stacks stay in internal RAM ([queues and memory](../cross-module.md#queues-and-memory)) |
-| Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 692 B and stage E 3,450 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
-| Time per update | At most 10 ms | About 119,000 multiply-adds plus the copy; one update per second leaves the worker idle almost all the time |
+| Stack | 2,048 B in internal RAM | Stages C to E keep their buffers outside the stack. The deepest call chain is the worker loop, `bpm_decideWindow`, one stage and one helper: 4 frames of at most 256 B each, 1,024 B, which leaves half of the stack as reserve for the saved thread context. Thread stacks stay in internal RAM ([queues and memory](../cross-module.md#queues-and-memory)) |
+| Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 692 B and stage E 6,852 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
+| Processor time per update | At most 4 ms | About 119,700 multiply-adds at about 4 cycles each, with two loads per product, and 800 logarithms at about 150 cycles each: about 600,000 cycles, 2.5 ms at 240 MHz |
+| Time from signal to decision | At most 100 ms | The audio thread may use 3 of every 4 ms ([P02](parameters.md)), which leaves the worker at least a quarter of the processor: 4 ms of work end within 16 ms. 100 ms keeps a margin for `L2_CONTROL` and stays a tenth of the 1 s that the 100 values of slack cover |
 
 ### Signals from the audio thread
 
@@ -321,31 +336,38 @@ worker clears, then gives the worker's semaphore, which counts at most to 1:
 | Signal | Place | Content | When the worker has not taken the previous one |
 | --- | --- | --- | --- |
 | Session begin | pending bit | session identity | not possible: Start is refused while Analysing |
-| Update | pending bit and update record | count of the last envelope value; clipped and silent totals of the window | the new record replaces the old one; the audio thread adds 1 to the skipped count |
+| Update | update record | count of the update; clipped and silent totals of the window | the new record replaces the old one; the worker counts the replaced update from the counts |
 | Minimum length reached | pending bit | none | once per session |
-| Session end | pending bit and end record | session length in samples; skipped count | once per session |
+| Session end | pending bit and end record | session length in samples; count of the last update signalled | once per session |
 
 - The pending bits are one atomic word. The worker takes all of them with one atomic exchange.
 - The update record carries a sequence number that the audio thread makes odd before it writes the
-  record and even after. The worker reads the record again when the number was odd or changed
-  during its read.
-- The audio thread writes each envelope value before it advances the count of the envelope store,
-  with an atomic store, so a count the worker reads includes every value before it.
+  record and even after. The worker reads the sequence number, the fields and the sequence number
+  again, and repeats the read when the number was odd or changed.
+- Every location that both threads access is an atomic object: the bits, the sequence number, the
+  record fields, the count and each value of the envelope store, which holds the 32-bit pattern of
+  the float. Values and record fields use relaxed loads and stores; the count and the sequence
+  number use release stores and acquire loads, so a count or sequence number that the worker reads
+  orders every value and field written before it. On the single-core target, a relaxed access is a
+  plain load or store.
+- At the session end, the worker first handles a newer update record, then counts every update
+  between the last one it handled and the last one signalled as analysis late.
 
 ### Order and session policy
 
-The worker handles the bits it took in the order begin, update, minimum length reached, end. A pure
-function of the session state and the signal gives the action; it has no side effects and is tested
-on the host:
+The worker handles the signals it took in the order begin, update, minimum length reached, end. A
+pure function of the session state, the signal and, for the end, whether the session length in the
+end record reaches the minimum gives the action; it has no side effects and is tested on the host:
 
-| State | Begin | Update | Minimum length reached | End |
-| --- | --- | --- | --- | --- |
-| Idle | clear C to E; Collecting | ignore | ignore | ignore |
-| Collecting | clear C to E; Collecting | copy the window, run C to E, post a validity update | report the minimum length; Minimum reached | cancel, report cancelled; Idle |
-| Minimum reached | clear C to E; Collecting | copy the window, run C to E, post a validity update | ignore | add the skipped count to stage E, finalize, report the result; Idle |
+| State | Begin | Update | Minimum length reached | End, length ≥ minimum | End, length < minimum |
+| --- | --- | --- | --- | --- | --- |
+| Idle | clear C to E; Collecting | ignore | ignore | ignore | ignore |
+| Collecting | clear C to E; Collecting | copy the window, run C to E, post a validity update | report the minimum length; Minimum reached | count late updates, finalize, report the result; Idle | cancel, report cancelled; Idle |
+| Minimum reached | clear C to E; Collecting | copy the window, run C to E, post a validity update | ignore | count late updates, finalize, report the result; Idle | not possible |
 
-The session length decides at the end as well: an end in Minimum reached always carries a length of
-at least the minimum, because the audio thread signals the minimum from the same count.
+The session length in the end record decides between finalizing and cancelling. The audio thread
+signals the minimum from the same count, so a session that showed the minimum always reaches it at
+the end.
 
 ### Reports to `L2_CONTROL`
 
@@ -360,10 +382,12 @@ cannot fail, so a full event queue delays neither report.
 
 ### Stall
 
-The worker increments a progress count each time it has handled its pending bits. `MONITOR` reports
-`HEART_RATE_WORKER_STALL` to `L2_CONTROL` when a pending bit stays set for more than 2 s with an
-unchanged progress count ([P29-WORKER](parameters.md)). An update takes at most 10 ms, so 2 s
-separates a stall from normal load.
+The worker keeps an atomic busy flag and a progress count. It sets the flag before it takes the
+signals, clears it after it has published every report for them, and then increments the count.
+`MONITOR` reports `HEART_RATE_WORKER_STALL` to `L2_CONTROL` when, with an unchanged progress count
+for more than 2 s, the busy flag is set, a pending bit is set or the update record is newer than the
+last handled update ([P29-WORKER](parameters.md)). A taken end therefore stays watched until its
+outcome is published. A decision takes at most 100 ms, so 2 s separates a stall from normal load.
 
 ## Library interfaces
 
@@ -390,9 +414,9 @@ The generated coefficient table is a constant array per kind; no interface write
 | Interface | Inputs | Behavior |
 | --- | --- | --- |
 | `struct bpm_envelope` | – | The `filter_envelope` state and the counter of samples since the last kept value |
-| `struct bpm_envelope_store` | – | 900 envelope values and `writtenCount`, an `atomic_uint` of the values written since the session begin |
+| `struct bpm_envelope_store` | – | 900 envelope values, each an `atomic_uint` holding the bit pattern of the float, and `writtenCount`, an `atomic_uint` of the values written since the session begin |
 | `bpm_beginEnvelope(envelope, store)` | – | Clears the envelope state and sets `writtenCount` to 0 |
-| `bpm_addFilteredBlock(envelope, store, filteredSamples, sampleCount)` | output of the BPM filter | Stage A over the samples; writes each kept value into the store and then advances `writtenCount` with a release store; returns the new `writtenCount` |
+| `bpm_addFilteredBlock(envelope, store, filteredSamples, sampleCount)` | output of the BPM filter | Stage A over the samples; writes each kept value into the store with a relaxed store and then advances `writtenCount` with a release store; returns the new `writtenCount` |
 
 The audio thread signals an update when the returned count passed a multiple of 100 from 800 on.
 
@@ -406,7 +430,7 @@ The audio thread signals an update when the returned count passed a multiple of 
 | `struct bpm_window_decision` | – | `accepted`, `beatsPerMinute`, `strength`, `reason`, `firstSample`, `lastSample` |
 | `struct bpm_session_result` | – | `valid`, `beatsPerMinute`, `reason`, `coveredSamples` |
 | `bpm_beginSession(estimator)` | – | Clears stages C to E |
-| `bpm_copyWindow(estimator, store, updateCount)` | count of the update | Copies the 800 values before `updateCount` into the scratch window, reads `writtenCount` again with an acquire load and returns false when new values reached the copied ones |
+| `bpm_copyWindow(estimator, store, updateCount)` | count of the update | Copies the 800 values before `updateCount` into the scratch window with relaxed loads, reads `writtenCount` again with an acquire load and returns false when new values reached the copied ones |
 | `bpm_decideWindow(estimator, quality, updateCount)` | quality totals, count of the update | Stages C and D on the scratch window and stage E collection; returns the window decision. The interval follows from the count: the window covers samples `(updateCount − 800) × 160` to `updateCount × 160 − 1` of the session |
 | `bpm_addSkippedWindows(estimator, skippedCount)` | count | Counts the windows as rejected with `BPM_REASON_ANALYSIS_LATE` |
 | `bpm_finalizeSession(estimator, sessionLengthSamples)` | session length | The validity rule of stage E; returns the session result |
@@ -418,7 +442,7 @@ The audio thread signals an update when the returned count passed a multiple of 
 | `enum audio_bpm_session_state` | – | `AUDIO_BPM_SESSION_IDLE`, `AUDIO_BPM_SESSION_COLLECTING`, `AUDIO_BPM_SESSION_MINIMUM_REACHED` |
 | `enum audio_bpm_signal` | – | `AUDIO_BPM_SIGNAL_BEGIN`, `AUDIO_BPM_SIGNAL_UPDATE`, `AUDIO_BPM_SIGNAL_MINIMUM_REACHED`, `AUDIO_BPM_SIGNAL_END` |
 | `enum audio_bpm_action` | – | `AUDIO_BPM_ACTION_IGNORE`, `AUDIO_BPM_ACTION_BEGIN`, `AUDIO_BPM_ACTION_ESTIMATE`, `AUDIO_BPM_ACTION_REPORT_MINIMUM`, `AUDIO_BPM_ACTION_CANCEL`, `AUDIO_BPM_ACTION_FINALIZE` |
-| `audio_decideBpmAction(state, signal, nextState)` | current state, signal | Returns the action of the [policy table](#order-and-session-policy) and writes the next state; no other effect |
+| `audio_decideBpmAction(state, signal, lengthReachesMinimum, nextState)` | current state, signal, for the end whether the session length reaches the minimum | Returns the action of the [policy table](#order-and-session-policy) and writes the next state; no other effect |
 
 ## Expected verification
 
@@ -438,22 +462,27 @@ The audio thread signals an update when the returned count passed a multiple of 
 | Window with 1.5 % clipped samples | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Rejected with clipping, no BPM value |
 | Window of exact zeros | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Rejected with no microphone signal, no BPM value |
 | White noise for 8 s | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Rejected with weak repeat or no repeat, no BPM value |
-| Same window on the host and on the target | VT-06 | Identical BPM value, strength and reason |
+| Same window on the host and on the target | VT-06 | Same decision and reason; BPM value within 0.01 BPM, strength within 0.001 |
 | 15 s session with 8 accepted windows of 71.0, 71.2, 71.4, 71.6, 71.8, 72.0, 72.2 and 90.0 BPM | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid, 71.7 BPM |
 | 15 s session with 4 of 8 windows accepted, covering 12 s | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid |
 | 15 s session with 3 of 8 windows accepted, 5 rejected for weak repeat | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid, weak repeat, no BPM value |
-| BPM worker held back for 2 s during a 15 s session | VT-06 | The replaced updates count as analysis late; the session end still reaches the worker |
+| BPM worker held back for 2 s during a 15 s session | VT-06 | Every due update is counted once: handled or analysis late; the session end still reaches the worker |
+| Worker takes the update of count 800, the audio thread publishes 900 before the worker reads the record | VT-06 | The update of 900 is handled once; 800 counts as analysis late |
 | Audio thread writes 50 envelope values while the worker copies a window | VT-06 | The copy equals the window of the update |
-| Audio thread writes 101 envelope values while the worker copies a window | VT-06 | The window counts as analysis late |
+| Audio thread writes 101 envelope values while the worker copies a window | VT-06 | The window counts as analysis late; stages C and D do not run for it |
 | Rubbing or open air for a whole 30 s session | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid with the most frequent rejection reason, no BPM value |
 | Session begin after a finalized session | VT-06 | Histogram, counts and coverage start from zero |
-| Session policy function for every state and signal on the host | VT-06 | The actions and next states of the policy table |
+| Session policy function for every state, signal and length condition on the host | VT-06 | The actions and next states of the policy table |
+| End one block before and one block after the minimum length | [REQ-07](../../requirements/system-requirements.md#req-07), VT-06 | Cancelled; finalized |
+| Window with 1.5 % clipped samples after a held rate | VT-06 | Rejected with clipping; the hold state is unchanged |
 | Begin, update, minimum length reached and end pending together | [REQ-07](../../requirements/system-requirements.md#req-07), VT-06 | The update is included before the outcome; one minimum-length report, then one outcome |
 | Update record rewritten while the worker reads it | VT-06 | The worker reads it again and uses the new record |
 | Control event queue full when the outcome is ready | VT-06 | `L2_CONTROL` reads the outcome from the slot; Busy ends |
-| Longest update on the target over a 10 min session | VT-06 | At most 10 ms |
+| Longest update on the target over a 10 min session | VT-06 | At most 4 ms of processor time and at most 100 ms from signal to decision |
+| Longest audio block with stage A and the quality counts on the target | VT-02 | Within the 3 ms of [P02](parameters.md) |
 | BPM worker stack watermark after a 10 min session | VT-06 | At least 25 % of 2,048 B unused |
-| BPM worker blocked for 3 s after Stop | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s of the pending end; Busy ends |
+| BPM worker blocked for 3 s after Stop, before it takes the end | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s of the pending end; Busy ends |
+| BPM worker blocked for 3 s after it took the end, before the outcome | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s; Busy ends |
 
 ## Sources
 
@@ -469,5 +498,5 @@ arteriosus, peak frequency 786 Hz),
 [doi:10.1186/1471-2431-7-23](https://doi.org/10.1186/1471-2431-7-23), accessed 28 November 2026.
 
 [3] The SciPy community, *scipy.signal.butter*, SciPy v1.18.0 documentation,
-[scipy.signal.butter](https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.butter.html),
+[scipy.signal.butter](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.signal.butter.html),
 accessed 28 November 2026.

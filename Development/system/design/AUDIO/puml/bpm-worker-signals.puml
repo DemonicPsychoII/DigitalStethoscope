@@ -30,15 +30,15 @@ participant "L2_AUDIO\nBPM worker" as worker
 control -> audio : session begin
 audio -> pending : set begin
 audio -> worker : give semaphore
-worker -> pending : take all bits
+worker -> pending : take all bits (busy flag set)
 worker -> worker : clear stages C to E
 loop every block
  audio -> store : envelope values, then the count
 end
 loop every 100 values from 800 on
- audio -> pending : write update record, set update
+ audio -> pending : write update record (sequence number)
  audio -> worker : give semaphore
- worker -> pending : take all bits
+ worker -> pending : read the newest update record
  worker -> store : copy the window, read the count again
  worker -> worker : stages C to E
  worker ->> control : validity update (event queue)
@@ -49,11 +49,13 @@ control -> audio : session end (Stop)
 audio -> pending : write end record, set end
 audio -> worker : give semaphore
 worker -> pending : take all bits
-worker -> worker : pending update first, then finalize or cancel
+worker -> worker : newer update first, count late updates,\nthen finalize or cancel by the session length
 worker -> control : outcome slot, control signal
 note over pending
  The audio thread never waits.
  Only the worker clears a bit.
+ MONITOR watches the busy flag,
+ the bits and the record.
 end note
 legend bottom
  Solid arrow = never dropped. Open arrow = may be dropped when the queue is full.
