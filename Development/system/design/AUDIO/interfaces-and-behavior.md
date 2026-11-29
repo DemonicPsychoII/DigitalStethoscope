@@ -238,7 +238,7 @@ descriptors, alignment and driver overhead. The BPM analysis memory is part of t
 
 *Which filter does each path apply, and where do volume and saturation sit?*
 
-`L2_AUDIO` preserves filter state across continuously evaluated listening paths and clears filter histories on source reset. Signed microphone samples are normalized once and saturated only at output conversion, with clipping counters.
+`L2_AUDIO` preserves filter state across continuously evaluated listening paths and clears filter histories on source reset. Signed microphone samples are converted once to floating point in 24-bit units ([sample format](audio-processing.md#sample-format)) and saturated only at output conversion, with clipping counters.
 
 The [listening filter and BPM analysis design](audio-processing.md) defines the filter
 characteristics, the switching between listening filters and the analysis input.

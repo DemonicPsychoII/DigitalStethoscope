@@ -9,7 +9,7 @@ skinparam componentStyle rectangle
 skinparam defaultFontName SansSerif
 title Which filter does each path apply?
 left to right direction
-component "INMP441 RX\nnormalized mono blocks\n16 kHz original rate" as source
+component "INMP441 RX\nmono blocks, 24-bit samples\n16 kHz original rate" as source
 component "Branch point\nfan-out" as branch
 component "BPM filter\none instance,\nalways applied" as bpmFilter
 package "Analysis path" {
