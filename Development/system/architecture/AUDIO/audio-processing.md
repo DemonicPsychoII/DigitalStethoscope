@@ -29,9 +29,7 @@ analysis sees the session boundaries at the exact block boundary.
 | `MONITOR` | Detecting a stalled BPM worker | Recovering the worker |
 
 `L1_FILTER` and `L1_BPM` are pure C libraries without RTOS, heap or logging. `L1_BPM` uses
-`L1_FILTER` for the smoothing inside its envelope; `L1_FILTER` uses no other module. Both compute in
-single-precision floating point; `L2_AUDIO` converts the integer microphone samples on the way in and
-back to integer samples at the output limit.
+`L1_FILTER` for the smoothing inside its envelope; `L1_FILTER` uses no other module.
 
 ## Filters
 
@@ -103,6 +101,10 @@ does not matter: the estimate looks for how often the pattern repeats.
   value, or invalid with a reason and no numeric value.
 - The indication and the decision at the session end use the same sample count of the audio thread,
   so a session that shows the minimum is never cancelled for being too short.
+- The worker takes the pending signals of a session in the order begin, update, minimum length
+  reached, end. At the end, it first runs or skips the pending update, then finalizes or cancels.
+  The audio thread writes no envelope value of the session after the end, so the window of the
+  last update is still intact at that point.
 - The worker reports the outcome to `L2_CONTROL`: cancelled, or the measurement result.
 - A previous estimate or result is never reused for a new session.
 
@@ -111,7 +113,7 @@ does not matter: the estimate looks for how often the pattern repeats.
 | Hand-off | From | To | Carries | Receiver falls behind |
 | --- | --- | --- | --- | --- |
 | Session begin and end | `L2_CONTROL` | `L2_AUDIO` audio thread | session identity, frozen settings | a full queue refuses the command; `L2_CONTROL` keeps its previous state |
-| Envelope store | `L2_AUDIO` audio thread | `L2_AUDIO` BPM worker | envelope values and a running count of the values written | the audio thread never waits. The store holds one update interval of values beyond one window, so new values do not overwrite the window of an update during that interval. The worker checks the running count after its copy; a window that new values overwrote counts as a skipped window decision |
+| Envelope store | `L2_AUDIO` audio thread | `L2_AUDIO` BPM worker | envelope values and a running count of the values written | the audio thread never waits. The store holds more values than one window, so new values overwrite the window of an update only after a delay. The audio thread advances the running count after each value it writes, so a count that the worker reads after its copy includes every write that could have reached the copied values. A window that new values overwrote is discarded without an estimate and counts as a skipped window decision |
 | Analysis signals | `L2_AUDIO` audio thread | `L2_AUDIO` BPM worker | session begin; update with the count of its last envelope value and the quality summary of its window; minimum length reached; session end with the session length | an update due while the previous one is still pending replaces it, and the replaced update counts as a skipped window decision; begin, minimum length and end are never dropped: each has a place that only the worker clears by reading it |
 | Validity updates | `L2_AUDIO` BPM worker | `L2_CONTROL` | values tagged with the session identity | posted without waiting; a validity update is dropped when the queue is full; `L2_CONTROL` ignores values of an earlier session |
 | Minimum length reached, session outcome | `L2_AUDIO` BPM worker | `L2_CONTROL` | values tagged with the session identity | posted without waiting and never dropped: each has a place that only `L2_CONTROL` clears by reading it; `L2_CONTROL` ignores values of an earlier session |
@@ -149,7 +151,10 @@ outcome of the previous one.
 | Open air or rubbing for a whole session | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Invalid result with a reason; no BPM value |
 | Windows with clipped stretches | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | The window decision sees the clipped share; a window beyond its limit is rejected with the clipping reason |
 | Slow heart rate with two separate heart sounds, fast heart rate with merged heart sounds | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | The heart rate of both, neither doubled nor halved |
-| BPM worker copies the window while the audio thread writes | VT-06 | The copied window equals the window of the update |
+| BPM worker copies the window while the audio thread writes, without reaching the window | VT-06 | The copied window equals the window of the update |
+| BPM worker copies the window while the audio thread overwrites its first value | VT-06 | The window is discarded without running stages C to E and counts as skipped |
+| Begin, an update, minimum length reached and end all pending when the BPM worker runs | [REQ-07](../../requirements/system-requirements.md#req-07), VT-06 | The update is included before the outcome; one outcome, after the minimum-length report |
+| `L2_CONTROL` event queue full when the minimum length is reached | [REQ-07](../../requirements/system-requirements.md#req-07), VT-06 | The minimum-length indication still changes |
 | BPM worker delayed by more than one update interval during a session | VT-06 | Listening continues; the skipped window decisions reduce the coverage; the session end still reaches the worker |
 | Audio thread with the analysis input running, longest block | VT-02 | Within the processing budget of the audio thread |
 | BPM worker stalled | VT-09 | Error after the operator stops; listening uninterrupted until then |

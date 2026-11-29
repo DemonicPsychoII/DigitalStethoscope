@@ -56,7 +56,7 @@ Every hand-off between workers is bounded and has its own rule for a receiver th
 | Control events | `L1_PHYSICALINTERFACE` input, `L2_SHELL` | `L2_CONTROL` | values | stable values are reconciled; transient actions are rejected and reported |
 | Audio command | `L2_CONTROL` | `L2_AUDIO` audio thread | values, including session begin and end | a full queue refuses the command; `L2_CONTROL` keeps its previous state |
 | Envelope store and analysis signals | `L2_AUDIO` audio thread | `L2_AUDIO` BPM worker | envelope values with their running count; session begin, update, minimum length reached, session end | the audio thread never waits; a late update replaces the pending one and counts as a skipped window decision; begin, minimum length and end are never dropped; listening continues |
-| Results, completion and faults | `L2_AUDIO` audio thread and BPM worker | `L2_CONTROL` | values | posted without waiting; a BPM validity update may be dropped, a session outcome or fault is never dropped |
+| Results, completion and faults | `L2_AUDIO` audio thread and BPM worker | `L2_CONTROL` | values | posted without waiting; a BPM validity update may be dropped; the BPM minimum length reached, a session outcome and a fault are never dropped |
 | State snapshot | `L2_CONTROL` | `L2_SHELL` | value copy | the latest snapshot wins |
 | Listening and setup request | `L2_CONTROL` | `L2_COMMUNICATION` | values | the latest Start or Stop wins; the release is confirmed through a synchronized stopped state |
 | Delivery job | `L2_CONTROL` | `L2_COMMUNICATION` | value copy | a job is admitted only while no other job is pending; a refused job is not queued |
