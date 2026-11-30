@@ -589,6 +589,17 @@ SESSION_CASES = [
         id="three-of-eight-weak-repeat",
     ),
     pytest.param(
+        [72.0] + ["weak-repeat"] * 6 + [72.0],
+        {
+            "valid": False,
+            "beats_per_minute": 0.0,
+            "reason": "weak-repeat",
+            "covered": SESSION_15_S,
+        },
+        "invalid, weak repeat; 2 of 8 accepted covering all 15 s",
+        id="first-and-last-of-eight-covering-15-s",
+    ),
+    pytest.param(
         [72.0, 72.0] + ["weak-repeat"] * 6,
         {
             "valid": False,
