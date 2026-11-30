@@ -1,0 +1,51 @@
+@startuml signal_paths
+!theme cyborg
+!pragma layout smetana
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam defaultFontName SansSerif
+skinparam backgroundColor #0b1018
+skinparam defaultFontColor #e6edf7
+skinparam ArrowColor #a9b8ca
+skinparam component {
+ FontColor #0b1018
+ BackgroundColor<<thread>> #DCEBFA
+ BorderColor<<thread>> #345E87
+ FontColor<<thread>> #0b1018
+ BackgroundColor<<library>> #D9F2E6
+ BorderColor<<library>> #2F7A57
+ FontColor<<library>> #0b1018
+}
+skinparam artifact {
+ BackgroundColor<<pool>> #273241
+ BorderColor<<pool>> #61738a
+ FontColor<<pool>> #e6edf7
+}
+title Listening and analysis paths
+top to bottom direction
+component "L2_AUDIO audio thread\nlistening filter of the switch position, transition, volume\nBPM filter, clipping and silence counts, envelope, session boundaries" as audio <<thread>>
+artifact "Analysis signals\nbegin, update, minimum length,\nend with session length" as signals <<pool>>
+artifact "Envelope store\nmost recent envelope values\nand their running count" as store <<pool>>
+component "L2_AUDIO BPM worker\nestimate per update\nfinalize / cancel" as worker <<thread>>
+component "L1_FILTER\nMurmur, BPM, envelope low-pass" as filter <<library>>
+component "L1_BPM\nenvelope part" as envelopePart <<library>>
+component "L1_BPM\nestimate part" as estimatePart <<library>>
+component "L2_CONTROL\nswitch position\nsession lifecycle" as control <<thread>>
+component "MONITOR" as monitor
+audio --> envelopePart
+envelopePart --> filter : envelope smoothing
+audio --> filter : Murmur, BPM
+audio --> signals
+audio --> store : envelope values
+store --> worker : copy of the window,\nonce per update
+signals --> worker
+worker --> estimatePart
+control --> audio : switch position, volume,\nsession begin / end
+worker --> control : validity updates,\nminimum length reached, outcome
+monitor --> control : BPM worker stall
+monitor ..> worker : stall detection
+legend bottom
+  Light blue = thread. Green = pure C library with caller-owned state. Dark grey = hand-off. Blue = module.
+  Solid arrow = call or message. Dashed arrow = observation.
+endlegend
+@enduml
