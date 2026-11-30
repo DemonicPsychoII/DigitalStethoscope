@@ -245,7 +245,7 @@ def test_heart_sound_shape_neither_doubles_nor_halves_the_rate(
 
 
 def rival_window(seed):
-    return 0.5 * heart_envelope([(70, 8)], seed=seed) + heart_envelope(
+    return 1.1 * heart_envelope([(70, 8)], seed=seed) + heart_envelope(
         [(105, 8)], seed=seed + 1
     )
 
@@ -395,13 +395,14 @@ def test_window_above_the_range_is_rejected(harness, record_property):
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "design gap: with the strength limit 0.1 of P29-DECISION, most 8 s windows of white "
-        "microphone noise through the BPM filter and stage A reach a strength of 0.13 to 0.37"
-    ),
-)
+def white_noise(seed, length):
+    return (
+        numpy.random.default_rng(seed)
+        .normal(0.0, 100_000.0, length)
+        .astype(numpy.float32)
+    )
+
+
 def test_white_noise_window_is_rejected(harness, record_property):
     evidence(
         record_property,
@@ -411,15 +412,34 @@ def test_white_noise_window_is_rejected(harness, record_property):
         "rejected with weak repeat or no repeat, no BPM value",
     )
     for seed in range(5):
-        noise = (
-            numpy.random.default_rng(seed)
-            .normal(0.0, 100_000.0, WINDOW_SAMPLES)
-            .astype(numpy.float32)
-        )
+        noise = white_noise(seed, WINDOW_SAMPLES)
         result = decisions(harness("begin", f"audio {BLOCK_SIZE} {numbers(noise)}"))
         assert len(result) == 1
         assert not result[0].accepted, (seed, result[0])
         assert result[0].reason in {"weak-repeat", "no-repeat"}
+
+
+def test_white_noise_session_is_invalid(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "white microphone noise for a whole 15 s session through the BPM filter and stage A, "
+        "20 different noise signals (seeds 100 to 119)",
+        f"{STAGE_D} (checks, strength limit); {STAGE_E}; REQ-08",
+        "every session invalid, no BPM value",
+    )
+    for seed in range(100, 120):
+        lines = harness(
+            "begin",
+            f"audio {BLOCK_SIZE} {numbers(white_noise(seed, SESSION_15_S))}",
+            f"finalize {SESSION_15_S}",
+        )
+        assert [decision.count for decision in decisions(lines)] == list(
+            range(WINDOW_SIZE, 1501, UPDATE_INTERVAL)
+        ), seed
+        result = result_of(lines)
+        assert not result["valid"], (seed, result)
+        assert result["beats_per_minute"] == 0.0, (seed, result)
 
 
 def collect_commands(windows):

@@ -91,9 +91,9 @@ The L2_AUDIO listening path (Raw identity, saturation, switch transitions) and a
 Before final REQ-03 acceptance, the filter study (TICKET-189 / design decision D06) must freeze the listening coefficients, tone frequencies and expected pass/attenuated classifications in the run configuration. No approved study result or quantitative attenuation threshold exists in this baseline; that filter demonstration remains blocked. REQ-03 is an audible selector/filter demonstration, not a filter-superiority claim.
 
 VT-06 host cases cover only L1_BPM with synthetic envelopes and signals: stage A, the window estimate
-with its checks, hold rule and refinement, the envelope store copy and the session result, in
-[the BPM batch](../coding/app/tests/host/l1_bpm/test_bpm.py). The white-noise case is recorded as
-XFAIL: most 8 s windows of white microphone noise reach the strength limit of P29-DECISION. The
+with its checks, hold rule and refinement, white microphone noise in single windows and in whole
+15 s sessions, the envelope store copy and the session result, in
+[the BPM batch](../coding/app/tests/host/l1_bpm/test_bpm.py). The
 L2_AUDIO BPM worker, the session policy, recorded sessions against a reference and all target checks
 remain uncovered. Freeze signal-validity criteria and reference selection before recording or excluding sessions; REQ-06 acceptance is blocked until then (TICKET-208).
 
