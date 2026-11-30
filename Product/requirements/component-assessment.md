@@ -95,7 +95,7 @@ The PCM5102A line output is specified for loads ≥1 kΩ and 2.1 Vrms [25]. It c
 - Volume: the product replaces the potentiometer with two endless wheels (section 9), so the volume is set through the DAC3100's digital volume register over I2C; its analogue VOL pin stays unused. A hardware volume ceiling (fixed gain) limits acoustic shock.
 - Jack: 3.5 mm with a detect switch: SJ-3524-SMT-TR ($0.84); the PJ-313D at LCSC has three terminals and no detect switch ([chestpiece-and-mechanical-parts.md](chestpiece-and-mechanical-parts.md)). ESD on the tip and ring with TPD1E10B06 ($0.18/5 pcs).
 
-**Recommendation:** TLV320DAC3100. One chip drives the headphones and gives jack detect, de-pop and an analogue volume input, it has an upstream Zephyr driver, and it costs less than PCM5102A + TPA6132A2. It needs I2C, a reset GPIO and a 1.8 V LDO for DVDD.
+**Recommendation:** TLV320DAC3100. One chip drives the headphones and gives jack detect, de-pop and a digital volume control, it has an upstream Zephyr driver, and it costs less than PCM5102A + TPA6132A2. It needs I2C, a reset GPIO and a 1.8 V LDO for DVDD.
 
 ## 7. Indicators
 

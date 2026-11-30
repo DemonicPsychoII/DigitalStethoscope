@@ -104,7 +104,7 @@ came up in the searches.
 | Battery holder (option B) | Keystone **1042** (SMD) / **1043** (THT) | Mouser 534-1042, 534-1043; Reichelt | Nylon 46, UL 94V-0. Length 86 mm (1042) vs 77 mm (1043), which likely includes the SMD tabs [dist] | [32][33] |
 | Pack connector (option A) | JST **S2B-PH-K-S(LF)(SN)** | LCSC C173752, $0.032 @ 200 | 2-pin, 2 mm pitch, right angle, 2 A | [34] |
 | **3.5 mm jack with tip switch** | Same Sky (CUI) **SJ-3524-SMT-TR** | LCSC C20182907, $0.84 @ 10, stock 1106. Mouser 490-SJ-3524-SMT-TR | Stereo, right angle SMT, tip switch on pin 4, 1 A 12 V, 5000 cycles | [35][36] |
-| (not recommended) | SHOU HAN **PJ-313D** | LCSC C668608, $0.08 @ 50 | **Its drawing shows only 3 terminals (A, B, C) and no detect switch.** The component assessment lists PJ-313D as a jack "with a detect switch" | [37] |
+| (not recommended) | SHOU HAN **PJ-313D** | LCSC C668608, $0.08 @ 50 | **Its drawing shows only 3 terminals (A, B, C) and no detect switch.** | [37] |
 | **USB-C 16-position receptacle** | GCT **USB4105-GF-A** | Mouser 640-USB4105-GF-A. LCSC C3020560 (stock 0) | USB 2.0, SMT top mount, 5 A VBUS, 20,000 cycles | [38] |
 | USB-C alternative | HRO **TYPE-C-31-M-12** | LCSC C165948, $0.149 @ 50, stock 356440 | 16 contacts, SMD, 5 A, 20 V, 10,000 cycles | [39] |
 | **SP3T slide switch, top actuated** | C&K **OS103011MS8QP1** | LCSC C221831, $1.50 @ 10, stock 554. Mouser 611-OS103011MS8QP1 | SP3T on-on-on, 0.1 A 12 V DC, 10,000 cycles, vertical PC pins | [40][41] |
@@ -119,13 +119,12 @@ came up in the searches.
 
 - **Cell: option A, Jauch LP103450JH with PCM**, ordered as a fixed revision with a JST PH
   connector on its leads. It is a defined spare part with its own protection, UN 38.3 and
-  IEC 62133-2 statements from the maker. The user unplugs it after removing the battery door
+  IEC 62133-2 statements from the maker. The user unplugs it after removing the battery cover
   without special tools, which the EU Battery Regulation requires. An 18650 in a Keystone 1042
   is easier to swap. But any 18650 the user buys would fit, the cell has no protection of its
   own, and the IEC 62133-2 status of the P28A is not confirmed.
 - **Jack: SJ-3524-SMT-TR.** It has the tip switch the TLV320DAC3100 headphone detect needs.
-  The PJ-313D found at LCSC has none, so that line in the component assessment needs
-  correcting.
+  The PJ-313D found at LCSC has none.
 - **USB-C: USB4105-GF-A** for the EU/Mouser supply chain and its full drawing. TYPE-C-31-M-12
   is an LCSC alternative with the same 8.94 × 7.35 mm outline and large stock. Its footprint
   is not checked against the USB4105's.
@@ -181,10 +180,9 @@ came up in the searches.
 1. Order samples of Riester 13231 and ADC 603-01 and measure: overall Ø and height, diaphragm Ø,
    stem OD, stem length, bore Ø and depth, valve rotation, mass. Without these the adapter collar
    cannot be drawn.
-2. Correct the PJ-313D line in the component assessment: that part has no detect switch.
-3. Decide between the protected pouch pack and the 18650 + holder. The housing thickness
+2. Decide between the protected pouch pack and the 18650 + holder. The housing thickness
    follows: 10.8 mm pouch vs 14.86 mm holder + PCB.
-4. Ask ADC (and Spirit) for an OEM quote, a drawing or STEP model, and ISO 10993 / material
+3. Ask ADC (and Spirit) for an OEM quote, a drawing or STEP model, and ISO 10993 / material
    declarations.
 
 ---
