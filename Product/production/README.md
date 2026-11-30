@@ -11,3 +11,4 @@ how it was tested.
 | Labelling | Device label with CE mark and notified-body number, UDI, manufacturer, serial number and ISO 15223-1 symbols; WEEE bin symbol; battery label to Regulation (EU) 2023/1542 |
 | Packaging | Instructions for use in German, packaging registered under VerpackG |
 | Suppliers | Approved supplier list for PCB assembly, housing and cells |
+| Ordering list | [Parts bought beside the PCB assembly](ordering-list.md), with verified shop links |
