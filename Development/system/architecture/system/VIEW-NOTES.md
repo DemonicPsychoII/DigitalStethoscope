@@ -8,7 +8,7 @@
 | Electrical interfaces | [puml/electrical-interfaces.puml](puml/electrical-interfaces.puml) | Hardware connection types and chip roles. |
 | Software components | [puml/software-components.puml](puml/software-components.puml) | Firmware modules: L2 orchestration, L1 hardware adapters and pure C libraries, L0 Zephyr. Libraries include no Zephyr headers; MONITOR observes across layers. |
 | Input ownership | [puml/input-ownership.puml](puml/input-ownership.puml) | Contact handling in L1_PHYSICALINTERFACE, policy in L2_CONTROL, commanded effects. See [Input ownership](#input-ownership). |
-| Threads | [puml/runtime-ownership.puml](puml/runtime-ownership.puml) | Runtime workers, the modules they run and their interactions. The BPM worker belongs to `L2_AUDIO`. Original-rate blocks reach BPM before volume control, and BPM uses its own analysis filter independent of the listening switch. |
+| Threads | [puml/runtime-ownership.puml](puml/runtime-ownership.puml) | Runtime workers, the modules they run and their interactions. The BPM worker belongs to `L2_AUDIO`. The audio thread runs the BPM filter before volume control, independent of the listening switch, and reduces its output to envelope values; the BPM worker copies the analysis window from the envelope store. |
 | Listening | [puml/listening-workflow.puml](puml/listening-workflow.puml) | Selected filter or Raw bypass, volume and playback. |
 | BPM measurement | [puml/measurement-workflow.puml](puml/measurement-workflow.puml) | Freeze measurement settings and acquire until Stop; cancel without sending below the minimum session length, otherwise finalize subject to quality/coverage. Aggregate after listening stops, then deliver the result or the error report. |
 | Session and error transitions | [puml/session-state.puml](puml/session-state.puml) | Workflow states from Boot to delivery and their transitions on Start, Stop, faults and delivery outcomes. The error latch is independent of the workflow state. |
@@ -36,7 +36,7 @@ headphone amplifier is outside the device boundary.
 ## Scope
 
 - DSP algorithms are pure C libraries in L1 (`L1_FILTER`, `L1_BPM`).
-- Queues carry bounded events or buffer handles. BPM collects successive original-rate
-  blocks into its own analysis window.
+- Queues carry bounded events or buffer handles. The audio thread writes envelope values into the
+  envelope store; the BPM worker copies its analysis window from there.
 - FHIR result delivery is a device-initiated conditional create with bounded retries and receipt verification without readback. The [examination-request boundary](../COMMUNICATION/server-communication.md) is separate. Network work waits until listening stops.
 - The firmware runs on a single processor core.
