@@ -66,7 +66,7 @@ Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one se
 ## Coefficients
 
 - A generator script computes the coefficients of the band filters with `scipy.signal.butter` in
-  second-order sections [3] from the order, edge and sample rate in [P08](parameters.md). It writes
+  second-order sections [3] from the order, edge and sample rate in [P08](parameters.md#p08). It writes
   them as a constant single-precision table into a C source file of `L1_FILTER`.
 - A static check runs the generator again and fails when the generated file differs from the
   committed one.
@@ -79,10 +79,10 @@ Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one se
   whose output also feeds the analysis. When the switch moves, the newly selected filter has
   already settled.
 - On a new switch position, the output fades linearly from the old path to the new one over 20 ms,
-  which is 320 samples or 5 blocks ([P09](parameters.md)). The gain of the new path rises by 1/320
+  which is 320 samples or 5 blocks ([P09](parameters.md#p09)). The gain of the new path rises by 1/320
   per sample. Both paths filter the same microphone signal, so in their shared band they output
   nearly the same signal, and the linear fade keeps the level. A new position reaches the audio
-  thread at least 30 ms after the previous one ([P10](../cross-module.md#parameters)), so a fade
+  thread at least 30 ms after the previous one ([P10](../cross-module.md#p10)), so a fade
   normally ends before the next one starts. A position that arrives during a fade ends that fade at
   once and starts a new fade from the path that was fading in.
 - A new volume applies from the next block on, without a ramp.
@@ -128,7 +128,7 @@ An 8-second window then holds 800 values, 3.2 KB, instead of 128,000 samples, 51
 | 100 BPM | 0.6 s | 60 | 1.7 BPM | 0.8 BPM |
 | 200 BPM | 0.3 s | 30 | 6.5 BPM | 3.3 BPM |
 
-The nearest step alone stays within the ±5 BPM of [P06](parameters.md) over the whole range; the
+The nearest step alone stays within the ±5 BPM of [P06](parameters.md#p06) over the whole range; the
 parabolic refinement of stage C places the period between the steps.
 
 | Envelope rate | Kept | Nearest-step error at 200 BPM | Window | Period-estimate work |
@@ -151,7 +151,7 @@ smoothing has already removed.
 
 - The envelope store is a ring of 900 values and a 32-bit started count: the number of values
   whose write has started since the session begin. The window of an update is the 800 values before
-  its count, 8 s ([P29-WINDOW](parameters.md)); the other 100 values are the slack for one update
+  its count, 8 s ([P29-WINDOW](parameters.md#p29-window)); the other 100 values are the slack for one update
   interval.
 - The audio thread signals an update each time the count reaches a multiple of 100, once per second,
   from 800 on. The first estimate of a session therefore comes 8 s after its first block.
@@ -175,7 +175,7 @@ smoothing has already removed.
 3. **Normalised autocorrelation** for every shift from 19 to 201 values:
    - A heart rate of R BPM repeats after 60 ÷ R seconds, which is 6,000 ÷ R envelope values. 200 BPM
      is therefore a shift of 30 values and 30 BPM a shift of 200 values. Shifts 30 to 200 hold every
-     period of the range, so no other shift can be the result.
+     period of the range, so no other shift is a result in range.
    - Shifts 20 to 29 hold the periods of 201 to 300 BPM. A rate above the range also has a peak at
      two periods, inside shifts 30 to 200; without the shorter shifts, stage D would accept that
      peak at half the rate. With them, the faster-rate check finds the true period, and the range
@@ -298,7 +298,7 @@ repeats in every beat of the window and reaches a strength close to 1.
 ## Session result
 
 Stage E collects every window decision of the session and, at the session end, gives one valid BPM
-value or one rejection reason ([P07](parameters.md)).
+value or one rejection reason ([P07](parameters.md#p07)).
 
 ### Collection
 
@@ -312,7 +312,7 @@ For each window decision, stage E keeps:
 | Coverage | covered samples and the end of the covered span | 2 × 8 B |
 
 The histogram has a fixed size for any session length and gives the median to 0.1 BPM, 50 times
-finer than the ±5 BPM of [P06](parameters.md). At one estimate per second, a 32-bit count
+finer than the ±5 BPM of [P06](parameters.md#p06). At one estimate per second, a 32-bit count
 overflows only after more than 136 years.
 
 Coverage needs no list of intervals. Windows arrive in time order, each starting after the previous
@@ -326,7 +326,7 @@ session begin and end, so its interval already lies within the session bounds.
 
 ### Validity
 
-At the end of a session of at least the minimum length ([P05](parameters.md)):
+At the end of a session of at least the minimum length ([P05](parameters.md#p05)):
 
 | Condition | Rule |
 | --- | --- |
@@ -367,7 +367,7 @@ Source: [puml/bpm-worker-signals.puml](puml/bpm-worker-signals.puml)
 | Stack | 2,048 B in internal RAM | Stages C to E keep their buffers outside the stack. The deepest call chain is the worker loop, `bpm_decideWindow`, one stage and one helper: 4 frames of at most 256 B each, 1,024 B, which leaves half of the stack as reserve for the saved thread context. Thread stacks stay in internal RAM ([queues and memory](../cross-module.md#queues-and-memory)) |
 | Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 732 B and stage E 6,852 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
 | Processor time per update | At most 4 ms | About 128,000 multiply-adds at about 4 cycles each, with two loads per product, and 800 logarithms at about 150 cycles each: about 630,000 cycles, 2.6 ms at 240 MHz |
-| Time from signal to decision | At most 100 ms | The audio thread may use 3 of every 4 ms ([P02](parameters.md)), which leaves the worker at least a quarter of the processor: 4 ms of work end within 16 ms. 100 ms keeps a margin for `L2_CONTROL` and stays a tenth of the 1 s that the 100 values of slack cover |
+| Time from signal to decision | At most 100 ms | The audio thread may use 3 of every 4 ms ([P02](parameters.md#p02)), which leaves the worker at least a quarter of the processor: 4 ms of work end within 16 ms. 100 ms keeps a margin for `L2_CONTROL` and stays a tenth of the 1 s that the 100 values of slack cover |
 
 ### Signals from the audio thread
 
@@ -426,7 +426,7 @@ the end.
 
 | Report | Path | Content | Rule |
 | --- | --- | --- | --- |
-| Validity update | control event queue ([P11](../cross-module.md#parameters)), posted without waiting | session identity; accepted with BPM value or rejected with reason | dropped when the queue is full |
+| Validity update | control event queue ([P11](../cross-module.md#p11)), posted without waiting | session identity; accepted with BPM value or rejected with reason | dropped when the queue is full |
 | Minimum length reached | slot, then the control signal | session identity | never dropped; `L2_CONTROL` clears the slot by reading it |
 | Outcome | slot, then the control signal | session identity; cancelled, valid with BPM value and interval, or invalid with reason | never dropped; `L2_CONTROL` clears the slot by reading it |
 
@@ -439,7 +439,7 @@ The worker keeps an atomic busy flag and a progress count. It sets the flag befo
 signals, clears it after it has published every report for them, and then increments the count.
 `MONITOR` reports `HEART_RATE_WORKER_STALL` to `L2_CONTROL` when, with an unchanged progress count
 for more than 2 s, the busy flag is set, a pending bit is set or the count in the update record lies
-beyond the worker's last handled count ([P29-WORKER](parameters.md)). A taken end therefore stays watched until its
+beyond the worker's last handled count ([P29-WORKER](parameters.md#p29-worker)). A taken end therefore stays watched until its
 outcome is published. A decision takes at most 100 ms, so 2 s separates a stall from normal load.
 
 ## Library interfaces
@@ -544,7 +544,7 @@ that runs the scenario.
 | Update record rewritten while the worker reads it | VT-06 | The worker reads it again and uses the new record |
 | Control event queue full when the outcome is ready | VT-06 | `L2_CONTROL` reads the outcome from the slot; Busy ends |
 | Longest update on the target over a 10 min session | VT-06 | At most 4 ms of processor time and at most 100 ms from signal to decision |
-| Longest audio block with stage A and the clipping and silence counts on the target | VT-02 | Within the 3 ms of [P02](parameters.md) |
+| Longest audio block with stage A and the clipping and silence counts on the target | VT-02 | Within the 3 ms of [P02](parameters.md#p02) |
 | BPM worker stack watermark after a 10 min session | VT-06 | At least 25 % of 2,048 B unused |
 | BPM worker blocked for 3 s after Stop, before it takes the end | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s of the pending end; Busy ends |
 | BPM worker blocked for 3 s after it took the end, before the outcome | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s; Busy ends |
