@@ -4,7 +4,7 @@
 
 103 Quellenschlüssel aus Stage 1, nach Stage-2-Aufteilung 105. Doppelte Werke unter verschiedenen Schlüsseln bleiben für die Rückverfolgung erhalten. Die Zuordnung ist thematisch; alle zitierenden IDs werden genannt, auch ersetzte. „ok“ bezeichnet Linkzugang, nicht die Tragfähigkeit jeder Aussage. Seitenangaben sind getrennt zu prüfen.
 
-**BibTeX:** Für 10 neu geprüfte Einträge stehen belegte Metadaten bereit. Die übrigen Minimal-Einträge enthalten nur die in Stage 1 überprüfte URL, wenn sie dort als erreichbar markiert ist, und eine als unsicher gekennzeichnete Arbeitsnotiz. Autoren, Titel, Jahre und DOIs werden dort nicht aus Freitext erraten. Vor der finalen Abgabe Originalmetadaten importieren.
+**BibTeX:** Für 11 neu geprüfte Einträge stehen belegte Metadaten bereit. Die übrigen Minimal-Einträge enthalten nur die in Stage 1 überprüfte URL, wenn sie dort als erreichbar markiert ist, und eine als unsicher gekennzeichnete Arbeitsnotiz. Autoren, Titel, Jahre und DOIs werden dort nicht aus Freitext erraten. Vor der finalen Abgabe Originalmetadaten importieren.
 
 ## Akustik, Bruststück und Messmethoden
 
@@ -927,13 +927,15 @@ Likelihood Ratio, Optimal Decision Rules, and Relationship between Proportion Co
 <a id="2afc_signal_detection"></a>
 ### 2afc_signal_detection
 
-Macmillan, N. A. & Creelman, C. D. (2006). Analysis of a two-alternative force-choice signal detection theory model. Journal of Mathematical Psychology 50(4), 411–420. DOI: 10.1016/j.jmp.2005.11.002.
+Katkov, M., Tsodyks, M. & Sagi, D. (2006). Analysis of a two-alternative force-choice signal detection theory model. Journal of Mathematical Psychology 50(4), 411–420. DOI: 10.1016/j.jmp.2005.11.002.
 
-**Linkstatus:** ok · 🔒 Volltext kostenpflichtig
+**Linkstatus:** ok — Crossref-Metadaten zum DOI am 2026-11-30 abgerufen; Autoren, Titel, Zeitschrift, Band, Heft und Seiten geprüft · 🔒 Volltext kostenpflichtig
 
-**Fundstelle:** [Quelle öffnen](https://www.sciencedirect.com/science/article/pii/S0022249605000921) · DOI aus Arbeitsdatensatz: [https://doi.org/10.1016/j.jmp.2005.11.002](https://doi.org/10.1016/j.jmp.2005.11.002)
+**Fundstelle:** [Quelle öffnen](https://doi.org/10.1016/j.jmp.2005.11.002) · DOI aus Arbeitsdatensatz: [https://doi.org/10.1016/j.jmp.2005.11.002](https://doi.org/10.1016/j.jmp.2005.11.002)
 
 **Prüfnachweis Stage 1:** Publisher page opened; title, journal, pages, DOI and abstract verified.
+
+**Korrektur Stage 2:** Autoren korrigiert. Titel, Zeitschrift, Seiten und DOI des Ausgangseintrags gehören zu Katkov, Tsodyks und Sagi; der Ausgangseintrag nannte Macmillan und Creelman. Ob die zitierenden Aussagen dieses Werk oder Macmillan und Creelman, Detection Theory, meinen, ist an den Aussagen zu prüfen.
 
 **Zitiert von:** [B006](08-evaluation/05-hoerstudie.md#b006), [B007](08-evaluation/05-hoerstudie.md#b007), [B008](08-evaluation/05-hoerstudie.md#b008), [B012](08-evaluation/05-hoerstudie.md#b012), [B013](08-evaluation/05-hoerstudie.md#b013), [B014](08-evaluation/05-hoerstudie.md#b014), [B015](08-evaluation/05-hoerstudie.md#b015), [B017](08-evaluation/05-hoerstudie.md#b017), [B082](08-evaluation/05-hoerstudie.md#b082), [B085](08-evaluation/05-hoerstudie.md#b085), [B086](08-evaluation/05-hoerstudie.md#b086)
 

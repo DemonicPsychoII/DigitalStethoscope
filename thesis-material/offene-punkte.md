@@ -458,7 +458,7 @@ Die 323 expliziten `page: unverified`-Verweise sind keine gesicherten Seitenanga
 
 ## Defekte Links und Quellenidentität
 
-4 verifizierte Linkreparaturen und 3 reine Metadatenkorrekturen sind in [linkkorrekturen.md](linkkorrekturen.md) belegt. 11 Einträge bleiben defekt.
+4 verifizierte Linkreparaturen und 4 reine Metadatenkorrekturen sind in [linkkorrekturen.md](linkkorrekturen.md) belegt. 11 Einträge bleiben defekt.
 
 - [aes_lester_boley_2007](quellen.md#aes_lester_boley_2007): broken (HTTP 522) on 2026-10-05 check. Betroffen: [C001](03-grundlagen-technisch/09-latenz.md#c001), [C002](04-stand-der-technik.md#c002), [C003](04-stand-der-technik.md#c003), [C004](04-stand-der-technik.md#c004). **Nico:** identisches Werk über Originalanbieter/Hochschulbibliothek beschaffen; Metadaten und Fundstelle bestätigen.
 - [ecm_datasheet_im69d130](quellen.md#ecm_datasheet_im69d130): broken (HTTP 404) on 2026-10-05 check. Betroffen: [B048](03-grundlagen-technisch/02-mems-mikrofone.md#b048), [B049](03-grundlagen-technisch/02-mems-mikrofone.md#b049), [B054](03-grundlagen-technisch/02-mems-mikrofone.md#b054), [B055](03-grundlagen-technisch/02-mems-mikrofone.md#b055), [B080](03-grundlagen-technisch/02-mems-mikrofone.md#b080). **Nico:** identisches Werk über Originalanbieter/Hochschulbibliothek beschaffen; Metadaten und Fundstelle bestätigen.
