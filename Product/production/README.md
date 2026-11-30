@@ -1,6 +1,13 @@
 # Production
 
-- assembly instructions for PCB, housing and adapter,
-- the end-of-line test of each built unit: flashing, self-test, acoustic check,
-- serial numbers and the device label,
-- the unique device identification (UDI) once the product is placed on the market.
+Production follows ISO 13485 clause 7.5: every built unit has a record of what went into it and
+how it was tested.
+
+| Topic | Content |
+|---|---|
+| Assembly | Work instructions for PCB, housing, adapter and cell |
+| End-of-line test | Flashing over USB, self-test, acoustic check, heart-rate check against a simulator, charge test |
+| Device record | Per unit: serial number, PCB revision, firmware commit and image hash, component lots, test results |
+| Labelling | Device label with CE mark and notified-body number, UDI, manufacturer, serial number and ISO 15223-1 symbols; WEEE bin symbol; battery label to Regulation (EU) 2023/1542 |
+| Packaging | Instructions for use in German, packaging registered under VerpackG |
+| Suppliers | Approved supplier list for PCB assembly, housing and cells |
