@@ -331,6 +331,9 @@ for path,title,intro in chapters:
         if role(u)!=last_role:
             text+=f'### {role_labels[role(u)]}\n\n';last_role=role(u)
         text+=render_unit(u,path)
+    # Ausformulierte Abschnitte außerhalb des Audits; sie überstehen jede Regenerierung.
+    addition=ROOT/'_build/chapter-additions'/f'{path}.fragment'
+    if addition.exists():text=text.rstrip('\n')+'\n\n'+addition.read_text(encoding='utf-8')
     outputs[path]=text.rstrip('\n')+'\n'
 
 # Themenweise Bibliografie, Quellen-Verwendungsnachweis auch für ersetzte Einheiten.
@@ -455,7 +458,7 @@ open_text+='## Weitere Konflikte und Nachweisgrenzen\n\n'
 for text,ids,*conflict in [
  ('Abgabe laut Nico: **11.01.2027**. „Ende Januar“ und verschiedene fakultätsspezifische Bearbeitungsfristen bleiben historischer Kontext. Verbindlichen DMS-Termin und zuständige SPO/APO abgleichen.', ['U033','C045','C049','C051']),
  ('Prototyp nutzt ESP32/Zephyr; ESP-IDF-Favorisierung ist ein historischer Recherchevorschlag. Die tatsächlich getroffene Frameworkentscheidung und deren Begründung dokumentieren.', ['U028','U035','C013','U085'], 'framework'),
- ('Filter 40–800 Hz / 25–150 Hz und Live-Latenz <30 ms sind vorläufige Entwicklungsziele. Seit 14.10. gilt: BPM ±5 BPM oder ±10 % gegen Pulsoximeter/Smartwatch (REQ-06), Latenz nur nach Gehör geprüft (REQ-05). Ältere Werte ≤10/≤5 ms nicht übernehmen.', ['U027','U102','U110','C001','A056','A057'], 'targets'),
+ ('Filter 40–800 Hz / 25–150 Hz und Live-Latenz <30 ms sind vorläufige Entwicklungsziele. Seit 14.10. gilt: BPM ±5 BPM oder ±10 % (der größere Wert gilt, festgelegt am 30.11.) gegen Pulsoximeter/Smartwatch (REQ-06), Latenz nur nach Gehör geprüft (REQ-05). Ältere Werte ≤10/≤5 ms nicht übernehmen.', ['U027','U102','U110','C001','A056','A057'], 'targets'),
  ('10–40-ms-DMA-Startwerte passen nicht ohne Prüfung zum ≤10-ms-End-to-End-Ziel. Tatsächliche Blocklatenz, Wandler- und Schedulinganteile am Prototyp messen.', ['C027','C001','U101'], 'dma'),
  ('Builds und Hosttests ersetzen keine integrierte Hardwareevaluation. Physische Tests am dokumentierten Firmware-Commit nachholen; Verdrahtungsbestätigung separat ausweisen.', ['U119','U125','U129','U130','U131']),
  (('FDA-Leitlinie: Link bleibt defekt; Publikationsjahr 1998 statt 2023 und EC13-1992-Bezug beachten, Volltext beschaffen. Der Leon-/Teresi-Konflikt der Pilotstudienquelle ist zugunsten Teresi et al. (2022) aufgelöst, siehe [Linkkorrekturen](linkkorrekturen.md#pilot_guidelines).' if 'pilot_guidelines' in repaired else 'Pilotstudienquelle: Leon-/Teresi-Metadatenkonflikt klären. Zusätzlich FDA-Publikationsjahr 1998 statt 2023 und EC13-1992-Bezug in der reparierten FDA-Fassung beachten.'), ['B001','B016','A052']),
@@ -560,7 +563,7 @@ readme+=f'''
 python thesis-material/_build/build.py
 ```
 
-Der Generator benötigt nur die Python-Standardbibliothek und keinen Netzwerkzugang. Redaktionelle Änderungen im Generator bzw. in `_build/source-overrides.json` pflegen, Quellen außerhalb des Audits in `_build/supplemental-sources.json`; erzeugte Dateien werden überschrieben. `_stage1/` wird ausschließlich gelesen. Die Vollständigkeitsprüfung kontrolliert alle 349 IDs in den Kapiteldateien, jede aktive Aussage genau einmal, alle Quellenreferenzen und lokale Linkziele. Ergebnis: [vollstaendigkeit.md](vollstaendigkeit.md); maschinenlesbar: [_build/check.json](_build/check.json).
+Der Generator benötigt nur die Python-Standardbibliothek und keinen Netzwerkzugang. Redaktionelle Änderungen im Generator bzw. in `_build/source-overrides.json` pflegen, Quellen außerhalb des Audits in `_build/supplemental-sources.json`, ausformulierte Kapitelabschnitte außerhalb des Audits in `_build/chapter-additions/<Kapitelpfad>.fragment` (werden an das Kapitel angehängt; ihre Links gelten relativ zum Kapitel); erzeugte Dateien werden überschrieben. `_stage1/` wird ausschließlich gelesen. Die Vollständigkeitsprüfung kontrolliert alle 349 IDs in den Kapiteldateien, jede aktive Aussage genau einmal, alle Quellenreferenzen und lokale Linkziele. Ergebnis: [vollstaendigkeit.md](vollstaendigkeit.md); maschinenlesbar: [_build/check.json](_build/check.json).
 
 '''+WATERMARK+'\n'
 outputs['README.md']=readme
