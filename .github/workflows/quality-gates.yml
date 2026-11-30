@@ -2,7 +2,7 @@ name: Mandatory quality gates
 
 on:
   pull_request:
-    branches: [integration, test/v-model-from-start, 'replay/**']
+    branches: [integration, epic/product, test/v-model-from-start, 'replay/**']
     # No `labeled`: a label-only run would become the newest run of this workflow for the head,
     # and GitHub evaluates required checks against it (#139). firmware-label.yml re-runs instead.
     types: [opened, synchronize, reopened]

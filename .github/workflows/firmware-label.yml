@@ -14,7 +14,7 @@ name: Firmware label
 
 on:
   pull_request_target:
-    branches: [integration, test/v-model-from-start, 'replay/**']
+    branches: [integration, epic/product, test/v-model-from-start, 'replay/**']
     types: [labeled]
   workflow_run:
     workflows: ["Mandatory quality gates"]
