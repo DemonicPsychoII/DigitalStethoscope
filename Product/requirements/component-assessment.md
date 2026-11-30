@@ -87,13 +87,13 @@ The PCM5102A line output is specified for loads ≥1 kΩ and 2.1 Vrms [25]. It c
 
 | MPN | Key facts | Part-DB | Price @10 |
 |---|---|---|---|
-| **TLV320DAC3100IRHBR** | Stereo DAC + headphone driver, 30 mW/ch into 16 Ω at 3.3 V, AC-coupled output (DC-blocking capacitors needed); headphone detect with debounce; de-pop and soft start; PLL can run from BCLK (no MCLK); **analogue VOL/MICDET pin 0…0.5·AVDD** for the potentiometer; AVDD/HPVDD 2.7–3.6 V, **DVDD 1.65–1.95 V** [26]; Zephyr `ti,tlv320dac` driver | no | $1.70 (stock 799) |
+| **TLV320DAC3100IRHBR** | Stereo DAC + headphone driver, 30 mW/ch into 16 Ω at 3.3 V, AC-coupled output (DC-blocking capacitors needed); headphone detect with debounce; de-pop and soft start; PLL can run from BCLK (no MCLK); analogue VOL/MICDET pin 0…0.5·AVDD (unused with the volume wheels); AVDD/HPVDD 2.7–3.6 V, **DVDD 1.65–1.95 V** [26]; Zephyr `ti,tlv320dac` driver | no | $1.70 (stock 799) |
 | PCM5102APWR + TPA6132A2RTER | Keeps the existing DAC. TPA6132A2: DirectPath 0 V-biased output (no capacitors), 25 mW into 16 Ω, pop suppression, 2.3–5.5 V, gain −6/0/3/6 dB [27]. Volume stays digital in firmware; no jack detect | PCM5102A module only | $1.40 + $4.00 (TPA6132A2 LCSC stock 0) |
 | ES8388 / WM8960 | ES8388 is a codec with ADC and no Zephyr driver; WM8960 has a Zephyr driver | no | $0.94 / $13.06 (stock 0) |
 
 - Pop and click: the DAC3100 sequences its own power-up [26]. With the PCM5102A, use XSMT soft mute plus the TPA6132A2's internal suppression [25][27].
 - Volume: the product replaces the potentiometer with two endless wheels (section 9), so the volume is set through the DAC3100's digital volume register over I2C; its analogue VOL pin stays unused. A hardware volume ceiling (fixed gain) limits acoustic shock.
-- Jack: 3.5 mm with a detect switch, e.g. PJ-313D SMD ($0.10/5 pcs) or SJ-3524-SMT-TR ($0.84). ESD on the tip and ring with TPD1E10B06 ($0.18/5 pcs).
+- Jack: 3.5 mm with a detect switch: SJ-3524-SMT-TR ($0.84); the PJ-313D at LCSC has three terminals and no detect switch ([chestpiece-and-mechanical-parts.md](chestpiece-and-mechanical-parts.md)). ESD on the tip and ring with TPD1E10B06 ($0.18/5 pcs).
 
 **Recommendation:** TLV320DAC3100. One chip drives the headphones and gives jack detect, de-pop and an analogue volume input, it has an upstream Zephyr driver, and it costs less than PCM5102A + TPA6132A2. It needs I2C, a reset GPIO and a 1.8 V LDO for DVDD.
 

@@ -37,9 +37,9 @@
   <li>3.5 mm headphone output</li>
   <li>USB-C: charging, flashing, serial log</li>
   <li>Charge LED</li>
-  <li>Battery door, one screw, user-replaceable cell</li>
+  <li>Battery cover on the rear underside, one screw, user-replaceable cell</li>
 </ol>
-<div class="dims">Body 125 × 44 × 27 mm (103450 LiPo cell, 52 × 34.5 × 10.8 mm; PCB 100 × 36 mm), chestpiece rim Ø 52 mm. Concept sizes, set by the cell and PCB choice.</div>
+<div class="dims">Body 125 × 44 × 27 mm (103450 LiPo cell, 52 × 34.5 × 10.8 mm; PCB 100 × 36 mm), chestpiece rim Ø 52 mm. Body width follows from the cell (34.5 mm) plus walls and the side wheels; the battery cover forms the rear underside, 60 × 44 mm, and passes the cell. Concept sizes, set by the cell and PCB choice.</div>
 <div class="dims">Created by Claude-Opus-5.5 on behalf of Nico Friedrich running in T3 Code through Claude Code.</div>
 
 <script type="importmap">
@@ -179,8 +179,8 @@ function buildDevice() {
 
   // Battery door on the underside behind the chestpiece, with one screw.
   const bottom = -bodyHeight / 2 - 0.1;
-  const door = new THREE.Mesh(new RoundedBoxGeometry(60, 0.8, 21, 2, 0.35), new THREE.MeshPhysicalMaterial({ color: 0xd6dde0, roughness: 0.6 }));
-  door.position.set(-bodyLength / 2 + 38, bottom, 0);
+  const door = new THREE.Mesh(new RoundedBoxGeometry(60, 22, bodyWidth + 0.4, 6, 11), new THREE.MeshPhysicalMaterial({ color: 0xd6dde0, roughness: 0.6 }));
+  door.position.set(-bodyLength / 2 + 38, -bodyHeight / 2 + 11 - 0.2, 0);
   device.add(door);
   const screw = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.2, 24), steelMaterial);
   screw.position.set(-bodyLength / 2 + 12, bottom - 0.4, 0);

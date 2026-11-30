@@ -66,7 +66,7 @@ Harmonised status is taken from the Commission's Summary List of harmonised stan
 | Act | Applies | Reason | Deliverables | Sources |
 |---|---|---|---|---|
 | RED 2014/53/EU | **Yes** | Wi-Fi radio equipment. Art. 3(1)(a) safety, 3(1)(b) EMC, 3(2) spectrum. | Radio/EMC/RF-exposure tests; DoC can be combined with the MDR DoC (Eko does this) | [RED], [Eko DoC] |
-| Delegated Reg. (EU) 2022/30 / EN 18031 | **No** | Art. 2(1): Art. 3(3)(d),(e),(f) "shall not apply to radio equipment to which … Regulation (EU) 2017/745" also applies. In force since 1 Aug 2024. | None under RED; cybersecurity is covered under the MDR | [Reg. 2022/30] |
+| Delegated Reg. (EU) 2022/30 / EN 18031 | **No** | Art. 2(1): Art. 3(3)(d),(e),(f) "shall not apply to radio equipment to which … Regulation (EU) 2017/745" also applies. Applies from 1 Aug 2025; Delegated Regulation (EU) 2023/2444 moved the date from 1 Aug 2024. | None under RED; cybersecurity is covered under the MDR | [Reg. 2022/30] |
 | CRA (EU) 2024/2847 | **No** for the device | Art. 2(2)(a) excludes products to which the MDR applies. A separately sold non-medical server or app would need its own check. | — | [CRA] |
 | RoHS 2011/65/EU | **Yes** (cat. 8 medical devices) | — | RoHS compliance (supplier declarations, technical file), statement in DoC | [RoHS] |
 | REACH 1907/2006 | **Yes** | Art. 33 SVHC information duty for articles; MDR Annex I 10.4 also covers CMR/ED substances above 0.1 % w/w | SVHC/CMR/ED material declarations | [REACH], [MDR Annex I 10.4] |
