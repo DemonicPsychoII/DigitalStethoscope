@@ -395,6 +395,65 @@ def test_window_above_the_range_is_rejected(harness, record_property):
     )
 
 
+def pulse_envelope(period_values, length, width_values=2.0):
+    """Envelope with one bump every period_values values, also between envelope values."""
+    index = numpy.arange(length)
+    values = numpy.full(length, 0.1)
+    beat = 0.0
+    while beat < length + period_values:
+        values += bump(index - beat, width_values)
+        beat += period_values
+    return values.astype(numpy.float32)
+
+
+@pytest.mark.parametrize("beats_per_minute", [30, 200])
+def test_exact_range_limit_session_is_valid(harness, record_property, beats_per_minute):
+    evidence(
+        record_property,
+        harness,
+        f"synthetic envelope repeating at exactly {beats_per_minute} BPM for a 15 s session",
+        f"{STAGE_D} (refinement, checks); {STAGE_E}; REQ-06",
+        f"valid, {beats_per_minute:.1f} BPM",
+    )
+    period_values = 6000 // beats_per_minute
+    repeat = numpy.arange(period_values)
+    one_period = 0.1 + bump(numpy.minimum(repeat, period_values - repeat), 2.0)
+    repeats = -(-1500 // period_values)
+    values = numpy.tile(one_period, repeats)[:1500].astype(numpy.float32)
+    lines = harness("begin", values_command(values), f"finalize {SESSION_15_S}")
+    result = decisions(lines)
+    assert [decision.count for decision in result] == list(
+        range(WINDOW_SIZE, 1501, UPDATE_INTERVAL)
+    )
+    for decision in result:
+        assert decision.accepted, decision
+        assert decision.beats_per_minute == pytest.approx(beats_per_minute, abs=1e-4)
+    session = result_of(lines)
+    assert session["valid"], session
+    assert session["beats_per_minute"] == pytest.approx(beats_per_minute, abs=1e-4)
+
+
+def test_envelope_at_205_bpm_is_rejected(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "synthetic envelope repeating at 205 BPM for a 15 s session",
+        f"{STAGE_D} (refinement, checks); REQ-06",
+        "every window rejected with outside range or no repeat, no BPM value",
+    )
+    values = pulse_envelope(6000.0 / 205.0, 1500)
+    lines = harness("begin", values_command(values), f"finalize {SESSION_15_S}")
+    result = decisions(lines)
+    assert len(result) == 8
+    for decision in result:
+        assert not decision.accepted, decision
+        assert decision.reason in {"outside-range", "no-repeat"}, decision
+        assert decision.beats_per_minute == 0.0, decision
+    session = result_of(lines)
+    assert not session["valid"], session
+    assert session["beats_per_minute"] == 0.0, session
+
+
 def white_noise(seed, length):
     return (
         numpy.random.default_rng(seed)

@@ -484,7 +484,8 @@ static void bpm_decidePeriod(struct bpm_estimator *estimator, struct bpm_window_
         const uint32_t newShift = bpm_checkFasterRate(estimator, highestShift);
         const uint32_t chosenShift = bpm_applyHoldRule(estimator, newShift, highestShift);
         const float period = bpm_refinePeriod(estimator, chosenShift);
-        const float beatsPerMinute = ((float)BPM_ENVELOPE_VALUES_PER_MINUTE / period);
+        const float unroundedBeatsPerMinute = ((float)BPM_ENVELOPE_VALUES_PER_MINUTE / period);
+        const float beatsPerMinute = (roundf(unroundedBeatsPerMinute * BPM_HISTOGRAM_BINS_PER_BPM) / BPM_HISTOGRAM_BINS_PER_BPM);
 
         decision->strength = bpm_getCorrelation(estimator, chosenShift);
 
