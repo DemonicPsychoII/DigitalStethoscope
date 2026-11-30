@@ -70,7 +70,7 @@ Mit n = 5–10 sollte keine allgemeine Aussage zur Hörbarkeit in der Bevölkeru
 Eine 2AFC-Aufgabe präsentiert zwei Intervalle; die Versuchsperson entscheidet, in welchem Intervall das definierte Geräuschmerkmal bzw. die Zielversion liegt.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:85-107](../../preThesis/03-recherche/R05-hoerstudie-design.md#L85)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 ### Folgerungen, Entwurfsentscheidungen und Grenzen
 
@@ -104,7 +104,7 @@ Ein Within-Subject-Design lässt jede Person jede Filterbedingung hören und red
 Eine Filterdiskrimination kann ohne Diagnosefähigkeit gemessen werden, weil sie fragt, ob zwei Audiosignale unterscheidbar sind, nicht welche Krankheit sie anzeigen.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:109-120](../../preThesis/03-recherche/R05-hoerstudie-design.md#L109)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 <a id="b082"></a>
 **B082 · METHODENVORSCHLAG**
@@ -112,7 +112,7 @@ Eine Filterdiskrimination kann ohne Diagnosefähigkeit gemessen werden, weil sie
 Eine zusätzliche einfache Murmur-Detektionsstufe (2AFC oder Ja/Nein) setzt eine nachvollziehbare Referenzklassifikation der verwendeten Aufnahmen voraus; diagnostische Kategorien sollen höchstens sekundär und explorativ erhoben werden.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:122-136](../../preThesis/03-recherche/R05-hoerstudie-design.md#L122)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 <a id="b006"></a>
 **B006 · METHODENVORSCHLAG**
@@ -120,7 +120,7 @@ Eine zusätzliche einfache Murmur-Detektionsstufe (2AFC oder Ja/Nein) setzt eine
 Für den Filtervergleich empfiehlt R05 eine ABX-Aufgabe: A und B sind bekannte Referenzen, X ist zufällig A oder B; die Antwortzuordnung hat Zufallsniveau 50 %.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:83-107](../../preThesis/03-recherche/R05-hoerstudie-design.md#L83)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 ## Stimuli und Durchführung
 
@@ -142,7 +142,7 @@ R05 nennt als Pilotkonfiguration 5–10 unabhängige Herzgeräuschaufnahmen, etw
 Für Hörversuche empfiehlt R05 die Randomisierung von Aufnahmereihenfolge, Filterreihenfolge, A/B-Labels, ABX-X-Zuordnung und Wiederholungsreihenfolge.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:186-196](../../preThesis/03-recherche/R05-hoerstudie-design.md#L186)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 <a id="b011"></a>
 **B011 · RISIKO / EINORDNUNG**
@@ -166,7 +166,7 @@ R05 empfiehlt eine möglichst 20–40-minütige Hörsitzung mit kurzen Pausen et
 R05 empfiehlt neutrale Beschriftungen und Lautheitsabgleich; gleiche Lautheit und Dauer sind nur dann einzusetzen, wenn Lautheit nicht selbst Untersuchungsvariable ist.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:198-211](../../preThesis/03-recherche/R05-hoerstudie-design.md#L198)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 <a id="u054"></a>
 **U054 · METHODENVORSCHLAG · QUELLENSET UNVOLLSTÄNDIG**
@@ -198,7 +198,7 @@ Stimulusmaterial sollte mehrere unabhängige Herzgeräuschaufnahmen, normale Her
 Vor Testtrials sollen 3–5 Übungsdurchgänge mit Feedback stattfinden; in den eigentlichen Testtrials soll keine Rückmeldung gegeben werden.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:213-225](../../preThesis/03-recherche/R05-hoerstudie-design.md#L213)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 <a id="u021"></a>
 **U021 · METHODENVORSCHLAG · ANNAHME**
@@ -214,7 +214,7 @@ Vorgeschlagene Hörstudie: verblindet, randomisiert, within-subject ABX/2AFC; ku
 Zur Verblindung empfiehlt R05 neutrale Stimuluskennungen, automatisierte Wiedergabe, keine Filterhinweise und Entschlüsselung der Zuordnung erst nach der Auswertung.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:198-211](../../preThesis/03-recherche/R05-hoerstudie-design.md#L198)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 ## Auswertung und Unsicherheit
 
@@ -226,7 +226,7 @@ Zur Verblindung empfiehlt R05 neutrale Stimuluskennungen, automatisierte Wiederg
 R05 nennt bei 20 ABX-Trials 10/20 Antworten als Zufallsniveau, 15/20 als deskriptiv auffällig über Zufall und mindestens 17/20 als stärkere Evidenz gegen reines Raten; dies soll nur explorativ interpretiert werden.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:269-279](../../preThesis/03-recherche/R05-hoerstudie-design.md#L269)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 ### Folgerungen, Entwurfsentscheidungen und Grenzen
 
@@ -262,7 +262,7 @@ Für ABX/2AFC kann die Leistung pro Person ergänzend gegen das Zufallsniveau vo
 > **Vorbehalt (2026-10-12):** Exakter Binomialtest und sein Konfidenzintervall setzen unabhängige Trials voraus. Unabhängige Aufnahmen (B076) genügen dafür nicht, wenn derselbe Stimulus wiederholt wird (B011); Trials sind in Personen und Stimuli verschachtelt (B020). Bei wiederholten Stimuli das Binomialergebnis nur deskriptiv berichten oder ein Verfahren mit Stimulus-Clusterung wählen. Entscheidung offen, siehe offene Punkte. Bezug: [B076](05-hoerstudie.md#b076), [B011](05-hoerstudie.md#b011), [B020](05-hoerstudie.md#b020).
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:269-279](../../preThesis/03-recherche/R05-hoerstudie-design.md#L269)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 <a id="b019"></a>
 **B019 · METHODENVORSCHLAG**
@@ -278,7 +278,7 @@ Für gepaarte Filtervergleiche nennt R05 Wilcoxon-Vorzeichen-Rang-Test oder exak
 Primäre Hörstudienvariable kann die Trefferquote (korrekte Antworten / gültige Trials) sein; ergänzend sind individuelle, bedingungs- und stimulusbezogene Trefferquoten, Fehlversuche und fehlende Trials auszuweisen.
 
 **Ursprung:** [preThesis/03-recherche/R05-hoerstudie-design.md:227-252](../../preThesis/03-recherche/R05-hoerstudie-design.md#L227)
-**Belege:** [Macmillan, N 2006 · 2afc_signal_detection](https://www.sciencedirect.com/science/article/pii/S0022249605000921) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
+**Belege:** [Katkov, M., Tsodyks, M 2006 · 2afc_signal_detection](https://doi.org/10.1016/j.jmp.2005.11.002) — Fundstelle: pp. 411–420 (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Decision strategies in the ABX (matching-to-sample)  2002 · abx_strategy](https://pubmed.ncbi.nlm.nih.gov/11916304/) — Seite prüfen · 🔒 Volltext kostenpflichtig; [Likelihood Ratio, Optimal Decision Rules, and Relati · 2afc_bias](https://pmc.ncbi.nlm.nih.gov/articles/PMC2811854/) — Seite prüfen
 
 <a id="b084"></a>
 **B084 · METHODENVORSCHLAG · ANNAHME**
