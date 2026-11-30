@@ -10,8 +10,11 @@
  *                                              update count copies the window and decides it
  *   window <count> <clipped> <silent> <v>...   puts 800 values before <count> into the store,
  *                                              copies and decides that window
- *   copy <count> <extraWrites>                 writes values 0 .. count + extraWrites - 1 equal to
- *                                              their index; prints "copy <intact> <matches>"
+ *   copy <count> <extraWrites>                 writes values 0 .. count - 1 equal to their index,
+ *                                              starts the copy of the window before count and,
+ *                                              after its first value, writes the extraWrites
+ *                                              values count .. count + extraWrites - 1; prints
+ *                                              "copy <intact> <matches> <startedCount>"
  *   collect <bpm> | collect-rejected <reason>  adds a decision of the window <first> <last>
  *     followed by <first> <last>
  *   skip <count>                               bpm_addSkippedWindows
@@ -24,6 +27,12 @@
  * Decisions print as
  *   decision <count> <accepted> <bpm> <strength> <reason> <first> <last> <heldShift>
  */
+
+#include <stdint.h>
+
+static void harness_afterWindowValueCopy(uint32_t value);
+
+#define BPM_AFTER_WINDOW_VALUE_COPY(value) harness_afterWindowValueCopy(value)
 
 #include "../../../L1_services/L1_BPM/bpm.c"
 
@@ -40,6 +49,7 @@ static struct bpm_envelope harness_Envelope;
 static struct bpm_envelope_store harness_Store;
 static struct bpm_estimator harness_Estimator;
 static struct filter_instance harness_Filter;
+static uint32_t harness_WritesDuringCopy;
 
 static const char *const harness_ReasonNames[] = {
     "none",
@@ -100,6 +110,17 @@ static void harness_writeValue(float value)
     const uint32_t count = (uint32_t)atomic_load(&harness_Store.startedCount);
 
     bpm_writeEnvelopeValue(&harness_Store, count, value);
+}
+
+static void harness_afterWindowValueCopy(uint32_t value)
+{
+    if(value == 0U)
+    {
+        for(uint32_t write = 0U; write < harness_WritesDuringCopy; write++)
+        {
+            harness_writeValue((float)atomic_load(&harness_Store.startedCount));
+        }
+    }
 }
 
 static void harness_audio(char *arguments)
@@ -218,19 +239,18 @@ static void harness_copy(char *arguments)
         harness_writeValue((float)index);
     }
 
-    for(uint32_t index = 0U; index < extraWrites; index++)
-    {
-        harness_writeValue((float)(count + index));
-    }
+    harness_WritesDuringCopy = extraWrites;
 
     const bool isIntact = bpm_copyWindow(&harness_Estimator, &harness_Store, count);
+
+    harness_WritesDuringCopy = 0U;
 
     for(uint32_t index = 0U; index < BPM_WINDOW_SIZE; index++)
     {
         isMatch = isMatch && (harness_Estimator.window[index] == (float)((count - BPM_WINDOW_SIZE) + index));
     }
 
-    printf("copy %d %d\n", isIntact ? 1 : 0, isMatch ? 1 : 0);
+    printf("copy %d %d %" PRIu32 "\n", isIntact ? 1 : 0, isMatch ? 1 : 0, (uint32_t)atomic_load(&harness_Store.startedCount));
 }
 
 static void harness_collect(char *arguments, bool isAccepted)

@@ -46,6 +46,11 @@
 #define BPM_NO_SHIFT                      0U
 #define BPM_PERCENT                       100U
 
+#ifndef BPM_AFTER_WINDOW_VALUE_COPY
+/** Runs after each value that bpm_copyWindow copies; without an earlier definition it does nothing. */
+#define BPM_AFTER_WINDOW_VALUE_COPY(value) ((void)(value))
+#endif
+
 /***********************************************************************/
 /* LOCAL CONSTANTS                                                     */
 /***********************************************************************/
@@ -283,6 +288,7 @@ bool bpm_copyWindow(struct bpm_estimator *estimator, const struct bpm_envelope_s
         const unsigned int bits = atomic_load_explicit(&store->values[position], memory_order_relaxed);
 
         (void)memcpy(&estimator->window[value], &bits, sizeof(estimator->window[value]));
+        BPM_AFTER_WINDOW_VALUE_COPY(value);
     }
 
     atomic_thread_fence(memory_order_acquire);

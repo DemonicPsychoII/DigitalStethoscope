@@ -733,24 +733,30 @@ def test_long_runs_of_equal_values(harness, record_property):
 
 
 COPY_CASES = [
-    pytest.param(50, "copy 1 1", id="50-values-written-copy-intact"),
-    pytest.param(100, "copy 1 1", id="100-values-written-last-intact"),
-    pytest.param(101, "copy 0 0", id="101-values-written-analysis-late"),
+    pytest.param(50, True, id="50-values-written-copy-intact"),
+    pytest.param(100, True, id="100-values-written-last-intact"),
+    pytest.param(101, False, id="101-values-written-analysis-late"),
 ]
 
 
-@pytest.mark.parametrize("written, expected", COPY_CASES)
-def test_copy_detects_overwritten_windows(harness, record_property, written, expected):
+@pytest.mark.parametrize("written, intact", COPY_CASES)
+def test_copy_detects_overwritten_windows(harness, record_property, written, intact):
     evidence(
         record_property,
         harness,
-        f"{written} envelope values written after the update of count 900, before the copy completes",
+        f"{written} envelope values written after the update of count 900, "
+        "after the first value of the copy and before the copy completes",
         f"{STAGE_B}; {DESIGN} (BPM worker, envelope store)",
         "copy equals the window"
-        if expected == "copy 1 1"
+        if intact
         else "copy reports the window late; the worker skips stages C and D",
     )
-    assert harness(f"copy 900 {written}") == [expected]
+    fields = harness(f"copy 900 {written}")[0].split()
+    assert fields[0] == "copy"
+    assert int(fields[3]) == 900 + written, "the writes must happen during the copy"
+    assert fields[1] == ("1" if intact else "0")
+    if intact:
+        assert fields[2] == "1", "the copy must equal the window"
 
 
 def test_session_begin_after_a_finalized_session_starts_from_zero(
