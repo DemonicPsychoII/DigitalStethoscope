@@ -5,7 +5,7 @@
 fault handling, filter signal flow and BPM coverage of the audio path. The
 [AUDIO architecture](../../architecture/AUDIO/README.md) defines the responsibilities. The
 [audio parameters](parameters.md) and the cross-module parameter
-[P11](../cross-module.md#parameters) hold the values. The
+[P11](../cross-module.md#p11) hold the values. The
 [listening filter and BPM analysis design](audio-processing.md) defines the filter characteristics,
 the switching between listening filters and the reduction of the analysis input to the envelope
 ([puml/analysis-input-reduction.puml](puml/analysis-input-reduction.puml)).
