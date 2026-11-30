@@ -331,6 +331,9 @@ for path,title,intro in chapters:
         if role(u)!=last_role:
             text+=f'### {role_labels[role(u)]}\n\n';last_role=role(u)
         text+=render_unit(u,path)
+    # Ausformulierte Abschnitte außerhalb des Audits; sie überstehen jede Regenerierung.
+    addition=ROOT/'_build/chapter-additions'/path
+    if addition.exists():text=text.rstrip('\n')+'\n\n'+addition.read_text(encoding='utf-8')
     outputs[path]=text.rstrip('\n')+'\n'
 
 # Themenweise Bibliografie, Quellen-Verwendungsnachweis auch für ersetzte Einheiten.
@@ -560,7 +563,7 @@ readme+=f'''
 python thesis-material/_build/build.py
 ```
 
-Der Generator benötigt nur die Python-Standardbibliothek und keinen Netzwerkzugang. Redaktionelle Änderungen im Generator bzw. in `_build/source-overrides.json` pflegen, Quellen außerhalb des Audits in `_build/supplemental-sources.json`; erzeugte Dateien werden überschrieben. `_stage1/` wird ausschließlich gelesen. Die Vollständigkeitsprüfung kontrolliert alle 349 IDs in den Kapiteldateien, jede aktive Aussage genau einmal, alle Quellenreferenzen und lokale Linkziele. Ergebnis: [vollstaendigkeit.md](vollstaendigkeit.md); maschinenlesbar: [_build/check.json](_build/check.json).
+Der Generator benötigt nur die Python-Standardbibliothek und keinen Netzwerkzugang. Redaktionelle Änderungen im Generator bzw. in `_build/source-overrides.json` pflegen, Quellen außerhalb des Audits in `_build/supplemental-sources.json`, ausformulierte Kapitelabschnitte außerhalb des Audits in `_build/chapter-additions/<Kapitelpfad>` (werden an das Kapitel angehängt); erzeugte Dateien werden überschrieben. `_stage1/` wird ausschließlich gelesen. Die Vollständigkeitsprüfung kontrolliert alle 349 IDs in den Kapiteldateien, jede aktive Aussage genau einmal, alle Quellenreferenzen und lokale Linkziele. Ergebnis: [vollstaendigkeit.md](vollstaendigkeit.md); maschinenlesbar: [_build/check.json](_build/check.json).
 
 '''+WATERMARK+'\n'
 outputs['README.md']=readme

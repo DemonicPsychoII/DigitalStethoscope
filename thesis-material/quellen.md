@@ -1964,3 +1964,73 @@ C. E. Shannon, "Communication in the Presence of Noise", *Proceedings of the IRE
 David L. Mills, Jim Martin (editor), Jack Burbank, William Kasch. *Network Time Protocol Version 4: Protocol and Algorithms Specification*. IETF RFC 5905, June 2010, DOI 10.17487/RFC5905. 2010. <https://www.rfc-editor.org/rfc/rfc5905>. Accessed 2026-11-13. No page number claimed.
 
 **Cited by:** [SNTP synchronization](../Development/system/design/COMMUNICATION/time-synchronization.md), sections 8 and 14.
+
+<a id="pan_tompkins_qrs_1985"></a>
+### pan_tompkins_qrs_1985
+
+Jiapu Pan, Willis J. Tompkins, "A Real-Time QRS Detection Algorithm", *IEEE Transactions on Biomedical Engineering*, vol. BME-32, no. 3, pp. 230–236, March 1985, DOI [10.1109/TBME.1985.325532](https://doi.org/10.1109/TBME.1985.325532). Metadata checked against Crossref and PubMed (PMID 3997178) on 30 November 2026. Full text read in the copy at <https://www.robots.ox.ac.uk/~gari/teaching/cdt/A3/readings/ECG/Pan+Tompkins.pdf>, accessed 30 November 2026: desired QRS passband about 5–15 Hz, realised 3 dB passband 5–11 Hz (Fig. 3), 150 ms moving-window integration at 200 samples/s, dual adaptive thresholds, 200 ms refractory period, T-wave check within 360 ms, RR AVERAGE1 = mean of the eight most recent RR intervals, RR AVERAGE2 = mean of the eight most recent RR intervals within 92–116 % of it, search-back when no QRS occurs within 166 % of RR AVERAGE2 (pp. 231–233).
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="schmidt_pcg_dhmm_2010"></a>
+### schmidt_pcg_dhmm_2010
+
+S. E. Schmidt, C. Holst-Hansen, C. Graff, E. Toft, J. J. Struijk, "Segmentation of heart sound recordings by a duration-dependent hidden Markov model", *Physiological Measurement*, vol. 31, no. 4, pp. 513–529, 2010, DOI [10.1088/0967-3334/31/4/004](https://doi.org/10.1088/0967-3334/31/4/004). Metadata checked against Crossref on 30 November 2026. Full text not inspected; the heart-rate rule ("the duration of the heart cycle is estimated as the time from lag zero to the highest peaks between 500 and 2000 ms in the resulting autocorrelation") is taken from its quotation in [springer_hss_physionet_2019](#springer_hss_physionet_2019).
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="springer_hsmm_segmentation_2016"></a>
+### springer_hsmm_segmentation_2016
+
+David B. Springer, Lionel Tarassenko, Gari D. Clifford, "Logistic Regression-HSMM-Based Heart Sound Segmentation", *IEEE Transactions on Biomedical Engineering*, vol. 63, no. 4, pp. 822–832, April 2016, DOI [10.1109/TBME.2015.2475278](https://doi.org/10.1109/TBME.2015.2475278). Metadata checked against PubMed (PMID 26340769) on 30 November 2026. Abstract read: HSMM segmentation of S1 and S2 with logistic-regression emission probabilities, evaluated on 10,172 s of PCG from 112 patients, average F1 score 95.63 ± 0.85 %.
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="springer_hss_physionet_2019"></a>
+### springer_hss_physionet_2019
+
+David Springer, *Logistic Regression-HSMM-based Heart Sound Segmentation*, software, version 1.0, PhysioNet, published 29 July 2019 according to the project page (DataCite lists publication year 2020), DOI [10.13026/vnt9-kf93](https://doi.org/10.13026/vnt9-kf93), <https://physionet.org/content/hss/1.0/>, accessed 30 November 2026. Source read: [getHeartRateSchmidt.m](https://physionet.org/files/hss/1.0/getHeartRateSchmidt.m) applies a 25–400 Hz Butterworth band-pass, spike removal and a homomorphic envelope, takes the normalised autocorrelation of the mean-free envelope and returns 60 s divided by the lag of its highest value between 0.5 s and 2 s; the systolic interval is the lag of the highest value between 0.2 s and half the heart cycle.
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="zhang_troika_ppg_2015"></a>
+### zhang_troika_ppg_2015
+
+Zhilin Zhang, Zhouyue Pi, Benyuan Liu, "TROIKA: A General Framework for Heart Rate Monitoring Using Wrist-Type Photoplethysmographic Signals During Intensive Physical Exercise", *IEEE Transactions on Biomedical Engineering*, vol. 62, no. 2, pp. 522–531, February 2015, DOI [10.1109/TBME.2014.2359372](https://doi.org/10.1109/TBME.2014.2359372). Metadata checked against Crossref and PubMed (PMID 25252274) on 30 November 2026. Abstract read: signal decomposition, sparse signal reconstruction for a high-resolution spectrum, spectral peak tracking with verification; average absolute error 2.34 BPM on 12 subjects running at up to 15 km/h.
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="orphanidou_sqi_ecg_ppg_2015"></a>
+### orphanidou_sqi_ecg_ppg_2015
+
+Christina Orphanidou, Timothy Bonnici, Peter Charlton, David Clifton, David Vallance, Lionel Tarassenko, "Signal-Quality Indices for the Electrocardiogram and Photoplethysmogram: Derivation and Applications to Wireless Monitoring", *IEEE Journal of Biomedical and Health Informatics*, vol. 19, no. 3, pp. 832–838, May 2015, DOI [10.1109/JBHI.2014.2338351](https://doi.org/10.1109/JBHI.2014.2338351). Metadata checked against PubMed (PMID 25069129) on 30 November 2026. Full text read in the copy at <https://www.robots.ox.ac.uk/~davidc/pubs/jbhi_sqi2015.pdf>, accessed 30 November 2026: on 10-s samples, heart rate between 40 and 180 BPM, no gap between beats above 3 s, ratio of longest to shortest beat interval below 2.2 "to allow for a single missed beat", then mean correlation with an adaptive beat template at least 0.66 (ECG) or 0.86 (PPG) (p. 834).
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="li_mark_clifford_hr_fusion_2008"></a>
+### li_mark_clifford_hr_fusion_2008
+
+Q. Li, R. G. Mark, G. D. Clifford, "Robust heart rate estimation from multiple asynchronous noisy sources using signal quality indices and a Kalman filter", *Physiological Measurement*, vol. 29, no. 1, pp. 15–32, 2008 (online 10 December 2007), DOI [10.1088/0967-3334/29/1/002](https://doi.org/10.1088/0967-3334/29/1/002), open-access copy [PMC2259026](https://pmc.ncbi.nlm.nih.gov/articles/PMC2259026/), accessed 30 November 2026. Metadata checked against Crossref on 30 November 2026. Full text read: bSQI = beats matched by two QRS detectors within 150 ms divided by all detected beats in a 10-s window (section 2.1.1); heart rate per 10-s window as beat count, 60 / mean RR or 60 / median RR (section 2.2.2); Kalman filter whose measurement noise is scaled by exp(1/SQI² − 1) and which is not updated below an SQI threshold; fusion weighted by the SQI-modified innovations.
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="bent_wearable_hr_inaccuracy_2020"></a>
+### bent_wearable_hr_inaccuracy_2020
+
+Brinnae Bent, Benjamin A. Goldstein, Warren A. Kibbe, Jessilyn P. Dunn, "Investigating sources of inaccuracy in wearable optical heart rate sensors", *npj Digital Medicine*, vol. 3, article 18, 10 February 2020, DOI [10.1038/s41746-020-0226-6](https://doi.org/10.1038/s41746-020-0226-6). Metadata checked against Crossref and PubMed (PMID 32047863) on 30 November 2026; full text read via Europe PMC (PMC7010823) on 30 November 2026. Abstract: manufacturers assess and report accuracy themselves with little public information on the method; absolute error during activity on average 30 % higher than at rest. Introduction and Results ("Wearables accuracy during rhythmic activity"): "signal crossover", in which the optical sensor locks on to the periodic signal of repetitive motion and mistakes it for the cardiac cycle.
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="fda_pulse_oximeter_510k_2013"></a>
+### fda_pulse_oximeter_510k_2013
+
+U.S. Food and Drug Administration, Center for Devices and Radiological Health, *Pulse Oximeters – Premarket Notification Submissions [510(k)s]: Guidance for Industry and Food and Drug Administration Staff*, issued 4 March 2013, <https://www.fda.gov/media/72470/download>, accessed 30 November 2026. Section 4.1.5 (p. 8): pulse-rate accuracy claims are tested per clause 201.12.1.104 of ISO 80601-2-61:2011, for example on the bench with a functional tester at the lowest pulse amplitude the oximeter specifies as normal; sections 4.1.6 and 4.1.7 for motion and low-perfusion claims; section 4.3 points to clause 201.12.4 for data update period and signal inadequacy. The text of ISO 80601-2-61 itself was not inspected.
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="nonin_onyx_vantage_9590_ifu_2020"></a>
+### nonin_onyx_vantage_9590_ifu_2020
+
+Nonin Medical, Inc., *Onyx Vantage 9590 Finger Pulse Oximeter: Instructions for Use – English*, document 10906-001-04, © 2020, <https://www.nonin.com/wp-content/uploads/2018/09/Instructions-for-Use-9590.pdf>, accessed 30 November 2026. Exact release date unverified. P. 3: three-colour pulse quality indicator (green good, yellow marginal, red inadequate). P. 4: pulse rate 4-beat exponential average, latency 2 beats, display update delay 1.5 s; with an inadequate signal the last values freeze for 10 s and are then replaced with dashes; accuracy data calculated as Arms per ISO 80601-2-61 and ISO 9919. P. 5: pulse rate declared accuracy (Arms) ±3 digits from 20 to 250 BPM.
+
+**Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
