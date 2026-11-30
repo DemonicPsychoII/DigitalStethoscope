@@ -146,5 +146,26 @@
    "https://www.tha.de/Binaries/Binary77874/Merkblatt-Bachelorarbeit.pdf"
   ],
   "fix_reason": "Die historische URL ist weiterhin nicht erreichbar; keine ungeprüfte Ersatzquelle eingesetzt."
+ },
+ "2afc_signal_detection": {
+  "reference": "Katkov, M., Tsodyks, M. & Sagi, D. (2006). Analysis of a two-alternative force-choice signal detection theory model. Journal of Mathematical Psychology 50(4), 411–420. DOI: 10.1016/j.jmp.2005.11.002.",
+  "doi": "https://doi.org/10.1016/j.jmp.2005.11.002",
+  "url": "https://doi.org/10.1016/j.jmp.2005.11.002",
+  "link_check": "ok — Crossref-Metadaten zum DOI am 2026-11-30 abgerufen; Autoren, Titel, Zeitschrift, Band, Heft und Seiten geprüft",
+  "fix_reason": "Autoren korrigiert. Titel, Zeitschrift, Seiten und DOI des Ausgangseintrags gehören zu Katkov, Tsodyks und Sagi; der Ausgangseintrag nannte Macmillan und Creelman. Ob die zitierenden Aussagen dieses Werk oder Macmillan und Creelman, Detection Theory, meinen, ist an den Aussagen zu prüfen.",
+  "evidence": [
+   "https://api.crossref.org/works/10.1016/j.jmp.2005.11.002"
+  ],
+  "bib": {
+   "author": "Katkov, Mikhail and Tsodyks, Misha and Sagi, Dov",
+   "title": "Analysis of a two-alternative force-choice signal detection theory model",
+   "year": "2006",
+   "journal": "Journal of Mathematical Psychology",
+   "volume": "50",
+   "number": "4",
+   "pages": "411--420",
+   "doi": "10.1016/j.jmp.2005.11.002"
+  },
+  "checked": "2026-11-30"
  }
 }
