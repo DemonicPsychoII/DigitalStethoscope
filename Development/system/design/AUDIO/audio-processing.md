@@ -172,28 +172,32 @@ smoothing has already removed.
    subtracted. A window whose mean is 0, or whose values are all equal after the log step, has no
    pattern; it is rejected with the reason no repeat before step 3. The logarithm compresses loud peaks, so one loud beat, a knock or a single loud heart
    sound does not dominate the correlation, and the pattern of every beat counts.
-3. **Normalised autocorrelation** for every shift from 29 to 201 values:
+3. **Normalised autocorrelation** for every shift from 19 to 201 values:
    - A heart rate of R BPM repeats after 60 ÷ R seconds, which is 6,000 ÷ R envelope values. 200 BPM
      is therefore a shift of 30 values and 30 BPM a shift of 200 values. Shifts 30 to 200 hold every
      period of the range, so no other shift can be the result.
-   - Shift 29 and shift 201 are computed only as neighbours: step 5 compares each shift with both
+   - Shifts 20 to 29 hold the periods of 201 to 300 BPM. A rate above the range also has a peak at
+     two periods, inside shifts 30 to 200; without the shorter shifts, stage D would accept that
+     peak at half the rate. With them, the faster-rate check finds the true period, and the range
+     check rejects it.
+   - Shift 19 and shift 201 are computed only as neighbours: step 5 compares each shift with both
      neighbours to find a peak, and the refinement in stage D fits a parabola through a peak and its
      neighbours.
    - No longer shift is needed. A heartbeat pattern also produces peaks at 2, 3, … periods, but the
      true period is always the shortest of them, and stage D only ever looks for a shorter period
      below the highest peak, never for a longer one.
-   - At shift s, 800 − s values overlap, so each shift costs 800 − s multiply-adds: 771 at shift 29
-     and 599 at shift 201, 118,505 for all 173 shifts.
+   - At shift s, 800 − s values overlap, so each shift costs 800 − s multiply-adds: 781 at shift 19
+     and 599 at shift 201, 126,270 for all 183 shifts.
    - The normalisation divides by the square root of the energies of both overlapping parts. Both
      are summed upward, starting at shift 201 with 599 values each and adding one value each per
      smaller shift, so every partial sum only grows and stays non-negative in single precision. This
-     costs 2 × 599 + 2 × 172 = 1,542 multiply-adds. When either energy is 0, the correlation at that
-     shift is 0. One update therefore needs about 120,000 multiply-adds, 800 logarithms and 173
+     costs 2 × 599 + 2 × 182 = 1,562 multiply-adds. When either energy is 0, the correlation at that
+     shift is 0. One update therefore needs about 128,000 multiply-adds, 800 logarithms and 183
      square roots.
 4. **Shift weighting:** each value is multiplied by `(800 − shift) / 800`, the share of the window
    that overlaps at that shift. Every multiple of the period also produces a peak; the weighting
    makes the peak at the true period higher than the peaks at its multiples.
-5. **Peaks:** every shift between 30 and 200 whose weighted correlation is higher than at the
+5. **Peaks:** every shift between 20 and 200 whose weighted correlation is higher than at the
    shift before it and at least as high as at the shift after it.
 
 For a heart rate of 60 BPM, the weighted correlation typically shows:
@@ -206,7 +210,8 @@ For a heart rate of 60 BPM, the weighted correlation typically shows:
 
 ### Stage D: window decision
 
-1. **Highest peak** of the weighted correlation.
+1. **Highest peak** of the weighted correlation between shifts 30 and 200. The peaks at shifts 20
+   to 29 serve only as candidates of step 2.
 2. **Faster-rate check:** the divisors 4, 3 and 2 are tried in this order. For each, the highest
    peak within ±10 % of the highest peak's shift ÷ divisor is a candidate. The first candidate that
    reaches 0.6 of the highest peak replaces it. When the highest peak already lies at 70 BPM or more,
@@ -287,7 +292,7 @@ repeats in every beat of the window and reaches a strength close to 1.
 | --- | --- |
 | Envelope store, 900 values and the count | 3,604 B |
 | Scratch window, 800 values | 3,200 B |
-| Correlation, 173 shifts | 692 B |
+| Correlation, 183 shifts | 732 B |
 | Clipping and silence sums, hold rule, envelope state | under 100 B |
 
 ## Session result
@@ -360,8 +365,8 @@ Source: [puml/bpm-worker-signals.puml](puml/bpm-worker-signals.puml)
 | --- | --- | --- |
 | Priority | 7, below `L2_CONTROL` (5) and above `L2_COMMUNICATION` (10) | Analysis load delays neither the audio blocks nor the control events |
 | Stack | 2,048 B in internal RAM | Stages C to E keep their buffers outside the stack. The deepest call chain is the worker loop, `bpm_decideWindow`, one stage and one helper: 4 frames of at most 256 B each, 1,024 B, which leaves half of the stack as reserve for the saved thread context. Thread stacks stay in internal RAM ([queues and memory](../cross-module.md#queues-and-memory)) |
-| Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 692 B and stage E 6,852 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
-| Processor time per update | At most 4 ms | About 120,000 multiply-adds at about 4 cycles each, with two loads per product, and 800 logarithms at about 150 cycles each: about 600,000 cycles, 2.5 ms at 240 MHz |
+| Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 732 B and stage E 6,852 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
+| Processor time per update | At most 4 ms | About 128,000 multiply-adds at about 4 cycles each, with two loads per product, and 800 logarithms at about 150 cycles each: about 630,000 cycles, 2.6 ms at 240 MHz |
 | Time from signal to decision | At most 100 ms | The audio thread may use 3 of every 4 ms ([P02](parameters.md)), which leaves the worker at least a quarter of the processor: 4 ms of work end within 16 ms. 100 ms keeps a margin for `L2_CONTROL` and stays a tenth of the 1 s that the 100 values of slack cover |
 
 ### Signals from the audio thread
@@ -509,7 +514,7 @@ that runs the scenario.
 | Tone bursts repeating at 75 BPM through stage A | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | 100 envelope values per second; the envelope repeats every 80 values |
 | Synthetic envelopes repeating at 35, 60, 120 and 190 BPM through stages B to D | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Each accepted within ±1 BPM; first estimate 8 s after the first block, then one per second |
 | Synthetic envelopes repeating at exactly 30 and exactly 200 BPM for a 15 s session | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid, 30.0 and 200.0 BPM |
-| Synthetic envelope repeating at 205 BPM | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Rejected with outside range or no repeat, no BPM value |
+| Synthetic envelopes repeating at 202, 205, 250 and 300 BPM | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Rejected with outside range, no BPM value |
 | Synthetic envelope at 60 BPM with a second bump of 0.6 times the height 0.4 periods later | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | 60 BPM, not 120 BPM |
 | Synthetic envelope at 150 BPM with S1 and S2 merged into one bump | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | 150 BPM, not 75 BPM |
 | Rate stable at 70 BPM, then 3 windows dominated by a rival period | VT-06 | 70 BPM held in all 3 windows |

@@ -35,7 +35,7 @@ if (Mean 0 or all values equal?) then (yes)
  :Reject: no repeat;
  stop
 endif
-:Normalised autocorrelation for shifts of 29 to 201 values;
+:Normalised autocorrelation for shifts of 19 to 201 values;
 :Weight each shift by (800 − shift) / 800;
 if (Local maximum of the weighted\ncorrelation between 30 and 200?) then (no)
  :Reject: no repeat;
