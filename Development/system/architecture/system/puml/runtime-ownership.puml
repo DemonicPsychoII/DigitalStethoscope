@@ -24,17 +24,17 @@ component "L1_PHYSICALINTERFACE\nGPIO / ADC adapters" as adapters
 component "Input\nButton / switch\nSystem work queue" as inp <<thread>>
 component "Shell\nL2_SHELL" as shell <<thread>>
 component "Main / controller\nL2_CONTROL" as ctl <<thread>>
-component "Audio · L2_AUDIO\nL1_I2S RX / TX, L1_FILTER" as audio <<thread>>
-component "BPM worker · L2_AUDIO\nL1_FILTER, L1_BPM\nWindow / aggregation" as bpm <<thread>>
+component "Audio · L2_AUDIO\nL1_I2S RX / TX, L1_FILTER\nL1_BPM envelope" as audio <<thread>>
+component "BPM worker · L2_AUDIO\nL1_BPM estimate\nWindow decision / aggregation" as bpm <<thread>>
 component "Communication\nL2_COMMUNICATION\nL1_FHIR, L1_WIFI, L1_PORTAL,\nL1_STORAGE" as net <<thread>>
 irq --> inp : wake-up
 adapters --> inp : input samples
 inp --> ctl : control events
 shell --> ctl : control events
 ctl --> shell : state
-ctl --> audio : settings and commands
-audio --> bpm : original-rate sample blocks\nbefore filter and volume
-bpm --> ctl : BPM result
+ctl --> audio : settings, commands,\nsession begin / end
+audio --> bpm : envelope store,\nsession and update signals
+bpm --> ctl : validity updates,\nminimum length reached, BPM outcome
 audio --> ctl : completion and fault events
 ctl --> net : network lease and finalized BPM result
 net --> ctl : lease release and delivery outcome
