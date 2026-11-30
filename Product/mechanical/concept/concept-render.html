@@ -29,7 +29,7 @@
   <div class="view" id="bottom"><span class="caption">Bottom</span></div>
 </div>
 <ol>
-  <li>Chestpiece, reused bell and diaphragm, on the adapter collar</li>
+  <li>Chestpiece, bought new (Riester 13231 class: 44 mm diaphragm, Ø 52 mm rim), on the adapter collar</li>
   <li>Start/Stop button with red error ring</li>
   <li>RGB status light pipe</li>
   <li>Filter slide switch: Raw, Murmur, BPM</li>
@@ -39,7 +39,7 @@
   <li>Charge LED</li>
   <li>Battery door, one screw, user-replaceable cell</li>
 </ol>
-<div class="dims">Body 125 × 44 × 27 mm (single 18650-size or 103450 LiPo cell, PCB 100 × 36 mm), chestpiece Ø 44 mm. Concept sizes, set by the cell and PCB choice.</div>
+<div class="dims">Body 125 × 44 × 27 mm (103450 LiPo cell, 52 × 34.5 × 10.8 mm; PCB 100 × 36 mm), chestpiece rim Ø 52 mm. Concept sizes, set by the cell and PCB choice.</div>
 <div class="dims">Created by Claude-Opus-5.5 on behalf of Nico Friedrich running in T3 Code through Claude Code.</div>
 
 <script type="importmap">
@@ -78,14 +78,14 @@ function buildDevice() {
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(13, 15, 6, 48), darkMaterial);
   collar.position.set(chestpieceX, -bodyHeight / 2 - 3, 0);
   device.add(collar);
-  const bell = new THREE.Mesh(new THREE.CylinderGeometry(15, 22, 11, 64), steelMaterial);
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(15, 24.5, 11, 64), steelMaterial);
   bell.position.set(chestpieceX, -bodyHeight / 2 - 11.5, 0);
   device.add(bell);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(21.5, 1.6, 16, 64), steelMaterial);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(24.4, 1.6, 16, 64), steelMaterial);
   rim.rotation.x = Math.PI / 2;
   rim.position.set(chestpieceX, -bodyHeight / 2 - 17, 0);
   device.add(rim);
-  const diaphragm = new THREE.Mesh(new THREE.CylinderGeometry(21, 21, 0.8, 64), diaphragmMaterial);
+  const diaphragm = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 0.8, 64), diaphragmMaterial);
   diaphragm.position.set(chestpieceX, -bodyHeight / 2 - 17.2, 0);
   device.add(diaphragm);
   callouts[1] = new THREE.Vector3(chestpieceX + 20, -bodyHeight / 2 - 12, 10);

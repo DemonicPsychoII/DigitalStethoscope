@@ -36,6 +36,28 @@ Its recommendations:
 | Volume wheels | 2 × Alps Alpine EC10E1220501 horizontal encoder, decoded by the ESP32-S3 pulse counter |
 | Status light | Discrete RGB LED on PWM; the WS2812 needs a higher supply than 3.3 V |
 
-Open decision: the INMP441 is obsolete and its successor ICS-43434 is end of life. A small build
+## Chestpiece and mechanical parts
+
+Every part of the product is a new part that can be bought.
+[chestpiece-and-mechanical-parts.md](chestpiece-and-mechanical-parts.md) gives the candidates
+for the chestpiece, the cell, the connectors, switches, light pipes and housing hardware, and one
+table of all housing-relevant dimensions for the Fusion design.
+
+| Function | Recommended part |
+|---|---|
+| Chestpiece, prototypes | Riester 13231 (44 mm diaphragm, stainless steel, latex-free), with an ADC 603-01 for comparison |
+| Chestpiece, series | OEM chestpiece from ADC (ISO 13485:2016 under MDSAP); Spirit Medical as second source |
+| Cell | Jauch LP103450JH+PCM, protected, 52 × 34.5 × 10.8 mm, IEC 62133-2 and UN 38.3 from the maker |
+| Headphone jack | SJ-3524-SMT-TR with detect switch |
+| USB-C receptacle | USB4105-GF-A |
+| Filter switch | OS103011MS8QP1, top-actuated |
+
+No source publishes the stem dimensions or a drawing of a chestpiece, so the adapter is designed
+from measurements of the bought samples. ISO 10993 evidence for the chestpiece is a contractual
+requirement on the series supplier.
+
+## Open decision
+
+The INMP441 is obsolete and its successor ICS-43434 is end of life. A small build
 can use a last-time buy of the ICS-43434; a lasting design moves to the TDK T5848 with a 1.8 V
 rail, a level translator and changed I2S clocking.
