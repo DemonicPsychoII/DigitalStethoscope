@@ -20,4 +20,7 @@ west build -b <product-board> Development/system/coding/app -- \
 ```
 
 Product-only modules that do not belong in the MVP application, such as battery monitoring or
-over-the-air updates, start here and move into the application once `integration` takes them.
+the serial console on the USB port, start here and move into the application once `integration` takes them.
+
+Firmware updates use the USB-C port and the ESP32-S3's built-in USB-Serial-JTAG, as on the
+MVP. The product has no update over the air.
