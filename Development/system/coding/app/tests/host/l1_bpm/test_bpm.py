@@ -504,6 +504,33 @@ def test_session_repeating_above_the_range_is_rejected(
     assert session["beats_per_minute"] == 0.0, session
 
 
+def test_hold_rule_ignores_peaks_below_the_range(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "200 BPM for 10 s, then 111.1 BPM with a second bump of 0.55 at half its period for 21 s",
+        f"{STAGE_D} (highest peak; hold rule only over shifts 30 to 200); REQ-06",
+        "every window fully at 111.1 BPM accepted; session valid at 111.1 BPM",
+    )
+    index = numpy.arange(3100)
+    values = numpy.full(3100, 0.1)
+    for beat in range(0, 1000, 30):
+        values += bump(index - beat, 2.0)
+    for beat in range(1000, 3100 + 54, 54):
+        values += bump(index - beat, 2.0) + 0.55 * bump(index - beat - 27, 2.0)
+    lines = harness(
+        "begin", values_command(values.astype(numpy.float32)), "finalize 496000"
+    )
+    late = [decision for decision in decisions(lines) if decision.count >= 1800]
+    assert [decision.count for decision in late] == list(range(1800, 3101, UPDATE_INTERVAL))
+    for decision in late:
+        assert decision.accepted, decision
+        assert decision.beats_per_minute == pytest.approx(111.1, abs=1e-4)
+    session = result_of(lines)
+    assert session["valid"], session
+    assert session["beats_per_minute"] == pytest.approx(111.1, abs=1e-4)
+
+
 def white_noise(seed, length):
     return (
         numpy.random.default_rng(seed)

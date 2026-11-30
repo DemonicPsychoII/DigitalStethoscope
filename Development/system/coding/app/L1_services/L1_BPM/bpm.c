@@ -155,10 +155,11 @@ static bool bpm_isHigherPeak(const struct bpm_estimator *estimator, uint32_t shi
  * @param[in] referenceShift Shift to compare with.
  * @param[in] divisor Divisor of the reference shift.
  * @param[in] tolerancePercent Allowed distance from referenceShift / divisor, in percent of it.
+ * @param[in] shortestShift Shortest shift searched: BPM_SHORTEST_CANDIDATE_SHIFT or BPM_SHORTEST_PERIOD_SHIFT.
  *
  * @return Shift of the peak, or BPM_NO_SHIFT when no peak lies in the range.
  */
-static uint32_t bpm_findHighestPeakNear(const struct bpm_estimator *estimator, uint32_t referenceShift, uint32_t divisor, uint32_t tolerancePercent);
+static uint32_t bpm_findHighestPeakNear(const struct bpm_estimator *estimator, uint32_t referenceShift, uint32_t divisor, uint32_t tolerancePercent, uint32_t shortestShift);
 
 /**
  * @brief Apply the faster-rate check to the highest peak.
@@ -542,12 +543,12 @@ static bool bpm_isHigherPeak(const struct bpm_estimator *estimator, uint32_t shi
     return (isFirstPeak || isHigher);
 }
 
-static uint32_t bpm_findHighestPeakNear(const struct bpm_estimator *estimator, uint32_t referenceShift, uint32_t divisor, uint32_t tolerancePercent)
+static uint32_t bpm_findHighestPeakNear(const struct bpm_estimator *estimator, uint32_t referenceShift, uint32_t divisor, uint32_t tolerancePercent, uint32_t shortestShift)
 {
     const uint32_t allowedDistance = (tolerancePercent * referenceShift);
     uint32_t highestShift = BPM_NO_SHIFT;
 
-    for(uint32_t shift = BPM_SHORTEST_CANDIDATE_SHIFT; shift <= BPM_LONGEST_PERIOD_SHIFT; shift++)
+    for(uint32_t shift = shortestShift; shift <= BPM_LONGEST_PERIOD_SHIFT; shift++)
     {
         const uint32_t scaledShift = (shift * divisor);
         const uint32_t distance = (scaledShift > referenceShift) ? (scaledShift - referenceShift) : (referenceShift - scaledShift);
@@ -573,7 +574,7 @@ static uint32_t bpm_checkFasterRate(const struct bpm_estimator *estimator, uint3
 
     for(uint32_t divisorIndex = 0U; (divisorIndex < BPM_FASTER_RATE_DIVISOR_COUNT) && !isReplaced; divisorIndex++)
     {
-        const uint32_t candidateShift = bpm_findHighestPeakNear(estimator, highestShift, bpm_FasterRateDivisors[divisorIndex], BPM_FASTER_RATE_TOLERANCE_PERCENT);
+        const uint32_t candidateShift = bpm_findHighestPeakNear(estimator, highestShift, bpm_FasterRateDivisors[divisorIndex], BPM_FASTER_RATE_TOLERANCE_PERCENT, BPM_SHORTEST_CANDIDATE_SHIFT);
 
         if(candidateShift != BPM_NO_SHIFT)
         {
@@ -601,7 +602,7 @@ static uint32_t bpm_applyHoldRule(struct bpm_estimator *estimator, uint32_t newS
     {
         const uint32_t distance = (newShift > heldShift) ? (newShift - heldShift) : (heldShift - newShift);
         const bool isDifferent = ((distance * BPM_PERCENT) > (BPM_HOLD_TOLERANCE_PERCENT * heldShift));
-        const uint32_t heldPeakShift = isDifferent ? bpm_findHighestPeakNear(estimator, heldShift, 1U, BPM_HOLD_TOLERANCE_PERCENT) : BPM_NO_SHIFT;
+        const uint32_t heldPeakShift = isDifferent ? bpm_findHighestPeakNear(estimator, heldShift, 1U, BPM_HOLD_TOLERANCE_PERCENT, BPM_SHORTEST_PERIOD_SHIFT) : BPM_NO_SHIFT;
 
         if(heldPeakShift != BPM_NO_SHIFT)
         {
