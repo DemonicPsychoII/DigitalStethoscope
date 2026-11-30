@@ -2034,3 +2034,45 @@ U.S. Food and Drug Administration, Center for Devices and Radiological Health, *
 Nonin Medical, Inc., *Onyx Vantage 9590 Finger Pulse Oximeter: Instructions for Use – English*, document 10906-001-04, © 2020, <https://www.nonin.com/wp-content/uploads/2018/09/Instructions-for-Use-9590.pdf>, accessed 30 November 2026. Exact release date unverified. P. 3: three-colour pulse quality indicator (green good, yellow marginal, red inadequate). P. 4: pulse rate 4-beat exponential average, latency 2 beats, display update delay 1.5 s; with an inadequate signal the last values freeze for 10 s and are then replaced with dashes; accuracy data calculated as Arms per ISO 80601-2-61 and ISO 9919. P. 5: pulse rate declared accuracy (Arms) ±3 digits from 20 to 250 BPM.
 
 **Cited by:** [Stand der Technik, Herzfrequenzbestimmung in etablierten Geräten und Verfahren](04-stand-der-technik.md#herzfrequenzbestimmung-in-etablierten-geräten-und-verfahren).
+
+<a id="littmann_3200_user_manual"></a>
+### littmann_3200_user_manual
+
+3M, *3M Littmann Electronic Stethoscope Model 3200 User Manual*, English section, publication date and document number unverified; manufacturer URL <https://multimedia.3m.com/mws/media/594115O/3m-littmann-electronic-stethoscope-model-3200-user-manual.pdf> (blocked for automated access on 30 November 2026); copy read at <https://www.telehealthtechnology.org/sites/default/files/documents/user_reviewed_products/Litmann-3200-user-manual.pdf>, accessed 30 November 2026, with identical wording in the copy at <https://stetoskop.dk/images/Littmann/model_3200_product_manual.pdf.pdf>. PDF p. 7, section 7 *Monitor Patient Heart Rate*: acoustic-based heart rate shown only for consistent heart sounds (heart rate variation < 10 %); 5 s to the first value, then an update every 2 s; two dashes before the first value, outside 30–199 BPM, and when the rate becomes inconsistent or with excessive ambient noise, patient movement or lung sounds; value held for 10 s after the chestpiece is removed; works best near the apex. Section 5: filter modes Bell 20–1000 Hz (emphasis 20–200 Hz), Diaphragm 20–2000 Hz (emphasis 100–500 Hz), Extended Range 20–2000 Hz (more response 50–500 Hz).
+
+**Cited by:** [Stand der Technik, Digitale Stethoskope am Markt](04-stand-der-technik.md#digitale-stethoskope-am-markt).
+
+<a id="fda_k193631_stethee_pro_2020"></a>
+### fda_k193631_stethee_pro_2020
+
+U.S. Food and Drug Administration, *510(k) Premarket Notification K193631: Stethee Pro 1 and Stethee Pro Software System* (M3DICINE Pty Ltd.), clearance letter of 9 October 2020 with 510(k) summary dated 19 August 2020, <https://www.accessdata.fda.gov/cdrh_docs/pdf19/K193631.pdf>, accessed 30 November 2026. Summary pp. 5–6 (PDF pp. 9–10): heart rate needs a minimum initial 5-s recording, is calculated continuously and updated after each heartbeat; range 30–200 BPM with a readout error of no greater than ±10 % of the input rate or ±5 BPM, "whichever is less"; inconsistent sounds are shown as "--"; individual and average systole and diastole durations are calculated from the PCG. The reference-device column for the Littmann Model 3200 (K083903) states an update every 2 s after the initial 5-s sampling, 30–199 BPM with an error of no greater than ±10 %, and "--" for inconsistent sounds. Algorithm not described.
+
+**Cited by:** [Stand der Technik, Digitale Stethoskope am Markt](04-stand-der-technik.md#digitale-stethoskope-am-markt).
+
+<a id="fda_k233609_eko_core500_2024"></a>
+### fda_k233609_eko_core500_2024
+
+U.S. Food and Drug Administration, *510(k) Premarket Notification K233609: CORE 500 Digital Stethoscope* (Eko Health, Inc.), clearance letter of 28 March 2024, <https://www.accessdata.fda.gov/cdrh_docs/pdf23/K233609.pdf>, accessed 30 November 2026. 510(k) summary p. 1 (PDF p. 5): CORE 500 detects and computes the heart rate in real time from the phonocardiogram; three auscultation modes (Cardiac, Pulmonary, Wide Band); three-lead ECG. P. 5 (PDF p. 9): heart-rate detection "PCG-based", as for the predicate K230111. P. 6 (PDF p. 10): bench testing includes heart-rate measurement. Algorithm and accuracy figures are not given.
+
+**Cited by:** [Stand der Technik, Digitale Stethoskope am Markt](04-stand-der-technik.md#digitale-stethoskope-am-markt).
+
+<a id="fda_k192004_eko_analysis_2020"></a>
+### fda_k192004_eko_analysis_2020
+
+U.S. Food and Drug Administration, *510(k) Premarket Notification K192004: Eko Analysis Software* (Eko Devices, Inc.), clearance letter of 15 January 2020, <https://www.accessdata.fda.gov/cdrh_docs/pdf19/K192004.pdf>, accessed 30 November 2026. 510(k) summary: the heart-rate analysis algorithm is "a signal processing algorithm that uses ECG or heart sounds as appropriate to calculate heart rate" and alerts on bradycardia or tachycardia; validation on public databases (MIT-BIH, AHA, NST, PhysioNet QT and PhysioNet 2016) and on 15-s CORE/DUO recordings; "heart rate error measured in the MIT-BIH dataset was 1.14 % (95 % CI: 0.95–1.34)" (summary pp. 4–5). MIT-BIH is an ECG database, so this figure does not show the accuracy of the heart-sound path.
+
+**Cited by:** [Stand der Technik, Digitale Stethoskope am Markt](04-stand-der-technik.md#digitale-stethoskope-am-markt).
+
+<a id="mintti_smartho_d2_user_guide"></a>
+### mintti_smartho_d2_user_guide
+
+Mintti Health, *User Guide of Electronic Stethoscope, Model smartho-D2*, publication date, revision and manufacturer document number unverified, <https://minttihealth.com/wp-content/uploads/2022/06/Digital-Stethoscope-User-Manual.pdf>, accessed 30 November 2026. The companion app displays the waveform and heart rate in real time during a measurement (PDF p. 10). Algorithm, range and accuracy are not given.
+
+**Cited by:** [Stand der Technik, Digitale Stethoskope am Markt](04-stand-der-technik.md#digitale-stethoskope-am-markt).
+
+<a id="thinklabs_one_user_manual_2023"></a>
+### thinklabs_one_user_manual_2023
+
+Thinklabs Medical LLC, *Thinklabs One User Manual*, document TLL102.31F, issue date 2023-10, distributor copy <https://www.oaktreeproducts.com/img/product/description/TLONE%20user%20manual%20updated%202024.pdf>, accessed 30 November 2026. PDF p. 3: the device amplifies body sounds with selectable filters; its display shows the volume and filter settings. The manual describes no heart-rate function.
+
+**Cited by:** [Stand der Technik, Digitale Stethoskope am Markt](04-stand-der-technik.md#digitale-stethoskope-am-markt).
