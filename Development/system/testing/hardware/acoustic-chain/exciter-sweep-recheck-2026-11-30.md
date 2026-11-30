@@ -31,7 +31,7 @@ and the sweep reaches 10.7 Hz (train A) or 10.2 Hz (train B) by the end of that 
 
 ## Periods per estimate
 
-| Third-octave band | Tone: periods in the fit | Sweep A: periods in the band | Sweep B: periods in the band | Impulse window before the peak, periods |
+| Third-octave band | Tone: periods in the fit | Sweep A: periods in the band | Sweep B: periods in the band | Impulse window before the peak, periods (0.05 s · f) |
 | --- | --- | --- | --- | --- |
 | 10 Hz | 11 | 0.9 (half the band swept) | 3.2 (half the band swept) | 0.5 |
 | 12.5 Hz | 14 | 2.2 | 7.6 | 0.6 |
@@ -117,10 +117,10 @@ the 2.5 kHz tone of the same take.
 
 | Take | 10 Hz | 20 Hz | 30 Hz | 40 Hz | 50 Hz | 63 Hz | 80 Hz | 100 Hz | 125 Hz | 150 Hz | 200 Hz |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Membrane, 0.8 mm vent, test seat | −56.9 | −47.7 | −46.2 | −41.4 | −40.5 | −40.6 | −41.2 | −44.2 | −42.8 | −26.9 | −5.6 |
-| Membrane, 0.8 mm vent, round 2 seat 1 | −48.9 | −42.1 | −40.7 | −39.6 | −39.9 | −40.5 | −40.7 | −40.0 | −36.9 | −29.3 | −13.8 |
-| Membrane, closed, seat 1 | −53.2 | −49.1 | −48.9 | −42.9 | −41.2 | −39.9 | −38.9 | −41.1 | −33.4 | −16.5 | −0.1 |
-| Bell, 0.8 mm vent, seat 1 | −61.6 | −55.3 | −42.4 | −49.1 | −43.1 | −31.7 | −18.8 | −22.5 | −23.4 | −20.6 | −14.5 |
+| Membrane, 0.8 mm vent, test seat | −57.0 | −47.8 | −46.3 | −41.5 | −40.6 | −40.7 | −41.3 | −44.3 | −42.9 | −27.0 | −5.8 |
+| Membrane, 0.8 mm vent, round 2 seat 1 | −49.0 | −42.2 | −40.8 | −39.7 | −40.0 | −40.6 | −40.8 | −40.1 | −37.0 | −29.4 | −13.9 |
+| Membrane, closed, seat 1 | −53.3 | −49.2 | −49.0 | −43.0 | −41.3 | −40.0 | −39.0 | −41.2 | −33.5 | −16.6 | −0.2 |
+| Bell, 0.8 mm vent, seat 1 | −61.7 | −55.5 | −42.6 | −49.2 | −43.2 | −31.8 | −18.9 | −22.6 | −23.5 | −20.7 | −14.7 |
 
 With the membrane, the chain delivers 37 to 57 dB less from 10 to 125 Hz than at 2.5 kHz. Most of
 this is the exciter, whose output rises steeply between 125 and 200 Hz. In the test take the
@@ -136,23 +136,23 @@ with the same estimator applied 1 s later, where only noise remains.
 
 | Band | Membrane, vent, train A, 3 seats: SNR / within / between (dB) | Membrane, closed, train A, 3 seats | Bell, vent, train A, 3 seats | Membrane, vent, train B, mount 2, 3 seats |
 | --- | --- | --- | --- | --- |
-| 10 Hz | 25 / 0.5 / 3.8 | 20 / 0.6 / 3.7 | 4 / 4.3 / 6.0 | 28 / 0.3 / 7.4 |
-| 16 Hz | 29 / 0.3 / 3.8 | 23 / 0.3 / 2.9 | 11 / 1.2 / 4.8 | 31 / 0.3 / 6.9 |
-| 20 Hz | 38 / 0.2 / 3.4 | 29 / 0.2 / 2.3 | 15 / 0.4 / 7.2 | 42 / 0.3 / 6.6 |
+| 10 Hz | 25 / 0.5 / 3.8 | 20 / 0.6 / 3.7 | 4 / 4.3 / 6.0 | 28 / 0.2 / 7.4 |
+| 16 Hz | 29 / 0.3 / 3.8 | 23 / 0.3 / 2.9 | 11 / 1.2 / 4.8 | 30 / 0.3 / 6.9 |
+| 20 Hz | 38 / 0.1 / 3.3 | 29 / 0.2 / 2.2 | 15 / 0.4 / 7.2 | 42 / 0.2 / 6.6 |
 | 31.5 Hz | 41 / 0.1 / 1.8 | 25 / 0.2 / 0.2 | 26 / 0.2 / 5.2 | 45 / 0.3 / 6.0 |
 | 50 Hz | 49 / 0.0 / 0.3 | 40 / 0.1 / 1.0 | 40 / 0.2 / 4.7 | 56 / 0.2 / 5.4 |
-| 100 Hz | 42 / 0.1 / 3.2 | 43 / 0.1 / 3.2 | 58 / 0.2 / 4.9 | 55 / 0.2 / 8.1 |
-| 160 Hz | 46 / 0.1 / 4.2 | 44 / 0.0 / 2.0 | 43 / 0.2 / 6.7 | 51 / 0.1 / 6.8 |
-| 315 Hz | 52 / 0.0 / 3.9 | 48 / 0.0 / 2.1 | 51 / 0.1 / 4.9 | 58 / 0.0 / 2.8 |
+| 100 Hz | 41 / 0.0 / 3.2 | 43 / 0.1 / 3.2 | 58 / 0.2 / 4.8 | 55 / 0.2 / 8.1 |
+| 160 Hz | 46 / 0.1 / 4.2 | 44 / 0.0 / 2.0 | 43 / 0.2 / 6.6 | 51 / 0.1 / 6.8 |
+| 315 Hz | 52 / 0.0 / 3.9 | 48 / 0.0 / 2.1 | 51 / 0.1 / 4.8 | 58 / 0.0 / 2.8 |
 | 1 kHz | 54 / 0.0 / 1.5 | 51 / 0.1 / 2.0 | 43 / 0.0 / 2.4 | 60 / 0.0 / 3.2 |
 | 2.5 kHz | 52 / 0.0 / 0.2 | 62 / 0.0 / 0.1 | 43 / 0.0 / 0.5 | 53 / 0.0 / 0.9 |
 
 With the 24 or 30 dB boost, every membrane band has an SNR of at least 20 dB. There, sweeps on one
-seat repeat within 0.6 dB, while re-seating moves a band by 2 to 8 dB, at 100–315 Hz as much as at
-10–20 Hz. The large spread therefore comes from the seat of the chest piece on the exciter, not
+seat repeat within 0.6 dB, while the seat-to-seat standard deviation reaches 2 to 8 dB in many bands,
+at 100–315 Hz as much as at 10–20 Hz (0.1 to 1 dB in some bands, for example 50 Hz and 2.5 kHz). The large spread therefore comes from the seat of the chest piece on the exciter, not
 from the low level. Only the bell at 10–16 Hz is noise-limited (SNR 4–11 dB, sweep-to-sweep
-1.2–4.3 dB). The tones at 2 % volume without boost were noise-limited from 20 to 125 Hz (tone peaks
-−42 to −44 dBFS).
+1.2–4.3 dB). The tones at 2 % volume without boost were noise-limited from 20 to 125 Hz: their peaks of −40.6 to
+−43.8 dBFS in `test/analysis/steps-vs-sweep.csv` of the original analysis lie near the noise.
 
 ## Vent loss per third-octave band (equalizer input)
 
@@ -215,15 +215,15 @@ difference is the closed adapter's resonance near 160–180 Hz, which the vent d
 
 ## Raw data and reproduction
 
-Raw data: `C:/Users/nicop/audio-chain-measurements/2026-11-24-exciter/` on NGLegion, with
+Raw data: `<measurement folder>/2026-11-24-exciter/` on the measurement computer, with
 `stimuli/manifest.json` and one `run.json` per take (94 MB, kept outside the repository). The `test/` and round 2 takes up to the 15 s series used
-the raw capture firmware of `sidequest/audio-chain-measurement/capture-firmware`. The membrane 15 s
+a raw capture firmware kept outside the repository. The membrane 15 s
 open mount 2 used the measurement-kit firmware flashed on 24 November 2026. Neither firmware is
 version-controlled, so no revision exists for it.
 
 ```bash
 python -I Development/system/testing/hardware/acoustic-chain/sweep_recheck.py \
-  C:/Users/nicop/audio-chain-measurements/2026-11-24-exciter <output.json>
+  <measurement folder>/2026-11-24-exciter <output.json>
 ```
 
 The script needs NumPy, SciPy and soundfile, and runs in under a minute. Its output lists the
