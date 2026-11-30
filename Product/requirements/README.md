@@ -12,6 +12,7 @@ design element in `hardware/`, `mechanical/` or `firmware/` and to a test in `ve
 | Power | Rechargeable single Li-ion cell, charged over USB-C; the device runs while it charges. The end user can replace the cell, as the EU Battery Regulation requires ([regulatory map](../regulatory/regulatory-map.md), section 3). |
 | Audio output | 3.5 mm jack that drives headphones directly; the external headphone amplifier of the MVP is no longer needed. |
 | Firmware update | USB-C cable and the ESP32-S3's built-in USB, as on the MVP. No update over the air. |
+| Volume | Two endless wheels, one on each side of the housing, so that a left-handed and a right-handed operator both reach one with the thumb. Either wheel changes the same volume. They replace the MVP potentiometer of REQ-04. |
 | Indication | Power and charge state, the RGB operating status and the red error code of the MVP. |
 | Cleaning | Patient-contact parts and the housing withstand wiping with the disinfectants named in the instructions for use. |
 | Usability | Operation with one hand while the chestpiece is on the patient, developed to IEC 62366-1. |
@@ -31,7 +32,8 @@ Its recommendations:
 | Charger | BQ25185 with power path |
 | Fuel gauge | MAX17048 |
 | 3.3 V rail | TPS63802 buck-boost, enabled by a button latch for on and off |
-| Headphone output | TLV320DAC3100, which replaces the PCM5102A and keeps the volume potentiometer |
+| Headphone output | TLV320DAC3100, which replaces the PCM5102A; volume through its digital volume control |
+| Volume wheels | 2 × Alps Alpine EC10E1220501 horizontal encoder, decoded by the ESP32-S3 pulse counter |
 | Status light | Discrete RGB LED on PWM; the WS2812 needs a higher supply than 3.3 V |
 
 Open decision: the INMP441 is obsolete and its successor ICS-43434 is end of life. A small build

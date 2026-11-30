@@ -20,8 +20,8 @@ in [verification](../verification/README.md) before it is used.
 
 The concept is a handle with the chestpiece under its front end. The thumb rests on the
 Start/Stop button directly above the chestpiece and presses it onto the patient; the filter
-switch and the RGB status light sit behind the button, and the volume wheel lies under the thumb
-on the side. The 3.5 mm jack, USB-C and the charge LED are on the rear end, away from the
+switch and the RGB status light sit behind the button, and an endless volume wheel on each side
+lies under the thumb of either hand. The 3.5 mm jack, USB-C and the charge LED are on the rear end, away from the
 patient. The cell sits under a battery door on the underside, which one screw holds, so that
 the end user can replace it. The concept sizes follow from the cell and the PCB; the Fusion
 design replaces them once both are chosen.

@@ -92,7 +92,7 @@ The PCM5102A line output is specified for loads ≥1 kΩ and 2.1 Vrms [25]. It c
 | ES8388 / WM8960 | ES8388 is a codec with ADC and no Zephyr driver; WM8960 has a Zephyr driver | no | $0.94 / $13.06 (stock 0) |
 
 - Pop and click: the DAC3100 sequences its own power-up [26]. With the PCM5102A, use XSMT soft mute plus the TPA6132A2's internal suppression [25][27].
-- Volume: the DAC3100 VOL pin keeps the potentiometer as an analogue control without an ESP32 ADC channel. Otherwise keep the current ADC plus digital gain. A hardware volume ceiling (fixed gain) limits acoustic shock.
+- Volume: the product replaces the potentiometer with two endless wheels (section 9), so the volume is set through the DAC3100's digital volume register over I2C; its analogue VOL pin stays unused. A hardware volume ceiling (fixed gain) limits acoustic shock.
 - Jack: 3.5 mm with a detect switch, e.g. PJ-313D SMD ($0.10/5 pcs) or SJ-3524-SMT-TR ($0.84). ESD on the tip and ring with TPD1E10B06 ($0.18/5 pcs).
 
 **Recommendation:** TLV320DAC3100. One chip drives the headphones and gives jack detect, de-pop and an analogue volume input, it has an upstream Zephyr driver, and it costs less than PCM5102A + TPA6132A2. It needs I2C, a reset GPIO and a 1.8 V LDO for DVDD.
@@ -113,11 +113,39 @@ The PCM5102A line output is specified for loads ≥1 kΩ and 2.1 Vrms [25]. It c
 ## 8. Also needed
 
 - **Battery:** a 1S Li-ion/LiPo pack with its own protection board, on a keyed JST-PH (S2B-PH-K-S in Part-DB), and a 10 kΩ NTC wired to TS [6]. On-board protection (DW01A + FS8205A) only if the pack has none.
-- **ESD** on the USB, the jack, every user button, the switch and the potentiometer (TPD1E10B06). Espressif also asks for ESD at the power entrance [3].
+- **ESD** on the USB, the jack, every user button, the switch and the volume wheels (TPD1E10B06). Espressif also asks for ESD at the power entrance [3].
 - **Test points:** VBUS, VSYS, VBAT, 3V3, 1V8, GND, EN, GPIO0, UART0 TX/RX, I2C, I2S lines.
 - **Unique ID:** not needed. The ESP32-S3 eFuse holds the factory MAC and 1792 user bits [2].
 - **RTC:** not needed with SNTP. XTAL_32K is optional [2].
 - **I2C bus:** charger (if the BQ25180 is chosen), fuel gauge and DAC3100 share one bus with pull-ups.
+
+## 9. Volume wheels
+
+The product has an endless volume wheel on each side of the housing. Either wheel changes the
+same volume, so the operator reaches one with the thumb of either hand. Each wheel sits on a
+horizontal-shaft incremental encoder whose rim protrudes through a slot in the side wall.
+
+| MPN | Key facts | Part-DB | Availability |
+|---|---|---|---|
+| **EC10E1220501** (Alps Alpine) | 10 mm hollow-shaft incremental encoder, horizontal mounting, 9.0 mm mount height; 2-phase A/B, 12 pulses, 24 detents, detent torque 5 ± 3 mN·m; 100,000 cycles; rated 1 mA 5 V DC; status "Standard: mass-produced and recommended for new designs" [31] | no | LCSC C160889, Mouser 688-EC10E1220501 |
+| EC05E1220401 (Alps Alpine) | 5 mm hollow-shaft encoder, **vertical** mounting, 12 pulses, 12 detents, 100,000 cycles [32]; the shaft stands perpendicular to the PCB, so a side wheel needs a gear or a PCB on edge | no | LCSC C116648, Mouser 688-EC05E1220401 |
+
+- Two encoders take four GPIOs. The ESP32-S3 pulse counter decodes the quadrature in hardware;
+  the pinned Zephyr revision has the `pcnt_esp32` sensor driver with the
+  `SENSOR_CHAN_ENCODER_COUNT` and `SENSOR_CHAN_ROTATION` channels for several units [30].
+- The firmware sums the steps of both wheels into one volume, keeps it within a ceiling and
+  stores it across restarts. The 24 detents give a step that the operator can feel.
+
+**Recommendation:** 2 × EC10E1220501 with knurled wheels in the housing.
+
+## 10. Availability
+
+All recommended parts are listed at LCSC and Mouser on 2026-11-30, with LCSC stock given in the
+sections above. Mouser marks only the ICS-43434 as end of life; LCSC reports no lifecycle status
+(Part-DB documentation). The exceptions are the microphone (section 0) and some alternatives that
+LCSC lists with stock 0: T5848, SPH0645, MCP73871, BQ27441, TPA6132A2 and WM8960. The
+ESP32-S3-WROOM-1-N16R16VA is not listed at LCSC or Mouser. The TLV320DAC3100 has the smallest
+stock of the recommended parts (799 at LCSC); order it with the first PCB batch.
 
 ## Sources (accessed 2026-11-30)
 
@@ -151,6 +179,9 @@ The PCM5102A line output is specified for loads ≥1 kΩ and 2.1 Vrms [25]. It c
 28. OPSCO, *SK6812MINI-E-012 datasheet*, Rev B/1 (Part-DB copy).
 29. Worldsemi, *WS2812B-B/W datasheet* (Part-DB copy).
 30. LCSC product API `wmsc.lcsc.com/ftps/wm/product/detail?productCode=…`, prices and stock on 2026-11-30; Zephyr tree at revision 357467a0 (`drivers/audio`, `drivers/fuel_gauge`, `drivers/charger`) for driver availability.
+
+31. Alps Alpine, "EC10E1220501, 10mm Size Hollow Shaft Type EC10E Series", product page, https://tech.alpsalpine.com/e/products/detail/EC10E1220501/, accessed 2026-11-30.
+32. Alps Alpine, "EC05E1220401, 5mm Size Hollow Shaft Type EC05E Series", product page, https://tech.alpsalpine.com/e/products/detail/EC05E1220401/, accessed 2026-11-30.
 
 ---
 
