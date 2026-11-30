@@ -1,0 +1,15 @@
+# Altium Designer working files, regenerated on every open or compile.
+History/
+__Previews/
+Project Logs for */
+Project Outputs for */
+*.PrjPcbStructure
+*.SchDocPreview
+*.PcbDocPreview
+*.LibPkg.bak
+*.$$$
+~$*
+.~lock.*
+# Slicer and Fusion scratch exports; released prints go to a part's exports/ folder.
+*.gcode
+*.gcode.3mf
