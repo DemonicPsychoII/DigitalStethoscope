@@ -31,7 +31,7 @@
 #define BPM_ENVELOPE_VALUES_PER_MINUTE    6000U
 #define BPM_LOWEST_BEATS_PER_MINUTE       30.0f
 #define BPM_HIGHEST_BEATS_PER_MINUTE      200.0f
-#define BPM_STRENGTH_LIMIT                0.1f /**< P29-DECISION: weakest accepted repeat. */
+#define BPM_STRENGTH_LIMIT                0.4f /**< P29-DECISION: weakest accepted repeat. */
 #define BPM_FASTER_RATE_DIVISOR_COUNT     3U
 #define BPM_FASTER_RATE_TOLERANCE_PERCENT 10U
 #define BPM_FASTER_RATE_FRACTION          0.6f
