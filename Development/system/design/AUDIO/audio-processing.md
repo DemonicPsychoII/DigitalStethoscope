@@ -221,10 +221,10 @@ For a heart rate of 60 BPM, the weighted correlation typically shows:
    number of updates without a usable window.
    - When the new shift differs from the held shift by more than 15 % and a peak within 15 % of the
      held shift reaches 0.2 of the highest peak, that peak is taken instead. An update whose new
-     peak has a strength of at least 0.1 counts as a disagreement; after 10 disagreements in a row the new shift
-     is taken.
-   - A chosen peak with a strength of at least 0.1 becomes the held shift. After 10 updates in a row
-     below 0.1 the held shift is cleared.
+     peak has a strength of at least 0.4 counts as a disagreement; after 10 disagreements in a row
+     the new shift is taken.
+   - A chosen peak with a strength of at least 0.4 becomes the held shift. After 10 updates in a row
+     below 0.4 the held shift is cleared.
    - The rule keeps a stable rate through single windows in which a rival period wins, and still
      follows a real change of the heart rate after 10 s.
 4. **Refinement:** a parabola through the unweighted correlation at the chosen shift and its two
@@ -242,7 +242,7 @@ For a heart rate of 60 BPM, the weighted correlation typically shows:
 | Window mean above 0 and values not all equal after the log step | stage C, step 2 | no repeat | A window without variation has no pattern, and its correlation is undefined |
 | A peak exists between shifts 30 and 200 | stage C, step 5 | no repeat | Without a peak, the window has no repeat period in the range |
 | 30 ≤ BPM ≤ 200 | after the refinement | outside range | The refinement can move a peak at the range limit beyond it |
-| Strength ≥ 0.1 | after the refinement | weak repeat | Below it, the repeat is not distinguishable from rubbing, breathing and noise |
+| Strength ≥ 0.4 | after the refinement | weak repeat | Below it, the repeat is not distinguishable from noise: see [strength limit](#strength-limit) |
 
 A window rejected up to and including the peak search, and a window counted as analysis late, leave
 the hold rule unchanged. A window with a peak updates it in step 3, before the range and strength
@@ -250,6 +250,25 @@ checks, so it does so also when one of these two rejects the window.
 
 An accepted window gives its BPM value, its strength and its interval. A rejected window gives its
 reason and no BPM value.
+
+### Strength limit
+
+Noise alone also gives correlation peaks. The 5 Hz envelope low-pass lets the envelope change only
+roughly every 0.1 s, so an 8 s window holds only about 80 independent values, and the correlation of
+unrelated values at one shift scatters by about 1 / √80 = 0.11. The highest of the 171 shifts
+therefore lies well above 0.1 by chance. White noise through the BPM filter and stage A, in 200
+sessions of 15 s with 8 windows each, gives at the highest peak:
+
+| Strength limit | Noise windows at or above it, of 1,600 | Noise sessions that become valid, of 200 |
+| --- | --- | --- |
+| 0.1 | 95 % | 98.5 % |
+| 0.2 | 39 % | 37 % |
+| 0.3 | 5.3 % | 0.5 % |
+| 0.4 | 0.13 % | 0 |
+
+The median noise strength is 0.18 and the 99.9th percentile 0.40. At 0.4, a window of noise alone is
+almost never accepted, and the accepted share of stage E rejects the rare one. A heartbeat pattern
+repeats in every beat of the window and reaches a strength close to 1.
 
 ### Clipping and silence counts
 
@@ -495,6 +514,7 @@ that runs the scenario.
 | Window with 1.5 % clipped samples | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Rejected with clipping, no BPM value |
 | Window of exact zeros | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Rejected with no microphone signal, no BPM value |
 | White noise for 8 s | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Rejected with weak repeat or no repeat, no BPM value |
+| White noise for a whole 15 s session, 20 different noise signals | [REQ-08](../../requirements/system-requirements.md#req-08), VT-06 | Every session invalid, no BPM value |
 | Same window on the host and on the target | VT-06 | Same decision and reason; BPM value within 0.01 BPM, strength within 0.001 |
 | 15 s session with 8 accepted windows of 71.0, 71.2, 71.4, 71.6, 71.8, 72.0, 72.2 and 90.0 BPM | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid, 71.7 BPM |
 | 15 s session with 4 of 8 windows accepted, covering 12 s | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid |

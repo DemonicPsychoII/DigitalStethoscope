@@ -49,7 +49,7 @@ if (BPM between 30 and 200?) then (no)
  :Reject: outside range;
  stop
 endif
-if (Correlation at the peak below 0.1?) then (yes)
+if (Correlation at the peak below 0.4?) then (yes)
  :Reject: weak repeat;
  stop
 endif
