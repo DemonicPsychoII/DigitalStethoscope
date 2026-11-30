@@ -231,7 +231,8 @@ For a heart rate of 60 BPM, the weighted correlation typically shows:
    neighbours places the period between two shifts. The offset from the chosen shift is limited to
    ±0.5: the peak was chosen on the weighted correlation, and the unweighted values around it can
    rise to one side, which would move an unlimited offset far from the peak. Without a curvature
-   downward, the shift itself is the period. BPM = 60 × 100 ÷ period in values.
+   downward, the shift itself is the period. BPM = 60 × 100 ÷ period in values, rounded to the
+   nearest 0.1 BPM, the resolution of stage E.
 5. **Checks.** The first two run before stage C, the next two inside it and the last two after the
    refinement. The first failed check is the rejection reason, and no later step runs:
 
@@ -241,7 +242,7 @@ For a heart rate of 60 BPM, the weighted correlation typically shows:
 | Silent samples ≤ 1 % of the window | before stage C | no microphone signal | A run of exact zeros means that the microphone delivers no signal |
 | Window mean above 0 and values not all equal after the log step | stage C, step 2 | no repeat | A window without variation has no pattern, and its correlation is undefined |
 | A peak exists between shifts 30 and 200 | stage C, step 5 | no repeat | Without a peak, the window has no repeat period in the range |
-| 30 ≤ BPM ≤ 200 | after the refinement | outside range | The refinement can move a peak at the range limit beyond it |
+| 30.0 ≤ BPM ≤ 200.0, on the rounded value | after the refinement | outside range | The refinement can move a peak at the range limit beyond it. Neighbours of a shift overlap by different numbers of values, which moves the parabola of an exact 200 BPM pattern by about 0.01 BPM; the rounding keeps such a window in range |
 | Strength ≥ 0.4 | after the refinement | weak repeat | Below it, the repeat is not distinguishable from noise: see [strength limit](#strength-limit) |
 
 A window rejected up to and including the peak search, and a window counted as analysis late, leave
@@ -507,6 +508,8 @@ that runs the scenario.
 | Switch held between two positions for 2 s while listening | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | The last filter stays; no mute and no error |
 | Tone bursts repeating at 75 BPM through stage A | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | 100 envelope values per second; the envelope repeats every 80 values |
 | Synthetic envelopes repeating at 35, 60, 120 and 190 BPM through stages B to D | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Each accepted within ±1 BPM; first estimate 8 s after the first block, then one per second |
+| Synthetic envelopes repeating at exactly 30 and exactly 200 BPM for a 15 s session | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Valid, 30.0 and 200.0 BPM |
+| Synthetic envelope repeating at 205 BPM | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Rejected with outside range or no repeat, no BPM value |
 | Synthetic envelope at 60 BPM with a second bump of 0.6 times the height 0.4 periods later | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | 60 BPM, not 120 BPM |
 | Synthetic envelope at 150 BPM with S1 and S2 merged into one bump | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | 150 BPM, not 75 BPM |
 | Rate stable at 70 BPM, then 3 windows dominated by a rival period | VT-06 | 70 BPM held in all 3 windows |
