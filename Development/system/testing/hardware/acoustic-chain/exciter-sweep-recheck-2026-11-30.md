@@ -122,7 +122,7 @@ the 2.5 kHz tone of the same take.
 | Membrane, closed, seat 1 | −53.3 | −49.2 | −49.0 | −43.0 | −41.3 | −40.0 | −39.0 | −41.2 | −33.5 | −16.6 | −0.2 |
 | Bell, 0.8 mm vent, seat 1 | −61.7 | −55.5 | −42.6 | −49.2 | −43.2 | −31.8 | −18.9 | −22.6 | −23.5 | −20.7 | −14.7 |
 
-With the membrane, the chain delivers 37 to 57 dB less from 10 to 125 Hz than at 2.5 kHz. Most of
+With the membrane, the chain delivers 34 to 57 dB less from 10 to 125 Hz than at 2.5 kHz. Most of
 this is the exciter, whose output rises steeply between 125 and 200 Hz. In the test take the
 10 Hz tone reaches −43.1 dBFS with the 24 dB boost. The fit gives about −70 dBFS at 10 Hz in the
 gaps between tones, so without the boost 10 Hz would lie at the noise.
