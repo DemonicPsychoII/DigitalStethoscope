@@ -65,15 +65,19 @@ and adds that record.
 ## Decided after the meeting
 
 5. **REQ-06 accepts ±5 BPM or ±10 % of the reference, whichever is greater.** Nico decided this on
-   30 November 2026, after the survey of
-   [#229](https://github.com/DemonicPsychoII/DigitalStethoscope/issues/229) showed that REQ-06 and
-   parameter P06 did not say which of the two limits applies. The rule follows the allowed heart
+   30 November 2026. The heart-rate methods survey for
+   [#229](https://github.com/DemonicPsychoII/DigitalStethoscope/issues/229), written in pull request
+   [#232](https://github.com/DemonicPsychoII/DigitalStethoscope/pull/232), compares both readings;
+   REQ-06 and parameter P06 did not say which of the two limits applies. The rule follows the allowed heart
    rate meter error of ANSI/AAMI EC13:2002, *Cardiac monitors, heart rate meters, and alarms*,
    Association for the Advancement of Medical Instrumentation, clause 4.2.7: ±10 % or ±5 BPM,
    whichever is greater. The clause was read in an accessible copy; the licensed standard was not
    consulted. Below 50 BPM the limit is ±5 BPM, above it ±10 %. The stricter reading, whichever is
-   less, is the accuracy the M3DICINE Stethee Pro 1 states in its FDA 510(k) summary K193631,
-   pp. 5–6, as the survey cites it; it is not adopted.
+   less, is the accuracy the M3DICINE Stethee Pro 1 states: U.S. Food and Drug Administration,
+   *510(k) Premarket Notification K193631: Stethee Pro 1 and Stethee Pro Software System*
+   (M3DICINE Pty Ltd.), clearance letter of 9 October 2020 with 510(k) summary dated
+   19 August 2020, <https://www.accessdata.fda.gov/cdrh_docs/pdf19/K193631.pdf>, accessed
+   30 November 2026, summary page 7 of 11 (PDF page 10). That reading is not adopted.
    Applied in `requirements/system-requirements.md` REQ-06 and `design/AUDIO/parameters.md` P06.
 
 ## Thesis and colloquium
