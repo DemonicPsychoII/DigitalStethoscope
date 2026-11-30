@@ -32,7 +32,7 @@
 #define BPM_WINDOW_SIZE                800U                                    /**< P29-WINDOW: envelope values per window, 8 s. */
 #define BPM_UPDATE_INTERVAL            100U                                    /**< P29-WINDOW: new envelope values per update, 1 s. */
 #define BPM_STORE_SIZE                 (BPM_WINDOW_SIZE + BPM_UPDATE_INTERVAL) /**< P29-WINDOW: window and the slack of one update. */
-#define BPM_SHORTEST_CORRELATION_SHIFT 29U                                     /**< P29-SEARCH: neighbour of the 200 BPM shift. */
+#define BPM_SHORTEST_CORRELATION_SHIFT 19U                                     /**< P29-SEARCH: neighbour of the 300 BPM shift. */
 #define BPM_LONGEST_CORRELATION_SHIFT  201U                                    /**< P29-SEARCH: neighbour of the 30 BPM shift. */
 #define BPM_CORRELATION_SIZE           ((BPM_LONGEST_CORRELATION_SHIFT - BPM_SHORTEST_CORRELATION_SHIFT) + 1U)
 #define BPM_HISTOGRAM_SIZE             1701U /**< P07: one bin per 0.1 BPM from 30.0 to 200.0 BPM. */

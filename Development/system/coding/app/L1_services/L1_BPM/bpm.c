@@ -27,6 +27,7 @@
 #define BPM_MICROPHONE_SAMPLES_PER_WINDOW (BPM_WINDOW_SIZE * BPM_SAMPLES_PER_ENVELOPE_VALUE)
 #define BPM_SAMPLE_LIMIT_PERCENT          1U   /**< P29-DECISION: clipped and silent samples each at most 1 % of the window. */
 #define BPM_SHORTEST_PERIOD_SHIFT         30U  /**< P29-SEARCH: 200 BPM. */
+#define BPM_SHORTEST_CANDIDATE_SHIFT      20U  /**< P29-SEARCH: 300 BPM, shortest faster-rate candidate. */
 #define BPM_LONGEST_PERIOD_SHIFT          200U /**< P29-SEARCH: 30 BPM. */
 #define BPM_ENVELOPE_VALUES_PER_MINUTE    6000U
 #define BPM_LOWEST_BEATS_PER_MINUTE       30.0f
@@ -130,7 +131,7 @@ static float bpm_getWeightedCorrelation(const struct bpm_estimator *estimator, u
  * @brief Tell whether the weighted correlation has a peak at a shift.
  *
  * @param[in] estimator BPM worker state.
- * @param[in] shift Shift from BPM_SHORTEST_PERIOD_SHIFT to BPM_LONGEST_PERIOD_SHIFT.
+ * @param[in] shift Shift from BPM_SHORTEST_CANDIDATE_SHIFT to BPM_LONGEST_PERIOD_SHIFT.
  *
  * @return True when higher than at the shift before and at least as high as at the shift after.
  */
@@ -140,7 +141,7 @@ static bool bpm_isPeak(const struct bpm_estimator *estimator, uint32_t shift);
  * @brief Tell whether a shift is a peak higher than the highest peak found so far.
  *
  * @param[in] estimator BPM worker state.
- * @param[in] shift Shift from BPM_SHORTEST_PERIOD_SHIFT to BPM_LONGEST_PERIOD_SHIFT.
+ * @param[in] shift Shift from BPM_SHORTEST_CANDIDATE_SHIFT to BPM_LONGEST_PERIOD_SHIFT.
  * @param[in] highestShift Highest peak found so far, or BPM_NO_SHIFT.
  *
  * @return True for a peak when no peak was found or when it is higher than highestShift.
@@ -546,7 +547,7 @@ static uint32_t bpm_findHighestPeakNear(const struct bpm_estimator *estimator, u
     const uint32_t allowedDistance = (tolerancePercent * referenceShift);
     uint32_t highestShift = BPM_NO_SHIFT;
 
-    for(uint32_t shift = BPM_SHORTEST_PERIOD_SHIFT; shift <= BPM_LONGEST_PERIOD_SHIFT; shift++)
+    for(uint32_t shift = BPM_SHORTEST_CANDIDATE_SHIFT; shift <= BPM_LONGEST_PERIOD_SHIFT; shift++)
     {
         const uint32_t scaledShift = (shift * divisor);
         const uint32_t distance = (scaledShift > referenceShift) ? (scaledShift - referenceShift) : (referenceShift - scaledShift);

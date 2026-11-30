@@ -455,22 +455,50 @@ def test_exact_range_limit_session_is_valid(harness, record_property, beats_per_
     assert session["beats_per_minute"] == pytest.approx(beats_per_minute, abs=1e-4)
 
 
-def test_envelope_at_205_bpm_is_rejected(harness, record_property):
+ABOVE_RANGE_BEATS_PER_MINUTE = [202, 205, 250, 300]
+
+
+@pytest.mark.parametrize("beats_per_minute", ABOVE_RANGE_BEATS_PER_MINUTE)
+def test_window_repeating_above_the_range_is_rejected(
+    harness, record_property, beats_per_minute
+):
     evidence(
         record_property,
         harness,
-        "synthetic envelope repeating at 205 BPM for a 15 s session",
-        f"{STAGE_D} (refinement, checks); REQ-06",
-        "every window rejected with outside range or no repeat, no BPM value",
+        f"synthetic envelope repeating at {beats_per_minute} BPM for 8 s",
+        f"{STAGE_C} (peaks); {STAGE_D} (highest peak, faster-rate check, checks); REQ-06",
+        "rejected with outside range, no BPM value",
     )
-    values = pulse_envelope(6000.0 / 205.0, 1500)
+    values = pulse_envelope(6000.0 / beats_per_minute, WINDOW_SIZE)
+    result = decisions(harness("begin", window_command(WINDOW_SIZE, values)))
+    assert (result[0].accepted, result[0].reason, result[0].beats_per_minute) == (
+        False,
+        "outside-range",
+        0.0,
+    )
+
+
+@pytest.mark.parametrize("beats_per_minute", ABOVE_RANGE_BEATS_PER_MINUTE)
+def test_session_repeating_above_the_range_is_rejected(
+    harness, record_property, beats_per_minute
+):
+    evidence(
+        record_property,
+        harness,
+        f"synthetic envelope repeating at {beats_per_minute} BPM for a 15 s session",
+        f"{STAGE_C} (peaks); {STAGE_D} (highest peak, faster-rate check, checks); {STAGE_E}; REQ-06",
+        "every window rejected with outside range, no BPM value; session invalid",
+    )
+    values = pulse_envelope(6000.0 / beats_per_minute, 1500)
     lines = harness("begin", values_command(values), f"finalize {SESSION_15_S}")
     result = decisions(lines)
     assert len(result) == 8
     for decision in result:
-        assert not decision.accepted, decision
-        assert decision.reason in {"outside-range", "no-repeat"}, decision
-        assert decision.beats_per_minute == 0.0, decision
+        assert (decision.accepted, decision.reason, decision.beats_per_minute) == (
+            False,
+            "outside-range",
+            0.0,
+        ), decision
     session = result_of(lines)
     assert not session["valid"], session
     assert session["beats_per_minute"] == 0.0, session
@@ -756,7 +784,7 @@ def test_long_runs_of_equal_values(harness, record_property):
     )
     assert numpy.all(numpy.isfinite(correlation))
     assert numpy.all(numpy.abs(correlation) <= 1.0 + 1e-5)
-    assert correlation[200 - 29] == 0.0 and correlation[201 - 29] == 0.0
+    assert correlation[200 - 19] == 0.0 and correlation[201 - 19] == 0.0
     square = numpy.tile(numpy.r_[numpy.full(30, 3.0), numpy.full(70, 1.0)], 8)
     result = decisions(harness("begin", window_command(WINDOW_SIZE, square)))
     assert result[0].accepted and abs(result[0].beats_per_minute - 60.0) <= 1.0, result[

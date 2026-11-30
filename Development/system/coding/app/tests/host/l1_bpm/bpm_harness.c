@@ -22,7 +22,7 @@
  *   state                                      prints the hold rule and stage E counts
  *   refine <shift> <before> <at> <after>       sets the correlation around shift; prints "period <p>"
  *   correlate <v0> ... <v799>                  correlates a window given after the log step;
- *                                              prints "correlation <c29> ... <c201>"
+ *                                              prints "correlation <c19> ... <c201>"
  *
  * Decisions print as
  *   decision <count> <accepted> <bpm> <strength> <reason> <first> <last> <heldShift>
