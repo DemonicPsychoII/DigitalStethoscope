@@ -284,6 +284,28 @@ def test_held_rate_survives_three_rival_windows(harness, record_property):
         assert abs(decision.beats_per_minute - 70.0) <= 1.0, decision
 
 
+def test_held_rate_switches_on_the_tenth_disagreement(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "10 windows at 70 BPM, then 10 windows whose highest peak is a 105 BPM rival "
+        "while the held 70 BPM peak still qualifies",
+        f"{STAGE_D} (hold rule)",
+        "70 BPM held in rival windows 1 to 9; 105 BPM in rival window 10",
+    )
+    rivals = [
+        window_command(1800 + UPDATE_INTERVAL * index, rival_window(10))
+        for index in range(10)
+    ]
+    result = decisions(harness(*held_70_bpm_commands(), *rivals))
+    assert len(result) == 20
+    for decision in result[10:19]:
+        assert decision.accepted, decision
+        assert abs(decision.beats_per_minute - 70.0) <= 1.0, decision
+    assert result[19].accepted, result[19]
+    assert abs(result[19].beats_per_minute - 105.0) <= 1.5, result[19]
+
+
 def test_rate_jump_is_followed_within_18_updates(harness, record_property):
     evidence(
         record_property,
