@@ -122,19 +122,23 @@ The PCM5102A line output is specified for loads ≥1 kΩ and 2.1 Vrms [25]. It c
 ## 9. Volume wheels
 
 The product has an endless volume wheel on each side of the housing. Either wheel changes the
-same volume, so the operator reaches one with the thumb of either hand. Each wheel sits on a
-horizontal-shaft incremental encoder whose rim protrudes through a slot in the side wall.
+same volume, so the operator reaches one with the thumb of either hand. Each wheel lies parallel
+to the PCB on the hollow shaft of a vertical incremental encoder, and its rim protrudes through a
+slot in the side wall.
 
 | MPN | Key facts | Part-DB | Availability |
 |---|---|---|---|
 | **EC10E1220501** (Alps Alpine) | 10 mm hollow-shaft incremental encoder, horizontal mounting, 9.0 mm mount height; 2-phase A/B, 12 pulses, 24 detents, detent torque 5 ± 3 mN·m; 100,000 cycles; rated 1 mA 5 V DC; status "Standard: mass-produced and recommended for new designs" [31] | no | LCSC C160889, Mouser 688-EC10E1220501 |
-| EC05E1220401 (Alps Alpine) | 5 mm hollow-shaft encoder, **vertical** mounting, 12 pulses, 12 detents, 100,000 cycles [32]; the shaft stands perpendicular to the PCB, so a side wheel needs a gear or a PCB on edge | no | LCSC C116648, Mouser 688-EC05E1220401 |
+| EC05E1220401 (Alps Alpine) | 5 mm hollow-shaft encoder, **vertical** mounting, 2.7 high, 12 pulses, 12 detents, one full A/B cycle per detent, detent torque 1.6 ± 1.3 mN·m, 100,000 cycles [32]; the shaft stands perpendicular to the PCB, so a wheel on it lies parallel to the PCB | no | LCSC C116648, Mouser 688-EC05E1220401 |
 
 - Two encoders take four GPIOs. The ESP32-S3 pulse counter decodes the quadrature in hardware;
   the pinned Zephyr revision has the `pcnt_esp32` sensor driver with the
   `SENSOR_CHAN_ENCODER_COUNT` and `SENSOR_CHAN_ROTATION` channels for several units [30].
-- The firmware sums the steps of both wheels into one volume, keeps it within a ceiling and
-  stores it across restarts. The 24 detents give a step that the operator can feel.
+- The firmware combines the steps of both wheels into one volume, keeps it within a ceiling and
+  stores it across restarts. The two wheels turn in opposite senses for the same gesture, so each
+  encoder's count carries its own sign; the
+  [electromechanical interface](../mechanical/electromechanical-interface.md), section 10, gives
+  the sign of each wheel. The 12 detents per revolution give a step that the operator can feel.
 
 **Recommendation:** 2 × EC05E1220401 with Ø18 mm knurled wheels parallel to the PCB, whose rims
 leave the side walls. The EC10E's 9.0 mm shaft height does not fit above the PCB in the 27 mm

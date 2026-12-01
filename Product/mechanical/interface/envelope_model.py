@@ -72,8 +72,12 @@ BOSS_DIAMETER = 7.2
 COVER_SCREW = (5.5, -12.0)
 
 # Cell bay and battery cover
-CELL = (10.0, 62.0, -17.25, 17.25, INNER_Z_MIN, INNER_Z_MIN + 10.8)
+CELL_THICKNESS_DELIVERED = 10.0  # maximum as delivered, Jauch MATD 246520
+CELL_THICKNESS_AFTER_CYCLING = 11.0  # maximum after cycling, same drawing
+CELL = (10.0, 62.0, -17.25, 17.25, INNER_Z_MIN, INNER_Z_MIN + CELL_THICKNESS_DELIVERED)
+CELL_SWOLLEN_TOP_Z = INNER_Z_MIN + CELL_THICKNESS_AFTER_CYCLING
 CELL_POCKET = (9.5, 62.5, -17.75, 17.75)
+LEAD_PROTRUSION_MAXIMUM = 0.5  # through-hole lead ends and solder below the PCB bottom over the cell bay
 COVER = (WALL_REAR, 64.0, -19.0, 19.0)
 BULKHEAD_X = (62.5, 64.0)
 
@@ -106,6 +110,19 @@ WHEEL_DIAMETER = 18.0
 WHEEL_THICKNESS = 3.0
 ENCODER_HEIGHT = 2.7
 WHEEL_BOTTOM_Z = PCB_TOP_Z + ENCODER_HEIGHT + 0.4
+WHEEL_TOP_Z = WHEEL_BOTTOM_Z + WHEEL_THICKNESS
+WHEEL_SLOT_X = (WHEEL_AXIS_X - 7.6, WHEEL_AXIS_X + 7.6)
+WHEEL_SLOT_Z = (WHEEL_BOTTOM_Z - 0.5, WHEEL_TOP_Z + 0.5)
+WHEEL_BORE_DIAMETER = 2.1
+WHEEL_BORE_DEPTH = 1.6
+WHEEL_PIN_DIAMETER = 2.0
+WHEEL_COLLAR_DIAMETER = 5.0
+WHEEL_AXIAL_PLAY = 0.2
+TONGUE_CLEARANCE = 0.15  # between a bottom-shell tongue and the edges of the top-shell opening it closes
+
+# Rear openings (y, z of the axis)
+JACK_AXIS = (-11.0, PCB_TOP_Z + 2.5)
+JACK_OPENING_DIAMETER = 5.4
 
 # Antenna
 MODULE_X = (96.5, 122.0)
@@ -126,6 +143,51 @@ class Part:
     protrudes: bool = False
     contract_point: tuple[float, float] | None = None
     tags: set[str] = field(default_factory=set)
+
+
+PCB_MOUNTED_PARTS = (
+    "U1", "MK1", "SW1", "D1", "SW2", "SW2-ACT", "SW2-LEADS", "J1", "J1-NOSE", "J2", "D2", "S3", "S4", "J3", "E1", "E2",
+)
+
+
+@dataclass(frozen=True)
+class AssemblyStep:
+    """One step of the assembly order.
+
+    The parts arrive in their assembled position along the reverse of ``removal_direction``. A
+    check sweeps them out along ``removal_direction`` over ``distance`` against every part that
+    an earlier step has placed.
+    """
+
+    action: str
+    references: tuple[str, ...]
+    removal_direction: tuple[float, float, float]
+    distance: float
+
+
+# The top shell lies face down with its inserts pressed in; every later part is laid into it from
+# above, which is +z in housing coordinates, until the housing is turned over for the rear light
+# pipe, the adapter, the chestpiece and the cell.
+ASSEMBLY_BASE = ("HSG-T", "PIN-W1", "PIN-W2") + tuple(f"BOSS-T-{hole}" for hole in MOUNTING_HOLES) + tuple(f"INS-{hole}" for hole in MOUNTING_HOLES)
+ASSEMBLY_SEQUENCE = (
+    AssemblyStep("status light pipe pressed into the top shell from outside", ("LP1",), (0.0, 0.0, 1.0), 12.0),
+    AssemblyStep("Start/Stop cap laid into its hole from inside", ("CAP1",), (0.0, 0.0, -1.0), 15.0),
+    AssemblyStep("filter knob extender laid into its slot from inside", ("KNOB1",), (0.0, 0.0, -1.0), 15.0),
+    AssemblyStep("volume wheels put onto their bearing pins", ("W1", "W2"), (0.0, 0.0, -1.0), 15.0),
+    AssemblyStep("PCB laid in face down, encoder shafts onto the wheel hexes", ("PCB",) + PCB_MOUNTED_PARTS, (0.0, 0.0, -1.0), 20.0),
+    AssemblyStep(
+        "bottom shell laid on",
+        ("HSG-B", "BOSS-BC", "INS-BC", "BOSS-AD1", "BOSS-AD2", "INS-AD1", "INS-AD2") + tuple(f"BOSS-B-{hole}" for hole in MOUNTING_HOLES),
+        (0.0, 0.0, -1.0),
+        20.0,
+    ),
+    AssemblyStep("five M2.5 x 16 screws driven in from the underside", tuple(f"SCR-{hole}" for hole in MOUNTING_HOLES), (0.0, 0.0, -1.0), 20.0),
+    AssemblyStep("housing turned over; charge light pipe pressed in from the rear", ("LP2",), (-1.0, 0.0, 0.0), 6.0),
+    AssemblyStep("gasket and chestpiece adapter fitted from below", ("GASKET1", "AD1", "SCR-AD1", "SCR-AD2"), (0.0, 0.0, -1.0), 20.0),
+    AssemblyStep("support pad bonded under the front end", ("PAD1",), (0.0, 0.0, -1.0), 3.0),
+    AssemblyStep("chestpiece stem pushed into the adapter", ("CP1", "CP1-STEM"), (1.0, 0.0, 0.0), 15.0),
+    AssemblyStep("cell plugged in and laid into the bay", ("BT1",), (0.0, 0.0, -1.0), 16.0),
+)
 
 
 def box(x_min, x_max, y_min, y_max, z_min, z_max) -> Solid:
@@ -176,9 +238,13 @@ def pcb_outline() -> Solid:
 def housing_openings() -> list[Solid]:
     rear_outer, rear_inner = -1.0, WALL_REAR + 0.01
     top_outer, top_inner = BODY_HEIGHT + 1.0, INNER_Z_MAX - 0.01
+    jack_y, jack_z = JACK_AXIS
+    jack_half = JACK_OPENING_DIAMETER / 2
     openings = [
-        # Rear end: 3.5 mm jack, USB-C with plug-overmould recess, charge light pipe
-        cylinder_x(-11.0, PCB_TOP_Z + 2.5, 5.4, rear_outer, rear_inner),
+        # Rear end: 3.5 mm jack as a U-notch open down to the split, USB-C with plug-overmould
+        # recess, charge light pipe
+        cylinder_x(jack_y, jack_z, JACK_OPENING_DIAMETER, rear_outer, rear_inner),
+        box(rear_outer, rear_inner, jack_y - jack_half, jack_y + jack_half, SHELL_SPLIT_Z, jack_z),
         stadium_x(5.5, PCB_TOP_Z + 1.73, 8.8, 3.0, rear_outer, rear_inner),
         box(rear_outer, 0.4, 5.5 - 6.5, 5.5 + 6.5, PCB_TOP_Z + 1.73 - 3.5, PCB_TOP_Z + 1.73 + 3.5),
         cylinder_x(-3.0, PCB_TOP_Z + 0.3, 2.92, rear_outer, rear_inner),
@@ -192,18 +258,28 @@ def housing_openings() -> list[Solid]:
         cylinder_z(*ACOUSTIC_HOLE, ADAPTER_COLUMN_DIAMETER + 0.4, -1.0, WALL_BOTTOM + 0.01),
     ]
     for side in (1, -1):
-        wall_outer, wall_inner = side * (BODY_WIDTH / 2 + 1.0), side * (INNER_Y_HALF - 0.01)
-        openings.append(
-            box(
-                WHEEL_AXIS_X - 7.6,
-                WHEEL_AXIS_X + 7.6,
-                min(wall_outer, wall_inner),
-                max(wall_outer, wall_inner),
-                WHEEL_BOTTOM_Z - 0.5,
-                WHEEL_BOTTOM_Z + WHEEL_THICKNESS + 0.5,
-            )
-        )
+        # The wheel rim stands out of the side wall, so its slot is open down to the split.
+        openings.append(side_wall_region(side, *WHEEL_SLOT_X, SHELL_SPLIT_Z, WHEEL_SLOT_Z[1]))
     return openings
+
+
+def side_wall_region(side: int, x_min: float, x_max: float, z_min: float, z_max: float) -> Solid:
+    inner, outer = side * (INNER_Y_HALF - 0.01), side * (BODY_WIDTH / 2 + 1.0)
+    return box(x_min, x_max, min(inner, outer), max(inner, outer), z_min, z_max)
+
+
+def bottom_shell_tongues(shell: Solid) -> Solid:
+    """Wall pieces of the bottom shell that close the jack notch and the wheel slots from the split up.
+
+    ``shell`` is the closed housing wall; the tongues are cut from it.
+    """
+    jack_y, jack_z = JACK_AXIS
+    jack_half = JACK_OPENING_DIAMETER / 2
+    gap = TONGUE_CLEARANCE
+    tongues = shell & box(-1.0, WALL_REAR + 0.01, jack_y - jack_half + gap, jack_y + jack_half - gap, SHELL_SPLIT_Z - 0.5, jack_z - jack_half)
+    for side in (1, -1):
+        tongues += shell & side_wall_region(side, WHEEL_SLOT_X[0] + gap, WHEEL_SLOT_X[1] - gap, SHELL_SPLIT_Z - 0.5, WHEEL_SLOT_Z[0])
+    return tongues
 
 
 def wall_ribs(center_x, center_y, z_min) -> Solid:
@@ -211,7 +287,13 @@ def wall_ribs(center_x, center_y, z_min) -> Solid:
     side_wall_y = math.copysign(INNER_Y_HALF + 0.5, center_y)
     to_side = box(center_x - 1.0, center_x + 1.0, min(center_y, side_wall_y), max(center_y, side_wall_y), z_min, PCB_BOTTOM_Z)
     to_rear = box(INNER_X_MIN - 0.5, center_x, center_y - 1.0, center_y + 1.0, z_min, PCB_BOTTOM_Z)
-    return to_side + to_rear
+    # Above the split the walls belong to the top shell, so the ribs stop short of them there.
+    below_split = box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, -1, SHELL_SPLIT_Z)
+    inside_cavity = rounded_box(
+        INNER_X_MIN + TONGUE_CLEARANCE, INNER_X_MAX - TONGUE_CLEARANCE, -INNER_Y_HALF + TONGUE_CLEARANCE, INNER_Y_HALF - TONGUE_CLEARANCE,
+        SHELL_SPLIT_Z - 0.1, BODY_HEIGHT, RADIUS_PLAN_CORNER - WALL_SIDE - TONGUE_CLEARANCE,
+    )
+    return (to_side + to_rear) & (below_split + inside_cavity)
 
 
 def housing_parts() -> list[Part]:
@@ -219,7 +301,8 @@ def housing_parts() -> list[Part]:
     inner = rounded_box(
         INNER_X_MIN, INNER_X_MAX, -INNER_Y_HALF, INNER_Y_HALF, INNER_Z_MIN, INNER_Z_MAX, RADIUS_PLAN_CORNER - WALL_SIDE
     )
-    shell = outer - inner
+    closed_wall = outer - inner
+    shell = closed_wall
     for opening in housing_openings():
         shell -= opening
 
@@ -233,6 +316,7 @@ def housing_parts() -> list[Part]:
     bottom_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, -1, SHELL_SPLIT_Z)
     bottom_shell -= box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], -1, WALL_BOTTOM + 0.01)
     bottom_shell += box(BULKHEAD_X[0], BULKHEAD_X[1], -INNER_Y_HALF, INNER_Y_HALF, WALL_BOTTOM, SHELL_SPLIT_Z)
+    bottom_shell += bottom_shell_tongues(closed_wall)
 
     parts: list[Part] = []
 
@@ -304,8 +388,10 @@ def housing_parts() -> list[Part]:
         boss -= cylinder_z(insert_x, insert_y, 3.2, WALL_BOTTOM - 1, WALL_BOTTOM + 5.0 + 1)
         parts.append(Part(f"BOSS-AD{index}", f"Adapter insert boss {index}", "housing", boss, tags={"boss", f"AD{index}"}))
     for side, reference in ((1, "PIN-W1"), (-1, "PIN-W2")):
-        pin = cylinder_z(WHEEL_AXIS_X, side * WHEEL_AXIS_Y, 2.0, WHEEL_BOTTOM_Z + 0.7, INNER_Z_MAX)
-        parts.append(Part(reference, "Wheel bearing pin (top shell)", "housing", pin, tags={"pin", f"W{1 if side > 0 else 2}"}))
+        collar_bottom = WHEEL_TOP_Z + WHEEL_AXIAL_PLAY
+        pin = cylinder_z(WHEEL_AXIS_X, side * WHEEL_AXIS_Y, WHEEL_PIN_DIAMETER, WHEEL_TOP_Z - WHEEL_BORE_DEPTH + WHEEL_AXIAL_PLAY, collar_bottom)
+        pin += cylinder_z(WHEEL_AXIS_X, side * WHEEL_AXIS_Y, WHEEL_COLLAR_DIAMETER, collar_bottom, INNER_Z_MAX)
+        parts.append(Part(reference, "Wheel bearing pin and collar (top shell)", "housing", pin, tags={"pin", f"W{1 if side > 0 else 2}"}))
     return [
         Part("HSG-T", "Top shell", "housing", top_shell, source="contract §2"),
         Part("HSG-B", "Bottom shell", "housing", bottom_shell, source="contract §2"),
@@ -374,6 +460,17 @@ def component_parts() -> list[Part]:
             box(FILTER_SWITCH_X - 3.0, FILTER_SWITCH_X + 3.0, -1.0, 1.0, top + 4.0, top + 8.0),
             side="top",
             source="C&K OS series catalogue I-37",
+            tags={"SW2"},
+        ),
+        Part(
+            "SW2-LEADS",
+            "Filter slide terminals and mounting legs below the PCB, cut to length",
+            "component",
+            box(FILTER_SWITCH_X - 6.85, FILTER_SWITCH_X + 6.85, -0.75, 0.75, bottom - LEAD_PROTRUSION_MAXIMUM, bottom),
+            side="bottom",
+            orientation="terminal 1 towards -x",
+            source="C&K OS series catalogue I-37",
+            metal=True,
             tags={"SW2"},
         ),
         Part(
@@ -536,8 +633,9 @@ def component_parts() -> list[Part]:
                 f"W{number}",
                 f"Volume wheel, {'left' if side > 0 else 'right'}",
                 "component",
-                cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_DIAMETER, WHEEL_BOTTOM_Z, WHEEL_BOTTOM_Z + WHEEL_THICKNESS),
-                orientation="parallel to the PCB, rim through the side slot",
+                cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_DIAMETER, WHEEL_BOTTOM_Z, WHEEL_TOP_Z)
+                - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_BORE_DIAMETER, WHEEL_TOP_Z - WHEEL_BORE_DEPTH, WHEEL_TOP_Z + 1.0),
+                orientation="parallel to the PCB, rim through the side slot, bore on the bearing pin",
                 source="derived",
                 protrudes=True,
                 contract_point=(WHEEL_AXIS_X, axis_y),
@@ -621,9 +719,16 @@ def keepout_parts() -> list[Part]:
         ),
         Part(
             "KO-SWELL",
-            "Cell swelling space, PCB bottom kept free",
+            "Cell swelling space up to the thickness after cycling",
             "keepout",
-            box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], CELL[5], PCB_BOTTOM_Z),
+            box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], CELL[5], CELL_SWOLLEN_TOP_Z),
+            source="Jauch MATD 246520 Rev 1.1",
+        ),
+        Part(
+            "KO-UNDER-PCB",
+            "PCB bottom over the cell bay: no part; lead ends at most 0.5 below the PCB",
+            "keepout",
+            box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], CELL_SWOLLEN_TOP_Z, PCB_BOTTOM_Z),
             source="derived",
         ),
         Part(
