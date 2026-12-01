@@ -79,7 +79,7 @@ CELL = (10.0, 62.0, -17.25, 17.25, INNER_Z_MIN, INNER_Z_MIN + CELL_THICKNESS_DEL
 CELL_SWOLLEN_TOP_Z = INNER_Z_MIN + CELL_THICKNESS_AFTER_CYCLING
 CELL_POCKET = (9.5, 62.5, -17.75, 17.75)
 LEAD_PROTRUSION_MAXIMUM = 0.5  # through-hole lead ends and solder below the PCB bottom over the cell bay
-COVER = (WALL_REAR, 64.0, -19.0, 19.0)
+COVER = (0.0, 64.0, -19.0, 19.0)  # the cover forms the rear R3 edge below the bottom-wall top
 BULKHEAD_X = (62.5, 64.0)
 
 # Acoustic path and chestpiece (provisional head geometry)

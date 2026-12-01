@@ -189,7 +189,8 @@ def build_adapter(app):
     flange_sketch.name = "flange"
     x_min, x_max, half = FLANGE
     ear_x, ear_half = FLANGE_EARS
-    outline = [(x_min, -half), (ear_x, -half), (ear_x, -ear_half), (x_max, -ear_half), (x_max, ear_half), (ear_x, ear_half), (ear_x, half), (x_min, half)]
+    lead = ear_half - half  # the ears widen at 45°, so they print without support
+    outline = [(x_min, -half), (ear_x - lead, -half), (ear_x, -ear_half), (x_max, -ear_half), (x_max, ear_half), (ear_x, ear_half), (ear_x - lead, half), (x_min, half)]
     lines = flange_sketch.sketchCurves.sketchLines
     for index in range(len(outline)):
         start, end = outline[index], outline[(index + 1) % len(outline)]

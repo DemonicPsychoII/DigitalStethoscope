@@ -82,7 +82,7 @@ changes that file only, and the scripts above regenerate the adapter.
 | `stem_axis_above_diaphragm` | 12.5 | interface section 9 | stem axis height above the diaphragm plane |
 | `head_height` | 22.0 | interface section 9 | diaphragm plane to bell-side face |
 | `head_body_diameter` | 47.0 | interface section 9 | head body diameter at the stem |
-| `stem_bore_allowance` | 0.0 | print process | fit test: raise in 0.05 steps until the stem goes in by hand and seals |
+| `stem_bore_allowance` | 0.0 | print process: the bore prints vertical and comes out about 0.1 undersize, which makes the press fit | fit test: raise in 0.05 steps until the stem goes in by hand and seals |
 
 The adapter carries its bore diameter debossed on the neck, so a printed test series stays
 identifiable. The diaphragm Ø44, the rim Ø52 and the bell rim Ø38 come from the Riester
@@ -96,33 +96,43 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
 - interference of every designed part with every other part in the assembled position;
 - the clearances of the interface and the print process, including the knob in all three filter
   positions;
-- the assembly and removal paths: PCB with wheels into the bottom shell, top shell with cap, knob
-  and light pipe onto it, charge light pipe from the rear, adapter from below, chestpiece stem out
-  of the adapter, cell and plug out through the cover opening, battery cover swung out about its
+- the assembly order of the [interface](electromechanical-interface.md), section 12: each step
+  moves its parts along their path, in 0.25 mm steps, against every part placed before it; then
+  the cell and its plug out through the cover opening and the battery cover swung out about its
   hooks;
 - the open acoustic channel from the stem tip to the acoustic hole;
-- the build volume, the wall thickness (voxel analysis, 1.2 minimum) and the overhangs
-  (45° limit, bridges and designed supports) of every printed part.
+- the build volume, the wall thickness (voxel analysis, 1.2 minimum) and the overhangs of every
+  printed part. A downward face steeper than 45° passes if it lies on the plate or belongs to an
+  outer edge fillet that reaches the plate, has a designed support below, is a bridge up to 12 mm,
+  a ceiling up to 2 mm wide between two walls, or a ledge of one extrusion width (0.5). A low
+  sloped face that does not reach the plate fails: the part would start in the air.
 
 Results: [exports/rev-A/fit-check.md](exports/rev-A/fit-check.md).
 
 ## Assembly
 
+The housing goes together upside down, so that the cap, the knob and the wheels rest in the top
+shell until the PCB holds them; the order is that of the interface, section 12.
+
 1. Press the heat-set inserts: five RX-M2.5x5.7 into the top-shell bosses, one into the
    cover-screw boss of the bottom shell, two RX-M2x4 into the adapter bosses from below. The insert
-   holes have a 0.4 lead-in chamfer.
-2. Break off the two support tubes under the rear bosses of the bottom shell.
-3. Press the status light pipe PLP2-375 into the top shell from outside; put the Start/Stop cap
-   and the knob extender into the top shell from inside.
-4. Push the wheels onto the encoders of the PCB; lay the PCB into the bottom shell.
-5. Lower the top shell over it and set the filter slide to the knob position; fasten the five
-   M2.5 × 16 screws from below.
-6. Press the charge light pipe PLP2-100-D into the rear wall.
-7. Bond the gasket into the seal rim of the adapter; screw the adapter on with two M2 × 6.
-8. Bond the support pad under the front end; press the chestpiece stem into the adapter with the
+   holes have a 0.4 lead-in chamfer. Break off the two support tubes under the rear bosses of the
+   bottom shell.
+2. Lay the top shell face down. Press the status light pipe PLP2-375 in from outside.
+3. Put the Start/Stop cap and the knob extender, in its middle position, into their openings from
+   inside.
+4. Lay the wheels, hex shaft up, onto their bearing pins; the rims drop into the slots from the
+   open split side.
+5. Set the filter slide to its middle position and lay the PCB in face down; turn each wheel until
+   its hex enters the encoder.
+6. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
+   M2.5 × 16 screws from the underside.
+7. Turn the housing over and press the charge light pipe PLP2-100-D into the rear wall.
+8. Bond the gasket into the seal rim of the adapter; screw the adapter on with two M2 × 6.
+9. Bond the support pad under the front end; press the chestpiece stem into the adapter with the
    diaphragm down.
-9. Plug the cell, lay it into the bay with its leads to the rear, hook the cover in at the front,
-   swing it up and fasten the screw.
+10. Plug the cell, lay it into the bay with its leads to the rear, hook the cover in at the front,
+    swing it up and fasten the screw.
 
 ## Print settings
 
@@ -133,7 +143,7 @@ their designed supports. Elephant-foot compensation 0.15; thick bridges on.
 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
-| [plate-1-shells](exports/rev-A/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG HF @BBL P1S 0.4 nozzle | 0.20mm Strength | 1 h 43 min | 46.8 g |
+| [plate-1-shells](exports/rev-A/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG HF @BBL P1S 0.4 nozzle | 0.20mm Strength | 1 h 43 min | 47.0 g |
 | [plate-2-small-parts](exports/rev-A/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG HF @BBL P1S 0.4 nozzle | 0.12mm Fine, brim | 31 min | 4.4 g |
 | [plate-3-start-stop-cap](exports/rev-A/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 7 min | 0.5 g |
 | [plate-4-support-pad](exports/rev-A/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.5 g |
@@ -169,8 +179,8 @@ adapter archive is fully parametric either way.
 
 | Detail | Design | Reason |
 |---|---|---|
-| Filter positions | R, M, B (Raw, Murmur, BPM) debossed 0.4 beside the slot with a tick at each knob position, rear to front | The position reads without the app; the firmware maps the three positions in the same order |
-| Volume direction | "+" at the front end and "–" at the rear end of each wheel slot, debossed 0.4 | Rolling the rim forwards raises the volume on either side; the firmware follows the same direction |
+| Filter positions | R, M, B (Raw, Murmur, BPM) debossed 0.4 beside the slot with a tick at each knob position, rear to front | The position reads without the app; the interface, section 10, maps the positions to the switch terminals in the same order |
+| Volume direction | "+" at the front end and "–" at the rear end of each wheel slot, debossed 0.4 | Rolling the rim forwards raises the volume on either side; the two encoders then turn in opposite senses, and the interface, section 10, gives the sign of each |
 | Rear symbols | "USB" and a headphone pictogram debossed under the openings | Jack and USB-C sit side by side on the rear face |
 | Cell orientation | "CELL LEADS" and an arrow to the rear debossed inside the cover | Shows how the cell goes in; the keyed JST PH plug fixes the polarity, so no polarity mark is needed |
 | Device label | Recess 39 × 22 × 0.2 on the outer face of the battery cover for a 38.1 × 21.2 label (CE, UDI, serial number, ISO 15223-1 symbols, WEEE bin) | The cover is the only flat face outside the hand and patient contact zones that is large enough for a standard label; the serial number also belongs on the PCB silkscreen, because the cover is replaceable |
@@ -178,6 +188,7 @@ adapter archive is fully parametric either way.
 | One way only | Cover: hooks at the front, screw at the rear. Adapter: column and screws asymmetric in x. Wheels: shaft on one face only. Knob: stem fits the slot in one orientation. Cap: rectangular socket on the rectangular plunger. Shells: H1 boss and lip asymmetric, so the top shell does not close turned round | Each part assembles only the right way |
 | Cell lead | The leads fold in the rear zone; a strip of polyimide tape under the cell serves as pull tab | The bay floor is the removable cover, so a printed lead clip would leave with it; the tab keeps hands off the leads |
 | Cover screw | ISO 7045 pan head flush in a counterbore; held captive by a Ø2.2 ring in the cover that the M2.5 thread passes once | The screw does not get lost when the cell is changed; a Phillips driver opens it |
+| Rear edge over the cell bay | The battery cover forms the rear R3 edge up to the bottom-wall top; four feet of the bottom shell come down to the underside through notches in the cover's rear edge, at y −19.5…−16.3, −7.7…+0.5, +9.45…+11.1 and +17.9…+19.5. The nail notch for opening the cover sits between two feet, at y +1…+9 | The rear wall of the bottom shell ends 1.4 thick above the cover instead of in a feather edge, and it stands on the print plate at the feet, so it spans at most 9 mm in the air; the gaps between the feet keep the cell plug, the cover-screw pad and the support tubes free |
 | Edges | R3 on all outer edges, R8 plan corners; 0.4 chamfers on the cap hole, the knob slot, the wheel windows, the jack opening and the screw counterbores; 0.5 chamfer on the cap, 0.4 on the knob, 0.3 on the wheel rims | No sharp edge under the hand; chamfered openings wipe clean |
 | Crevices | The shell split is a flush 0.15 joint over a 1.5 lip; no grooves, no lanyard hole | Wipe disinfection reaches every outer face |
 | Split seal | The lip is a labyrinth: liquid running along the joint meets the lip before the PCB | The cleaning requirement is wiping, not immersion, so a labyrinth suffices and keeps the shells screw-only |

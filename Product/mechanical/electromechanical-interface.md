@@ -57,7 +57,7 @@ comfortably.
 | Thumb rest | top, x 103.0, y 0 (over the chestpiece axis) | dish Ø20, 0.8 deep, no opening | [der] |
 | Volume wheel slots | both side walls, x 76.4…91.6, z 12.0…22.2; the bottom-shell tongue closes z 12.0…18.2 | 15.2 × 4.0 open window above the tongue | [der]: wheel chord at the inner wall face (2 × 7.12) + 0.5 per end; wheel thickness 3.0 + 0.5 per side |
 | Adapter column | bottom wall, x 69.0, y 0 | Ø9.4 | [der]: Ø9.0 column + 0.2 per side |
-| Battery bay | bottom, under the cover | x 1.5…64.0, y −19.0…+19.0 | section 8 |
+| Battery bay | bottom, under the cover | x 0…64.0, y −19.0…+19.0; at the rear the cover forms the lower 2.0 of the R3 edge | section 8 |
 
 ## 3. PCB
 
@@ -162,7 +162,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | U1 | ESP32-S3-WROOM-1-N16R8 | top | 96.5…122.0 | 0 | 15.6…18.85 | 25.5 × 18.0 × 3.25 | antenna end +x; antenna area x 116.0…122.0 beyond the PCB edge | 107.55, 18.0 | [1] |
 | J3 | Cell connector JST B2B-PH-SM4-TB (LCSC C160352) | **bottom** | 2.4…7.4 | +1.0…+8.95 | 6.0…14.0 mated | header 5.0 × 7.95 × 6.6; 8.0 reserved for the mated plug [der] from the 8.0 mounted height on catalogue p. 1 | plug enters from below | 3.2, 22.98 | [14] |
 | BT1 | Cell Jauch LP103450JH+PCM+PTC, 2 wires 70 mm | — | 10.0…62.0 | −17.25…+17.25 | 2.0…12.0, 2.0…13.0 after cycling | 52.0 × 34.5 × 10.0, 11.0 after cycling | flat, leads at the rear end | — | [18] |
-| BC1 | Battery cover | — | 1.5…64.0 | −19.0…+19.0 | 0…2.0 | 62.5 × 38.0, R3 corners | screw at x 5.5, y −12.0 | — | section 8 |
+| BC1 | Battery cover | — | 0…64.0 | −19.0…+19.0 | 0…2.0 | 64.0 × 38.0, R3 corners; forms the rear R3 edge up to z 2.0 | screw at x 5.5, y −12.0 | — | section 8 |
 | AD1 | Chestpiece adapter | — | column 69.0; flange 64.5…81.5; neck 64.5…79.0 | column 0; flange ±10.0, ±12.5 at x 75.5…81.5; neck ±6.0 | column 0…13.25; flange −2.0…0; neck −14.5…−2.0 | column Ø9.0 | section 9 | — | [der] |
 | PAD1 | Chestpiece support pad, elastomer | — | 103.0 | 0 | −1.0…0 | Ø39.0 × 1.0 | bonded to the housing underside; the Ø38 bell rim rests on it | — | [der] |
 | CP1 | Chestpiece Riester 13231 | — | axis 103.0 | 0 | −23.0…−1.0 | rim Ø52.0, bell rim Ø38.0 | diaphragm down, stem radial towards −x, tip at x 70.0 | — | [19]; height and stem [prov] |
@@ -206,7 +206,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 - **Wire path:** from the cell's rear end (x 10.0) the two wires run up into the plug. The 70 mm
   leads leave slack, folded in the rear zone (x 2.0…9.5, y −8.0…+10.0, z 2.0…6.0), which lets
   the cell come out before the plug is pulled.
-- **Battery cover:** a 2.0 plate that forms the rear underside, x 1.5…64.0, y ±19.0, R3 corners.
+- **Battery cover:** a 2.0 plate that forms the rear underside, x 0…64.0, y ±19.0, R3 corners; at the rear it forms the R3 edge up to z 2.0, so the rear wall of the bottom shell above it ends at its full thickness.
   Two 45° tabs at its front edge, at y ±10.5…16.5, hook under the bottom wall in front of the
   cover, beside the adapter flange; one ISO 7045 M2.5 × 6 screw at x 5.5, y −12.0 holds its rear
   end. A local Ø7.6 pad, 3.5 above the underside, takes a counterbore Ø5.6 × 2.3, so the head
@@ -229,7 +229,7 @@ bore and turns the sound path up to the microphone.
 | Acoustic hole and microphone port | x 69.0, y 0 |
 | Seal | gasket Ø6.0 / Ø2.5, 1.0 thick, compressed to 0.75 between the column top (z 13.25) and the PCB bottom |
 | Column | Ø9.0 through the Ø9.4 bottom-wall opening, z 0…13.25, with a Ø2.0 channel up to the gasket |
-| Flange | x 64.5…81.5, y ±10.0, widened to ±12.5 at x 75.5…81.5 around the screws, z −2.0…0, against the housing underside |
+| Flange | x 64.5…81.5, y ±10.0, widened to ±12.5 at x 75.5…81.5 around the screws, with a 45° widening from x 73.0, z −2.0…0, against the housing underside |
 | Fixing | 2 × M2 screws from below into ruthex RX-M2x4 inserts at x 79.0, y ±8.0; bosses Ø5.8, z 2.0…7.0, hole Ø3.2 × 5.0 [16] |
 | Chestpiece axis | x 103.0, y 0; Ø38 bell rim on a Ø39 × 1.0 elastomer support pad under the housing |
 | Load path | thumb force → top shell → H4/H5 and walls → bottom shell → pad → head; the stem only locates the head |

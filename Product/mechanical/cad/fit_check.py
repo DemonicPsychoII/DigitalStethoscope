@@ -4,9 +4,9 @@ Checks, in the coordinate system of electromechanical-interface.md:
 
 1. interference between every pair of parts in the assembled position;
 2. the clearances that the interface and the print process need;
-3. the assembly and removal paths: the PCB into the bottom shell, the top shell onto it, the
-   adapter from below, the chestpiece stem into the adapter, the cell and its plug out through
-   the cover opening, and the battery cover swinging out about its hook tabs;
+3. the assembly order of electromechanical-interface.md section 12, each part moved along its
+   path against every part placed before it, and the removal paths: the cell and its plug out
+   through the cover opening and the battery cover swinging out about its hook tabs;
 4. the acoustic channel from the stem tip to the microphone port;
 5. the wall thickness and the overhangs of every printed part in its print orientation.
 
@@ -179,7 +179,8 @@ CLEARANCES = [
     ("PCB", "HSG-T~bosses", 0.2, "PCB outline to the top shell, bosses apart"),
     ("BT1", "HSG-B", 0.4, "cell to bulkhead, ribs and stops"),
     ("BT1", "BC1", 0.0, "cell resting on the battery cover"),
-    ("BT1", "PCB", 1.0, "cell swelling space under the PCB"),
+    ("BT1~cycled", "PCB", 1.0, "cell after cycling to the PCB"),
+    ("BT1~cycled", "SW2-LEADS", 0.5, "cell after cycling to the filter-switch lead ends"),
     ("J3", "HSG-B", 0.5, "cell connector to the rear bosses and ribs"),
     ("BC1~plate", "HSG-B", 0.1, "battery cover plate and tabs to the bottom-shell opening"),
     ("AD1~column", "HSG-B", 0.15, "adapter column in the bottom-wall opening"),
@@ -209,6 +210,7 @@ def derived_solids(by_reference: dict[str, Part]) -> dict[str, Solid]:
         "HSG-B~bosses": by_reference["HSG-B"].solid - bosses,
         "BC1~plate": by_reference["BC1"].solid & parts.box(-1, 130, -30, 30, -1, contract.WALL_BOTTOM),
         "AD1~column": by_reference["AD1"].solid & parts.box(-1, 130, -30, 30, 0.01, 30),
+        "BT1~cycled": parts.box(*contract.CELL[:5], contract.CELL_SWOLLEN_TOP_Z),
     }
 
 
@@ -279,31 +281,38 @@ def sweep(moving: list[Body], static: list[Body], direction: tuple[float, float,
     return [f"{key} {volume:.3f} mm³" for key, volume in hits.items()]
 
 
+def housing_reference(envelope_reference: str, pcb_from_step: bool) -> str:
+    """The designed or purchased part that carries an envelope body of the contract."""
+    if envelope_reference.startswith(("PIN-", "BOSS-T-")):
+        return "HSG-T"
+    if envelope_reference.startswith(("BOSS-B-", "BOSS-BC", "BOSS-AD")):
+        return "HSG-B"
+    if pcb_from_step and (envelope_reference in assembly.PCB_MOUNTED_PARTS or envelope_reference == "PCB"):
+        return "PCB-STEP"
+    return envelope_reference
+
+
+def check_assembly_order(report: Report, bodies_by_reference: dict[str, Body], pcb_from_step: bool) -> None:
+    """Takes the assembly steps of the contract in order and moves each step's parts along their path."""
+
+    def bodies(references) -> list[Body]:
+        resolved = dict.fromkeys(housing_reference(reference, pcb_from_step) for reference in references)
+        return [bodies_by_reference[reference] for reference in resolved if reference in bodies_by_reference]
+
+    placed = bodies(contract.ASSEMBLY_BASE)
+    for number, step in enumerate(contract.ASSEMBLY_SEQUENCE, start=1):
+        moving = [body for body in bodies(step.references) if body not in placed]
+        hits = sweep(moving, placed, step.removal_direction, step.distance)
+        report.record(not hits, "assembly order", f"step {number}: {step.action}", "free path" if not hits else "blocked: " + "; ".join(hits))
+        placed += moving
+
+
 def check_paths(report: Report, bodies_by_reference: dict[str, Body], pcb_from_step: bool) -> None:
     def group(references):
         return [bodies_by_reference[reference] for reference in references if reference in bodies_by_reference]
 
-    pcb_group = ["PCB-STEP"] if pcb_from_step else ["PCB"] + sorted(assembly.PCB_MOUNTED_PARTS)
-    top_side = [reference for reference in pcb_group if reference != "J3"]
     paths = [
-        (
-            "PCB with the wheels lowered into the bottom shell",
-            pcb_group + ["W1", "W2"],
-            ["HSG-B", "BT1", "AD1", "GASKET1"],
-            (0, 0, 1),
-            25.0,
-        ),
-        (
-            "top shell with cap, knob and status light pipe lowered onto the PCB",
-            ["HSG-T", "CAP1", "KNOB1", "LP1"],
-            ["HSG-B", "W1", "W2", "BT1"] + top_side,
-            (0, 0, 1),
-            25.0,
-        ),
-        ("charge light pipe pressed in from the rear", ["LP2"], ["HSG-T", "HSG-B"] + top_side, (-1, 0, 0), 6.0),
-        ("adapter up through the bottom wall", ["AD1"], ["HSG-B", "BC1", "PAD1"], (0, 0, -1), 20.0),
-        ("chestpiece stem out of the adapter towards the front", ["CP1", "CP1-STEM"], ["AD1", "HSG-B", "BC1", "PAD1"], (1, 0, 0), 15.0),
-        ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB"], (0, 0, -1), 16.0),
+        ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB", "PCB-STEP"], (0, 0, -1), 16.0),
         ("cell plug pulled down", ["J3"], ["HSG-B", "BT1"], (0, 0, -1), 10.0),
     ]
     for label, moving_references, static_references, direction, distance in paths:
@@ -410,7 +419,11 @@ def thin_regions(mesh: trimesh.Trimesh, voxel: float, wall: float) -> list[tuple
     return sorted(regions, key=lambda region: -region[2])
 
 
-PLATE_EDGE_HEIGHT = 0.9  # the lowest part of an R3 edge fillet resting on the plate
+PLATE_CONTACT_HEIGHT = 0.01  # a face whose lowest edge is this close to the plate stands on it
+ROUND_ON_PLATE_RADIUS = 4.5  # largest round that rests on the plate: the Ø9.0 adapter column printed lying
+PLATE_EDGE_HEIGHT = ROUND_ON_PLATE_RADIUS * (1 - math.cos(math.radians(45)))  # where such a round gets steeper than 45°
+PLATE_EDGE_REACH = ROUND_ON_PLATE_RADIUS + 0.5  # horizontal distance from such a face to the plate contact of its round
+CARRIER_PROBE_DEPTH = 0.1  # below a ceiling, where the walls that carry it are probed
 
 
 @dataclass
@@ -419,16 +432,110 @@ class Overhang:
     centre: np.ndarray
     angle: float  # from vertical; 90 is a flat ceiling
     span: float  # smaller side of the region's plan bounding box
+    length: float  # larger side of the region's plan bounding box
     width: float  # mean width, twice the area over the boundary length
     supported: bool  # a designed support or a lower face lies just below
+    floating: bool  # low sloped faces whose edge does not reach the plate: the part starts in the air
+    carried: bool  # material lies on both sides of the region, at most a bridge span apart
+
+
+def plate_edge_faces(mesh: trimesh.Trimesh, candidates: np.ndarray) -> np.ndarray:
+    """Marks the candidates that belong to a round or an outer edge fillet resting on the plate.
+
+    Such a face lies below PLATE_EDGE_HEIGHT, and the part reaches the plate within
+    PLATE_EDGE_REACH inward of it, inward meaning against the face's horizontal normal.
+    """
+    centres = mesh.triangles_center[candidates]
+    horizontal = mesh.face_normals[candidates, :2]
+    length = np.linalg.norm(horizontal, axis=1)
+    sloped = length > 0.2
+    inward = np.zeros_like(horizontal)
+    inward[sloped] = -horizontal[sloped] / length[sloped, None]
+    reaches = np.zeros(len(candidates), dtype=bool)
+    for distance in np.arange(0.25, PLATE_EDGE_REACH + 0.01, 0.25):
+        pending = sloped & ~reaches
+        if not pending.any():
+            break
+        probe = np.column_stack([centres[pending, :2] + inward[pending] * distance, np.full(int(pending.sum()), 0.05)])
+        reaches[pending] = mesh.contains(probe)
+    return sloped & reaches
+
+
+def carried_on_both_sides(mesh: trimesh.Trimesh, component: np.ndarray, span_limit: float) -> bool:
+    """True when, just below most faces of the region, the part lies on both sides of it.
+
+    The probe runs along the principal plan directions of the region and along x and y; one has to find
+    material in both senses, at most ``span_limit`` apart. A ceiling over a slot or a hole and a
+    bridge between two walls pass; a ledge that hangs off one wall into open space does not.
+    """
+    centres = mesh.triangles_center[component]
+    plan = centres[:, :2] - centres[:, :2].mean(axis=0)
+    if len(component) >= 2 and np.ptp(plan, axis=0).max() > 1e-6:
+        _, _, axes = np.linalg.svd(plan, full_matrices=False)
+        long_axis = axes[0]
+    else:
+        long_axis = np.array([1.0, 0.0])
+    # The principal axes of a few large facets can lie askew, so the plan axes are probed as well.
+    directions = [np.array([long_axis[0], long_axis[1], 0.0]), np.array([-long_axis[1], long_axis[0], 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])]
+    picks = np.linspace(0, len(component) - 1, min(len(component), 24)).astype(int)
+    depth = np.minimum(CARRIER_PROBE_DEPTH, centres[picks, 2] / 2)
+    samples = centres[picks] - np.column_stack([np.zeros(len(picks)), np.zeros(len(picks)), depth])
+    carried = np.zeros(len(samples), dtype=bool)
+    for axis in directions:
+        span = np.zeros(len(samples))
+        for direction in (axis, -axis):
+            locations, ray_index, _ = mesh.ray.intersects_location(samples, np.tile(direction, (len(samples), 1)), multiple_hits=False)
+            distances = np.full(len(samples), np.inf)
+            if len(ray_index):
+                distances[ray_index] = np.linalg.norm(locations - samples[ray_index], axis=1)
+            span += distances
+        carried |= span <= span_limit
+    return bool(np.mean(carried) >= 0.7) or anchored_at_both_ends(mesh, component, long_axis, span_limit)
+
+
+def anchored_at_both_ends(mesh: trimesh.Trimesh, component: np.ndarray, long_axis: np.ndarray, span_limit: float) -> bool:
+    """True when the region is at most ``span_limit`` long and the part continues just beyond both of its ends.
+
+    This finds a short bridge that follows a curved wall, where straight probes leave the part.
+    """
+    corners = mesh.triangles[component].reshape(-1, 3)
+    projection = corners[:, :2] @ long_axis
+    if projection.max() - projection.min() > span_limit:
+        return False
+    across = np.array([-long_axis[1], long_axis[0]])
+    for index, sense in ((int(np.argmin(projection)), -1.0), (int(np.argmax(projection)), 1.0)):
+        probes = []
+        for offset in (0.0, 0.3, -0.3):
+            point = corners[index].copy()
+            point[:2] += sense * 0.4 * long_axis + offset * across
+            point[2] -= min(CARRIER_PROBE_DEPTH, point[2] / 2)
+            probes.append(point)
+        if not mesh.contains(np.array(probes)).any():
+            return False
+    return True
 
 
 def overhang_regions(mesh: trimesh.Trimesh, limit_degrees: float) -> list[Overhang]:
-    """Downward faces steeper than the limit that do not rest on the plate."""
+    """Downward faces steeper than the limit, apart from the faces that rest on the plate.
+
+    A face rests on the plate when it lies on it, or when it is the foot of an outer edge fillet
+    whose edge reaches the plate. A sloped face that low which does not reach the plate marks
+    material that starts in the air, as over an opening that another part closes.
+    """
     threshold = -math.cos(math.radians(90 - limit_degrees)) - 0.02  # facets of an exact 45° face stay below
     normals = mesh.face_normals
     centres = mesh.triangles_center
-    flagged = np.where((normals[:, 2] < threshold) & (mesh.triangles[:, :, 2].max(axis=1) > PLATE_EDGE_HEIGHT))[0]
+    downward = np.where(normals[:, 2] < threshold)[0]
+    highest = mesh.triangles[downward, :, 2].max(axis=1)
+    lowest = mesh.triangles[downward, :, 2].min(axis=1)
+    on_plate = (lowest <= PLATE_CONTACT_HEIGHT) & (highest <= PLATE_EDGE_HEIGHT)
+    low = np.where(~on_plate & (highest <= PLATE_EDGE_HEIGHT))[0]
+    edge_foot = np.zeros(len(downward), dtype=bool)
+    edge_foot[low] = plate_edge_faces(mesh, downward[low])
+    low_sloped = np.zeros(len(downward), dtype=bool)
+    low_sloped[low] = np.linalg.norm(normals[downward[low], :2], axis=1) > 0.2
+    flagged = downward[~on_plate & ~edge_foot]
+    floating_faces = set(downward[low_sloped & ~edge_foot].tolist())
     if len(flagged) == 0:
         return []
     adjacency = mesh.face_adjacency
@@ -456,7 +563,9 @@ def overhang_regions(mesh: trimesh.Trimesh, limit_degrees: float) -> list[Overha
         edge_index, edge_count = np.unique(edge_faces, return_counts=True)
         boundary = mesh.edges_unique_length[edge_index[edge_count == 1]].sum()
         width = 2 * area / boundary if boundary > 0 else 0.0
-        regions.append(Overhang(area, centre, 90 - angle, float(min(extent[0], extent[1])), float(width), supported))
+        floating = sum(face in floating_faces for face in component.tolist()) > len(component) / 2
+        carried = carried_on_both_sides(mesh, component, BRIDGE_SPAN_MAXIMUM)
+        regions.append(Overhang(area, centre, 90 - angle, float(min(extent[0], extent[1])), float(max(extent[0], extent[1])), float(width), supported, floating, carried))
     return sorted(regions, key=lambda region: -region.area)
 
 
@@ -485,10 +594,13 @@ def check_printability(report: Report, printed: list[Part], quick: bool) -> None
         open_overhangs = [region for region, verdict in zip(overhangs, verdicts) if not verdict]
         described = [
             f"{region.area:.1f} mm² at print ({region.centre[0]:.1f}, {region.centre[1]:.1f}, {region.centre[2]:.1f}), "
-            f"{region.angle:.0f}°, width {region.width:.1f} mm" + (f" ({verdict})" if verdict else " (open)")
+            f"{region.angle:.0f}°, width {region.width:.1f} mm" + (f" ({verdict})" if verdict else " (open: starts in the air above the plate)" if region.floating else " (open)")
             for region, verdict in zip(overhangs, verdicts)
         ]
-        detail = "none" if not overhangs else "; ".join(described[:8]) + (f"; {len(described) - 8} more accepted" if len(described) > 8 and not open_overhangs[8:] else "")
+        shown = [text for text, verdict in zip(described, verdicts) if not verdict] or described[:8]
+        shown += [text for text in described if text not in shown][: max(0, 8 - len(shown))]
+        hidden = len(described) - len(shown)
+        detail = "none" if not overhangs else "; ".join(shown) + (f"; {hidden} more accepted" if hidden else "")
         report.record(not open_overhangs, "print", f"{part.reference} overhangs ≤ {OVERHANG_LIMIT_DEGREES:.0f}° or bridged", detail)
 
 
@@ -505,8 +617,6 @@ def thin_region_reason(reference: str, region) -> str:
     if reference == "PAD1":
         return "elastomer pad printed flat, 1.0 = five 0.2 layers"
     if reference == "HSG-B":
-        if x < contract.WALL_REAR + 3.5 and z < contract.WALL_BOTTOM + 0.3:
-            return "foot of the rear wall along the R3 outer edge, backed by the battery cover"
         if abs(y) > parts.LEDGE_INNER_Y - 0.5 and z < contract.WALL_BOTTOM + 0.3:
             return "edge of the bottom-wall strip along the R3 outer edge beside the battery cover"
         if contract.COVER[1] - 0.5 < x < contract.COVER[1] + parts.COVER_TAB_REACH + 1.0 and z < contract.WALL_BOTTOM + 0.5:
@@ -521,15 +631,21 @@ def thin_region_reason(reference: str, region) -> str:
 
 BRIDGE_SPAN_MAXIMUM = 12.0  # mm, PETG bridges this far without sagging into the part
 SHORT_CEILING_WIDTH = 2.0  # mm, a ceiling this narrow prints from both of its edges
+ONE_SIDED_LEDGE_WIDTH = 0.5  # mm, about one extrusion width, which the perimeter below still carries
 
 
 def overhang_verdict(reference: str, region: Overhang) -> str:
     """Reason an overhang prints without slicer support; empty when it needs one."""
+    if region.floating:
+        # The region ends where its faces reach the plate, so its length is the span between two plate contacts.
+        return f"starts above the plate between plate contacts {region.length:.1f} mm apart" if region.length <= BRIDGE_SPAN_MAXIMUM else ""
     if region.supported:
         return "designed support below"
-    if region.width <= SHORT_CEILING_WIDTH:
-        return "narrow ceiling or ledge"
-    if region.angle >= 80 and region.span <= BRIDGE_SPAN_MAXIMUM:
+    if region.carried and region.width <= SHORT_CEILING_WIDTH:
+        return "narrow ceiling carried on both sides"
+    if region.width <= ONE_SIDED_LEDGE_WIDTH:
+        return "ledge of one extrusion width"
+    if region.carried and region.angle >= 80 and region.span <= BRIDGE_SPAN_MAXIMUM:
         return "bridge"
     low = region.centre[2] < 1.0 + PLATE_EDGE_HEIGHT
     if reference == "HSG-T" and low and 15 < region.span < 21:
@@ -558,6 +674,7 @@ def main() -> int:
     check_clearances(report, by_reference, arguments.pcb_step is not None)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"])
     check_wheels(report, by_reference)
+    check_assembly_order(report, bodies_by_reference, arguments.pcb_step is not None)
     check_paths(report, bodies_by_reference, arguments.pcb_step is not None)
     check_cover_swing(report, bodies_by_reference["BC1"], bodies_by_reference["HSG-B"])
     check_acoustic_channel(report, by_reference["AD1"], by_reference["GASKET1"])

@@ -17,8 +17,8 @@ import parts
 from parts import Part, box, contract, cylinder_x, cylinder_z
 
 REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1", "SW2-ACT"}
-PCB_MOUNTED_PARTS = {"U1", "MK1", "SW1", "D1", "SW2", "SW2-ACT", "J1", "J1-NOSE", "J2", "D2", "S3", "S4", "J3", "E1", "E2"}
-METAL_PARTS = {"U1", "SW1", "SW2", "J1", "J1-NOSE", "J2", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
+PCB_MOUNTED_PARTS = set(contract.PCB_MOUNTED_PARTS)
+METAL_PARTS = {"U1", "SW1", "SW2", "SW2-LEADS", "J1", "J1-NOSE", "J2", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
 
 START_STOP_BODY_HEIGHT = 4.8
 START_STOP_PLUNGER = (4.5, 5.5)

@@ -52,7 +52,7 @@
     "stem_bore_allowance": {
       "value": 0.0,
       "status": "print process",
-      "source": "press fit on the stem; a horizontal printed bore closes by the sag of its roof",
+      "source": "press fit on the stem; AD1 prints standing on its rear face, so the bore is vertical, and a small vertical printed hole comes out about 0.1 under its nominal diameter (HOLE_ALLOWANCE in cad/parts.py), which gives the interference",
       "replaced_by": "fit test on the sample: increase in 0.05 steps until the stem goes in by hand and seals"
     },
     "gasket_outer_diameter": {

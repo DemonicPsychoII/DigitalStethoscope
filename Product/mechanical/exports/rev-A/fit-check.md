@@ -26,7 +26,8 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | clearance | PCB outline to the top shell, bosses apart | PCB–HSG-T~bosses 0.20 mm (≥ 0.2) |
 | pass | clearance | cell to bulkhead, ribs and stops | BT1–HSG-B 0.50 mm (≥ 0.4) |
 | pass | clearance | cell resting on the battery cover | BT1–BC1 0.00 mm (≥ 0.0) |
-| pass | clearance | cell swelling space under the PCB | BT1–PCB 1.20 mm (≥ 1.0) |
+| pass | clearance | cell after cycling to the PCB | BT1~cycled–PCB 1.00 mm (≥ 1.0) |
+| pass | clearance | cell after cycling to the filter-switch lead ends | BT1~cycled–SW2-LEADS 0.50 mm (≥ 0.5) |
 | pass | clearance | cell connector to the rear bosses and ribs | J3–HSG-B 0.90 mm (≥ 0.5) |
 | pass | clearance | battery cover plate and tabs to the bottom-shell opening | BC1~plate–HSG-B 0.15 mm (≥ 0.1) |
 | pass | clearance | adapter column in the bottom-wall opening | AD1~column–HSG-B 0.20 mm (≥ 0.15) |
@@ -45,41 +46,48 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | controls | W2 disc above its encoder | 0.40 mm |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 0.80 mm |
-| pass | assembly path | PCB with the wheels lowered into the bottom shell | free |
-| pass | assembly path | top shell with cap, knob and status light pipe lowered onto the PCB | free |
-| pass | assembly path | charge light pipe pressed in from the rear | free |
-| pass | assembly path | adapter up through the bottom wall | free |
-| pass | assembly path | chestpiece stem out of the adapter towards the front | free |
+| pass | assembly order | step 1: status light pipe pressed into the top shell from outside | free path |
+| pass | assembly order | step 2: Start/Stop cap laid into its hole from inside | free path |
+| pass | assembly order | step 3: filter knob extender laid into its slot from inside | free path |
+| pass | assembly order | step 4: volume wheels put onto their bearing pins | free path |
+| pass | assembly order | step 5: PCB laid in face down, encoder shafts onto the wheel hexes | free path |
+| pass | assembly order | step 6: bottom shell laid on | free path |
+| pass | assembly order | step 7: five M2.5 x 16 screws driven in from the underside | free path |
+| pass | assembly order | step 8: housing turned over; charge light pipe pressed in from the rear | free path |
+| pass | assembly order | step 9: gasket and chestpiece adapter fitted from below | free path |
+| pass | assembly order | step 10: support pad bonded under the front end | free path |
+| pass | assembly order | step 11: chestpiece stem pushed into the adapter | free path |
+| pass | assembly order | step 12: cell plugged in and laid into the bay | free path |
 | pass | assembly path | cell out through the cover opening | free |
 | pass | assembly path | cell plug pulled down | free |
 | pass | assembly path | battery cover out: rear swung down 6° about the hook edge, then slid 3 mm back | largest overlap 0.000 mm³ |
 | pass | acoustic | open channel from the stem tip to the acoustic hole | Ø2.0 nominal, 25.5 mm long |
 | pass | print | HSG-T fits the P1S build volume | 125.0 × 44.0 × 15.0 mm |
 | pass | print | HSG-T walls ≥ 1.2 mm | none |
-| pass | print | HSG-T overhangs ≤ 45° or bridged | 9.0 mm² at print (-61.5, -5.5, 11.1), 76°, width 1.0 mm (narrow ceiling or ledge); 5.2 mm² at print (-62.3, -5.5, 13.2), 90°, width 0.4 mm (narrow ceiling or ledge); 3.6 mm² at print (-61.7, 3.0, 12.5), 64°, width 0.9 mm (narrow ceiling or ledge) |
+| pass | print | HSG-T overhangs ≤ 45° or bridged | 265.5 mm² at print (40.5, -0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate); 90.7 mm² at print (0.0, -0.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 14.5 mm² at print (17.5, -0.0, 0.4), 90°, width 0.4 mm (designed support below); 9.0 mm² at print (-61.5, -5.5, 11.1), 76°, width 1.0 mm (narrow ceiling carried on both sides); 5.2 mm² at print (-62.3, -5.5, 13.2), 90°, width 0.4 mm (ledge of one extrusion width); 3.6 mm² at print (-61.7, 3.0, 12.5), 64°, width 0.9 mm (narrow ceiling carried on both sides); 3.0 mm² at print (1.5, -0.0, 0.8), 90°, width 0.3 mm (narrow ceiling carried on both sides); 1.7 mm² at print (-10.5, 4.6, 0.4), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2 more accepted |
 | pass | print | HSG-B fits the P1S build volume | 125.0 × 44.0 × 18.2 mm |
-| pass | print | HSG-B walls ≥ 1.2 mm | 0.42 mm at (1.4, -0.3, 0.8), 2.94 mm³ (foot of the rear wall along the R3 outer edge, backed by the battery cover) |
-| pass | print | HSG-B overhangs ≤ 45° or bridged | 210.9 mm² at print (37.2, -0.0, 11.0), 90°, width 1.4 mm (narrow ceiling or ledge); 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 20.2 mm² at print (-34.5, 19.3, 11.0), 90°, width 1.3 mm (narrow ceiling or ledge); 20.2 mm² at print (-18.5, 19.3, 11.0), 90°, width 1.3 mm (narrow ceiling or ledge); 20.2 mm² at print (-34.5, -19.3, 11.0), 90°, width 1.3 mm (narrow ceiling or ledge); 20.2 mm² at print (-18.5, -19.3, 11.0), 90°, width 1.3 mm (narrow ceiling or ledge); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling or ledge); 15 more accepted |
-| pass | print | BC1 fits the P1S build volume | 63.9 × 38.0 × 3.5 mm |
+| pass | print | HSG-B walls ≥ 1.2 mm | none |
+| pass | print | HSG-B overhangs ≤ 45° or bridged | 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 15.7 mm² at print (-18.5, -19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 15.6 mm² at print (-18.3, 19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 14 more accepted |
+| pass | print | BC1 fits the P1S build volume | 65.2 × 38.0 × 3.5 mm |
 | pass | print | BC1 walls ≥ 1.2 mm | none |
-| pass | print | BC1 overhangs ≤ 45° or bridged | 18.4 mm² at print (-28.0, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling or ledge); 2.4 mm² at print (-27.9, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling or ledge) |
+| pass | print | BC1 overhangs ≤ 45° or bridged | 858.0 mm² at print (5.2, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate); 18.4 mm² at print (-27.3, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling carried on both sides); 6.7 mm² at print (-31.4, 5.0, 0.8), 90°, width 0.8 mm (narrow ceiling carried on both sides); 2.5 mm² at print (-30.2, 5.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 2.4 mm² at print (-27.3, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2.0 mm² at print (-29.9, 14.6, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 1.7 mm² at print (-30.6, -11.6, 0.1), 73°, width 0.3 mm (starts above the plate between plate contacts 6.3 mm apart) |
 | pass | print | W1 fits the P1S build volume | 18.0 × 18.0 × 5.6 mm |
 | pass | print | W1 walls ≥ 1.2 mm | none |
-| pass | print | W1 overhangs ≤ 45° or bridged | 4.1 mm² at print (-0.0, 0.0, 1.6), 90°, width 1.1 mm (narrow ceiling or ledge) |
+| pass | print | W1 overhangs ≤ 45° or bridged | 4.1 mm² at print (-0.0, 0.0, 1.6), 90°, width 1.1 mm (narrow ceiling carried on both sides) |
 | pass | print | W2 fits the P1S build volume | 18.0 × 18.0 × 5.6 mm |
 | pass | print | W2 walls ≥ 1.2 mm | none |
-| pass | print | W2 overhangs ≤ 45° or bridged | 4.1 mm² at print (-0.0, -0.0, 1.6), 90°, width 1.1 mm (narrow ceiling or ledge) |
+| pass | print | W2 overhangs ≤ 45° or bridged | 4.1 mm² at print (-0.0, -0.0, 1.6), 90°, width 1.1 mm (narrow ceiling carried on both sides) |
 | pass | print | CAP1 fits the P1S build volume | 13.0 × 13.0 × 5.8 mm |
 | pass | print | CAP1 walls ≥ 1.2 mm | none |
-| pass | print | CAP1 overhangs ≤ 45° or bridged | none |
+| pass | print | CAP1 overhangs ≤ 45° or bridged | 32.1 mm² at print (0.0, -0.0, 0.3), 90°, width 3.2 mm (bridge) |
 | pass | print | KNOB1 fits the P1S build volume | 8.0 × 6.0 × 5.8 mm |
 | pass | print | KNOB1 walls ≥ 1.2 mm | none |
-| pass | print | KNOB1 overhangs ≤ 45° or bridged | 4.6 mm² at print (0.0, 0.0, 1.6), 90°, width 1.1 mm (narrow ceiling or ledge) |
+| pass | print | KNOB1 overhangs ≤ 45° or bridged | 4.6 mm² at print (0.0, 0.0, 1.6), 90°, width 1.1 mm (narrow ceiling carried on both sides) |
 | pass | print | PAD1 fits the P1S build volume | 39.0 × 39.0 × 1.0 mm |
 | pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (103.3, -0.0, -0.5), 1125.54 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
 | pass | print | PAD1 overhangs ≤ 45° or bridged | none |
 | pass | print | AD1 fits the P1S build volume | 28.1 × 25.0 × 17.0 mm |
 | pass | print | AD1 walls ≥ 1.2 mm | none |
-| pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling or ledge); 12.2 mm² at print (-7.3, 2.8, 1.0), 52°, width 0.8 mm (narrow ceiling or ledge); 12.2 mm² at print (-7.3, -2.8, 1.0), 52°, width 0.8 mm (narrow ceiling or ledge); 4.1 mm² at print (0.6, 11.2, 11.0), 68°, width 1.0 mm (narrow ceiling or ledge); 4.1 mm² at print (0.6, -11.2, 11.0), 68°, width 1.0 mm (narrow ceiling or ledge); 3.8 mm² at print (0.6, -8.0, 15.6), 64°, width 1.0 mm (narrow ceiling or ledge); 3.8 mm² at print (0.6, 8.0, 15.6), 64°, width 1.0 mm (narrow ceiling or ledge); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling or ledge) |
+| pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling carried on both sides); 6.1 mm² at print (-7.3, -0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 6.1 mm² at print (-7.3, 0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 3.8 mm² at print (0.6, 8.0, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.8 mm² at print (0.6, -8.0, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.0 mm² at print (-5.0, 3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 3.0 mm² at print (-5.0, -3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling carried on both sides) |
 
-77 of 77 checks passed.
+85 of 85 checks passed.
