@@ -26,7 +26,8 @@ maps the logical components to the application folders.
 
 This directory is a standalone Zephyr application. `common/main.c` initializes
 `L2_CONTROL` and `L2_COMMUNICATION`, completes startup and returns. `L1_I2S` and
-`L2_AUDIO` stream microphone audio to the DAC and apply the volume. `L1_PHYSICALINTERFACE`
+`L2_AUDIO` stream microphone audio through the selected listening filter and the volume to the
+DAC; the `L2_AUDIO` BPM worker estimates the heart rate of each session. `L1_PHYSICALINTERFACE`
 handles the button, filter switch, volume potentiometer, status light and button light.
 `L1_STORAGE` persists settings and reads the server profile. `L1_WIFI`, `L1_PORTAL`,
 `L1_FHIR` and `L2_COMMUNICATION` handle Wi-Fi, the setup portal, Device registration and
@@ -63,7 +64,8 @@ the option off, the ADC is not read and the volume is reported ABSENT once.
 
 `L2_CONTROL` passes the volume to `L2_AUDIO`, which applies it as a linear gain of 0–100 % with
 saturation to every block; a failed or absent reading gives 0 %.
-The switch position selects no filter, and all three positions pass audio through unfiltered.
+`L2_CONTROL` passes each valid switch position to `L2_AUDIO`, which plays Raw, Murmur or BPM and
+fades linearly over 20 ms on a change ([P09](../../design/AUDIO/parameters.md#p09)).
 `L2_CONTROL` keeps the last stable switch reading and latches CONTROL_INPUT_FAILURE when there is no valid position at
 Start, or none for at least 1 s while listening; a failed reading outside these cases
 latches nothing, because slow slides report FAILED for a moment. A failed potentiometer
@@ -84,6 +86,16 @@ python Development/system/coding/tools/generate_filter_coefficients.py
 The static CI stage runs the generator with `--check` and fails when the committed file
 differs from the parameters. Both libraries have host tests in `tests/host/l1_filter/` and
 `tests/host/l1_bpm/`.
+
+Each Start begins a heart session. The audio thread runs all three listening paths on every
+block, feeds the BPM filter output to the envelope store and signals the BPM worker
+(priority 7, [P29-WORKER](../../design/AUDIO/parameters.md#p29-worker)) without waiting. The
+worker posts validity updates to the control event queue and puts the minimum-length report and
+the session outcome into slots that `L2_CONTROL` reads on its report signal. `L2_CONTROL` shows
+MEASUREMENT_RUNNING, MEASUREMENT_MINIMUM_REACHED after 15 s and ANALYSIS_RUNNING after Stop, rejects
+Start while analysing, and latches MEASUREMENT_INVALID for an invalid result. The listening paths,
+the session signals, the worker step and its session policy have host tests in
+`tests/host/l2_audio/`.
 
 ### Indication and errors
 
