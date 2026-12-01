@@ -34,6 +34,7 @@ target_sources(app PRIVATE
     L1_services/L1_PHYSICALINTERFACE/physicalinterface_indication.c
     L1_services/L1_PHYSICALINTERFACE/physicalinterface_input.c
     L1_services/L1_FILTER/filter.c
+    L1_services/L1_FILTER/filter_coefficients.c
     L1_services/L1_BPM/bpm.c
     L1_services/L1_FHIR/fhir.c
     L2_application/L2_CONTROL/control.c

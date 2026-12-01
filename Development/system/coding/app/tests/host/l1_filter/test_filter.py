@@ -1,0 +1,324 @@
+"""VT-03: L1_FILTER band filters, envelope low-pass and generated coefficients.
+
+The harness compiles the production filter.c and filter_coefficients.c unchanged.
+The double-precision design comes from scipy.signal.butter with the P08 edges.
+"""
+
+import math
+from pathlib import Path
+import subprocess
+import sys
+
+import numpy
+import pytest
+from scipy import signal
+
+import host_build
+
+HERE = Path(__file__).resolve().parent
+APPLICATION = HERE.parents[2]
+ROOT = APPLICATION.parents[3]
+GENERATOR = ROOT / "Development/system/coding/tools/generate_filter_coefficients.py"
+PARAMETERS = ROOT / "Development/system/design/AUDIO/parameters.md"
+COEFFICIENTS = APPLICATION / "L1_services/L1_FILTER/filter_coefficients.c"
+DESIGN = "Development/system/design/AUDIO/audio-processing.md"
+COEFFICIENT_BASIS = f"{DESIGN} (Coefficients); design/AUDIO/parameters.md (P08)"
+CHARACTERISTIC_BASIS = (
+    f"{DESIGN} (Filter characteristics); design/AUDIO/parameters.md (P08)"
+)
+ENVELOPE_BASIS = (
+    f"{DESIGN} (Analysis input reduction); design/AUDIO/parameters.md (P29-ENVELOPE)"
+)
+SAMPLE_RATE_HZ = 16000
+BLOCK_SIZE = 64
+EDGES_HZ = {"murmur": (40.0, 1000.0), "bpm": (40.0, 150.0)}
+TONES_HZ = [
+    10,
+    20,
+    31,
+    40,
+    50,
+    63,
+    80,
+    100,
+    125,
+    150,
+    200,
+    250,
+    315,
+    400,
+    500,
+    630,
+    800,
+    1000,
+    1250,
+    1600,
+    2000,
+    2500,
+    3150,
+    4000,
+]
+GAIN_TOLERANCE_DB = 0.1
+GAIN_FLOOR_DB = -40.0
+TONE_AMPLITUDE = 4_000_000.0
+
+
+@pytest.fixture(scope="module")
+def harness(host_build_directory):
+    target = host_build.build(
+        host_build_directory("unit", "filter"),
+        "filter",
+        [
+            HERE / "filter_harness.c",
+            APPLICATION / "L1_services/L1_FILTER/filter.c",
+            APPLICATION / "L1_services/L1_FILTER/filter_coefficients.c",
+        ],
+        [APPLICATION / "L1_services/L1_FILTER"],
+    )
+
+    def run(samples, *arguments):
+        text = "\n".join(
+            f"{value:.9g}" for value in numpy.asarray(samples, dtype=numpy.float32)
+        )
+        completed = subprocess.run(
+            [str(target.path), *[str(item) for item in arguments]],
+            input=text + "\n",
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        assert completed.returncode == 0, completed.stdout + completed.stderr
+        return numpy.array([float(line) for line in completed.stdout.split()])
+
+    run.executable = target
+    return run
+
+
+def evidence(record_property, harness, scenario, basis, expected, vt_id="VT-03"):
+    if harness is not None:
+        harness.executable.record_identity(record_property)
+    record_property("scenario", scenario)
+    record_property("vt_id", vt_id)
+    record_property("basis", basis)
+    record_property("expected", expected)
+
+
+def design_sections(kind):
+    high_pass_hz, low_pass_hz = EDGES_HZ[kind]
+    return numpy.concatenate(
+        [
+            signal.butter(
+                2, high_pass_hz, btype="highpass", fs=SAMPLE_RATE_HZ, output="sos"
+            ),
+            signal.butter(
+                2, low_pass_hz, btype="lowpass", fs=SAMPLE_RATE_HZ, output="sos"
+            ),
+        ]
+    )
+
+
+def generator(*arguments):
+    return subprocess.run(
+        [sys.executable, str(GENERATOR), "--check", *arguments],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+
+
+def test_static_check_accepts_the_committed_coefficients(record_property):
+    evidence(
+        record_property,
+        None,
+        "static check regenerates the committed coefficient file",
+        COEFFICIENT_BASIS,
+        "no difference",
+    )
+    result = generator()
+    assert result.returncode == 0, result.stderr
+
+
+def test_static_check_fails_on_a_hand_edited_coefficient_file(
+    tmp_path, record_property
+):
+    evidence(
+        record_property,
+        None,
+        "coefficient file changed by hand",
+        COEFFICIENT_BASIS,
+        "static check fails",
+    )
+    edited = tmp_path / "filter_coefficients.c"
+    original = COEFFICIENTS.read_text(encoding="utf-8")
+    changed = original.replace("e-01f", "e-02f", 1)
+    assert changed != original
+    edited.write_text(changed, encoding="utf-8", newline="\n")
+    result = generator("--output", str(edited))
+    assert result.returncode == 1
+    assert "differs from P08" in result.stderr
+
+
+PARAMETER_CHANGES = [
+    pytest.param("low-pass 1 kHz", "low-pass 800 Hz", id="murmur-low-pass-edge"),
+    pytest.param(
+        "high-pass 40 Hz and low-pass 150 Hz",
+        "high-pass 50 Hz and low-pass 150 Hz",
+        id="bpm-high-pass-edge",
+    ),
+    pytest.param("at 16 kHz", "at 8 kHz", id="sample-rate"),
+]
+
+
+@pytest.mark.parametrize("original, replacement", PARAMETER_CHANGES)
+def test_static_check_fails_when_p08_changes_without_regenerating(
+    tmp_path, record_property, original, replacement
+):
+    evidence(
+        record_property,
+        None,
+        f"P08 changed without regenerating: {original} to {replacement}",
+        COEFFICIENT_BASIS,
+        "static check fails",
+    )
+    text = PARAMETERS.read_text(encoding="utf-8")
+    assert original in text
+    changed = tmp_path / "parameters.md"
+    changed.write_text(
+        text.replace(original, replacement, 1), encoding="utf-8", newline="\n"
+    )
+    result = generator("--parameters", str(changed))
+    assert result.returncode == 1
+    assert "differs from P08" in result.stderr or "P29-ENVELOPE states" in result.stderr
+
+
+def test_static_check_fails_when_the_stated_envelope_coefficient_disagrees(
+    tmp_path, record_property
+):
+    evidence(
+        record_property,
+        None,
+        "P29-ENVELOPE coefficient changed without its edge",
+        f"{DESIGN} (Coefficients); design/AUDIO/parameters.md (P29-ENVELOPE)",
+        "static check fails",
+    )
+    text = PARAMETERS.read_text(encoding="utf-8")
+    changed = tmp_path / "parameters.md"
+    changed.write_text(
+        text.replace("coefficient 0.001962", "coefficient 0.002000", 1),
+        encoding="utf-8",
+        newline="\n",
+    )
+    result = generator("--parameters", str(changed))
+    assert result.returncode != 0
+    assert "P29-ENVELOPE states 0.002000" in result.stderr
+
+
+@pytest.mark.parametrize("kind", ["murmur", "bpm"])
+def test_sine_gain_matches_the_double_precision_design(harness, record_property, kind):
+    evidence(
+        record_property,
+        harness,
+        f"sine tones {TONES_HZ[0]} Hz to {TONES_HZ[-1]} Hz through the {kind} filter",
+        f"{CHARACTERISTIC_BASIS}; REQ-03",
+        f"gain within {GAIN_TOLERANCE_DB} dB of the double-precision design above {GAIN_FLOOR_DB} dB",
+    )
+    sections = design_sections(kind)
+    settle = SAMPLE_RATE_HZ
+    measure = SAMPLE_RATE_HZ
+    time = numpy.arange(settle + measure) / SAMPLE_RATE_HZ
+    checked = 0
+    for frequency in TONES_HZ:
+        tone = numpy.float32(
+            TONE_AMPLITUDE * numpy.sin(2.0 * math.pi * frequency * time)
+        )
+        output = harness(tone, "band", kind, BLOCK_SIZE)
+        gain_db = 20.0 * math.log10(
+            numpy.sqrt(numpy.mean(output[settle:] ** 2))
+            / numpy.sqrt(numpy.mean(tone[settle:].astype(float) ** 2))
+        )
+        _, response = signal.sosfreqz(sections, worN=[frequency], fs=SAMPLE_RATE_HZ)
+        design_db = 20.0 * math.log10(abs(response[0]))
+        if design_db > GAIN_FLOOR_DB:
+            checked += 1
+            assert abs(gain_db - design_db) <= GAIN_TOLERANCE_DB, (
+                f"{frequency} Hz: {gain_db:.3f} dB, design {design_db:.3f} dB"
+            )
+    assert checked >= 10
+
+
+@pytest.mark.parametrize("kind", ["murmur", "bpm"])
+def test_block_size_and_in_place_processing_give_the_same_output(
+    harness, record_property, kind
+):
+    evidence(
+        record_property,
+        harness,
+        f"{kind} filter over the same samples in blocks of 64, 1 and 7 and in place",
+        f"{DESIGN} (Library interfaces, L1_FILTER)",
+        "identical outputs",
+    )
+    samples = numpy.random.default_rng(7).normal(0.0, 1_000_000.0, 4000)
+    reference = harness(samples, "band", kind, BLOCK_SIZE)
+    assert numpy.array_equal(harness(samples, "band", kind, 1), reference)
+    assert numpy.array_equal(harness(samples, "band", kind, 7), reference)
+    assert numpy.array_equal(harness(samples, "inplace", kind, BLOCK_SIZE), reference)
+
+
+@pytest.mark.parametrize("kind", ["murmur", "bpm"])
+def test_clear_resets_the_state_and_keeps_the_kind(harness, record_property, kind):
+    evidence(
+        record_property,
+        harness,
+        f"{kind} filter cleared after a run and run again",
+        f"{DESIGN} (Library interfaces, L1_FILTER; Listening paths and switching)",
+        "second run equals the first",
+    )
+    samples = numpy.random.default_rng(11).normal(0.0, 1_000_000.0, 2000)
+    first = harness(samples, "band", kind, BLOCK_SIZE)
+    both = harness(samples, "clear", kind, BLOCK_SIZE)
+    assert numpy.array_equal(both, first)
+
+
+def test_murmur_and_bpm_kinds_select_different_coefficients(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "300 Hz tone through the Murmur and the BPM filter",
+        CHARACTERISTIC_BASIS,
+        "BPM weakens 300 Hz by about 12 dB more than Murmur",
+    )
+    time = numpy.arange(2 * SAMPLE_RATE_HZ) / SAMPLE_RATE_HZ
+    tone = numpy.float32(TONE_AMPLITUDE * numpy.sin(2.0 * math.pi * 300 * time))
+    murmur = harness(tone, "band", "murmur", BLOCK_SIZE)[SAMPLE_RATE_HZ:]
+    bpm = harness(tone, "band", "bpm", BLOCK_SIZE)[SAMPLE_RATE_HZ:]
+    difference_db = 20.0 * math.log10(
+        numpy.sqrt(numpy.mean(murmur**2)) / numpy.sqrt(numpy.mean(bpm**2))
+    )
+    assert 10.0 < difference_db < 14.0
+
+
+def test_envelope_low_pass_follows_the_one_pole_recurrence(harness, record_property):
+    coefficient = 1.0 - math.exp(-2.0 * math.pi * 5.0 / SAMPLE_RATE_HZ)
+    evidence(
+        record_property,
+        harness,
+        "rectified noise through the two one-pole envelope low-passes",
+        ENVELOPE_BASIS,
+        f"output of two one-pole low-passes with coefficient {coefficient:.6f}, block size has no effect",
+        vt_id="VT-06",
+    )
+    samples = numpy.abs(
+        numpy.random.default_rng(5).normal(0.0, 1_000_000.0, 32000)
+    ).astype(numpy.float32)
+    output = harness(samples, "envelope", BLOCK_SIZE)
+    first = 0.0
+    second = 0.0
+    expected = numpy.empty(len(samples))
+    for index, value in enumerate(samples.astype(float)):
+        first += coefficient * (value - first)
+        second += coefficient * (first - second)
+        expected[index] = second
+    assert numpy.max(numpy.abs(output - expected)) <= 1e-4 * numpy.max(expected)
+    assert numpy.array_equal(harness(samples, "envelope", 1), output)
+    constant = harness(numpy.full(32000, 1000.0), "envelope", BLOCK_SIZE)
+    assert abs(constant[-1] - 1000.0) <= 1e-4 * 1000.0

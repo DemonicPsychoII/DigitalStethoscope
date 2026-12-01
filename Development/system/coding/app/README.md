@@ -17,7 +17,7 @@ maps the logical components to the application folders.
 | `L2_application/L2_COMMUNICATION/` | Builds via `L1_FHIR`, sends via `L1_WIFI` under the lease; Device registration; hotspot Wi-Fi setup page | L1, `common` |
 | `L2_application/L2_SHELL/` | Application shell commands; contains no commands | `L2_CONTROL`, `common` |
 | `L1_services/` adapters | `L1_I2S` (microphone RX, DAC TX), `L1_WIFI`, `L1_PORTAL` (Wi-Fi setup page), `L1_STORAGE` (settings records in flash), `L1_PHYSICALINTERFACE` (button, switch, potentiometer, status light, button light) | Zephyr, `common`; `L1_WIFI` also the Espressif HAL and mbedTLS; `L1_PORTAL` also `L1_WIFI` |
-| `L1_services/` libraries | `L1_FHIR` (serialization); `L1_FILTER` and `L1_BPM`, which contain no logic; pure C | `common` |
+| `L1_services/` libraries | `L1_FHIR` (serialization), `L1_FILTER` (band filters, envelope low-pass), `L1_BPM` (heart-rate envelope and estimate); pure C | `common`; `L1_BPM` also `L1_FILTER` |
 | `L0_platform/` | Empty: Zephyr drivers and the board overlay | — |
 | `MONITOR/` | Runtime supervision; contains no checks | All layers, read-only |
 | `common/` | `main.c`, the catalogue codes (`feedback.h`) and `types.h`, which defines no type | Nothing |
@@ -30,8 +30,9 @@ This directory is a standalone Zephyr application. `common/main.c` initializes
 handles the button, filter switch, volume potentiometer, status light and button light.
 `L1_STORAGE` persists settings and reads the server profile. `L1_WIFI`, `L1_PORTAL`,
 `L1_FHIR` and `L2_COMMUNICATION` handle Wi-Fi, the setup portal, Device registration and
-FHIR delivery. `L1_FILTER`, `L1_BPM`, `L2_SHELL`, `MONITOR` and `common/types.h` contain
-no logic. The board overlay and `prj.conf` configure the N16R8 module
+FHIR delivery. `L1_FILTER` holds the Murmur and BPM band filters and the envelope
+low-pass; `L1_BPM` reduces the BPM filter output to an envelope and estimates the heart
+rate from it. `L2_SHELL`, `MONITOR` and `common/types.h` contain no logic. The board overlay and `prj.conf` configure the N16R8 module
 (16 MB flash, 8 MB octal PSRAM; GPIO33–37 reserved), the serial shell and deferred
 logging.
 
@@ -67,6 +68,22 @@ The switch position selects no filter, and all three positions pass audio throug
 Start, or none for at least 1 s while listening; a failed reading outside these cases
 latches nothing, because slow slides report FAILED for a moment. A failed potentiometer
 reading also latches CONTROL_INPUT_FAILURE.
+
+### Filters and heart-rate estimate
+
+`L1_FILTER` and `L1_BPM` implement the
+[listening filter and BPM analysis design](../../design/AUDIO/audio-processing.md) in single
+precision, without Zephyr headers, heap or global state. The coefficient tables in
+`L1_FILTER/filter_coefficients.c` are generated from P08 and P29-ENVELOPE of the
+[audio parameters](../../design/AUDIO/parameters.md):
+
+```sh
+python Development/system/coding/tools/generate_filter_coefficients.py
+```
+
+The static CI stage runs the generator with `--check` and fails when the committed file
+differs from the parameters. Both libraries have host tests in `tests/host/l1_filter/` and
+`tests/host/l1_bpm/`.
 
 ### Indication and errors
 
