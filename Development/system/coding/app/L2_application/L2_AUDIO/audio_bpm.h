@@ -176,6 +176,8 @@ void audio_initializeBpmWorker(struct audio_bpm_worker *worker);
 /**
  * @brief Take the pending signals and handle them in the order begin, update, minimum length reached, end.
  *
+ * An end below the minimum length cancels the session without handling the update.
+ *
  * @param[in,out] worker BPM worker state.
  * @param[in] store Envelope store.
  * @param[in,out] signals Signals of the audio thread.

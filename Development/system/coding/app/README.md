@@ -95,7 +95,8 @@ the session outcome into slots that `L2_CONTROL` reads on its report signal. `L2
 MEASUREMENT_RUNNING, MEASUREMENT_MINIMUM_REACHED after 15 s and ANALYSIS_RUNNING after Stop, rejects
 Start while analysing, and latches MEASUREMENT_INVALID for an invalid result. The listening paths,
 the session signals, the worker step and its session policy have host tests in
-`tests/host/l2_audio/`.
+`tests/host/l2_audio/`; the report slots, the report signal and the `L2_CONTROL` states around
+them have host tests in `tests/host/l2_control/`.
 
 After the outcome, `L2_CONTROL` hands a valid result as a heart rate to 0.1 BPM, or an invalid
 result as an error report without a value, to `communication_submitDelivery()` with the

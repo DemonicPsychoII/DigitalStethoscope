@@ -14,7 +14,8 @@
  *   session <blocks> <workerEveryBlocks>         runs a synthetic 75 BPM heartbeat through the listening
  *                                                paths, the session and the worker; the worker runs every
  *                                                workerEveryBlocks blocks when woken, or with 0 only after
- *                                                the end; prints the reports in order
+ *                                                the end; prints the reports in order, then
+ *                                                "handled <last handled count> <update record count>"
  *
  * Paths: 0 Raw, 1 Murmur, 2 BPM.
  */
@@ -341,6 +342,7 @@ static int harness_session(char **arguments)
 
     (void)audio_endBpmSession(&harness_Session, &harness_Signals);
     harness_runWorker();
+    printf("handled %u %u\n", harness_Worker.lastHandledCount, atomic_load(&harness_Signals.updateCount));
 
     return 0;
 }

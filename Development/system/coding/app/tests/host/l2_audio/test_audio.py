@@ -261,11 +261,12 @@ def test_session_policy_matches_the_table(harness, record_property):
     assert actual == expected
 
 
-def session(harness, blocks, worker_every_blocks):
+def session(harness, blocks, worker_every_blocks, with_handled=False):
     reports = []
     for line in harness("session", blocks, worker_every_blocks):
         fields = line.split()
-        reports.append((fields[0], fields[1:]))
+        if with_handled or fields[0] != "handled":
+            reports.append((fields[0], fields[1:]))
     return reports
 
 
@@ -367,3 +368,24 @@ def test_begin_update_minimum_and_end_pending_together(harness, record_property)
     assert outcome["late"] == 12
     assert outcome["kind"] == OUTCOME_INVALID
     assert outcome["reason"] == REASON_ANALYSIS_LATE
+
+
+def test_stop_below_the_minimum_with_a_pending_update_cancels_without_it(
+    harness, record_property
+):
+    evidence(
+        record_property,
+        harness,
+        "Stop at 12 s with an update record newer than the last handled one",
+        WORKER_BASIS,
+        "cancelled without a validity update; the last handled count reaches the update record",
+        "VT-06",
+    )
+    reports = session(harness, 3000, 0, with_handled=True)
+    assert [kind for kind, _ in reports] == ["outcome", "handled"]
+    outcome = outcome_of(reports)
+    assert outcome["kind"] == OUTCOME_CANCELLED
+    assert outcome["accepted"] + outcome["rejected"] == 0
+    last_handled, update_count = (int(field) for field in reports[-1][1])
+    assert update_count == 1200
+    assert last_handled == update_count
