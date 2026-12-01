@@ -1,0 +1,295 @@
+# Electromechanical interface
+
+This file is the interface between the PCB design and the housing design. It fixes the coordinate
+system, the housing envelope, the PCB outline, the fastening, the stack-up and the position of every
+part that the housing touches, covers or opens. The PCB engineer and the housing engineer both work
+to these numbers. A change to any number here changes both designs and is made here first.
+
+The [envelope model](interface/README.md) holds the same numbers as solids: the housing shells,
+the battery cover, the PCB outline, simple bodies for the parts, and the keep-out volumes.
+
+Source marks: a number in brackets, such as [3], points to the source list at the end. **[der]**
+marks a number derived in this file, with the derivation next to it. **[prov]** marks a provisional
+number that a measurement of the bought sample replaces; the parts that depend on it are parametric.
+
+## 1. Coordinate system
+
+| Axis | Origin and direction |
+|---|---|
+| x | 0 on the rear outer face (jack and USB-C end); positive towards the front (chestpiece end) |
+| y | 0 on the long centre plane; positive to the left, seen from above with the front ahead |
+| z | 0 on the housing underside (outer face of the bottom wall and battery cover); positive up |
+
+All values are millimetres. The system is right-handed. "Left" and "right" are the operator's left
+and right when the front points away from them.
+
+**PCB coordinates** (u, v) for Altium: origin at the lower left corner of the PCB outline's bounding
+box, seen from the top side: u = x − 1.7, v = y + 18.0. The PCB top side faces +z.
+
+## 2. Housing
+
+### Outer envelope
+
+| Item | Value | Source |
+|---|---|---|
+| Length × width × height | 125.0 × 44.0 × 27.0 | [der]: length and width of the concept; height from the stack-up in section 5 |
+| Plan corners (vertical edges) | R8 | [der] |
+| All other outer edges | R3 | [der]: the side wall stays flat from z 3 to 24, so the wheel slots (z 18.2 to 22.2) lie in the flat |
+| Side, top, bottom and front walls | 2.0 | [der]: ≥ 1.6 around the ruthex inserts [16]; 1.2 remains under the light pipe counterbore, inside the 1.19 to 2.36 panel range [12] |
+| Rear wall | 1.5 | [der]: puts the USB-C receptacle face 1.2 behind the outside (with the 0.4 recess), inside the 1.85 the plug allows [9] |
+| Inner cavity | x 1.5…123.0, y −20.0…+20.0, z 2.0…25.0 | from the walls |
+| Shell split | horizontal plane z = 12.0 | [der]: every opening of the rear, top and sides lies in the top shell; the bottom shell carries the PCB bosses, the bulkhead, the adapter and the battery cover |
+
+The body keeps the 125 × 44 × 27 mm of the concept. The flat side wall needs smaller edge
+radii than the concept's soft edges; a hand still grips a 44 × 27 mm section with R3 edges
+comfortably.
+
+### Openings
+
+| Opening | Position (centre) | Size | Source |
+|---|---|---|---|
+| 3.5 mm jack | rear wall, y −11.0, z 18.1 | Ø5.4 through; the jack nose (Ø5.0) reaches x 0.2 | [8] nose Ø5.0, plug axis 2.5 above the PCB |
+| USB-C | rear wall, y +5.5, z 17.33 | stadium 8.8 × 3.0, R1.5, through; outside recess 13.0 × 7.0 × 0.4 deep | [9] opening 8.34 × 2.56 plus 0.2 per side; recess clears the 6.5 high plug overmould [9] |
+| Charge light pipe | rear wall, y −3.0, z 15.9 | Ø2.92 through, flange outside | [12] |
+| Start/Stop cap | top, x 80.0, y 0 | Ø10.6 | [der]: Ø10.0 cap with 0.3 clearance |
+| Status light pipe | top, x 64.0, y 0 | Ø2.92 through, counterbore Ø3.6 × 0.8 for the flange | [12] |
+| Filter slide | top, x 52.0, y 0 | slot 9.5 (x) × 4.0 (y) | [der]: 5.0 extender + 4.0 travel [7] + 0.5 |
+| Thumb rest | top, x 103.0, y 0 (over the chestpiece axis) | dish Ø20, 0.8 deep, no opening | [der] |
+| Volume wheel slots | both side walls, x 76.4…91.6, z 18.2…22.2 | 15.2 × 4.0 | [der]: wheel chord at the inner wall face (2 × 7.12) + 0.5 per end; wheel thickness 3.0 + 0.5 per side |
+| Adapter column | bottom wall, x 69.0, y 0 | Ø9.4 | [der]: Ø9.0 column + 0.2 per side |
+| Battery bay | bottom, under the cover | x 1.5…64.0, y −19.0…+19.0 | section 8 |
+
+## 3. PCB
+
+| Item | Value | Source |
+|---|---|---|
+| Layers, material, thickness | 4 layers, FR4, 1.6 | JLCPCB FR4 thicknesses include 1.6 [21] |
+| Outline | x 1.7…116.0, y −18.0…+18.0 (114.3 × 36.0; u 0…114.3, v 0…36.0) | [der]: 0.2 from the rear wall, 2.0 from the side walls; front edge set by the antenna (section 6) |
+| Corner radii | rear corners R5, front corners R2 | [der]: R5 stays inside the R6 inner corners of the cavity, 0.2 from the rear wall |
+| Notch for the charge light pipe | rear edge, x 1.7…3.0, y −4.9…−1.1 (u 0…1.3, v 13.1…16.9) | [der]: pipe Ø2.8 [12] + 0.5 per side |
+| Acoustic hole | x 69.0, y 0 (u 67.3, v 18.0), Ø0.8 | ≥ 0.5 and larger than the Ø0.375 port [5] |
+| Mounting holes | Ø2.7, see section 4 | M2.5 clearance |
+| Assembly | all parts on the top side except J3 (section 8) | [der] |
+
+The front 6.0 of the module, its antenna area, overhangs the front PCB edge. The PCB panel needs
+a free zone of at least 7 mm in front of that edge.
+
+## 4. Fastening
+
+Five M2.5 screws clamp the PCB between the bottom-shell and top-shell bosses and join the shells.
+Each screw enters from below through a bottom-shell boss and the PCB into a ruthex RX-M2.5x5.7
+insert in a top-shell boss.
+
+| Ref | Position x, y (u, v) | Bottom-shell boss | Top-shell boss | Screw | Source |
+|---|---|---|---|---|---|
+| H1 | 5.5, +14.5 (3.8, 32.5) | Ø7.2, z 3.0…14.0, under the battery cover, counterbore Ø5.6 × 2.4 from below (head at z 5.4) | Ø7.2, z 15.6…25.0, insert hole Ø4.0 × 6.7 | ISO 7045 M2.5 × 16, 5.7 engaged | [16][17], [der] |
+| H2 | 70.0, +13.5 (68.3, 31.5) | Ø7.2, z 2.0…14.0, counterbore Ø5.6 × 4.4 from the underside | as H1 | ISO 7045 M2.5 × 16, 4.8 engaged | [16][17], [der] |
+| H3 | 70.0, −13.5 (68.3, 4.5) | as H2 | as H1 | as H2 | |
+| H4 | 97.5, +13.5 (95.8, 31.5) | as H2 | as H1 | as H2 | |
+| H5 | 97.5, −13.5 (95.8, 4.5) | as H2 | as H1 | as H2 | |
+| BC | 5.5, −12.0 (3.8, 6.0) | Ø7.2, z 3.0…14.0, insert RX-M2.5x5.7 from below; top face supports the PCB | — | ISO 7045 M2.5 × 6, battery cover | [16][17] |
+
+The H1 and BC bottom-shell bosses stand above the battery cover and are carried by 2.0 ribs from
+the rear wall and the nearer side wall, clear of the cell and the plug path.
+
+PCB keep-out at every boss: Ø7.4, both sides, no parts and no copper other than the ground ring
+the PCB engineer chooses. The BC boss touches only the PCB bottom; the PCB has no hole there.
+
+Insert boss rule: hole Ø4.0, wall ≥ 1.6, hole depth ≥ insert length + 1 [16]. The Ø7.2 boss gives
+a 1.6 wall around the Ø4.0 hole.
+
+## 5. Z stack-up
+
+| z | Surface | Source |
+|---|---|---|
+| −23.0 | Chestpiece diaphragm plane (contact with the patient) | [prov] head height 22.0 |
+| −10.5 | Chestpiece stem axis | [prov] |
+| −1.0 | Chestpiece bell-side face on the 1.0 support pad | [der] |
+| 0.0 | Housing underside, battery cover outside | origin |
+| 2.0 | Bottom wall and cover inside; cell bottom | wall 2.0 |
+| 12.0 | Shell split plane | section 2 |
+| 12.8 | Cell top (nominal) | 2.0 + 10.8 cell thickness [18] |
+| 12.8…14.0 | Cell swelling space, 1.2 (11 % of the cell thickness) | [der] design margin; the Jauch drawing gives no swelling figure [18] |
+| 13.25 | Adapter column top | 14.0 − 0.75 compressed gasket |
+| 14.0 | PCB bottom | |
+| 15.6 | PCB top | 14.0 + 1.6 |
+| 15.95 | Status LED top | +0.35 [10] |
+| 16.2 | Charge LED top; lens centre z 15.9 | +0.6 [11] |
+| 16.67 | Status light pipe lower end | 27.0 − 0.8 − 9.53 [13] |
+| 17.33 | USB-C opening centre | +1.73 [9] |
+| 18.1 | Jack plug axis | +2.5 [8] |
+| 18.3 | Encoder top | +2.7 [3] |
+| 18.85 | Module top (3.1 + 0.15) | [1] |
+| 18.7…21.7 | Volume wheels | [der] 0.4 above the encoder, 3.0 thick |
+| 22.8 | Start/Stop plunger top | +7.2 [6] |
+| 23.6 | Filter slide actuator top | +8.0 [7] |
+| 25.0 | Top wall inside | |
+| 27.0 | Top outside | |
+| 27.6 | Start/Stop cap top (0.6 proud) | [der] |
+| 27.8 | Filter knob extender top (0.8 proud) | [der] |
+
+Free height above the PCB top: 9.4 (15.6 to 25.0). General parts stay ≤ 6.0 high (z ≤ 21.6);
+under the wheels ≤ 2.5 (section 6).
+
+## 6. Part positions
+
+Positions are centres unless a range is given. Orientation names the direction of the functional
+face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
+
+| Ref | Part | Side | x | y | z | Size (x × y × z) | Orientation | PCB u, v | Source |
+|---|---|---|---|---|---|---|---|---|---|
+| MK1 | Microphone ICS-43434 (LCSC C5656610) | top | 69.0 (port) | 0 (port) | 15.6…16.58 | 3.50 × 2.65 × 0.98 | sound port down over the acoustic hole; package placed by the TDK land pattern so the port centre meets the hole | 67.3, 18.0 (port) | [5] |
+| — | Acoustic hole | through | 69.0 | 0 | 14.0…15.6 | Ø0.8 | | 67.3, 18.0 | [5] |
+| GASKET1 | Acoustic seal ring, silicone, 1.0 free, 0.75 compressed | under the PCB | 69.0 | 0 | 13.25…14.0 | Ø6.0 / Ø2.5 | seals the adapter column to the PCB bottom | 67.3, 18.0 | [der] |
+| SW1 | Start/Stop TL1240RQ | top | 80.0 | 0 | 15.6…22.8 | 6.0 × 6.0 | plunger up, travel 0.25, 160 gf | 78.3, 18.0 | [6] |
+| CAP1 | Start/Stop cap with red ring light guide | — | 80.0 | 0 | 22.8…27.6 | Ø10.0; retaining flange Ø13.0 at z 23.4…24.4 | lit by the TL1240RQ red LED | — | [der] |
+| D1 | Status RGB LED LTST-C19HE1WT (LCSC C458749) | top | 64.0 | 0 | 15.6…15.95 | 1.6 × 1.6 × 0.35 | emits up | 62.3, 18.0 | [10] |
+| LP1 | Status light pipe Bivar PLP2-375 | — | 64.0 | 0 | 16.67…27.0 | pipe Ø2.8 × 9.53, flange Ø3.3 × 0.8 | 0.72 above D1 | — | [12][13] |
+| SW2 | Filter slide OS103011MS8QP1 | top | 52.0 | 0 | 15.6…23.6 | body 12.6 × 4.3 × 4.0; actuator 2.0 wide, positions x 50.0 / 52.0 / 54.0 | slides along x | 50.3, 18.0 | [7] |
+| KNOB1 | Filter knob extender | — | 52.0 (centre position) | 0 | 21.6…27.8 | stem 5.0 × 3.6; retaining skirt 8.0 × 6.0 at z 23.6…24.4 | clips on the actuator, moves ±2.0 | — | [der] |
+| E1 | Encoder EC05E1220401, left | top | 84.0 (shaft) | +14.5 (shaft) | 15.6…18.3 | body 5.7 × 6.2 (y 10.8…17.0) | shaft vertical; terminals towards y = 0 | 82.3, 32.5 | [3] |
+| E2 | Encoder EC05E1220401, right | top | 84.0 (shaft) | −14.5 (shaft) | 15.6…18.3 | body 5.7 × 6.2 (y −17.0…−10.8) | as E1, mirrored | 82.3, 3.5 | [3] |
+| W1, W2 | Volume wheels | — | 84.0 | ±14.5 | 18.7…21.7 | Ø18.0 × 3.0, knurled rim | parallel to the PCB; rim 1.5 beyond the side wall | — | [der] |
+| J1 | 3.5 mm jack SJ-3524-SMT-TR | top | body 2.7…17.2, nose 0.2…2.7 | −11.0 | 15.6…20.6, axis 18.1 | body 14.5 × 6.0 × 5.0, nose Ø5.0 × 2.5 | opening −x; body front face (nose root) at x 2.7 (u 1.0), nose 1.5 beyond the PCB edge | 8.25, 7.0 (body) | [8] |
+| J2 | USB-C USB4105-GF-A | top | 1.6…8.95 | +5.5 | 15.6…18.91, opening centre 17.33 | 8.94 × 7.35 × 3.31 | opening −x; shell front 0.10 beyond the PCB edge | 3.58, 23.5 | [9] |
+| D2 | Charge LED LTST-S270KGKT, side view (LCSC C125113) | top | 3.0…4.15 | −3.0 | 15.6…16.2 | 1.15 × 1.6 × 0.6 | emits −x into LP2, lens face at x 3.0 | 1.88, 15.0 | [11] |
+| LP2 | Charge light pipe Bivar PLP2-100-D | — | −0.8…2.5 | −3.0 | axis 15.9 | pipe Ø2.8 × 2.5, flange Ø3.3 × 0.8 outside | horizontal through the rear wall, 0.5 in front of D2 | — | [12] |
+| S3 | BOOT TS-1187A-B-A-B | top | 28.0 | −13.0 | 15.6…17.1 | 5.1 × 5.1 × 1.5 | inside, no housing opening | 26.3, 5.0 | [15] |
+| S4 | RESET TS-1187A-B-A-B | top | 36.0 | −13.0 | 15.6…17.1 | 5.1 × 5.1 × 1.5 | inside, no housing opening | 34.3, 5.0 | [15] |
+| U1 | ESP32-S3-WROOM-1-N16R8 | top | 96.5…122.0 | 0 | 15.6…18.85 | 25.5 × 18.0 × 3.25 | antenna end +x; antenna area x 116.0…122.0 beyond the PCB edge | 107.55, 18.0 | [1] |
+| J3 | Cell connector JST B2B-PH-SM4-TB (LCSC C160352) | **bottom** | 2.4…7.4 | +1.0…+8.95 | 6.0…14.0 mated | header 5.0 × 7.95 × 6.6; 8.0 reserved for the mated plug [der] from the 8.0 mounted height on catalogue p. 1 | plug enters from below | 3.2, 22.98 | [14] |
+| BT1 | Cell Jauch LP103450JH+PCM+PTC, 2 wires 70 mm | — | 10.0…62.0 | −17.25…+17.25 | 2.0…12.8 | 52.0 × 34.5 × 10.8 | flat, leads at the rear end | — | [18] |
+| BC1 | Battery cover | — | 1.5…64.0 | −19.0…+19.0 | 0…2.0 | 62.5 × 38.0, R3 corners | screw at x 5.5, y −12.0 | — | section 8 |
+| AD1 | Chestpiece adapter | — | column 69.0; flange 64.5…81.5; neck 64.5…79.0 | column 0; flange ±10.0; neck ±6.0 | column 0…13.25; flange −2.0…0; neck −14.5…−2.0 | column Ø9.0 | section 9 | — | [der] |
+| PAD1 | Chestpiece support pad, elastomer | — | 103.0 | 0 | −1.0…0 | Ø30.0 × 1.0 | bonded to the housing underside; the bell-side face rests on it | — | [der] |
+| CP1 | Chestpiece Riester 13231 | — | axis 103.0 | 0 | −23.0…−1.0 | rim Ø52.0, bell rim Ø38.0 | diaphragm down, stem radial towards −x, tip at x 70.0 | — | [19]; height and stem [prov] |
+
+### Volume wheels
+
+| Item | Value | Source |
+|---|---|---|
+| Diameter × thickness | 18.0 × 3.0, knurled rim | [der] |
+| Rim protrusion beyond the side wall | 1.5 (wheel edge at y ±23.5, wall at ±22.0) | [der] |
+| Exposed rim length at the outer face | 9.9 (chord at y ±22.0) | [der] |
+| Rim travel per detent | 4.7 (π × 18.0 / 12 detents) | [der] from [3] |
+| Rim force per detent | 0.18 N nominal (1.6 mN·m / 9.0 mm), 0.03 to 0.32 N over the tolerance | [der] from [3] |
+| Shaft | hex 1.70 across flats, 2.4 long, into the encoder hole (hex 1.72 to 1.73 across flats, 2.7 long), inserted from the top face; no PCB hole | [3] |
+| Upper bearing | Ø2.0 pin of the top shell, z 19.4…25.0, in a Ø2.1 × 2.3 bore in the wheel hub | [der] |
+| Clearances | 0.4 to the encoder top, 0.38 to the slot, 0.94 to the H4/H5 top bosses | envelope check |
+
+## 7. Keep-outs
+
+| Keep-out | Volume | Rule | Source |
+|---|---|---|---|
+| Antenna | antenna area x 116.0…122.0, y ±9.0, z 15.6…16.4, plus 15.0 in every direction | no metal part, screw, insert, copper or cell inside; the plastic front wall and top are allowed | [2] |
+| Antenna below | the steel chestpiece lies 16.6 below the antenna area | ≥ 15.0 | [2], [der] |
+| Cell swelling | x 9.5…62.5, y ±17.75, z 12.8…14.0 | PCB bottom free of parts, test points and labels over the cell bay | [der] |
+| PCB bottom side | whole board | only J3; everything else on the top side | [der] |
+| Adapter seal land | Ø10.0 around the acoustic hole on the PCB bottom | flat solder mask, no vias, no parts, no silkscreen | [der] |
+| Wheel footprints | circles R9.5 around x 84.0, y ±14.5 | top-side parts ≤ 2.5 high, except E1 and E2 | [der] |
+| Top general | whole top side | parts ≤ 6.0 high, except the fixed parts of section 6 | [der] |
+| Bosses | Ø7.4 at H1…H5 and BC | both sides | section 4 |
+
+## 8. Cell, connector, wire path and battery cover
+
+- **Cell bay:** x 9.5…62.5, y ±17.75, z 2.0…14.0. The cell lies flat on the cover with its leads
+  at the rear end. Ribs of the bottom shell locate it in x and y with 0.5 play.
+- **Connector:** J3 is a vertical PH header on the PCB bottom in the rear zone (x 2.4…7.4). The
+  cell's PHR-2 plug enters from below; with the cover off the operator lifts the cell out and pulls
+  the plug down without tools.
+- **Wire path:** from the cell's rear end (x 10.0) the two wires run up into the plug. The 70 mm
+  leads leave slack, folded in the rear zone (x 2.0…9.5, y −8.0…+10.0, z 2.0…6.0), which lets
+  the cell come out before the plug is pulled.
+- **Battery cover:** a 2.0 plate that forms the rear underside, x 1.5…64.0, y ±19.0, R3 corners.
+  Two tabs at its front edge hook into the bulkhead (x 62.5…64.0); one ISO 7045 M2.5 × 6 screw at
+  x 5.5, y −12.0 holds its rear end. A local 3.0 pad around the screw takes a counterbore
+  Ø5.6 × 2.3, so the head (Ø5.0 × 2.1 [17]) sits flush and 5.3 of thread engages the insert.
+- **Opening:** the cover opening passes the cell (52.0 × 34.5) with 0.5 per side and exposes J3.
+  The H1 and BC bosses and their ribs stay clear of the cell's path.
+
+## 9. Acoustic path and chestpiece adapter
+
+The Riester 13231 is a double chest-piece [19]. A double chest-piece selects bell or diaphragm by
+turning the head on its stem [prov: confirm on the sample], so the stem lies horizontal when the
+diaphragm faces the patient. The adapter is therefore an elbow: it takes the stem in a horizontal
+bore and turns the sound path up to the microphone.
+
+**Fixed interface** (the PCB and the housing depend on it):
+
+| Item | Value |
+|---|---|
+| Acoustic hole and microphone port | x 69.0, y 0 |
+| Seal | gasket Ø6.0 / Ø2.5, 1.0 thick, compressed to 0.75 between the column top (z 13.25) and the PCB bottom |
+| Column | Ø9.0 through the Ø9.4 bottom-wall opening, z 0…13.25, with a Ø2.0 channel up to the gasket |
+| Flange | x 64.5…81.5, y ±10.0, z −2.0…0, against the housing underside |
+| Fixing | 2 × M2 screws from below into ruthex RX-M2x4 inserts at x 79.0, y ±8.0; bosses Ø5.8, z 2.0…7.0, hole Ø3.2 × 5.0 [16] |
+| Chestpiece axis | x 103.0, y 0; bell-side face on a Ø30 × 1.0 elastomer support pad under the housing |
+| Load path | thumb force → top shell → H4/H5 and walls → bottom shell → pad → head; the stem only locates the head |
+
+**Provisional geometry** (from the catalogue and the patent; measured on the sample and then
+replaced in the adapter only):
+
+| Parameter | Value | Source |
+|---|---|---|
+| Diaphragm, rim, bell rim | Ø44, Ø52, Ø38 | [19] |
+| Head height (diaphragm plane to bell face) | 22.0 | [prov] |
+| Head body diameter | 47.0 | [prov] |
+| Stem outer diameter | 4.8, press fit | [20] |
+| Stem axis above the diaphragm plane | 12.5 (z −10.5) | [prov] |
+| Stem tip | x 70.0 (10.0 beyond the head body) | [prov] |
+| Neck | x 64.5…79.0, y ±6.0, z −14.5…−2.0, bore Ø4.8 along the stem | [der] from the values above |
+
+The adapter locks the head's rotation in the diaphragm position, so the closed bell side cannot
+be selected. The microphone sits 34 mm behind the chestpiece axis; the channel from the stem tip
+to the port is about 24 mm long and Ø2.0.
+
+## 10. Controls and one-hand use
+
+- **Thumb rest over the chestpiece:** the thumb presses the chestpiece onto the patient through a
+  fixed dish at x 103.0, not through the button; the head rests on a pad directly below the dish. The contact pressure therefore cannot trigger
+  Start/Stop, and the module and the acoustic column carry no button force.
+- **Start/Stop behind the thumb rest:** x 80.0, 23 mm behind the dish, reached by flexing the
+  thumb back. The status light (x 64.0) and the filter slide (x 52.0) follow behind it on the
+  centre line.
+- **Volume wheels:** high on both side walls at x 84.0, between the thumb rest and the button. The
+  thumb of either hand slides off the top onto the wheel and rolls it forwards or backwards.
+- **Rear end:** jack, USB-C and charge light away from the patient.
+- **BOOT and RESET** stay inside: the USB Serial/JTAG controller resets the chip and enters
+  download mode over USB, so the buttons serve only service with the housing open.
+
+## 11. Parts that differ from the component assessment
+
+| Function | Component assessment | Interface | Reason |
+|---|---|---|---|
+| Volume encoder | Alps EC10E1220501, horizontal | **Alps EC05E1220401**, vertical, SMD | The EC10E's shaft axis is 9.0 above the board and its body 12.6 high [4]. Over the cell the PCB top is at z 15.6, so a wheel on it ends far above the 25.0 inner top; the 7 mm variant EC10E1220505 still puts the axis at z 22.6 [4]. The EC05E is 2.7 high with a vertical through-hollow shaft [3], so an Ø18 wheel lies parallel to the PCB and its rim leaves through the side wall. Same maker, 12 pulses, 100,000 cycles, reflow-solderable for JLCPCB assembly. Mouser and DigiKey stock it; LCSC lists it (C116648) |
+| Cell connector | JST S2B-PH-K-S, right angle, through hole | **JST B2B-PH-SM4-TB**, vertical, SMD, PCB bottom | The plug must be reachable from the battery bay below the PCB; a vertical header on the bottom side takes the plug from below. LCSC C160352 |
+| Charge indicator | KT-0603 LED, light path open | **LTST-S270KGKT** side-view LED + **PLP2-100-D** | Shines straight through the rear wall at the board edge; no right-angle pipe needed |
+| Status light pipe | PLP2-xxx, length open | **PLP2-375** | 9.53 body length closes the LED-to-surface distance to 0.72 [13] |
+
+## Sources
+
+1. Espressif Systems, *ESP32-S3-WROOM-1 & WROOM-1U Datasheet*, v1.8, Fig. 10-1 (18.0 × 25.5 × 3.1 ± 0.15, antenna area 6.0) and Fig. 11-1 (land pattern). https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf, accessed 2026-12-01.
+2. Espressif Systems, *ESP32-S3 Hardware Design Guidelines: PCB Layout Design*, section "General Principles of PCB Layout for Modules" (antenna outside the base board, 15 mm clearance in the housing). https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html, accessed 2026-12-01.
+3. Alps Alpine, *EC05E series, EC05E1220401* product sheet (vertical, 12 detents / 12 pulses, detent torque 1.6 ± 1.3 mN·m, 100,000 cycles, body 5.7 × 6.2 × 2.7, shaft hole hex 1.72/1.73 × 2.7, land pattern), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/407056d724234e6f9f4337d685380e91.pdf?productCode=C116648, accessed 2026-12-01. Availability: Mouser 688-EC05E1220401, https://www.mouser.com/ProductDetail/Alps-Alpine/EC05E1220401, accessed 2026-12-01.
+4. Alps Alpine, *Encoders* catalogue pp. 271 and 301 (EC10E mounting heights 7 / 9 / 11 mm, overall heights 10.6 / 12.6 / 14.6 mm), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/71f9ec2580d34b0fb945e182408ca223.pdf?productCode=C160889, accessed 2026-12-01.
+5. TDK InvenSense, *ICS-43434 Multi-Mode Microphone with I2S Digital Output*, DS-000069 Rev 1.2 (3.50 × 2.65 × 0.98, sound port Ø0.375, PCB sound hole ≥ 0.5 and larger than the port). https://cdn-shop.adafruit.com/product-files/6049/6049_DS-000069-ICS-43434-v1.2.pdf, accessed 2026-12-01.
+6. E-Switch, *Series TL1240 Tact Switches Illuminated*, catalogue p. 42 (6.0 × 6.0, plunger 7.20 above the board, travel 0.25, 160 ± 50 gf). https://www.e-switch.com/wp-content/uploads/2022/06/TL1240.pdf, accessed 2026-12-01.
+7. C&K, *OS Series Miniature Slide Switches*, catalogue pp. I-37 to I-43, 2017-08-08 (OS103011MS8QP1: body 12.6 × 4.3, actuator top 8.0, 2.0 travel per position), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/9e68893bade4341f8dc17b91bf8fc979.pdf?productCode=C221831, accessed 2026-12-01.
+8. Same Sky, *SJ-352X-SMT Audio Jack*, datasheet dated 2025-04-15 (body 14.5 × 6 × 5, nose 2.5 × Ø5.0, plug opening Ø3.60, plug axis 2.5 above the board). https://www.sameskydevices.com/product/resource/sj-352x-smt.pdf, accessed 2026-12-01.
+9. Global Connector Technology, *USB4105 USB Type C Receptacle for USB 2.0, SMT Type, PCB Top Mount*, drawing rev B4 (8.94 × 7.35 × 3.31, opening 8.34 × 2.56, opening centre 1.73 above the board read from the side view, plug overmould 6.5 max, 1.85 min between overmould and receptacle face). https://gct.co/files/drawings/usb4105.pdf, accessed 2026-12-01.
+10. Lite-On, *LTST-C19HE1WT*, DS22-2008-0044, 2019-05-08 (1.6 × 1.6 × 0.35). https://optoelectronics.liteon.com/upload/download/ds22-2008-0044/ltst-c19he1wt.pdf; LCSC C458749, https://www.lcsc.com/product-detail/C458749.html; both accessed 2026-12-01.
+11. Lite-On, *LTST-S270KGKT* side-looking chip LED (1.60 × 1.15, height 0.60 max, right angle), DigiKey product data. https://www.digikey.com/en/products/detail/lite-on-inc/LTST-S270KGKT/386893; LCSC C125113, https://www.lcsc.com/product-detail/C125113.html; both accessed 2026-12-01.
+12. Bivar, *PLP2-XXX-D press-fit panel-mount light pipe*, drawing rev A, 2015-07-15 (pipe Ø2.8, flange Ø3.3 × 0.8, panel hole Ø2.92, panel 1.19 to 2.36). https://www.bivar.com/parts_content/Datasheets/PLP2-XXX-D.pdf, accessed 2026-12-01.
+13. Mouser, *Bivar PLP2-375* (body length 9.53). https://www.mouser.com/ProductDetail/Bivar/PLP2-375?qs=6qR8IwHvvodyTpQCS4DCvQ%3D%3D, accessed 2026-12-01.
+14. J.S.T. Mfg., *PH connector* catalogue, p. 1 (8.0 mounted height with the plug) and p. 3 (B2B-PH-SM4-TB: B 7.95, height 6.6, depth 5.0), LCSC copy; LCSC C160352. https://datasheet.lcsc.com/datasheet/pdf/2474e9261ed7c5f86b55d373e724589d.pdf?productCode=C295747, accessed 2026-12-01.
+15. XKB Connection, *TS-1187A-B-A-B* (5.1 × 5.1 × 1.5), LCSC C318884. https://www.lcsc.com/product-detail/C318884.html, accessed 2026-12-01.
+16. ruthex, *RX-M2.5x5.7* and *RX-M2x4* threaded inserts (Ø4.6 × 5.7, hole Ø4.0, wall ≥ 1.6, depth ≥ L + 1; M2: hole Ø3.2, wall ≥ 1.3, depth ≥ 5.0). https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-5-70-stuck-rx-m2-5x5-7-messing-gewindebuchsen, accessed 2026-11-30; values as listed in [chestpiece-and-mechanical-parts.md](../requirements/chestpiece-and-mechanical-parts.md).
+17. ISO 7045:2011, *Pan head screws with type H or type Z cross recess* (M2.5 head Ø5.0 max × 2.1 max).
+18. Jauch Quartz, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520 (52.0 × 34.5 × 10.8). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-11-30.
+19. Rudolf Riester GmbH, *Stethoscopes: cardiophon 2.0, duplex® 2.0* catalogue (double chest-piece 13231, diaphragm Ø44, non-chill rims 13240 Ø52 and 13241 Ø38). https://www.ecomed.com.au/wp-content/uploads/wpallimport/files/documents/riester-stethoscopes.pdf, accessed 2026-11-30.
+20. Research Corporation, *Electronic stethoscope*, US Patent 4,598,417 (stem 3/16 in ≈ 4.8 mm). https://patents.google.com/patent/US4598417A/en, accessed 2026-11-30.
+21. JLCPCB, *PCB capabilities* (FR4 thicknesses 0.4 to 2.0 mm, including 1.6 mm). https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-01.
+
+---
+
+Written by Claude-Opus-5.5 on behalf of Nico Friedrich running in T3 Code through Claude Code.

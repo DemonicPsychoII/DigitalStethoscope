@@ -136,7 +136,10 @@ horizontal-shaft incremental encoder whose rim protrudes through a slot in the s
 - The firmware sums the steps of both wheels into one volume, keeps it within a ceiling and
   stores it across restarts. The 24 detents give a step that the operator can feel.
 
-**Recommendation:** 2 × EC10E1220501 with knurled wheels in the housing.
+**Recommendation:** 2 × EC05E1220401 with Ø18 mm knurled wheels parallel to the PCB, whose rims
+leave the side walls. The EC10E's 9.0 mm shaft height does not fit above the PCB in the 27 mm
+body; the [electromechanical interface](../mechanical/electromechanical-interface.md), section 11,
+gives the geometry.
 
 ## 10. Availability
 

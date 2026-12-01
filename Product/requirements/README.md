@@ -33,7 +33,7 @@ Its recommendations:
 | Fuel gauge | MAX17048 |
 | 3.3 V rail | TPS63802 buck-boost, enabled by a button latch for on and off |
 | Headphone output | TLV320DAC3100, which replaces the PCM5102A; volume through its digital volume control |
-| Volume wheels | 2 × Alps Alpine EC10E1220501 horizontal encoder, decoded by the ESP32-S3 pulse counter |
+| Volume wheels | 2 × Alps Alpine EC05E1220401 vertical encoder under a wheel parallel to the PCB ([electromechanical interface](../mechanical/electromechanical-interface.md)), decoded by the ESP32-S3 pulse counter |
 | Status light | Discrete RGB LED on PWM; the WS2812 needs a higher supply than 3.3 V |
 
 ## Chestpiece and mechanical parts
