@@ -2,7 +2,7 @@
 
 The purchased parts and the PCB come from the interface envelope model. Two of them get more
 detail here because a printed part fits onto them: the TL1240RQ has a rectangular plunger above
-a 4.8 high body, and the OS103011MS8QP1 actuator is a 2.0 × 2.0 post in one of three positions.
+a 4.8 high body, and the JS203011SCQN actuator is a 1.5 × 1.5 post in one of three positions.
 The chestpiece follows chestpiece-adapter/chestpiece-parameters.json, like the adapter.
 A board STEP of the PCB design can replace the envelope PCB and its parts.
 """
@@ -18,15 +18,13 @@ from parts import Part, box, contract, cylinder_x, cylinder_z
 
 REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1", "SW2-ACT"}
 PCB_MOUNTED_PARTS = set(contract.PCB_MOUNTED_PARTS)
-METAL_PARTS = {"U1", "SW1", "SW2", "SW2-LEADS", "J1", "J1-NOSE", "J2", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
+METAL_PARTS = {"U1", "SW1", "SW1-LEADS", "SW2", "J1", "J1-NOSE", "J2", "J2-STAKES", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
 
 START_STOP_BODY_HEIGHT = 4.8
 START_STOP_PLUNGER = (4.5, 5.5)
-FILTER_BODY_HEIGHT = 4.0
-FILTER_ACTUATOR = (2.0, 2.0, 4.0)
-FILTER_POSITIONS = (-2.0, 0.0, 2.0)
-ADAPTER_SCREW_LENGTH = 6.0
-ADAPTER_INSERT = (3.6, 4.0)
+FILTER_BODY_HEIGHT = contract.FILTER_SWITCH_BODY[2]
+FILTER_ACTUATOR = contract.FILTER_SWITCH_ACTUATOR
+FILTER_POSITIONS = (-contract.FILTER_SWITCH_TRAVEL, 0.0, contract.FILTER_SWITCH_TRAVEL)
 
 
 def start_stop_switch() -> Part:
@@ -44,23 +42,6 @@ def filter_actuator(offset_x: float = 0.0) -> Part:
     base = contract.PCB_TOP_Z + FILTER_BODY_HEIGHT
     actuator = box(center_x - width_x / 2, center_x + width_x / 2, -width_y / 2, width_y / 2, base - 0.1, base + height)
     return Part("SW2-ACT", f"Filter slide actuator at x {center_x:.1f}", actuator, printed=False, tags={"SW2"})
-
-
-def adapter_fasteners() -> list[Part]:
-    fasteners = []
-    insert_diameter, insert_length = ADAPTER_INSERT
-    flange_bottom = -parts.ADAPTER_FLANGE_THICKNESS
-    for index, (insert_x, insert_y) in enumerate(contract.ADAPTER_INSERTS, start=1):
-        fasteners.append(Part(
-            f"INS-AD{index}", f"ruthex RX-M2x4 insert, adapter {index}",
-            cylinder_z(insert_x, insert_y, insert_diameter, 0.0, insert_length), printed=False, tags={"in-boss", f"AD{index}"},
-        ))
-        screw = cylinder_z(insert_x, insert_y, 4.0, flange_bottom - 1.6, flange_bottom)
-        screw += cylinder_z(insert_x, insert_y, 2.0, flange_bottom - 0.05, flange_bottom + ADAPTER_SCREW_LENGTH)
-        fasteners.append(Part(
-            f"SCR-AD{index}", f"ISO 7045 M2 x 6 screw, adapter {index}", screw, printed=False, tags={"in-boss", f"AD{index}"},
-        ))
-    return fasteners
 
 
 def chestpiece_model(parameters: dict[str, float] | None = None) -> list[Part]:
@@ -106,7 +87,6 @@ def pcb_from_step(path: Path, offset: tuple[float, float, float]) -> Part:
 def purchased_parts(pcb_step: Path | None = None, filter_offset: float = 0.0) -> list[Part]:
     purchased = envelope_purchased_parts()
     purchased += [start_stop_switch(), filter_actuator(filter_offset)]
-    purchased += adapter_fasteners()
     if pcb_step is not None:
         purchased = [part for part in purchased if part.reference not in PCB_MOUNTED_PARTS and part.reference != "PCB"]
         purchased.append(pcb_from_step(pcb_step, (contract.PCB_X_MIN, -contract.PCB_Y_HALF, contract.PCB_BOTTOM_Z)))

@@ -50,7 +50,7 @@ table of all housing-relevant dimensions for the Fusion design.
 | Cell | Jauch LP103450JH+PCM, protected, 52 × 34.5 × 10.0 mm (11.0 mm after cycling), IEC 62133-2 and UN 38.3 from the maker |
 | Headphone jack | SJ-3524-SMT-TR with detect switch |
 | USB-C receptacle | USB4105-GF-A |
-| Filter switch | OS103011MS8QP1, top-actuated |
+| Filter switch | C&K JS203011SCQN, top-actuated SMT slide switch ([electromechanical interface](../mechanical/electromechanical-interface.md)) |
 
 No source publishes the stem dimensions or a drawing of a chestpiece, so the adapter is designed
 from measurements of the bought samples. ISO 10993 evidence for the chestpiece is a contractual

@@ -174,14 +174,15 @@ CLEARANCES = [
     ("LP1", "HSG-T", 0.0, "status light pipe in its hole"),
     ("J1-NOSE", "HSG-T", 0.15, "jack nose to the rear opening"),
     ("J1-NOSE", "HSG-B", 0.15, "jack nose to the bottom-shell tongue"),
-    ("J2", "HSG-T", 0.1, "USB-C receptacle to the rear wall"),
+    ("J2", "HSG-T", 0.3, "USB-C receptacle to the rear wall"),
     ("PCB", "HSG-B~bosses", 0.2, "PCB outline to the bottom shell, bosses apart"),
     ("PCB", "HSG-T~bosses", 0.2, "PCB outline to the top shell, bosses apart"),
     ("BT1", "HSG-B", 0.4, "cell to bulkhead, ribs and stops"),
     ("BT1", "BC1", 0.0, "cell resting on the battery cover"),
     ("BT1~cycled", "PCB", 1.0, "cell after cycling to the PCB"),
-    ("BT1~cycled", "SW2-LEADS", 0.5, "cell after cycling to the filter-switch lead ends"),
-    ("J3", "HSG-B", 0.5, "cell connector to the rear bosses and ribs"),
+    ("BT1~cycled", "J3", 0.4, "cell after cycling to the J3 contact tails"),
+    ("J3~body", "HSG-B", 0.4, "cell connector and plug to the rear bosses and ribs"),
+    ("J3", "HSG-B", 0.2, "cell connector pads to the cover-screw boss"),
     ("BC1~plate", "HSG-B", 0.1, "battery cover plate and tabs to the bottom-shell opening"),
     ("AD1~column", "HSG-B", 0.15, "adapter column in the bottom-wall opening"),
     ("AD1", "BC1", 0.3, "adapter to the battery cover"),
@@ -210,7 +211,8 @@ def derived_solids(by_reference: dict[str, Part]) -> dict[str, Solid]:
         "HSG-B~bosses": by_reference["HSG-B"].solid - bosses,
         "BC1~plate": by_reference["BC1"].solid & parts.box(-1, 130, -30, 30, -1, contract.WALL_BOTTOM),
         "AD1~column": by_reference["AD1"].solid & parts.box(-1, 130, -30, 30, 0.01, 30),
-        "BT1~cycled": parts.box(*contract.CELL[:5], contract.CELL_SWOLLEN_TOP_Z),
+        "BT1~cycled": parts.box(contract.CELL_POCKET[0], *contract.CELL[1:5], contract.CELL_SWOLLEN_TOP_Z),
+        "J3~body": by_reference["J3"].solid & parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM),
     }
 
 
@@ -222,6 +224,7 @@ def check_clearances(report: Report, by_reference: dict[str, Part], pcb_from_ste
             first = "PCB-STEP" if first in assembly.PCB_MOUNTED_PARTS | {"PCB"} else first
             second = "PCB-STEP" if second in assembly.PCB_MOUNTED_PARTS | {"PCB"} else second
         if first not in solids or second not in solids:
+            report.record(False, "clearance", label, f"{first} or {second} missing from the assembly")
             continue
         distance = solids[first].distance_to(solids[second])
         report.record(distance >= minimum - 1e-3, "clearance", label, f"{first}–{second} {distance:.2f} mm (≥ {minimum})")
@@ -256,6 +259,9 @@ def check_wheels(report: Report, by_reference: dict[str, Part]) -> None:
     knob = by_reference["KNOB1"].solid.bounding_box()
     report.record(abs(cap.max.Z - contract.BODY_HEIGHT - 0.6) < 0.01, "controls", "button cap proud of the top", f"{cap.max.Z - contract.BODY_HEIGHT:.2f} mm")
     report.record(abs(knob.max.Z - contract.BODY_HEIGHT - 0.8) < 0.01, "controls", "knob extender proud of the top", f"{knob.max.Z - contract.BODY_HEIGHT:.2f} mm")
+    actuator_top = assembly.filter_actuator().solid.bounding_box().max.Z
+    engagement = actuator_top - knob.min.Z
+    report.record(engagement >= 1.0, "controls", "knob socket over the slide-switch actuator", f"{engagement:.2f} mm (≥ 1.0)")
 
 
 # 3. Assembly and removal paths
@@ -299,9 +305,18 @@ def check_assembly_order(report: Report, bodies_by_reference: dict[str, Body], p
         resolved = dict.fromkeys(housing_reference(reference, pcb_from_step) for reference in references)
         return [bodies_by_reference[reference] for reference in resolved if reference in bodies_by_reference]
 
+    every_reference = list(contract.ASSEMBLY_BASE) + [reference for step in contract.ASSEMBLY_SEQUENCE for reference in step.references]
+    missing = sorted({reference for reference in every_reference if housing_reference(reference, pcb_from_step) not in bodies_by_reference})
+    report.record(not missing, "assembly order", "every part of the assembly order is in the assembly", "all present" if not missing else "missing: " + ", ".join(missing))
+
     placed = bodies(contract.ASSEMBLY_BASE)
     for number, step in enumerate(contract.ASSEMBLY_SEQUENCE, start=1):
         moving = [body for body in bodies(step.references) if body not in placed]
+        if step.references == ("BC1",):
+            # The cover hooks in at the front and swings up; check_cover_swing follows that path.
+            report.record(True, "assembly order", f"step {number}: {step.action}", "hooked in and swung up, see the battery cover path")
+            placed += moving
+            continue
         hits = sweep(moving, placed, step.removal_direction, step.distance)
         report.record(not hits, "assembly order", f"step {number}: {step.action}", "free path" if not hits else "blocked: " + "; ".join(hits))
         placed += moving
@@ -311,11 +326,21 @@ def check_paths(report: Report, bodies_by_reference: dict[str, Body], pcb_from_s
     def group(references):
         return [bodies_by_reference[reference] for reference in references if reference in bodies_by_reference]
 
+
+    # Only the plug moves; the header and its pads stay on the PCB. The plug comes from the contract
+    # envelope, so the path is checked with a board STEP as well.
+    plug_region = parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM)
+    plug = Part("J3~plug", "Cell plug PHR-2 in the header envelope", contract.cell_connector() & plug_region, printed=False)
+    bodies_by_reference = dict(bodies_by_reference, **{"J3~plug": Body(plug)})
     paths = [
         ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB", "PCB-STEP"], (0, 0, -1), 16.0),
-        ("cell plug pulled down", ["J3"], ["HSG-B", "BT1"], (0, 0, -1), 10.0),
+        ("cell plug pulled down", ["J3~plug"], ["HSG-B", "BT1"], (0, 0, -1), 10.0),
     ]
     for label, moving_references, static_references, direction, distance in paths:
+        absent = [reference for reference in moving_references if reference not in bodies_by_reference]
+        if absent:
+            report.record(False, "assembly path", label, "missing from the assembly: " + ", ".join(absent))
+            continue
         moving = group(moving_references)
         static = [body for body in group(static_references) if body.reference not in moving_references]
         hits = sweep(moving, static, direction, distance)

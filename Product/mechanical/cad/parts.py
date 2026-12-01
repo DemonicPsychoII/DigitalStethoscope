@@ -122,7 +122,9 @@ COVER_NAIL_NOTCH = (1.8, 8.0, 0.8, 5.0)  # depth in x from the rear face, width,
 # rear wall stands on the print plate and spans at most 9 mm between two feet. The gaps between the
 # feet keep the cell plug, the cover-screw pad and the support tubes of the rear bosses free.
 COVER_REAR_FEET_Y = ((-19.5, -16.3), (-7.7, 0.5), (9.45, 11.1), (17.9, 19.5))
-COVER_REAR_FEET_FRONT_X = 4.5
+# Front end of each foot; the foot under the cell connector stays under the rear wall, so the plug
+# comes out downwards past it.
+COVER_REAR_FEET_FRONT_X = (4.5, 2.0, 4.5, 4.5)
 # Between the two left feet the rounded rear corner of the cavity leaves the wall thicker than the
 # 1.5 rear wall above the cover; below 45° from the rear-wall face that extra wall is removed, so it
 # does not hang over the cover opening when printed.
@@ -153,13 +155,16 @@ CAP_SOCKET_WALL = 1.2
 CAP_TOP_CHAMFER = 0.5
 CAP_DISH = (7.0, 0.3)  # diameter and depth of the tactile dish on the cap
 
-# Filter knob extender on the OS103011MS8QP1 actuator
-KNOB_STEM = (5.0, 3.6)
-KNOB_BLOCK = (8.0, 6.0)
-KNOB_BLOCK_Z = (22.0, 24.2)  # 0.8 below the top wall, so an actuator top at 8.7 still clears it
+# Filter knob extender on the JS203011SCQN actuator
+KNOB_STEM = (5.0, 3.6)  # through the slot in the top wall
+KNOB_LOWER_STEM = (5.0, 4.2)  # below the top wall, around the actuator socket
+KNOB_BLOCK = (8.0, 6.0)  # retaining skirt under the top wall
+KNOB_BLOCK_Z = (22.0, 24.2)
+KNOB_SKIRT_TAPER = 1.5  # the skirt's underside rises at 45° from the lower stem
 KNOB_TOP_Z = contract.BODY_HEIGHT + 0.8
-KNOB_ACTUATOR = (2.0, 2.0)  # x along the travel, y across it
-KNOB_ACTUATOR_TOP_Z = contract.PCB_TOP_Z + 8.0  # the C&K drawing gives the body as 4.0 and 4.7 high
+KNOB_ACTUATOR = contract.FILTER_SWITCH_ACTUATOR[:2]  # x along the travel, y across it
+KNOB_ACTUATOR_TOP_Z = contract.filter_switch_actuator_top_z()
+KNOB_BOTTOM_Z = KNOB_ACTUATOR_TOP_Z - contract.KNOB_SOCKET_DEPTH
 KNOB_TOP_CHAMFER = 0.4
 KNOB_PLATE_CHAMFER = 0.3
 FILTER_LABELS = (("R", -2.0), ("M", 0.0), ("B", 2.0))  # Raw, Murmur, BPM at the knob positions
@@ -431,8 +436,8 @@ def battery_cover_shape(clearance: float = 0.0, tab_headroom: float = 0.0) -> So
     z_min, z_max = -1.0, contract.WALL_BOTTOM + clearance
     plate = rounded_box(rear_x - clearance, front_x + clearance, -half_width - clearance, half_width + clearance, z_min, z_max, 3.0 + clearance)
     plate -= cylinder_z(*contract.ACOUSTIC_HOLE, 2 * (COVER_COLUMN_NOTCH_RADIUS - clearance), z_min - 1, z_max + 1)
-    for foot_y_min, foot_y_max in COVER_REAR_FEET_Y:
-        plate -= box(rear_x - 2.0, COVER_REAR_FEET_FRONT_X - clearance, foot_y_min + clearance, foot_y_max - clearance, z_min - 1, z_max + 1)
+    for (foot_y_min, foot_y_max), foot_front_x in zip(COVER_REAR_FEET_Y, COVER_REAR_FEET_FRONT_X):
+        plate -= box(rear_x - 2.0, foot_front_x - clearance, foot_y_min + clearance, foot_y_max - clearance, z_min - 1, z_max + 1)
     shift = 0.414 * clearance  # the 45° face moves by clearance × (√2 − 1) along z where it meets a vertical face
     foot, reach = COVER_TAB_FOOT, COVER_TAB_REACH
     top = contract.WALL_BOTTOM + max(clearance, tab_headroom)
@@ -724,8 +729,16 @@ def knob_extender() -> Part:
     center_x = contract.FILTER_SWITCH_X
     block_x, block_y = KNOB_BLOCK
     stem_x, stem_y = KNOB_STEM
-    knob = box(center_x - block_x / 2, center_x + block_x / 2, -block_y / 2, block_y / 2, *KNOB_BLOCK_Z)
-    knob = chamfer(knob.edges().filter_by_position(Axis.Z, KNOB_BLOCK_Z[0] - 0.01, KNOB_BLOCK_Z[0] + 0.01), KNOB_PLATE_CHAMFER)
+    lower_x, lower_y = KNOB_LOWER_STEM
+    taper = KNOB_SKIRT_TAPER
+    skirt_bottom, skirt_top = KNOB_BLOCK_Z
+    knob = box(center_x - block_x / 2, center_x + block_x / 2, -block_y / 2, block_y / 2, skirt_bottom + taper, skirt_top)
+    knob += extrude(
+        Plane.XY.offset(skirt_bottom + taper) * Pos(center_x, 0) * Rectangle(block_x, block_y), amount=taper, dir=(0, 0, -1), taper=45,
+    )
+    lower_stem = box(center_x - lower_x / 2, center_x + lower_x / 2, -lower_y / 2, lower_y / 2, KNOB_BOTTOM_Z, skirt_bottom + 0.1)
+    lower_stem = chamfer(lower_stem.edges().filter_by_position(Axis.Z, KNOB_BOTTOM_Z - 0.01, KNOB_BOTTOM_Z + 0.01), KNOB_PLATE_CHAMFER)
+    knob += lower_stem
     stem = box(center_x - stem_x / 2, center_x + stem_x / 2, -stem_y / 2, stem_y / 2, KNOB_BLOCK_Z[1] - 0.1, KNOB_TOP_Z)
     stem = chamfer(stem.edges().filter_by_position(Axis.Z, KNOB_TOP_Z - 0.01, KNOB_TOP_Z + 0.01), KNOB_TOP_CHAMFER)
     knob += stem
@@ -733,7 +746,7 @@ def knob_extender() -> Part:
     knob -= box(
         center_x - (actuator_x + HOLE_ALLOWANCE) / 2, center_x + (actuator_x + HOLE_ALLOWANCE) / 2,
         -(actuator_y + 2 * HOLE_ALLOWANCE) / 2, (actuator_y + 2 * HOLE_ALLOWANCE) / 2,
-        KNOB_BLOCK_Z[0] - 1, KNOB_ACTUATOR_TOP_Z,
+        KNOB_BOTTOM_Z - 1, KNOB_ACTUATOR_TOP_Z,
     )
     return Part(
         "KNOB1",

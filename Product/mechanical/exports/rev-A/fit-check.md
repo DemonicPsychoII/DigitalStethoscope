@@ -17,18 +17,19 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | clearance | button cap to top shell | CAP1–HSG-T 0.23 mm (≥ 0.2) |
 | pass | clearance | button cap seated on the plunger | CAP1–SW1 0.00 mm (≥ 0.0) |
 | pass | clearance | knob extender to top shell | KNOB1–HSG-T 0.20 mm (≥ 0.2) |
-| pass | clearance | knob extender to slide-switch body | KNOB1–SW2 2.40 mm (≥ 0.3) |
+| pass | clearance | knob extender to slide-switch body | KNOB1–SW2 0.50 mm (≥ 0.3) |
 | pass | clearance | status light pipe in its hole | LP1–HSG-T 0.00 mm (≥ 0.0) |
 | pass | clearance | jack nose to the rear opening | J1-NOSE–HSG-T 0.20 mm (≥ 0.15) |
 | pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.20 mm (≥ 0.15) |
-| pass | clearance | USB-C receptacle to the rear wall | J2–HSG-T 0.10 mm (≥ 0.1) |
+| pass | clearance | USB-C receptacle to the rear wall | J2–HSG-T 0.35 mm (≥ 0.3) |
 | pass | clearance | PCB outline to the bottom shell, bosses apart | PCB–HSG-B~bosses 0.20 mm (≥ 0.2) |
 | pass | clearance | PCB outline to the top shell, bosses apart | PCB–HSG-T~bosses 0.20 mm (≥ 0.2) |
 | pass | clearance | cell to bulkhead, ribs and stops | BT1–HSG-B 0.50 mm (≥ 0.4) |
 | pass | clearance | cell resting on the battery cover | BT1–BC1 0.00 mm (≥ 0.0) |
 | pass | clearance | cell after cycling to the PCB | BT1~cycled–PCB 1.00 mm (≥ 1.0) |
-| pass | clearance | cell after cycling to the filter-switch lead ends | BT1~cycled–SW2-LEADS 0.50 mm (≥ 0.5) |
-| pass | clearance | cell connector to the rear bosses and ribs | J3–HSG-B 0.90 mm (≥ 0.5) |
+| pass | clearance | cell after cycling to the J3 contact tails | BT1~cycled–J3 0.40 mm (≥ 0.4) |
+| pass | clearance | cell connector and plug to the rear bosses and ribs | J3~body–HSG-B 0.47 mm (≥ 0.4) |
+| pass | clearance | cell connector pads to the cover-screw boss | J3–HSG-B 0.23 mm (≥ 0.2) |
 | pass | clearance | battery cover plate and tabs to the bottom-shell opening | BC1~plate–HSG-B 0.15 mm (≥ 0.1) |
 | pass | clearance | adapter column in the bottom-wall opening | AD1~column–HSG-B 0.20 mm (≥ 0.15) |
 | pass | clearance | adapter to the battery cover | AD1–BC1 0.50 mm (≥ 0.3) |
@@ -46,18 +47,24 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | controls | W2 disc above its encoder | 0.40 mm |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 0.80 mm |
+| pass | controls | knob socket over the slide-switch actuator | 1.50 mm (≥ 1.0) |
+| pass | assembly order | every part of the assembly order is in the assembly | all present |
 | pass | assembly order | step 1: status light pipe pressed into the top shell from outside | free path |
 | pass | assembly order | step 2: Start/Stop cap laid into its hole from inside | free path |
 | pass | assembly order | step 3: filter knob extender laid into its slot from inside | free path |
 | pass | assembly order | step 4: volume wheels put onto their bearing pins | free path |
 | pass | assembly order | step 5: PCB laid in face down, encoder shafts onto the wheel hexes | free path |
-| pass | assembly order | step 6: bottom shell laid on | free path |
+| pass | assembly order | step 6: bottom shell laid on with its cover-screw insert | free path |
 | pass | assembly order | step 7: five M2.5 x 16 screws driven in from the underside | free path |
 | pass | assembly order | step 8: housing turned over; charge light pipe pressed in from the rear | free path |
-| pass | assembly order | step 9: gasket and chestpiece adapter fitted from below | free path |
-| pass | assembly order | step 10: support pad bonded under the front end | free path |
-| pass | assembly order | step 11: chestpiece stem pushed into the adapter | free path |
-| pass | assembly order | step 12: cell plugged in and laid into the bay | free path |
+| pass | assembly order | step 9: adapter inserts pressed in flush from the underside | free path |
+| pass | assembly order | step 10: gasket and chestpiece adapter fitted from below | free path |
+| pass | assembly order | step 11: two M2 x 6 adapter screws driven in from below | free path |
+| pass | assembly order | step 12: support pad bonded under the front end | free path |
+| pass | assembly order | step 13: chestpiece stem pushed into the adapter | free path |
+| pass | assembly order | step 14: cell plugged in and laid into the bay | free path |
+| pass | assembly order | step 15: battery cover laid on | hooked in and swung up, see the battery cover path |
+| pass | assembly order | step 16: battery cover screw driven in | free path |
 | pass | assembly path | cell out through the cover opening | free |
 | pass | assembly path | cell plug pulled down | free |
 | pass | assembly path | battery cover out: rear swung down 6° about the hook edge, then slid 3 mm back | largest overlap 0.000 mm³ |
@@ -70,7 +77,7 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | print | HSG-B overhangs ≤ 45° or bridged | 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 15.7 mm² at print (-18.5, -19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 15.6 mm² at print (-18.3, 19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 14 more accepted |
 | pass | print | BC1 fits the P1S build volume | 65.2 × 38.0 × 3.5 mm |
 | pass | print | BC1 walls ≥ 1.2 mm | none |
-| pass | print | BC1 overhangs ≤ 45° or bridged | 858.0 mm² at print (5.2, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate); 18.4 mm² at print (-27.3, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling carried on both sides); 6.7 mm² at print (-31.4, 5.0, 0.8), 90°, width 0.8 mm (narrow ceiling carried on both sides); 2.5 mm² at print (-30.2, 5.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 2.4 mm² at print (-27.3, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2.0 mm² at print (-29.9, 14.6, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 1.7 mm² at print (-30.6, -11.6, 0.1), 73°, width 0.3 mm (starts above the plate between plate contacts 6.3 mm apart) |
+| pass | print | BC1 overhangs ≤ 45° or bridged | 858.0 mm² at print (5.2, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate); 18.4 mm² at print (-27.3, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling carried on both sides); 6.7 mm² at print (-31.4, 5.0, 0.8), 90°, width 0.8 mm (narrow ceiling carried on both sides); 5.8 mm² at print (-30.2, -0.7, 0.0), 81°, width 0.3 mm (ledge of one extrusion width); 2.4 mm² at print (-27.3, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2.0 mm² at print (-29.9, 14.6, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 1.8 mm² at print (-30.7, -11.6, 0.1), 73°, width 0.3 mm (starts above the plate between plate contacts 6.3 mm apart) |
 | pass | print | W1 fits the P1S build volume | 18.0 × 18.0 × 5.6 mm |
 | pass | print | W1 walls ≥ 1.2 mm | none |
 | pass | print | W1 overhangs ≤ 45° or bridged | 4.1 mm² at print (-0.0, 0.0, 1.6), 90°, width 1.1 mm (narrow ceiling carried on both sides) |
@@ -80,9 +87,9 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | print | CAP1 fits the P1S build volume | 13.0 × 13.0 × 5.8 mm |
 | pass | print | CAP1 walls ≥ 1.2 mm | none |
 | pass | print | CAP1 overhangs ≤ 45° or bridged | 32.1 mm² at print (0.0, -0.0, 0.3), 90°, width 3.2 mm (bridge) |
-| pass | print | KNOB1 fits the P1S build volume | 8.0 × 6.0 × 5.8 mm |
+| pass | print | KNOB1 fits the P1S build volume | 8.0 × 6.0 × 8.2 mm |
 | pass | print | KNOB1 walls ≥ 1.2 mm | none |
-| pass | print | KNOB1 overhangs ≤ 45° or bridged | 4.6 mm² at print (0.0, 0.0, 1.6), 90°, width 1.1 mm (narrow ceiling carried on both sides) |
+| pass | print | KNOB1 overhangs ≤ 45° or bridged | 2.7 mm² at print (0.0, 0.0, 1.5), 90°, width 0.8 mm (narrow ceiling carried on both sides) |
 | pass | print | PAD1 fits the P1S build volume | 39.0 × 39.0 × 1.0 mm |
 | pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (103.3, -0.0, -0.5), 1125.54 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
 | pass | print | PAD1 overhangs ≤ 45° or bridged | none |
@@ -90,4 +97,4 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | print | AD1 walls ≥ 1.2 mm | none |
 | pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling carried on both sides); 6.1 mm² at print (-7.3, -0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 6.1 mm² at print (-7.3, 0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 3.8 mm² at print (0.6, 8.0, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.8 mm² at print (0.6, -8.0, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.0 mm² at print (-5.0, 3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 3.0 mm² at print (-5.0, -3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling carried on both sides) |
 
-85 of 85 checks passed.
+92 of 92 checks passed.
