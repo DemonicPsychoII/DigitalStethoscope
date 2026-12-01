@@ -23,8 +23,9 @@
 /* DEFINES                                                             */
 /***********************************************************************/
 
-#define FILTER_SECTION_COUNT      2 /**< P08: one second-order section per edge, a high-pass and a low-pass. */
-#define FILTER_SECTION_STATE_SIZE 2 /**< Remembered values of one section in transposed direct form II. */
+#define FILTER_MURMUR_SECTION_COUNT 4U /**< P08: two band edges and two peaking sections. */
+#define FILTER_BPM_SECTION_COUNT    2U /**< P08: two band edges. */
+#define FILTER_SECTION_STATE_SIZE   2U /**< Remembered values of one section in transposed direct form II. */
 
 /***********************************************************************/
 /* TYPES                                                               */
@@ -33,15 +34,15 @@
 /** Band filters of P08. */
 enum filter_kind
 {
-    FILTER_KIND_MURMUR, /**< High-pass 40 Hz, then low-pass 1 kHz. */
+    FILTER_KIND_MURMUR, /**< 62 Hz to 1 kHz listening band with equalization and peak limiting. */
     FILTER_KIND_BPM     /**< High-pass 40 Hz, then low-pass 150 Hz. */
 };
 
 /** Caller-owned band filter. */
 struct filter_instance
 {
-    enum filter_kind kind;                                               /**< Selects the coefficient table. */
-    float sectionState[FILTER_SECTION_COUNT][FILTER_SECTION_STATE_SIZE]; /**< Two state values per section. */
+    enum filter_kind kind;                                                      /**< Selects the coefficient table. */
+    float sectionState[FILTER_MURMUR_SECTION_COUNT][FILTER_SECTION_STATE_SIZE]; /**< Two state values per section. */
 };
 
 /** Caller-owned state of the two one-pole envelope low-passes in a row. */
@@ -79,7 +80,7 @@ void filter_initialize(struct filter_instance *instance, enum filter_kind kind);
 void filter_clear(struct filter_instance *instance);
 
 /**
- * @brief Run the sections of the kind over the samples in order.
+ * @brief Run the sections of the kind and limit Murmur output peaks.
  *
  * @param[in,out] instance Filter instance.
  * @param[in] input Samples in 24-bit units.

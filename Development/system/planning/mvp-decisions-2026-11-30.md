@@ -92,6 +92,27 @@ Summary only, not checked against the transcript:
   mechanics through hardware to software, including relevant code examples in the appendix
   (00:42:38–00:43:46).
 
+## Murmur equalization parameters, 1 December 2026
+
+The [DigitalStethoscope exciter sweep re-check, 30 November 2026](../testing/hardware/acoustic-chain/exciter-sweep-recheck-2026-11-30.md#vent-loss-per-third-octave-band-equalizer-input)
+reanalyses the 24 November 2026 captures. The measurement record lists the capture hashes
+and identifies the capture firmware builds, which have no version-controlled revision. The
+closed-minus-open membrane comparison gives about 4–10 dB broadband loss and 11–22 dB loss
+at 100–200 Hz, including attenuation of the closed adapter resonance near 160–180 Hz. The
+315 Hz band has 52–58 dB sweep SNR in the two vented membrane series, with the stimulus and
+analysis window specified in that record.
+
+The design uses 4 dB of make-up gain, the lower end of the broadband range. A 3 dB peak at
+125 Hz with Q 1.2 partially recovers low-mid loss while keeping the closed-adapter resonance
+damped. A 4 dB peak at 300 Hz with Q 1.0 adds emphasis over the 250–500 Hz murmur band. The
+62 Hz high-pass offsets the combined gain below 40 Hz, and the 1 kHz low-pass limits the
+upper listening band. The double-precision response gives about 6.3–7.6 dB of make-up at
+100–200 Hz and 8.45 dB at 300 Hz relative to the 40 Hz–1 kHz response at unity gain.
+The output peak limiter starts at 75 % of full scale and approaches 93.75 % to retain
+headroom on large transients. The BPM filter keeps its 40–150 Hz response for analysis.
+These are project design values. The response and headroom of the digital path are
+host-verifiable, and the sweep SNR is specific to the exciter setup.
+
 ## Follow-ups
 
 | Follow-up | Owner | Tracked in |

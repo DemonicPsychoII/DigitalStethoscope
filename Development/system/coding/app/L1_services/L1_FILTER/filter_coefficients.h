@@ -41,9 +41,9 @@ struct filter_section_coefficients
 /* GLOBAL CONSTANTS                                                    */
 /***********************************************************************/
 
-extern const struct filter_section_coefficients filter_MurmurSections[FILTER_SECTION_COUNT]; /**< Murmur filter, high-pass section first. */
-extern const struct filter_section_coefficients filter_BPMSections[FILTER_SECTION_COUNT];    /**< BPM filter, high-pass section first. */
-extern const float filter_EnvelopeCoefficient;                                               /**< Step of each one-pole envelope low-pass. */
+extern const struct filter_section_coefficients filter_MurmurSections[]; /**< Murmur filter, including the make-up gain and peaks. */
+extern const struct filter_section_coefficients filter_BPMSections[];    /**< BPM filter, high-pass section first. */
+extern const float filter_EnvelopeCoefficient;                           /**< Step of each one-pole envelope low-pass. */
 
 /***********************************************************************/
 /* GLOBAL VARIABLES                                                    */

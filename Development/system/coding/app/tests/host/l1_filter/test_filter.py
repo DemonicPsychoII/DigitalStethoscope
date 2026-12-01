@@ -1,7 +1,8 @@
 """VT-03: L1_FILTER band filters, envelope low-pass and generated coefficients.
 
 The harness compiles the production filter.c and filter_coefficients.c unchanged.
-The double-precision design comes from scipy.signal.butter with the P08 edges.
+The double-precision design uses SciPy for the Butterworth edges and the
+analytical magnitude of the peaking sections.
 """
 
 import math
@@ -31,11 +32,12 @@ ENVELOPE_BASIS = (
 )
 SAMPLE_RATE_HZ = 16000
 BLOCK_SIZE = 64
-EDGES_HZ = {"murmur": (40.0, 1000.0), "bpm": (40.0, 150.0)}
+EDGES_HZ = {"murmur": (62.0, 1000.0), "bpm": (40.0, 150.0)}
 TONES_HZ = [
     10,
     20,
     31,
+    39,
     40,
     50,
     63,
@@ -45,6 +47,7 @@ TONES_HZ = [
     150,
     200,
     250,
+    300,
     315,
     400,
     500,
@@ -60,7 +63,8 @@ TONES_HZ = [
 ]
 GAIN_TOLERANCE_DB = 0.1
 GAIN_FLOOR_DB = -40.0
-TONE_AMPLITUDE = 4_000_000.0
+TONE_AMPLITUDE = 1_000_000.0
+FULL_SCALE = 2**23
 
 
 @pytest.fixture(scope="module")
@@ -103,8 +107,7 @@ def evidence(record_property, harness, scenario, basis, expected, vt_id="VT-03")
     record_property("expected", expected)
 
 
-def design_sections(kind):
-    high_pass_hz, low_pass_hz = EDGES_HZ[kind]
+def butterworth_sections(high_pass_hz, low_pass_hz):
     return numpy.concatenate(
         [
             signal.butter(
@@ -114,6 +117,17 @@ def design_sections(kind):
                 2, low_pass_hz, btype="lowpass", fs=SAMPLE_RATE_HZ, output="sos"
             ),
         ]
+    )
+
+
+def peaking_gain(frequency_hz, center_hz, gain_decibels, quality_factor):
+    frequency = math.tau * frequency_hz / SAMPLE_RATE_HZ
+    center = math.tau * center_hz / SAMPLE_RATE_HZ
+    amplitude = 10.0 ** (gain_decibels / 40.0)
+    real = math.cos(frequency) - math.cos(center)
+    imaginary = math.sin(frequency) * math.sin(center) / (2.0 * quality_factor)
+    return math.hypot(real, amplitude * imaginary) / math.hypot(
+        real, imaginary / amplitude
     )
 
 
@@ -160,6 +174,17 @@ def test_static_check_fails_on_a_hand_edited_coefficient_file(
 
 PARAMETER_CHANGES = [
     pytest.param("low-pass 1 kHz", "low-pass 800 Hz", id="murmur-low-pass-edge"),
+    pytest.param("Make-up gain 4 dB", "Make-up gain 5 dB", id="make-up-gain"),
+    pytest.param(
+        "Peak 125 Hz, gain 3 dB, Q 1.2",
+        "Peak 140 Hz, gain 3 dB, Q 1.2",
+        id="low-mid-peak",
+    ),
+    pytest.param(
+        "Peak 300 Hz, gain 4 dB, Q 1.0",
+        "Peak 300 Hz, gain 5 dB, Q 1.1",
+        id="murmur-peak",
+    ),
     pytest.param(
         "high-pass 40 Hz and low-pass 150 Hz",
         "high-pass 50 Hz and low-pass 150 Hz",
@@ -222,7 +247,7 @@ def test_sine_gain_matches_the_double_precision_design(harness, record_property,
         f"{CHARACTERISTIC_BASIS}; REQ-03",
         f"gain within {GAIN_TOLERANCE_DB} dB of the double-precision design above {GAIN_FLOOR_DB} dB",
     )
-    sections = design_sections(kind)
+    sections = butterworth_sections(*EDGES_HZ[kind])
     settle = SAMPLE_RATE_HZ
     measure = SAMPLE_RATE_HZ
     time = numpy.arange(settle + measure) / SAMPLE_RATE_HZ
@@ -237,7 +262,12 @@ def test_sine_gain_matches_the_double_precision_design(harness, record_property,
             / numpy.sqrt(numpy.mean(tone[settle:].astype(float) ** 2))
         )
         _, response = signal.sosfreqz(sections, worN=[frequency], fs=SAMPLE_RATE_HZ)
-        design_db = 20.0 * math.log10(abs(response[0]))
+        design_gain = abs(response[0])
+        if kind == "murmur":
+            design_gain *= 10.0 ** (4.0 / 20.0)
+            design_gain *= peaking_gain(frequency, 125.0, 3.0, 1.2)
+            design_gain *= peaking_gain(frequency, 300.0, 4.0, 1.0)
+        design_db = 20.0 * math.log10(design_gain)
         if design_db > GAIN_FLOOR_DB:
             checked += 1
             assert abs(gain_db - design_db) <= GAIN_TOLERANCE_DB, (
@@ -279,22 +309,73 @@ def test_clear_resets_the_state_and_keeps_the_kind(harness, record_property, kin
     assert numpy.array_equal(both, first)
 
 
-def test_murmur_and_bpm_kinds_select_different_coefficients(harness, record_property):
+def test_murmur_equalization_covers_vent_loss_without_boosting_sub_40_hz(
+    harness, record_property
+):
     evidence(
         record_property,
         harness,
-        "300 Hz tone through the Murmur and the BPM filter",
+        "low and mid-frequency tones through the Murmur filter",
         CHARACTERISTIC_BASIS,
-        "BPM weakens 300 Hz by about 12 dB more than Murmur",
+        "sub-40 Hz is attenuated, 100–200 Hz gains 6–8 dB and 300 Hz gains 8–9 dB",
     )
     time = numpy.arange(2 * SAMPLE_RATE_HZ) / SAMPLE_RATE_HZ
-    tone = numpy.float32(TONE_AMPLITUDE * numpy.sin(2.0 * math.pi * 300 * time))
-    murmur = harness(tone, "band", "murmur", BLOCK_SIZE)[SAMPLE_RATE_HZ:]
-    bpm = harness(tone, "band", "bpm", BLOCK_SIZE)[SAMPLE_RATE_HZ:]
-    difference_db = 20.0 * math.log10(
-        numpy.sqrt(numpy.mean(murmur**2)) / numpy.sqrt(numpy.mean(bpm**2))
+    unequalized_sections = butterworth_sections(40.0, 1000.0)
+    for frequency, minimum, maximum in (
+        (10, -5.0, 0.0),
+        (20, -5.0, 0.0),
+        (39, -5.0, 0.0),
+        (100, 6.0, 8.0),
+        (160, 6.0, 8.0),
+        (200, 6.0, 8.0),
+        (300, 8.0, 9.0),
+        (500, 5.0, 7.0),
+        (800, 4.0, 5.0),
+    ):
+        tone = numpy.float32(TONE_AMPLITUDE * numpy.sin(math.tau * frequency * time))
+        murmur = harness(tone, "band", "murmur", BLOCK_SIZE)[SAMPLE_RATE_HZ:]
+        _, response = signal.sosfreqz(
+            unequalized_sections, worN=[frequency], fs=SAMPLE_RATE_HZ
+        )
+        reference_amplitude = (TONE_AMPLITUDE / math.sqrt(2.0)) * abs(response[0])
+        gain_db = 20.0 * math.log10(
+            numpy.sqrt(numpy.mean(murmur**2)) / reference_amplitude
+        )
+        assert minimum <= gain_db <= maximum, (frequency, gain_db)
+
+
+def test_murmur_peak_limiter_preserves_headroom_without_flattening_peaks(
+    harness, record_property
+):
+    evidence(
+        record_property,
+        harness,
+        "300 Hz tone and full-scale positive and negative transients",
+        CHARACTERISTIC_BASIS,
+        "low peaks stay linear; over-range peaks compress monotonically below 24-bit limits",
     )
-    assert 10.0 < difference_db < 14.0
+    time = numpy.arange(8000) / SAMPLE_RATE_HZ
+    tone = numpy.sin(math.tau * 300.0 * time)
+    quiet = harness(TONE_AMPLITUDE * tone, "band", "murmur", BLOCK_SIZE)
+    quiet_again = harness(2.0 * TONE_AMPLITUDE * tone, "band", "murmur", BLOCK_SIZE)
+    numpy.testing.assert_allclose(quiet_again, 2.0 * quiet, rtol=1e-8, atol=0.1)
+
+    over_range = FULL_SCALE * quiet / TONE_AMPLITUDE
+    loud = harness((FULL_SCALE - 1) * tone, "band", "murmur", BLOCK_SIZE)
+    assert numpy.max(numpy.abs(over_range)) > FULL_SCALE
+    assert numpy.max(loud) < 0.9375 * FULL_SCALE
+    assert numpy.min(loud) > -0.9375 * FULL_SCALE
+    over_knee = numpy.flatnonzero(over_range > 0.75 * FULL_SCALE)
+    assert over_knee.size > 1
+    crest = over_knee[numpy.argsort(over_range[over_knee])][
+        [0, len(over_knee) // 2, -1]
+    ]
+    assert 0.75 * FULL_SCALE < loud[crest[0]] < loud[crest[1]] < loud[crest[2]]
+
+    square = numpy.where((numpy.arange(3200) // 80) % 2, -FULL_SCALE, FULL_SCALE - 1)
+    limited = harness(square, "band", "murmur", BLOCK_SIZE)
+    assert numpy.max(numpy.abs(limited)) < 0.9375 * FULL_SCALE
+    assert numpy.array_equal(harness(square, "inplace", "murmur", 7), limited)
 
 
 def test_envelope_low_pass_follows_the_one_pole_recurrence(harness, record_property):
