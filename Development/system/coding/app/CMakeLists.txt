@@ -38,6 +38,7 @@ target_sources(app PRIVATE
     L1_services/L1_BPM/bpm.c
     L1_services/L1_FHIR/fhir.c
     L2_application/L2_CONTROL/control.c
+    L2_application/L2_CONTROL/control_delivery_policy.c
     L2_application/L2_CONTROL/control_error_policy.c
     L2_application/L2_AUDIO/audio.c
     L2_application/L2_AUDIO/audio_processing.c

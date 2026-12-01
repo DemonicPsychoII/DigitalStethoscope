@@ -134,6 +134,9 @@ def test_failure_latches_once_per_episode(simulate, record_property):
     assert trace.count("exchange") == 3
     assert_retry_gaps(trace, [RETRY, 2 * RETRY])
     assert trace.production_log.count(FAILURE) == 1
+    reports = trace.times("registration_failure_feedback")
+    assert len(reports) == 1
+    assert trace.times("exchange_result")[0] <= reports[0] < trace.times("exchange")[1]
     assert READY_NEW in trace.production_log
 
 
@@ -148,6 +151,7 @@ def test_fourth_failure_makes_registration_unavailable(simulate, record_property
     assert trace.count("exchange") == 4
     assert_retry_gaps(trace, [RETRY, 2 * RETRY, 4 * RETRY])
     assert trace.production_log.count(FAILURE) == 1
+    assert trace.count("registration_failure_feedback") == 1
     assert "registration unavailable until restart" in trace.production_log
     assert READY_NEW not in trace.production_log
 
@@ -243,6 +247,7 @@ def test_listening_interrupts_without_alert(simulate, record_property):
     cancel = trace.times("secure_cancel")[0]
     assert cancel <= 1_000 + 200
     assert FAILURE not in trace.production_log
+    assert trace.count("registration_failure_feedback") == 0
     assert trace.count("exchange") == 2
     assert trace.times("exchange")[1] - cancel >= RETRY
     assert READY_NEW in trace.production_log
@@ -265,6 +270,7 @@ def test_unavailable_registration_never_sends(simulate, record_property, script)
     trace = simulate(script, until=135_000)
     assert trace.count("exchange") == 0
     assert trace.production_log.count(FAILURE) == 1
+    assert trace.count("registration_failure_feedback") == 1
     assert "registration unavailable until restart" in trace.production_log
 
 
@@ -279,6 +285,8 @@ def test_transport_failure_defers_registration(simulate, record_property):
     assert trace.count("exchange") == 0
     assert "SERVER_CONNECTION_FAILURE" in trace.production_log
     assert FAILURE not in trace.production_log
+    assert trace.count("server_connection_failure_feedback") == 1
+    assert trace.count("registration_failure_feedback") == 0
 
 
 def log_times(trace, text):
