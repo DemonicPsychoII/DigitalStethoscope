@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Digital stethoscope rev. A: assembly plan</title>
+<style>
+:root {
+  color-scheme: dark;
+  --window: #000203; --sidebar: #070a0a; --divider: #192021; --card: #0b0f10; --card-border: #252d2f;
+  --input: #131819; --control-border: #506266; --control-border-hover: #5f7479; --hover: #141a1b; --selected: #1b2324;
+  --text: #f2f6f6; --text-secondary: #cdd5d5; --muted: #96a3a4; --faint: #778486;
+  --accent: #52c7b4; --accent-hover: #7ad8c8; --accent-text: #7ad8c8; --on-accent: #04201c; --accent-quiet: rgba(82, 199, 180, 0.14);
+  --ok: #86c878; --warn: #dcbb63; --bad: #f08a7c; --info: #78b0e4;
+  --group-housing: #9eadb8; --group-pcb: #1d5e3a; --group-purchased: #dba84d;
+  --radius-card: 12px; --radius-control: 8px; --radius-small: 6px;
+  --sans: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--window); color: var(--text); font: 15px/1.5 var(--sans); }
+a { color: var(--accent-text); }
+header.page { padding: 16px 20px 8px; border-bottom: 1px solid var(--divider); background: var(--sidebar); }
+header.page h1 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+header.page p { margin: 4px 0 0; color: var(--muted); font-size: 0.85rem; }
+nav.sections { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+nav.sections a { text-decoration: none; padding: 4px 12px; border: 1px solid var(--control-border); border-radius: 999px; color: var(--text-secondary); font-size: 0.85rem; }
+nav.sections a:hover { border-color: var(--accent); color: var(--accent-text); }
+main { padding: 0 0 32px; }
+section { padding: 16px 20px; }
+h2 { font-size: 1.1rem; margin: 8px 0 12px; }
+h3 { font-size: 0.95rem; margin: 14px 0 6px; color: var(--text-secondary); }
+.assembly { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(340px, 1fr); gap: 16px; align-items: start; }
+.viewer-column { position: sticky; top: 8px; min-width: 0; }
+.viewer { position: relative; height: min(72vh, 720px); background: radial-gradient(circle at 50% 40%, #0f1719, #030607 75%); border: 1px solid var(--card-border); border-radius: var(--radius-card); overflow: hidden; touch-action: none; }
+.viewer canvas { display: block; width: 100%; height: 100%; }
+.viewer .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); }
+.labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.cue { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font-size: 11.5px; padding: 2px 7px; border-radius: var(--radius-small); background: rgba(7, 10, 10, 0.86); border: 1px solid var(--accent); color: var(--text); }
+.cue::after { content: ""; position: absolute; left: 50%; bottom: -5px; width: 1px; height: 5px; background: var(--accent); }
+.cue.warn { border-color: var(--warn); color: #ffe7a6; }
+.cue.warn::after { background: var(--warn); }
+.cue.axis { border-color: var(--control-border); color: var(--muted); font-size: 10.5px; }
+.cue.axis::after { display: none; }
+.tooltip { position: absolute; pointer-events: none; max-width: 260px; padding: 6px 9px; border-radius: var(--radius-small); background: var(--card); border: 1px solid var(--control-border); font-size: 12.5px; display: none; z-index: 3; }
+.tooltip b { color: var(--accent-text); }
+.tooltip .group { color: var(--muted); }
+.toolbar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; z-index: 2; }
+.toolbar .spacer { flex: 1; }
+button, select { font: inherit; font-size: 0.85rem; color: var(--text); background: var(--input); border: 1px solid var(--control-border); border-radius: var(--radius-control); padding: 5px 10px; min-height: 34px; cursor: pointer; }
+button:hover, select:hover { border-color: var(--control-border-hover); background: var(--hover); }
+button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+button.primary:hover { background: var(--accent-hover); }
+button[aria-pressed="true"] { background: var(--accent-quiet); border-color: var(--accent); color: var(--accent-text); }
+input[type="range"] { accent-color: var(--accent); width: 110px; }
+.legend { position: absolute; top: 8px; left: 8px; display: flex; gap: 6px; flex-wrap: wrap; z-index: 2; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 9px; min-height: 28px; border-radius: 999px; border: 1px solid var(--control-border); background: rgba(11, 15, 16, 0.85); color: var(--text-secondary); cursor: pointer; }
+.chip .swatch { width: 10px; height: 10px; border-radius: 3px; }
+.chip[aria-pressed="false"] { opacity: 0.45; }
+.orientation { position: absolute; top: 8px; right: 8px; font-size: 12px; color: var(--muted); background: rgba(11, 15, 16, 0.85); border: 1px solid var(--card-border); border-radius: 999px; padding: 3px 10px; z-index: 2; }
+.stepper { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+.stepper select { flex: 1; min-width: 0; }
+.step-strip { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: thin; }
+.step-strip button { min-height: 30px; padding: 2px 8px; font-size: 12px; font-family: var(--mono); flex: none; }
+.step-strip button.current { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.step-strip .divider { width: 1px; background: var(--divider); flex: none; margin: 0 4px; }
+.card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius-card); padding: 14px 16px; }
+.card h2 { margin-top: 0; }
+.step-meta { color: var(--muted); font-size: 0.8rem; font-family: var(--mono); }
+.card ul { margin: 4px 0; padding-left: 18px; }
+.card li { margin: 3px 0; }
+.note { border-left: 3px solid var(--warn); background: rgba(220, 187, 99, 0.08); padding: 6px 10px; border-radius: 0 var(--radius-small) var(--radius-small) 0; margin: 10px 0; font-size: 0.9rem; }
+.source-tag { font-size: 0.75rem; color: var(--muted); }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--divider); vertical-align: top; }
+th { color: var(--muted); font-weight: 600; font-size: 0.8rem; }
+.table-wrap { overflow-x: auto; }
+.badge { display: inline-block; font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--control-border); color: var(--text-secondary); white-space: nowrap; }
+.badge.major { border-color: var(--bad); color: var(--bad); }
+.badge.minor { border-color: var(--warn); color: var(--warn); }
+.badge.info { border-color: var(--info); color: var(--info); }
+.badge.pass { border-color: var(--ok); color: var(--ok); }
+.badge.fail { border-color: var(--bad); color: var(--bad); }
+.badge.missing { border-color: var(--bad); color: var(--bad); }
+.verdict { border: 1px solid var(--accent); background: var(--accent-quiet); border-radius: var(--radius-card); padding: 12px 16px; margin-bottom: 14px; }
+.verdict strong { color: var(--accent-text); font-size: 1.05rem; }
+.mono { font-family: var(--mono); font-size: 0.85em; }
+footer { padding: 20px; color: var(--faint); font-size: 0.8rem; border-top: 1px solid var(--divider); }
+@media (max-width: 640px) {
+  table.stack thead { display: none; }
+  table.stack tr { display: block; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+  table.stack td { display: block; border: 0; padding: 2px 0; }
+  table.stack td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  table.stack td:empty { display: none; }
+}
+@media (max-width: 900px) {
+  .assembly { grid-template-columns: minmax(0, 1fr); }
+  .orientation { top: auto; bottom: 50px; right: 8px; }
+  .viewer-column { position: static; }
+  .viewer { height: 56vh; min-height: 320px; }
+  section { padding: 12px 12px; }
+  header.page { padding: 12px; }
+  .toolbar input[type="range"] { width: 80px; }
+  .toolbar .hide-narrow { display: none; }
+  .cue { font-size: 10.5px; padding: 1px 5px; }
+}
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script src="plan-data.js" data-inline="plan"></script>
+<script data-inline="model"></script>
+</head>
+<body>
+<header class="page">
+  <h1>Digital stethoscope rev. A: assembly plan</h1>
+  <p id="heads">Loading sources…</p>
+  <nav class="sections"><a href="#assembly">Assembly steps</a><a href="#precheck">Assembly-order pre-check</a><a href="#bom">Bill of materials</a></nav>
+</header>
+<main>
+<section id="assembly">
+  <div class="assembly">
+    <div class="viewer-column">
+      <div class="viewer" id="viewer">
+        <div class="loading" id="loading">Loading 3D model…</div>
+        <div class="labels" id="labels"></div>
+        <div class="tooltip" id="tooltip"></div>
+        <div class="legend" id="legend"></div>
+        <div class="orientation" id="orientation"></div>
+        <div class="toolbar">
+          <button id="play" aria-pressed="true" title="Repeat the insertion motion">Motion</button>
+          <input id="progress" type="range" min="0" max="100" value="100" aria-label="Insertion position">
+          <span class="spacer"></span>
+          <button id="xray" aria-pressed="false" title="See through the housing shells">X-ray</button>
+          <button id="cues" aria-pressed="true" class="hide-narrow" title="Show the orientation cues">Cues</button>
+          <button id="reset" title="Reset the view">Reset view</button>
+        </div>
+      </div>
+      <div class="stepper">
+        <button id="previous" aria-label="Previous step">◀</button>
+        <select id="step-select" aria-label="Step"></select>
+        <button id="next" class="primary" aria-label="Next step">▶</button>
+      </div>
+      <div class="step-strip" id="step-strip"></div>
+    </div>
+    <article class="card" id="step-card"></article>
+  </div>
+</section>
+<section id="precheck"></section>
+<section id="bom"></section>
+</main>
+<footer>
+  Created by Claude-Opus-5.5 on behalf of Nico Friedrich running in T3 Code through Claude Code.
+</footer>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+
+const { STEPS, BOM, PRECHECK, SOURCES, HAND_SOLDERED, FRONT_REAR_CUES, links } = window.ASSEMBLY_PLAN;
+const GROUP_LABELS = { housing: "Housing (printed)", pcb: "PCB and parts", purchased: "Purchased parts" };
+const GROUP_COLOURS = { housing: 0x9eadb8, pcb: 0x1d5e3a, purchased: 0xdba84d };
+const ACCENT = 0x52c7b4;
+const HOUSING_CENTRE = new THREE.Vector3(62.5, 0, 13.5);
+const MOTION_SECONDS = 1.6;
+const HOLD_SECONDS = 1.2;
+const MINIMUM_TRAVEL = 18;
+
+const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[character]));
+const withSources = (text) => escapeHtml(text).replace(/\[(\w+)\]/g, (match, key) => SOURCES[key]
+  ? `<a class="source-tag" href="${SOURCES[key].url}" target="_blank" rel="noopener" title="${escapeHtml(SOURCES[key].label)}">[source]</a>` : match);
+
+async function loadModel() {
+  const inline = window.ASSEMBLY_MODEL;
+  if (inline) {
+    const binary = Uint8Array.from(atob(inline.glbBase64), (character) => character.charCodeAt(0));
+    return { manifest: inline.parts, buffer: binary.buffer };
+  }
+  const [manifest, buffer] = await Promise.all([
+    fetch("models/parts.json").then((response) => response.json()),
+    fetch("models/assembly-rev-A.glb").then((response) => response.arrayBuffer()),
+  ]);
+  return { manifest, buffer };
+}
+
+const { manifest, buffer } = await loadModel();
+const partRecords = Object.fromEntries(manifest.parts.map((record) => [record.reference, record]));
+document.getElementById("heads").innerHTML =
+  `Geometry from the CAD source at <span class="mono">${manifest.cad_head.slice(0, 8)}</span> (product/pcb-rev-a, housing CAD identical to product/mechanics-rev-a <span class="mono">c150ca84</span>), board <span class="mono">${escapeHtml(manifest.board_step)}</span> at <span class="mono">${manifest.board_head.slice(0, 8)}</span>. Tap or hover a part for its designator.`;
+
+// Scene: housing coordinates (z up) inside a group turned to three.js y up; the bench group turns the device over.
+const viewer = document.getElementById("viewer");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+viewer.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.12;
+scene.add(new THREE.HemisphereLight(0xdfefff, 0x1a1f22, 1.6));
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+keyLight.position.set(200, 300, 250);
+scene.add(keyLight);
+const fillLight = new THREE.DirectionalLight(0xbfd8ff, 0.9);
+fillLight.position.set(-250, -120, -200);
+scene.add(fillLight);
+
+const benchGroup = new THREE.Group();
+const housingGroup = new THREE.Group();
+housingGroup.rotation.x = -Math.PI / 2;
+const partGroup = new THREE.Group();
+partGroup.position.copy(HOUSING_CENTRE).multiplyScalar(-1);
+housingGroup.add(partGroup);
+benchGroup.add(housingGroup);
+scene.add(benchGroup);
+const ORIENTATIONS = {
+  upright: { quaternion: new THREE.Quaternion(), label: "Top up" },
+  upside: { quaternion: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI), label: "Upside down (top face on the bench)" },
+};
+
+const materials = {};
+for (const [group, colour] of Object.entries(GROUP_COLOURS)) {
+  materials[group] = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.75, metalness: group === "purchased" ? 0.25 : 0.05 });
+  materials[`${group}-xray`] = new THREE.MeshStandardMaterial({ color: colour, roughness: 0.75, transparent: true, opacity: 0.18, depthWrite: false });
+}
+materials.highlight = new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.6, roughness: 0.5 });
+
+const gltf = await new Promise((resolve, reject) => new GLTFLoader().parse(buffer, "", resolve, reject));
+const parts = {};
+gltf.scene.traverse((object) => {
+  if (!object.isMesh || !partRecords[object.name]) return;
+  object.geometry = toCreasedNormals(object.geometry, Math.PI / 6);
+  object.userData.reference = object.name;
+  object.userData.home = object.position.clone();
+  object.userData.homeQuaternion = object.quaternion.clone();
+  parts[object.name] = object;
+});
+for (const object of Object.values(parts)) partGroup.add(object);
+document.getElementById("loading").remove();
+
+// Step model: visible parts, moving parts and their paths.
+const boardParts = manifest.parts.filter((record) => record.group === "pcb" && !HAND_SOLDERED.includes(record.reference)).map((record) => record.reference);
+const placed = new Set(manifest.base);
+const stepStates = STEPS.map((step) => {
+  let moves = (step.moves || []).map((move) => ({ ...move }));
+  if (step.sequence !== undefined) {
+    const entry = manifest.sequence[step.sequence];
+    moves = [{ parts: entry.parts, removal: entry.removal_direction, distance: entry.distance }];
+  }
+  const moving = new Set(moves.flatMap((move) => move.parts));
+  const visible = new Set();
+  for (const name of step.show) {
+    if (name === "board") boardParts.forEach((reference) => visible.add(reference));
+    else if (name === "placed") placed.forEach((reference) => visible.add(reference));
+    else visible.add(name);
+  }
+  moving.forEach((reference) => visible.add(reference));
+  if (step.kind === "assembly") {
+    moving.forEach((reference) => placed.add(reference));
+    (step.extraParts || []).forEach((reference) => { placed.add(reference); visible.add(reference); });
+  }
+  return { step, moves, moving, visible, highlight: new Set([...(step.highlight || []), ...moving]) };
+});
+
+const groupVisible = { housing: true, pcb: true, purchased: true };
+let current = 0;
+let xray = false;
+let motion = true;
+let showCues = true;
+let animationStart = performance.now();
+let manualProgress = null;
+let orientationFrom = new THREE.Quaternion();
+let orientationTo = new THREE.Quaternion();
+let orientationStart = 0;
+
+function moveDistance(move) { return Math.max(move.distance * 1.6, MINIMUM_TRAVEL); }
+function easeInOut(value) { return value < 0.5 ? 2 * value * value : 1 - Math.pow(-2 * value + 2, 2) / 2; }
+
+function applyMaterials() {
+  const state = stepStates[current];
+  for (const [reference, object] of Object.entries(parts)) {
+    const group = partRecords[reference].group;
+    object.visible = state.visible.has(reference) && groupVisible[group];
+    const shell = reference === "HSG-T" || reference === "HSG-B" || reference === "BC1";
+    if (state.highlight.has(reference)) object.material = materials.highlight;
+    else object.material = xray && shell ? materials[`${group}-xray`] : materials[group];
+  }
+}
+
+function frameBox(state) {
+  const box = new THREE.Box3();
+  for (const reference of state.visible) {
+    const record = partRecords[reference];
+    if (!record || !groupVisible[record.group]) continue;
+    box.expandByPoint(new THREE.Vector3(...record.bounds[0]));
+    box.expandByPoint(new THREE.Vector3(...record.bounds[1]));
+  }
+  if (box.isEmpty()) box.setFromCenterAndSize(HOUSING_CENTRE, new THREE.Vector3(125, 44, 27));
+  return box;
+}
+
+let cameraFrom = null;
+let cameraTo = null;
+let cameraStart = 0;
+function fitCamera(immediate) {
+  const state = stepStates[current];
+  const box = frameBox(state);
+  const sphere = box.getBoundingSphere(new THREE.Sphere());
+  const centreInHousing = sphere.center.clone();
+  const orientation = ORIENTATIONS[state.step.orientation].quaternion;
+  const target = centreInHousing.sub(HOUSING_CENTRE).applyAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2).applyQuaternion(orientation);
+  const fov = THREE.MathUtils.degToRad(camera.fov);
+  const aspectFactor = Math.min(1, camera.aspect);
+  const distance = (sphere.radius * 1.05) / Math.sin(fov / 2) / Math.max(aspectFactor, 0.55);
+  const direction = new THREE.Vector3(0.55, 0.7, 1.0).normalize();
+  const position = target.clone().addScaledVector(direction, distance);
+  cameraTo = { position, target };
+  if (immediate || !cameraFrom) {
+    camera.position.copy(position);
+    controls.target.copy(target);
+    cameraFrom = { position: position.clone(), target: target.clone() };
+    cameraStart = -1;
+  } else {
+    cameraFrom = { position: camera.position.clone(), target: controls.target.clone() };
+    cameraStart = performance.now();
+  }
+}
+
+function setStep(index, options = {}) {
+  current = Math.max(0, Math.min(STEPS.length - 1, index));
+  const state = stepStates[current];
+  orientationFrom = benchGroup.quaternion.clone();
+  orientationTo = ORIENTATIONS[state.step.orientation].quaternion.clone();
+  orientationStart = performance.now();
+  document.getElementById("orientation").textContent = ORIENTATIONS[state.step.orientation].label;
+  manualProgress = null;
+  document.getElementById("progress").value = 100;
+  animationStart = performance.now() + 500;
+  applyMaterials();
+  fitCamera(options.immediate);
+  renderCard();
+  renderCues();
+  document.getElementById("step-select").value = String(current);
+  document.querySelectorAll(".step-strip button").forEach((button) => button.classList.toggle("current", Number(button.dataset.index) === current));
+  const currentButton = document.querySelector(`.step-strip button[data-index="${current}"]`);
+  if (currentButton) currentButton.scrollIntoView({ block: "nearest", inline: "center" });
+}
+
+function placeMovingParts(progress) {
+  const state = stepStates[current];
+  for (const object of Object.values(parts)) {
+    object.position.copy(object.userData.home);
+    object.quaternion.copy(object.userData.homeQuaternion);
+  }
+  for (const move of state.moves) {
+    const travel = move.reverse ? progress : 1 - progress;
+    const offset = new THREE.Vector3(...move.removal).multiplyScalar(moveDistance(move) * travel);
+    for (const reference of move.parts) if (parts[reference]) parts[reference].position.add(offset);
+  }
+  const swing = state.step.swing;
+  if (swing) {
+    const angle = swing.angle * (1 - Math.min(1, progress * 1.6));
+    const rotation = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(...swing.axis), angle);
+    const pivot = new THREE.Vector3(...swing.pivot);
+    for (const reference of state.moving) {
+      const object = parts[reference];
+      if (!object) continue;
+      object.position.sub(pivot).applyQuaternion(rotation).add(pivot);
+      object.quaternion.premultiply(rotation);
+    }
+  }
+}
+
+// Cue labels anchored at a part centre (following its motion) or at a housing point.
+const labelLayer = document.getElementById("labels");
+let cueElements = [];
+function renderCues() {
+  labelLayer.innerHTML = "";
+  const state = stepStates[current];
+  const cues = [...(state.step.cues || []), ...(state.step.kind === "assembly" ? FRONT_REAR_CUES : [])];
+  cueElements = cues.filter((cue) => !cue.part || parts[cue.part]).map((cue) => {
+    const element = document.createElement("div");
+    element.className = `cue ${cue.kind || ""}`;
+    element.textContent = cue.text;
+    labelLayer.append(element);
+    return { cue, element };
+  });
+}
+function partCentre(reference) {
+  const record = partRecords[reference];
+  const object = parts[reference];
+  const centre = new THREE.Vector3(...record.bounds[0]).add(new THREE.Vector3(...record.bounds[1])).multiplyScalar(0.5);
+  return centre.sub(object.userData.home).applyQuaternion(object.quaternion).add(object.position);
+}
+function updateCues(width, height) {
+  for (const { cue, element } of cueElements) {
+    const visible = showCues && (!cue.part || (parts[cue.part].visible));
+    const point = cue.part ? partCentre(cue.part) : new THREE.Vector3(...cue.at);
+    const world = partGroup.localToWorld(point.clone());
+    const projected = world.project(camera);
+    if (!visible || projected.z > 1) { element.style.display = "none"; continue; }
+    element.style.display = "block";
+    element.style.left = `${((projected.x + 1) / 2) * width}px`;
+    element.style.top = `${((1 - projected.y) / 2) * height - 4}px`;
+  }
+}
+
+// Picking: hover with a mouse, tap on touch screens.
+const raycaster = new THREE.Raycaster();
+const tooltip = document.getElementById("tooltip");
+function isShown(object) { for (let node = object; node; node = node.parent) if (!node.visible) return false; return true; }
+function pick(clientX, clientY) {
+  const bounds = renderer.domElement.getBoundingClientRect();
+  const pointer = new THREE.Vector2(((clientX - bounds.left) / bounds.width) * 2 - 1, -((clientY - bounds.top) / bounds.height) * 2 + 1);
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(Object.values(parts), false).find((intersection) => isShown(intersection.object)
+    && !(intersection.object.material.transparent));
+  if (!hit) { tooltip.style.display = "none"; return; }
+  const record = partRecords[hit.object.userData.reference];
+  const designators = record.designators.length && !(record.designators.length === 1 && record.designators[0] === record.reference)
+    ? ` · board ${record.designators.join(", ")}` : "";
+  tooltip.innerHTML = `<b>${escapeHtml(record.reference)}</b>${escapeHtml(designators)}<br>${escapeHtml(record.name)}<br><span class="group">${GROUP_LABELS[record.group]}</span>`;
+  tooltip.style.display = "block";
+  const x = clientX - bounds.left;
+  const y = clientY - bounds.top;
+  tooltip.style.left = `${Math.min(x + 12, bounds.width - 270)}px`;
+  tooltip.style.top = `${Math.max(y - 70, 40)}px`;
+}
+let pointerDown = null;
+renderer.domElement.addEventListener("pointermove", (event) => { if (event.pointerType === "mouse" && !event.buttons) pick(event.clientX, event.clientY); });
+renderer.domElement.addEventListener("pointerdown", (event) => { pointerDown = { x: event.clientX, y: event.clientY }; });
+renderer.domElement.addEventListener("pointerup", (event) => {
+  if (pointerDown && Math.hypot(event.clientX - pointerDown.x, event.clientY - pointerDown.y) < 6 && event.pointerType !== "mouse") pick(event.clientX, event.clientY);
+  pointerDown = null;
+});
+renderer.domElement.addEventListener("pointerleave", () => { tooltip.style.display = "none"; });
+
+// Controls.
+const legend = document.getElementById("legend");
+for (const [group, label] of Object.entries(GROUP_LABELS)) {
+  const chip = document.createElement("button");
+  chip.className = "chip";
+  chip.setAttribute("aria-pressed", "true");
+  chip.innerHTML = `<span class="swatch" style="background:#${GROUP_COLOURS[group].toString(16).padStart(6, "0")}"></span>${label}`;
+  chip.addEventListener("click", () => {
+    groupVisible[group] = !groupVisible[group];
+    chip.setAttribute("aria-pressed", String(groupVisible[group]));
+    applyMaterials();
+  });
+  legend.append(chip);
+}
+const highlightChip = document.createElement("span");
+highlightChip.className = "chip";
+highlightChip.innerHTML = `<span class="swatch" style="background:#52c7b4"></span>This step`;
+legend.append(highlightChip);
+
+const toggle = (id, setter) => {
+  const button = document.getElementById(id);
+  button.addEventListener("click", () => {
+    const value = button.getAttribute("aria-pressed") !== "true";
+    button.setAttribute("aria-pressed", String(value));
+    setter(value);
+  });
+};
+toggle("play", (value) => { motion = value; manualProgress = value ? null : manualProgress ?? 1; animationStart = performance.now(); });
+toggle("xray", (value) => { xray = value; applyMaterials(); });
+toggle("cues", (value) => { showCues = value; });
+document.getElementById("progress").addEventListener("input", (event) => {
+  manualProgress = Number(event.target.value) / 100;
+  motion = false;
+  document.getElementById("play").setAttribute("aria-pressed", "false");
+});
+document.getElementById("reset").addEventListener("click", () => fitCamera(false));
+document.getElementById("previous").addEventListener("click", () => setStep(current - 1));
+document.getElementById("next").addEventListener("click", () => setStep(current + 1));
+const select = document.getElementById("step-select");
+const strip = document.getElementById("step-strip");
+STEPS.forEach((step, index) => {
+  const option = document.createElement("option");
+  option.value = String(index);
+  option.textContent = `${step.id} · ${step.title}`;
+  select.append(option);
+  if (index > 0 && step.kind !== STEPS[index - 1].kind) strip.append(Object.assign(document.createElement("span"), { className: "divider" }));
+  const button = document.createElement("button");
+  button.textContent = step.id;
+  button.title = step.title;
+  button.dataset.index = String(index);
+  button.addEventListener("click", () => setStep(index));
+  strip.append(button);
+});
+select.addEventListener("change", () => setStep(Number(select.value)));
+document.addEventListener("keydown", (event) => {
+  if (event.target.closest && event.target.closest("select, input")) return;
+  if (event.key === "ArrowRight") setStep(current + 1);
+  if (event.key === "ArrowLeft") setStep(current - 1);
+});
+
+// Step card.
+function bomRows(entries) {
+  return entries.map(([key, quantity]) => {
+    const item = BOM[key];
+    const status = item.missing ? ` <span class="badge missing">${escapeHtml(item.missing)}</span>` : "";
+    return `<tr><td>${quantity}</td><td>${escapeHtml(item.name)}${status}</td><td class="mono">${escapeHtml(item.mpn)}</td><td><a href="${item.link}" target="_blank" rel="noopener">${item.printed ? "print files" : item.source || "ordering list"}</a></td></tr>`;
+  }).join("");
+}
+function renderCard() {
+  const state = stepStates[current];
+  const step = state.step;
+  const meta = step.kind === "prep" ? "Before the housing" : `Interface §12 step ${step.interface}${step.sweep ? ` · sweep step ${step.sweep}` : ""}`;
+  const list = (items) => items && items.length ? `<ul>${items.map((item) => `<li>${withSources(item)}</li>`).join("")}</ul>` : "<p class=\"step-meta\">none</p>";
+  const cues = (step.cues || []).map((cue) => cue.text);
+  document.getElementById("step-card").innerHTML = `
+    <div class="step-meta">${step.id} of ${STEPS.length} · ${meta} · ${ORIENTATIONS[step.orientation].label}</div>
+    <h2>${escapeHtml(step.title)}</h2>
+    ${step.note ? `<div class="note">${withSources(step.note)}</div>` : ""}
+    <h3>What goes in</h3>${list(step.parts)}
+    <h3>Tools and consumables</h3>${list(step.tools)}
+    <h3>Orientation cues</h3>${list(cues)}
+    <h3>Check after the step</h3>${list(step.checks)}
+    <h3>Bill of materials</h3>
+    ${step.bom.length ? `<div class="table-wrap"><table><thead><tr><th>Qty</th><th>Item</th><th>MPN</th><th>Source</th></tr></thead><tbody>${bomRows(step.bom)}</tbody></table></div>` : "<p class=\"step-meta\">nothing new</p>"}`;
+  stackTables(document.getElementById("step-card"));
+}
+
+function stackTables(root) {
+  for (const table of root.querySelectorAll("table")) {
+    const labels = [...table.querySelectorAll("thead th")].map((header) => header.textContent);
+    if (labels.length < 3) continue;
+    table.classList.add("stack");
+    for (const row of table.querySelectorAll("tbody tr")) [...row.children].forEach((cell, index) => cell.setAttribute("data-label", labels[index] || ""));
+  }
+}
+
+// Pre-check and bill of materials sections.
+function renderPrecheck() {
+  const severityClass = (severity) => severity.startsWith("major") ? "major" : severity === "minor" ? "minor" : "info";
+  const resultClass = (result) => result.startsWith("pass") && !result.includes("with") ? "pass" : result.startsWith("pass") ? "minor" : "fail";
+  document.getElementById("precheck").innerHTML = `
+    <h2>Assembly-order pre-check</h2>
+    <div class="verdict"><strong>Verdict: ${escapeHtml(PRECHECK.verdict)}</strong><p>${escapeHtml(PRECHECK.summary)}</p>
+      <p class="step-meta">Order under test: <a href="${links.INTERFACE}#12-assembly-order" target="_blank" rel="noopener">interface §12</a>, <a href="${links.MECHANICS_README}#assembly" target="_blank" rel="noopener">mechanics README, Assembly</a>, and the <span class="mono">ASSEMBLY_SEQUENCE</span> the sweeps use.</p></div>
+    <h3>Sweep runs</h3>
+    <div class="table-wrap"><table><thead><tr><th>Script</th><th>Head</th><th>Model</th><th>Result</th><th>Detail</th></tr></thead><tbody>
+      ${PRECHECK.runs.map((run) => `<tr><td class="mono">${escapeHtml(run.script)}</td><td class="mono">${escapeHtml(run.head)}</td><td>${escapeHtml(run.model)}</td><td><span class="badge ${run.failed ? "fail" : "pass"}">${escapeHtml(run.result)}</span></td><td>${escapeHtml(run.detail)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <h3>Assembly sweep, 0.25 mm steps against every part placed before</h3>
+    <div class="table-wrap"><table><thead><tr><th>Step</th><th>Motion</th><th>Result</th></tr></thead><tbody>
+      ${PRECHECK.sweep.map(([step, motion, result]) => `<tr><td class="mono">${step}</td><td>${escapeHtml(motion)}</td><td>${escapeHtml(result)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <h3>Dependency analysis</h3>
+    <div class="table-wrap"><table><thead><tr><th>Criterion</th><th>Result</th><th>Evidence</th></tr></thead><tbody>
+      ${PRECHECK.criteria.map((criterion) => `<tr><td>${escapeHtml(criterion.criterion)}</td><td><span class="badge ${resultClass(criterion.result)}">${escapeHtml(criterion.result)}</span></td><td>${escapeHtml(criterion.evidence)}</td></tr>`).join("")}
+    </tbody></table></div>
+    <p class="step-meta">Battery rule: <a href="${SOURCES.batteryRegulation.url}" target="_blank" rel="noopener">${escapeHtml(SOURCES.batteryRegulation.label)}</a>.</p>
+    <h3>Issues</h3>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Severity</th><th>Finding</th><th>Evidence</th><th>Proposed fix</th></tr></thead><tbody>
+      ${PRECHECK.issues.map((issue) => `<tr><td class="mono">${issue.id}</td><td><span class="badge ${severityClass(issue.severity)}">${escapeHtml(issue.severity)}</span></td><td>${escapeHtml(issue.title)}</td><td>${escapeHtml(issue.evidence)}</td><td>${escapeHtml(issue.fix)}</td></tr>`).join("")}
+    </tbody></table></div>`;
+}
+function renderBom() {
+  const totals = new Map();
+  for (const step of STEPS) for (const [key, quantity] of step.bom) {
+    const entry = totals.get(key) || { quantity: 0, steps: [] };
+    if (!(key === "adhesive" && entry.quantity)) entry.quantity += quantity;
+    entry.steps.push(step.id);
+    totals.set(key, entry);
+  }
+  const rows = [...totals.entries()].map(([key, entry]) => {
+    const item = BOM[key];
+    const status = item.missing ? `<span class="badge missing">${escapeHtml(item.missing)}</span>` : `<span class="badge pass">listed</span>`;
+    return `<tr><td>${entry.quantity}</td><td>${escapeHtml(item.name)}</td><td class="mono">${escapeHtml(item.mpn)}</td><td class="mono">${entry.steps.join(", ")}</td><td>${item.printed ? "printed" : status}</td><td><a href="${item.link}" target="_blank" rel="noopener">${item.printed ? "print files" : item.source || "ordering list"}</a></td></tr>`;
+  }).join("");
+  document.getElementById("bom").innerHTML = `
+    <h2>Bill of materials, one device</h2>
+    <p class="step-meta">Quantities per device, by the step that uses them. Links go to the <a href="${links.ORDERING_LIST}" target="_blank" rel="noopener">ordering list on epic/product</a>; a red badge marks a line that list does not carry (issue A7).</p>
+    <div class="table-wrap"><table><thead><tr><th>Qty</th><th>Item</th><th>MPN</th><th>Steps</th><th>Ordering list</th><th>Link</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+// Render loop.
+function resize() {
+  const width = viewer.clientWidth;
+  const height = viewer.clientHeight;
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(viewer);
+resize();
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  const orientationProgress = Math.min(1, (now - orientationStart) / 900);
+  benchGroup.quaternion.slerpQuaternions(orientationFrom, orientationTo, easeInOut(orientationProgress));
+  if (cameraStart >= 0 && cameraTo) {
+    const cameraProgress = easeInOut(Math.min(1, (now - cameraStart) / 900));
+    camera.position.lerpVectors(cameraFrom.position, cameraTo.position, cameraProgress);
+    controls.target.lerpVectors(cameraFrom.target, cameraTo.target, cameraProgress);
+    if (cameraProgress >= 1) cameraStart = -1;
+  }
+  let progress = 1;
+  if (manualProgress !== null) progress = manualProgress;
+  else if (motion) {
+    const cycle = MOTION_SECONDS + HOLD_SECONDS;
+    const elapsed = Math.max(0, (now - animationStart) / 1000) % cycle;
+    progress = easeInOut(Math.min(1, elapsed / MOTION_SECONDS));
+    if (now < animationStart) progress = 0;
+  }
+  placeMovingParts(progress);
+  controls.update();
+  renderer.render(scene, camera);
+  updateCues(viewer.clientWidth, viewer.clientHeight);
+}
+
+renderPrecheck();
+renderBom();
+stackTables(document.getElementById("precheck"));
+stackTables(document.getElementById("bom"));
+setStep(0, { immediate: true });
+requestAnimationFrame(frame);
+window.assemblyPlanReady = true;
+</script>
+</body>
+</html>
