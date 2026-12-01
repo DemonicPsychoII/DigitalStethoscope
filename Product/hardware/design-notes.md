@@ -246,7 +246,6 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 | Altium, clearance of keep-out regions (`KeepOutEdges`) | 0 mm | The keep-out regions mark mechanical areas (bosses, seal land); copper may come up to their edge but not into them |
 | Altium, clearance inside J2 (`UsbReceptacleLandPattern`) | 0.12 mm | GCT's USB4105 land pattern puts its locating holes 0.14 mm from the shell pads [9] |
 | Altium, vias | tented on both sides, set on each via in manual solder-mask mode | As in the KiCad design (section 4); the setting on the via is saved with the PCB document, so the document keeps the covered vias when it is opened again |
-| Housing fit check, wheel disc above its encoder (W1, W2) | 0.29 mm against a limit of 0.30 mm | The LCSC model of the EC05E rises to 2.81 mm above the board at a 0.7 × 0.7 mm boss beside the shaft bore; the rest of its top lies at or below the 2.7 mm body height of the Alps drawing [22], which also shows a 0.1 mm step beyond the body face, 2.8 mm in total. The interface places the wheel 0.4 mm above a 2.7 mm encoder [20, §5], which leaves 0.3 mm to that step. The board cannot lower the encoder; the remaining 0.01 mm come from the model |
 
 ## Sources
 
