@@ -127,8 +127,12 @@ WHEEL_AXIS_X = 84.0
 WHEEL_AXIS_Y = 14.5
 WHEEL_DIAMETER = 18.0
 WHEEL_THICKNESS = 3.0
-ENCODER_HEIGHT = 2.7
-WHEEL_BOTTOM_Z = PCB_TOP_Z + ENCODER_HEIGHT + 0.4
+ENCODER_HEIGHT = 2.8  # 2.7 body and the 0.1 step beyond it; the drawing gives no tolerance on either
+WHEEL_BOTTOM_Z = PCB_TOP_Z + ENCODER_HEIGHT + 0.3
+# Relief in the wheel underside over the encoder: Ø11.0 covers the 5.7 × 6.2 body around the
+# off-centre shaft (corner radius 4.67) and leaves 0.6 above the encoder top.
+WHEEL_RELIEF_DIAMETER = 11.0
+WHEEL_RELIEF_DEPTH = 0.3
 WHEEL_TOP_Z = WHEEL_BOTTOM_Z + WHEEL_THICKNESS
 WHEEL_SLOT_X = (WHEEL_AXIS_X - 7.6, WHEEL_AXIS_X + 7.6)
 WHEEL_SLOT_Z = (WHEEL_BOTTOM_Z - 0.5, WHEEL_TOP_Z + 0.5)
@@ -204,20 +208,19 @@ class AssemblyStep:
 # pipe, the adapter, the chestpiece and the cell.
 ASSEMBLY_BASE = ("HSG-T", "PIN-W1", "PIN-W2") + tuple(f"BOSS-T-{hole}" for hole in MOUNTING_HOLES) + tuple(f"INS-{hole}" for hole in MOUNTING_HOLES)
 ASSEMBLY_SEQUENCE = (
-    AssemblyStep("status light pipe pressed into the top shell from outside", ("LP1",), (0.0, 0.0, 1.0), 12.0),
+    AssemblyStep("status light pipe pressed into the top shell from outside, before the shell lies face down", ("LP1",), (0.0, 0.0, 1.0), 12.0),
     AssemblyStep("Start/Stop cap laid into its hole from inside", ("CAP1",), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("filter knob extender laid into its slot from inside", ("KNOB1",), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("volume wheels put onto their bearing pins", ("W1", "W2"), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("PCB laid in face down, encoder shafts onto the wheel hexes", ("PCB",) + PCB_MOUNTED_PARTS, (0.0, 0.0, -1.0), 20.0),
     AssemblyStep(
-        "bottom shell laid on with its cover-screw insert",
-        ("HSG-B", "BOSS-BC", "INS-BC", "BOSS-AD1", "BOSS-AD2") + tuple(f"BOSS-B-{hole}" for hole in MOUNTING_HOLES),
+        "bottom shell laid on with its cover-screw and adapter inserts",
+        ("HSG-B", "BOSS-BC", "INS-BC", "BOSS-AD1", "BOSS-AD2", "INS-AD1", "INS-AD2") + tuple(f"BOSS-B-{hole}" for hole in MOUNTING_HOLES),
         (0.0, 0.0, -1.0),
         20.0,
     ),
     AssemblyStep("five M2.5 x 16 screws driven in from the underside", tuple(f"SCR-{hole}" for hole in MOUNTING_HOLES), (0.0, 0.0, -1.0), 20.0),
-    AssemblyStep("housing turned over; charge light pipe pressed in from the rear", ("LP2",), (-1.0, 0.0, 0.0), 6.0),
-    AssemblyStep("adapter inserts pressed in flush from the underside", ("INS-AD1", "INS-AD2"), (0.0, 0.0, -1.0), 10.0),
+    AssemblyStep("charge light pipe pressed in horizontally from the rear, the housing still upside down", ("LP2",), (-1.0, 0.0, 0.0), 6.0),
     AssemblyStep("gasket and chestpiece adapter fitted from below", ("GASKET1", "AD1"), (0.0, 0.0, -1.0), 20.0),
     AssemblyStep("two M2 x 6 adapter screws driven in from below", ("SCR-AD1", "SCR-AD2"), (0.0, 0.0, -1.0), 12.0),
     AssemblyStep("support pad bonded under the front end", ("PAD1",), (0.0, 0.0, -1.0), 3.0),
@@ -721,7 +724,8 @@ def component_parts() -> list[Part]:
                 f"Volume wheel, {'left' if side > 0 else 'right'}",
                 "component",
                 cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_DIAMETER, WHEEL_BOTTOM_Z, WHEEL_TOP_Z)
-                - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_BORE_DIAMETER, WHEEL_TOP_Z - WHEEL_BORE_DEPTH, WHEEL_TOP_Z + 1.0),
+                - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_BORE_DIAMETER, WHEEL_TOP_Z - WHEEL_BORE_DEPTH, WHEEL_TOP_Z + 1.0)
+                - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_RELIEF_DIAMETER, WHEEL_BOTTOM_Z - 1.0, WHEEL_BOTTOM_Z + WHEEL_RELIEF_DEPTH),
                 orientation="parallel to the PCB, rim through the side slot, bore on the bearing pin",
                 source="derived",
                 protrudes=True,

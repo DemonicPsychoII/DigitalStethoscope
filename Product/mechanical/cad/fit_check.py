@@ -8,7 +8,9 @@ Checks, in the coordinate system of electromechanical-interface.md:
    path against every part placed before it, and the removal paths: the cell and its plug out
    through the cover opening and the battery cover swinging out about its hook tabs;
 4. the acoustic channel from the stem tip to the microphone port;
-5. the wall thickness and the overhangs of every printed part in its print orientation.
+5. the assembly nest under the face-down top shell, against the cap, the knob and the status
+   light pipe, seated and loose;
+6. the wall thickness and the overhangs of every printed part and of the nest in its print orientation.
 
     python fit_check.py                         # against the contract envelope of the PCB
     python fit_check.py --pcb-step board.step   # against a board STEP in PCB coordinates
@@ -239,6 +241,46 @@ def check_filter_positions(report: Report, knob: Part, top_shell: Part) -> None:
             f"filter knob at x {contract.FILTER_SWITCH_X + offset:.0f}",
             f"{to_shell:.2f} mm to the top shell, actuator overlap {engaged:.3f} mm³",
         )
+
+
+NEST_CLEARANCE = 0.5
+LOOSE_DROP_STEP = 0.05
+
+
+def loose_drop(body: Body, top_shell: Body, limit: float = 3.0) -> float:
+    """How far a loose control drops along +z, towards the bench, until it rests on the top shell."""
+    offset = 0.0
+    while offset + LOOSE_DROP_STEP <= limit and overlap_volume(body.moved((0, 0, offset + LOOSE_DROP_STEP)), top_shell.manifold) <= INTERFERENCE_TOLERANCE:
+        offset += LOOSE_DROP_STEP
+    return offset
+
+
+def check_assembly_nest(report: Report, nest: Part, bodies_by_reference: dict[str, Body]) -> None:
+    """The top shell lies face down in the nest; the cap, the knob and the status light pipe stay free of it."""
+    nest_body = Body(nest)
+    top_shell = bodies_by_reference["HSG-T"]
+    contact = max(0.0, overlap_volume(nest_body.manifold, top_shell.manifold))
+    gap = nest.solid.distance_to(top_shell.part.solid)
+    report.record(contact <= INTERFERENCE_TOLERANCE and gap <= 0.01, "assembly nest", "top shell rests on the nest floor", f"gap {gap:.2f} mm, overlap {contact:.3f} mm³")
+    clashes = [
+        f"{reference} {volume:.3f} mm³"
+        for reference, body in bodies_by_reference.items()
+        if reference != "HSG-T" and bounds_overlap(body.bounds, nest_body.bounds)
+        and (volume := overlap_volume(body.manifold, nest_body.manifold)) > INTERFERENCE_TOLERANCE
+    ]
+    report.record(not clashes, "assembly nest", "no other part enters the nest", "none" if not clashes else "; ".join(clashes))
+    cap, knob = bodies_by_reference["CAP1"], bodies_by_reference["KNOB1"]
+    for label, body, offsets in (("Start/Stop cap", cap, (0.0,)), ("filter knob", knob, assembly.FILTER_POSITIONS)):
+        distances = [(Pos(offset, 0, 0) * body.part.solid).distance_to(nest.solid) for offset in offsets]
+        report.record(min(distances) >= NEST_CLEARANCE - 1e-3, "assembly nest", f"{label} seated, free of the nest",
+                      f"{min(distances):.2f} mm (≥ {NEST_CLEARANCE})" + (" over the three filter positions" if len(offsets) > 1 else ""))
+        drop = loose_drop(body, top_shell)
+        hanging = (Pos(0, 0, drop) * body.part.solid).distance_to(nest.solid)
+        report.record(hanging >= NEST_CLEARANCE - 1e-3, "assembly nest", f"{label} loose before the PCB, free of the nest",
+                      f"drops {drop:.2f} mm onto the top shell, then {hanging:.2f} mm to the nest (≥ {NEST_CLEARANCE})")
+    if "LP1" in bodies_by_reference:
+        light_pipe = bodies_by_reference["LP1"].part.solid.distance_to(nest.solid)
+        report.record(light_pipe >= NEST_CLEARANCE - 1e-3, "assembly nest", "status light pipe free of the nest", f"{light_pipe:.2f} mm (≥ {NEST_CLEARANCE})")
 
 
 def check_wheels(report: Report, by_reference: dict[str, Part]) -> None:
@@ -701,11 +743,13 @@ def main() -> int:
     check_clearances(report, by_reference)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"])
     check_wheels(report, by_reference)
+    fixtures = parts.fixture_parts()
+    check_assembly_nest(report, fixtures[0], bodies_by_reference)
     check_assembly_order(report, bodies_by_reference, arguments.pcb_step is not None)
     check_paths(report, bodies_by_reference, arguments.pcb_step is not None)
     check_cover_swing(report, bodies_by_reference["BC1"], bodies_by_reference["HSG-B"])
     check_acoustic_channel(report, by_reference["AD1"], by_reference["GASKET1"])
-    check_printability(report, [part for part in designed if part.printed], arguments.quick)
+    check_printability(report, [part for part in designed + fixtures if part.printed], arguments.quick)
 
     print(f"\n{len(report.results) - report.failed} of {len(report.results)} checks passed")
     if arguments.report:

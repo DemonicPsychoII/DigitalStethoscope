@@ -141,6 +141,8 @@ WHEEL_EDGE_CHAMFER = 0.3
 WHEEL_PIN_DIAMETER = contract.WHEEL_PIN_DIAMETER
 WHEEL_COLLAR_DIAMETER = contract.WHEEL_COLLAR_DIAMETER
 WHEEL_AXIAL_PLAY = contract.WHEEL_AXIAL_PLAY
+WHEEL_RELIEF_DIAMETER = contract.WHEEL_RELIEF_DIAMETER
+WHEEL_RELIEF_DEPTH = contract.WHEEL_RELIEF_DEPTH
 
 # Start/Stop cap on the TL1240RQ plunger
 CAP_DIAMETER = 10.0
@@ -173,6 +175,16 @@ FILTER_LABELS = (("R", -2.0), ("M", 0.0), ("B", 2.0))  # Raw, Murmur, BPM at the
 PAD_DIAMETER = 39.0
 PAD_THICKNESS = 1.0
 PAD_SCREW_ACCESS_DIAMETER = 6.6
+
+# Assembly nest: the top shell lies in it face down, so that the bench does not press the cap and
+# the knob onto their switches while the shell screws are driven.
+NEST_BASE_THICKNESS = 4.5
+NEST_POCKET_DEPTH = 3.0
+NEST_POCKET_MARGIN = 1.5  # around the cap, the status light pipe flange and the knob stem over its travel
+NEST_RIM_HEIGHT = 4.0  # ends at z 23.0, above the wheel slots (z 22.2)
+NEST_RIM_CLEARANCE = 0.5
+NEST_RIM_WALL = 2.4
+NEST_FINGER_GAP_X = (40.0, 60.0)  # rim left open on both sides to lift the housing out
 
 # Chestpiece adapter
 ADAPTER_FLANGE = (64.5, 81.5, -10.0, 10.0)
@@ -682,7 +694,8 @@ def volume_wheel(side: int) -> Part:
         ))
     wheel -= union(grooves)
     wheel -= cylinder_z(axis_x, axis_y, WHEEL_BORE_DIAMETER + 2 * HOLE_ALLOWANCE, top - WHEEL_BORE_DEPTH, top + 1)
-    shaft = hexagon_prism_z(axis_x, axis_y, WHEEL_HEX_ACROSS_FLATS + PIN_ALLOWANCE, bottom - WHEEL_HEX_LENGTH, bottom + 0.1)
+    wheel -= cylinder_z(axis_x, axis_y, WHEEL_RELIEF_DIAMETER, bottom - 1, bottom + WHEEL_RELIEF_DEPTH)
+    shaft = hexagon_prism_z(axis_x, axis_y, WHEEL_HEX_ACROSS_FLATS + PIN_ALLOWANCE, bottom - WHEEL_HEX_LENGTH, bottom + WHEEL_RELIEF_DEPTH + 0.1)
     shaft = chamfer(shaft.edges().filter_by_position(Axis.Z, bottom - WHEEL_HEX_LENGTH - 0.01, bottom - WHEEL_HEX_LENGTH + 0.01), 0.15)
     wheel += shaft
     number = 1 if side > 0 else 2
@@ -770,6 +783,45 @@ def support_pad() -> Part:
         material="TPU 95A",
         print_note="flat on the plate; bonded to the housing underside",
     )
+
+
+# Assembly fixture
+
+
+def assembly_nest() -> Part:
+    top = contract.BODY_HEIGHT
+
+    def outline(offset: float, z_min: float, z_max: float) -> Solid:
+        return rounded_box(
+            -offset, contract.BODY_LENGTH + offset, -contract.BODY_WIDTH / 2 - offset, contract.BODY_WIDTH / 2 + offset,
+            z_min, z_max, contract.RADIUS_PLAN_CORNER + offset,
+        )
+
+    outer = NEST_RIM_CLEARANCE + NEST_RIM_WALL
+    nest = outline(outer, top - NEST_RIM_HEIGHT, top + NEST_BASE_THICKNESS)
+    nest -= outline(NEST_RIM_CLEARANCE, top - NEST_RIM_HEIGHT - 1, top)
+    for side in (1, -1):
+        inner_y, outer_y = side * (contract.BODY_WIDTH / 2 - 1.0), side * (contract.BODY_WIDTH / 2 + outer + 1.0)
+        nest -= box(*NEST_FINGER_GAP_X, min(inner_y, outer_y), max(inner_y, outer_y), top - NEST_RIM_HEIGHT - 1, top)
+    pocket_top = top + NEST_POCKET_DEPTH
+    nest -= cylinder_z(contract.START_STOP_X, 0, CAP_DIAMETER + 2 * NEST_POCKET_MARGIN, top - 1, pocket_top)
+    nest -= cylinder_z(contract.STATUS_LIGHT_X, 0, 3.3 + 2 * NEST_POCKET_MARGIN, top - 1, pocket_top)
+    stem_x, stem_y = KNOB_STEM
+    half_x = contract.FILTER_SWITCH_TRAVEL + stem_x / 2 + NEST_POCKET_MARGIN
+    half_y = stem_y / 2 + NEST_POCKET_MARGIN
+    nest -= box(contract.FILTER_SWITCH_X - half_x, contract.FILTER_SWITCH_X + half_x, -half_y, half_y, top - 1, pocket_top)
+    return Part(
+        "FIX1",
+        "Assembly nest",
+        nest,
+        material="PETG",
+        print_rotation=(180.0, 0.0, 0.0),
+        print_note="outer floor on the plate, rim and pockets up",
+    )
+
+
+def fixture_parts() -> list[Part]:
+    return [assembly_nest()]
 
 
 # Acoustic path

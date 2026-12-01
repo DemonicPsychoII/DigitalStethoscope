@@ -42,29 +42,35 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | clearance | filter knob at x 52 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | clearance | filter knob at x 54 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | W1 rim beyond the side wall | 1.49 mm |
-| pass | controls | W1 disc above its encoder | 0.40 mm |
+| pass | controls | W1 disc above its encoder | 0.60 mm |
 | pass | controls | W2 rim beyond the side wall | 1.49 mm |
-| pass | controls | W2 disc above its encoder | 0.40 mm |
+| pass | controls | W2 disc above its encoder | 0.60 mm |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 0.80 mm |
 | pass | controls | knob socket over the slide-switch actuator | 1.50 mm (≥ 1.0) |
+| pass | assembly nest | top shell rests on the nest floor | gap 0.00 mm, overlap 0.000 mm³ |
+| pass | assembly nest | no other part enters the nest | none |
+| pass | assembly nest | Start/Stop cap seated, free of the nest | 1.50 mm (≥ 0.5) |
+| pass | assembly nest | Start/Stop cap loose before the PCB, free of the nest | drops 0.35 mm onto the top shell, then 1.50 mm to the nest (≥ 0.5) |
+| pass | assembly nest | filter knob seated, free of the nest | 1.50 mm (≥ 0.5) over the three filter positions |
+| pass | assembly nest | filter knob loose before the PCB, free of the nest | drops 0.80 mm onto the top shell, then 1.40 mm to the nest (≥ 0.5) |
+| pass | assembly nest | status light pipe free of the nest | 1.50 mm (≥ 0.5) |
 | pass | assembly order | every part of the assembly order is in the assembly | all present |
-| pass | assembly order | step 1: status light pipe pressed into the top shell from outside | free path |
+| pass | assembly order | step 1: status light pipe pressed into the top shell from outside, before the shell lies face down | free path |
 | pass | assembly order | step 2: Start/Stop cap laid into its hole from inside | free path |
 | pass | assembly order | step 3: filter knob extender laid into its slot from inside | free path |
 | pass | assembly order | step 4: volume wheels put onto their bearing pins | free path |
 | pass | assembly order | step 5: PCB laid in face down, encoder shafts onto the wheel hexes | free path |
-| pass | assembly order | step 6: bottom shell laid on with its cover-screw insert | free path |
+| pass | assembly order | step 6: bottom shell laid on with its cover-screw and adapter inserts | free path |
 | pass | assembly order | step 7: five M2.5 x 16 screws driven in from the underside | free path |
-| pass | assembly order | step 8: housing turned over; charge light pipe pressed in from the rear | free path |
-| pass | assembly order | step 9: adapter inserts pressed in flush from the underside | free path |
-| pass | assembly order | step 10: gasket and chestpiece adapter fitted from below | free path |
-| pass | assembly order | step 11: two M2 x 6 adapter screws driven in from below | free path |
-| pass | assembly order | step 12: support pad bonded under the front end | free path |
-| pass | assembly order | step 13: chestpiece stem pushed into the adapter | free path |
-| pass | assembly order | step 14: cell plugged in and laid into the bay | free path |
-| pass | assembly order | step 15: battery cover laid on | hooked in and swung up, see the battery cover path |
-| pass | assembly order | step 16: battery cover screw driven in | free path |
+| pass | assembly order | step 8: charge light pipe pressed in horizontally from the rear, the housing still upside down | free path |
+| pass | assembly order | step 9: gasket and chestpiece adapter fitted from below | free path |
+| pass | assembly order | step 10: two M2 x 6 adapter screws driven in from below | free path |
+| pass | assembly order | step 11: support pad bonded under the front end | free path |
+| pass | assembly order | step 12: chestpiece stem pushed into the adapter | free path |
+| pass | assembly order | step 13: cell plugged in and laid into the bay | free path |
+| pass | assembly order | step 14: battery cover laid on | hooked in and swung up, see the battery cover path |
+| pass | assembly order | step 15: battery cover screw driven in | free path |
 | pass | assembly path | cell out through the cover opening | free |
 | pass | assembly path | cell plug pulled down | free |
 | pass | assembly path | battery cover out: rear swung down 6° about the hook edge, then slid 3 mm back | largest overlap 0.000 mm³ |
@@ -96,5 +102,8 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | print | AD1 fits the P1S build volume | 28.1 × 25.0 × 17.0 mm |
 | pass | print | AD1 walls ≥ 1.2 mm | none |
 | pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling carried on both sides); 6.1 mm² at print (-7.3, -0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 6.1 mm² at print (-7.3, 0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 3.8 mm² at print (0.6, 8.0, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.8 mm² at print (0.6, -8.0, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.0 mm² at print (-5.0, 3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 3.0 mm² at print (-5.0, -3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling carried on both sides) |
+| pass | print | FIX1 fits the P1S build volume | 130.8 × 49.8 × 8.5 mm |
+| pass | print | FIX1 walls ≥ 1.2 mm | none |
+| pass | print | FIX1 overhangs ≤ 45° or bridged | none |
 
-92 of 92 checks passed.
+101 of 101 checks passed.

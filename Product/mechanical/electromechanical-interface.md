@@ -124,9 +124,9 @@ a 1.6 wall around the Ø4.0 hole.
 | 16.67 | Status light pipe lower end | 27.0 − 0.8 − 9.53 [13] |
 | 17.33 | USB-C opening centre | +1.73 [9] |
 | 18.1 | Jack plug axis | +2.5 [8] |
-| 18.3 | Encoder top | +2.7 [3] |
+| 18.4 | Encoder top | +2.8: body 2.7 and a 0.1 step beyond it [3] |
 | 18.85 | Module top (3.1 + 0.15) | [1] |
-| 18.7…21.7 | Volume wheels | [der] 0.4 above the encoder, 3.0 thick |
+| 18.7…21.7 | Volume wheels | [der] 0.3 above the encoder top, 3.0 thick; the underside relief over the encoder starts at 19.0 |
 | 19.1 | Filter slide body top | +3.5 [22] |
 | 21.1 | Filter slide actuator top | +5.5 [22] |
 | 22.8 | Start/Stop plunger top | +7.2 [6] |
@@ -154,8 +154,8 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | LP1 | Status light pipe Bivar PLP2-375 | — | 64.0 | 0 | 16.67…27.0 | pipe Ø2.8 × 9.53, flange Ø3.3 × 0.8 | 0.72 above D1 | — | [12][13] |
 | SW2 | Filter slide C&K JS203011SCQN, DP3T (LCSC C2799350) | top, SMT | 52.0 | 0 | 15.6…21.1 | body 13.0 × 3.6 × 3.5 (x 45.5…58.5); actuator 1.5 × 1.5 × 2.0, positions x 50.0 / 52.0 / 54.0; gull-wing terminals 7.5 across y | slides along x; terminal 1 towards −x; nothing below the PCB | 50.3, 18.0 | [22] |
 | KNOB1 | Filter knob extender | — | 52.0 (centre position) | 0 | 19.6…27.8 | stem 5.0 × 3.6 through the slot; below the top wall 5.0 × 4.2 with a socket over the top 1.5 of the actuator; retaining skirt 8.0 × 6.0 at z 22.0…24.2 | clips on the actuator, moves ±2.0; the slot guides the stem, so the actuator takes only the push along x | — | [der] |
-| E1 | Encoder EC05E1220401, left | top | 84.0 (shaft) | +14.5 (shaft) | 15.6…18.3 | body 5.7 × 6.2 (y 10.8…17.0) | shaft vertical; terminals towards y = 0 | 82.3, 32.5 | [3] |
-| E2 | Encoder EC05E1220401, right | top | 84.0 (shaft) | −14.5 (shaft) | 15.6…18.3 | body 5.7 × 6.2 (y −17.0…−10.8) | as E1, turned 180° about its shaft | 82.3, 3.5 | [3] |
+| E1 | Encoder EC05E1220401, left | top | 84.0 (shaft) | +14.5 (shaft) | 15.6…18.4 | body 5.7 × 6.2 (y 10.8…17.0) | shaft vertical; terminals towards y = 0 | 82.3, 32.5 | [3] |
+| E2 | Encoder EC05E1220401, right | top | 84.0 (shaft) | −14.5 (shaft) | 15.6…18.4 | body 5.7 × 6.2 (y −17.0…−10.8) | as E1, turned 180° about its shaft | 82.3, 3.5 | [3] |
 | W1, W2 | Volume wheels | — | 84.0 | ±14.5 | 18.7…21.7 | Ø18.0 × 3.0, knurled rim | parallel to the PCB; rim 1.5 beyond the side wall | — | [der] |
 | J1 | 3.5 mm jack SJ-3524-SMT-TR | top | body 2.7…17.2, nose 0.2…2.7 | −11.0 | 15.6…20.6, axis 18.1 | body 14.5 × 6.0 × 5.0, nose Ø5.0 × 2.5 | opening −x; body front face (nose root) at x 2.7 (u 1.0), nose 1.5 beyond the PCB edge | 8.25, 7.0 (body) | [8] |
 | J2 | USB-C USB4105-GF-A | top | 1.85…9.2 | +5.5 | 15.6…18.91, opening centre 17.33 | 8.94 × 7.35 × 3.31; shell stakes 0.95 ± 0.15 long, ending inside the PCB | opening −x; shell front 0.15 behind the PCB edge, 0.35 from the rear wall | footprint origin 5.12, 23.5 (shell centre 3.83, 23.5) | [9] |
@@ -182,7 +182,8 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Rim force per detent | 0.18 N nominal (1.6 mN·m / 9.0 mm), 0.03 to 0.32 N over the tolerance | [der] from [3] |
 | Shaft | hex 1.70 across flats, 2.6 long, into the encoder hole (hex 1.72 to 1.73 across flats, 2.7 long), inserted from the top face; ends 0.5 above the PCB; no PCB hole | [3] |
 | Upper bearing | Ø2.0 pin of the top shell, z 20.3…21.9, under a Ø5.0 collar, z 21.9…25.0; the pin runs in a Ø2.1 × 1.6 bore in the wheel's top face; 0.2 axial play between the collar and the pin end | [der] |
-| Clearances | 0.4 to the encoder top, 0.38 to the slot, 0.5 to the bottom-shell tongue, 0.94 to the H4/H5 top bosses | envelope check |
+| Underside relief | Ø11.0 × 0.3 around the shaft, over the 5.7 × 6.2 encoder body | [der] from [3] |
+| Clearances | 0.6 to the encoder top under the relief, 0.38 to the slot, 0.5 to the bottom-shell tongue, 0.94 to the H4/H5 top bosses | envelope check |
 
 ## 7. Keep-outs
 
@@ -308,7 +309,7 @@ beside the filter slot, rear to front.
 
 | Function | Component assessment | Interface | Reason |
 |---|---|---|---|
-| Volume encoder | Alps EC10E1220501, horizontal | **Alps EC05E1220401**, vertical, SMD | The EC10E's shaft axis is 9.0 above the board and its body 12.6 high [4]. Over the cell the PCB top is at z 15.6, so a wheel on it ends far above the 25.0 inner top; the 7 mm variant EC10E1220505 still puts the axis at z 22.6 [4]. The EC05E is 2.7 high with a vertical through-hollow shaft [3], so an Ø18 wheel lies parallel to the PCB and its rim leaves through the side wall. Same maker, 12 pulses, 100,000 cycles, reflow-solderable for JLCPCB assembly. Mouser and DigiKey stock it; LCSC lists it (C116648) |
+| Volume encoder | Alps EC10E1220501, horizontal | **Alps EC05E1220401**, vertical, SMD | The EC10E's shaft axis is 9.0 above the board and its body 12.6 high [4]. Over the cell the PCB top is at z 15.6, so a wheel on it ends far above the 25.0 inner top; the 7 mm variant EC10E1220505 still puts the axis at z 22.6 [4]. The EC05E is 2.8 high (2.7 body and a 0.1 step) with a vertical through-hollow shaft [3], so an Ø18 wheel lies parallel to the PCB and its rim leaves through the side wall. Same maker, 12 pulses, 100,000 cycles, reflow-solderable for JLCPCB assembly. Mouser and DigiKey stock it; LCSC lists it (C116648) |
 | Cell connector | JST S2B-PH-K-S, right angle, through hole | **JST B2B-PH-SM4-TB**, vertical, SMD, PCB bottom | The plug must be reachable from the battery bay below the PCB; a vertical header on the bottom side takes the plug from below. LCSC C160352 |
 | Charge indicator | KT-0603 LED, light path open | **LTST-S270KGKT** side-view LED + **PLP2-100-D** | Shines straight through the rear wall at the board edge; no right-angle pipe needed |
 | Status light pipe | PLP2-xxx, length open | **PLP2-375** | 9.53 body length closes the LED-to-surface distance to 0.72 [13] |
@@ -321,22 +322,36 @@ wheels on their bearing pins until the PCB holds them. Every step moves its part
 path into their final position; the envelope check moves each part along that path against all
 parts placed before it.
 
+Face down, the top shell lies in an assembly nest: a printed cradle with a locating rim and
+pockets under the Start/Stop cap (x 80.0, 0.6 proud), the status light pipe (x 64.0) and the
+filter knob over its travel (x 50.0…54.0, 0.8 proud). The pockets keep the bench off the cap and
+the knob, which both sit on their switch: the TL1240RQ has 0.25 travel [6], so a flat bench would
+put the force of the shell screws onto its end stop and onto the slide actuator. A foam mat at
+least 3 thick serves when no nest is at hand.
+
 | Step | Parts | Path (housing coordinates) |
 |---|---|---|
-| 1 | Inserts pressed into the top-shell bosses; top shell laid face down | — |
-| 2 | Status light pipe LP1, pressed in from outside | along −z |
-| 3 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside | along +z |
-| 4 | Wheels W1 and W2, hex shaft up, laid onto their bearing pins; the rim enters the slot from the open split side | along +z |
-| 5 | PCB with its parts, face down; the jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
-| 6 | Bottom shell with its cover-screw insert, its tongues entering the jack notch and the wheel slots | along +z |
-| 7 | Five M2.5 × 16 screws from the underside | along +z |
-| 8 | Housing turned over; charge light pipe LP2 pressed in from the rear | along +x |
-| 9 | Two RX-M2x4 inserts pressed flush into the underside at x 79.0, y ±8.0; gasket and chestpiece adapter AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
-| 10 | Support pad PAD1 bonded under the front end | along +z |
-| 11 | Chestpiece stem pushed into the adapter | along −x |
-| 12 | Cell plugged into J3 and laid into the bay | along +z |
-| 13 | Battery cover hooked in at the front and swung up | along +z |
-| 14 | Battery cover screw ISO 7045 M2.5 × 6 | along +z |
+| 0 | PCB with its parts, before the housing: firmware flashed over USB-C and the function test passed on the open board, where BOOT and RESET are reachable | — |
+| 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±8.0 | — |
+| 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up | along −z |
+| 3 | Top shell laid face down into the assembly nest | — |
+| 4 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside | along +z |
+| 5 | Wheels W1 and W2, hex shaft up, laid onto their bearing pins; the rim enters the slot from the open split side | along +z |
+| 6 | PCB with its parts, face down; the jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
+| 7 | Bottom shell with its cover-screw and adapter inserts, its tongues entering the jack notch and the wheel slots | along +z |
+| 8 | Five M2.5 × 16 screws from the underside; then the USB check: with a USB-C cable connected, the device runs and Start/Stop, the filter knob in its three positions and both wheels act through the housing | along +z |
+| 9 | Charge light pipe LP2 pressed in horizontally from the rear; the housing stays upside down | along +x |
+| 10 | Gasket bonded into the seal rim of the chestpiece adapter AD1; AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
+| 11 | Support pad PAD1 bonded under the front end | along +z |
+| 12 | Chestpiece stem pushed into the adapter | along −x |
+| 13 | Cell plugged into J3 and laid into the bay; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
+| 14 | Battery cover hooked in at the front and swung up | along +z |
+| 15 | Battery cover screw ISO 7045 M2.5 × 6 | along +z |
+
+The gasket and the pad are bonded with Loctite 406 instant adhesive; the silicone gasket is
+primed with Loctite SF 770 first [24]. With the primer, an instant adhesive bonds silicone rubber about
+three times as strongly as without [23]. The spare cell is a service part supplied with its PHR-2
+plug crimped on, so that changing the cell needs no crimping tool.
 
 ## 13. PCB layout requirements
 
@@ -362,7 +377,7 @@ positions are given in sections 3, 4 and 6.
 
 1. Espressif Systems, *ESP32-S3-WROOM-1 & WROOM-1U Datasheet*, v1.8, Fig. 10-1 (18.0 × 25.5 × 3.1 ± 0.15, antenna area 6.0) and Fig. 11-1 (land pattern). https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf, accessed 2026-12-01.
 2. Espressif Systems, *ESP32-S3 Hardware Design Guidelines: PCB Layout Design*, section "General Principles of PCB Layout for Modules" (antenna outside the base board, 15 mm clearance in the housing). https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html, accessed 2026-12-01.
-3. Alps Alpine, *EC05E series, EC05E1220401* product sheet (vertical, 12 detents / 12 pulses, detent torque 1.6 ± 1.3 mN·m, 100,000 cycles, body 5.7 × 6.2 × 2.7, shaft hole hex 1.72/1.73 × 2.7, land pattern), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/407056d724234e6f9f4337d685380e91.pdf?productCode=C116648, accessed 2026-12-01. Availability: Mouser 688-EC05E1220401, https://www.mouser.com/ProductDetail/Alps-Alpine/EC05E1220401, accessed 2026-12-01.
+3. Alps Alpine, *EC05E series, EC05E1220401* product sheet (vertical, 12 detents / 12 pulses, detent torque 1.6 ± 1.3 mN·m, 100,000 cycles, body 5.7 × 6.2 × 2.7 with a 0.1 step beyond the top face and no tolerance on these heights, shaft hole hex 1.72/1.73 × 2.7, land pattern), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/407056d724234e6f9f4337d685380e91.pdf?productCode=C116648, accessed 2026-12-01. Same dimensions in Alps Alpine, *Encoders, 5mm Size Hollow Shaft Type EC05E Series* catalogue, update 2510, drawing No. 3. https://tech.alpsalpine.com/cms.media/product_catalog_ec_03_ec05e_en_2ceb5ed543.pdf, accessed 2026-12-01. Availability: Mouser 688-EC05E1220401, https://www.mouser.com/ProductDetail/Alps-Alpine/EC05E1220401, accessed 2026-12-01.
 4. Alps Alpine, *Encoders* catalogue pp. 271 and 301 (EC10E mounting heights 7 / 9 / 11 mm, overall heights 10.6 / 12.6 / 14.6 mm), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/71f9ec2580d34b0fb945e182408ca223.pdf?productCode=C160889, accessed 2026-12-01.
 5. TDK InvenSense, *ICS-43434 Multi-Mode Microphone with I2S Digital Output*, DS-000069 Rev 1.2 (3.50 × 2.65 × 0.98, sound port Ø0.375, PCB sound hole ≥ 0.5 and larger than the port). https://cdn-shop.adafruit.com/product-files/6049/6049_DS-000069-ICS-43434-v1.2.pdf, accessed 2026-12-01.
 6. E-Switch, *Series TL1240 Tact Switches Illuminated*, catalogue p. 42 (6.0 × 6.0, plunger 7.20 above the board, travel 0.25, 160 ± 50 gf). https://www.e-switch.com/wp-content/uploads/2022/06/TL1240.pdf, accessed 2026-12-01.
@@ -382,6 +397,8 @@ positions are given in sections 3, 4 and 6.
 20. Research Corporation, *Electronic stethoscope*, US Patent 4,598,417 (stem 3/16 in ≈ 4.8 mm). https://patents.google.com/patent/US4598417A/en, accessed 2026-11-30.
 21. JLCPCB, *PCB capabilities* (FR4 thicknesses 0.4 to 2.0 mm, including 1.6 mm). https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-01.
 22. C&K, *JS Series Sub-Miniature Slide Switches*, catalogue pp. I-49 to I-60, 2019-11-11, p. I-51 (JS203011SCQN: DP3T, body 13 × 3.6 × 3.5, actuator 1.5 × 1.5 × 2.0 above the body, travel 2 per position, positive detent, terminals 3 and 7 common, land pattern 8 pads 1.2 × 2.5 on 2 / 4 / 2 pitch, rows 3.0 apart inside and 8.0 outside, no posts), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/6b3e64be1d585daee883fec39a25dec7.pdf?productCode=C2799350; LCSC C2799350, https://www.lcsc.com/product-detail/C2799350.html; both accessed 2026-12-01.
+23. Henkel, *The Loctite Design Guide for Bonding Rubber and Thermoplastic Elastomers*, volume 3, LT-2662A, 2011, pp. 62–63 (silicone rubber: Loctite 401 shear strength 70 psi alone, 220 psi with Loctite 770 primer; relative performance "high" for the primed instant adhesive). https://dm.henkel-dam.com/is/content/henkel/lt-2662a-brochure-design-guide-for-bonding-rubber-and-thermoplastic-elastomers-volume-3-2011, accessed 2026-12-01.
+24. Henkel, *Technical Data Sheet LOCTITE 406*, February 2012 (ethyl cyanoacrylate for bonding plastics and elastomeric materials) and *Technical Data Sheet LOCTITE SF 770*, May 2021 (primer for low-energy surfaces before LOCTITE cyanoacrylates). https://datasheets.tdx.henkel.com/LOCTITE-406-en_GL.pdf and https://datasheets.tdx.henkel.com/LOCTITE-SF-770-en_GL.pdf, both accessed 2026-12-01.
 
 ---
 

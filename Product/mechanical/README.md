@@ -27,9 +27,12 @@ and the print files are generated from it. Fusion opens the STEP files and the `
 | CAP1 | Start/Stop cap | PETG translucent | touch face on the plate | 3 |
 | PAD1 | Chestpiece support pad | TPU 95A | flat | 4 |
 | GASKET1 | Acoustic seal ring Ø6.0 / Ø2.5 | silicone sheet 1.0, Shore 40A | cut, not printed | — |
+| FIX1 | Assembly nest (fixture, not part of the device) | PETG | outer floor on the plate, rim and pockets up | 5 |
 
 Purchased parts: 5 × ISO 7045 M2.5 × 16 and 1 × M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 6 × ruthex
-RX-M2.5x5.7, 2 × ruthex RX-M2x4, Bivar PLP2-375 and PLP2-100-D light pipes.
+RX-M2.5x5.7, 2 × ruthex RX-M2x4, Bivar PLP2-375 and PLP2-100-D light pipes, Loctite 406 instant
+adhesive with Loctite SF 770 primer, polyimide tape. The
+[ordering list](../production/ordering-list.md) names the shops.
 
 PETG resists the alcohol and quaternary-ammonium wipes used on medical devices better than PLA
 and stays dimensionally stable in a car or a warm room; the shells need no enclosure heat, unlike
@@ -101,6 +104,8 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   the cell and its plug out through the cover opening and the battery cover swung out about its
   hooks;
 - the open acoustic channel from the stem tip to the acoustic hole;
+- the assembly nest: the top shell rests on it, no other part enters it, and the cap, the knob in
+  its three positions and the status light pipe keep 0.5 to it, seated and while still loose;
 - the build volume, the wall thickness (voxel analysis, 1.2 minimum) and the overhangs of every
   printed part. A downward face steeper than 45° passes if it lies on the plate or belongs to an
   outer edge fillet that reaches the plate, has a designed support below, is a bridge up to 12 mm,
@@ -112,41 +117,65 @@ Results: [exports/rev-A/fit-check.md](exports/rev-A/fit-check.md).
 ## Assembly
 
 The housing goes together upside down, so that the cap, the knob and the wheels rest in the top
-shell until the PCB holds them; the order is that of the interface, section 12.
+shell until the PCB holds them; the order is that of the interface, section 12. Face down, the
+top shell lies in the assembly nest FIX1 (plate 5). Its pockets keep the bench off the Start/Stop
+cap, the status light pipe and the filter knob, which sit on their switches; on a flat bench the
+force of the shell screws would go into the TL1240RQ's end stop (0.25 travel) and push the slide
+actuator. A foam mat at least 3 thick serves when no nest is at hand.
 
-1. Press the heat-set inserts: five RX-M2.5x5.7 into the top-shell bosses, one into the
-   cover-screw boss of the bottom shell, two RX-M2x4 into the adapter bosses from below. The insert
-   holes have a 0.4 lead-in chamfer. Break off the two support tubes under the rear bosses of the
-   bottom shell.
-2. Lay the top shell face down. Press the status light pipe PLP2-375 in from outside.
-3. Put the Start/Stop cap and the knob extender, in its middle position, into their openings from
+1. Flash the firmware over USB-C and run the function test on the open board, where BOOT and
+   RESET are still reachable: status light, Start/Stop, the filter switch in its three positions,
+   both encoders, headphone output, microphone, and charging with a cell plugged in.
+2. Break off the two support tubes under the rear bosses of the bottom shell first: the H1 tube's
+   Ø3.6 bore would stop the Ø5.0 head of the H1 screw. Then press the heat-set inserts: five
+   RX-M2.5x5.7 into the top-shell bosses; into the loose bottom shell one RX-M2.5x5.7 into the
+   cover-screw boss and two RX-M2x4 flush into the adapter bosses from below. The insert holes
+   have a 0.4 lead-in chamfer.
+3. With the top shell face up, press the status light pipe PLP2-375 in from outside. Then lay the
+   top shell face down into the nest.
+4. Put the Start/Stop cap and the knob extender, in its middle position, into their openings from
    inside.
-4. Lay the wheels, hex shaft up, onto their bearing pins; the rims drop into the slots from the
+5. Lay the wheels, hex shaft up, onto their bearing pins; the rims drop into the slots from the
    open split side.
-5. Set the filter slide to its middle position and lay the PCB in face down; turn each wheel until
+6. Set the filter slide to its middle position and lay the PCB in face down; turn each wheel until
    its hex enters the encoder.
-6. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
+7. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
    M2.5 × 16 screws from the underside.
-7. Turn the housing over and press the charge light pipe PLP2-100-D into the rear wall.
-8. Bond the gasket into the seal rim of the adapter; screw the adapter on with two M2 × 6.
-9. Bond the support pad under the front end; press the chestpiece stem into the adapter with the
-   diaphragm down.
-10. Plug the cell, lay it into the bay with its leads to the rear, hook the cover in at the front,
-    swing it up and fasten the screw.
+8. USB check: connect a USB-C cable. The device runs, and Start/Stop, the filter knob in its three
+   positions and both wheels act through the housing.
+9. Leave the housing upside down and press the charge light pipe PLP2-100-D horizontally into the
+   rear wall.
+10. Wipe a film of Loctite SF 770 onto the silicone gasket and let it dry, then bond the gasket
+    into the seal rim of the adapter with a drop of Loctite 406. Screw the adapter on with two
+    M2 × 6.
+11. Bond the support pad under the front end with Loctite 406; press the chestpiece stem into the
+    adapter with the diaphragm down.
+12. Plug the cell and lay it into the bay with its leads to the rear, on the polyimide pull tab.
+    Cell check: without the USB-C cable the device starts from the cell; with the cable the charge
+    light comes on.
+13. Hook the cover in at the front, swing it up and fasten the screw.
+
+Loctite 406 bonds the TPU pad and the PETG directly; on the silicone gasket the SF 770 primer
+raises the bond strength about threefold (Henkel, *Design Guide for Bonding Rubber and
+Thermoplastic Elastomers*, LT-2662A, 2011, pp. 62–63). A spare cell is a service part with its
+PHR-2 plug already crimped on, so changing the cell needs only the cover screwdriver.
 
 ## Print settings
 
 [slice_plates.py](cad/slice_plates.py) resolves the Bambu Studio system profiles and writes the
 complete settings it uses into [exports/rev-A/print/profiles/](exports/rev-A/print/profiles/).
 Bambu Lab P1S, 0.4 mm nozzle, textured PEI plate. Slicer supports are off; the models carry
-their designed supports. Elephant-foot compensation 0.15; thick bridges on.
+their designed supports. Elephant-foot compensation 0.15; thick bridges on. The PETG Basic profile
+(Bambu's system profile for the P1S 0.4 nozzle) runs with the overhang fan at 100 % instead of its
+50 %, because the bridged recesses and ceilings need full cooling.
 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
-| [plate-1-shells](exports/rev-A/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG HF @BBL P1S 0.4 nozzle | 0.20mm Strength | 1 h 43 min | 47.0 g |
-| [plate-2-small-parts](exports/rev-A/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG HF @BBL P1S 0.4 nozzle | 0.12mm Fine, brim | 31 min | 4.4 g |
+| [plate-1-shells](exports/rev-A/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 48 min | 45.9 g |
+| [plate-2-small-parts](exports/rev-A/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 37 min | 4.3 g |
 | [plate-3-start-stop-cap](exports/rev-A/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 7 min | 0.5 g |
 | [plate-4-support-pad](exports/rev-A/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.5 g |
+| [plate-5-assembly-nest](exports/rev-A/print/plate-5-assembly-nest.gcode.3mf) | FIX1 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 30 min | 20.4 g |
 
 Times and weights are the slicer's estimates in the sliced files. TPU prints from the external
 spool holder, not through the AMS. The plate models without slicing are in
@@ -193,7 +222,7 @@ adapter archive is fully parametric either way.
 | Crevices | The shell split is a flush 0.15 joint over a 1.5 lip; no grooves, no lanyard hole | Wipe disinfection reaches every outer face |
 | Split seal | The lip is a labyrinth: liquid running along the joint meets the lip before the PCB | The cleaning requirement is wiping, not immersion, so a labyrinth suffices and keeps the shells screw-only |
 | Alignment | 1.5 lip of the bottom shell inside the top-shell wall, five through-screws into inserts | Lip and screws locate the shells; separate pins add nothing |
-| Wheels | 36 knurl grooves, encoder detents (12 per turn) | Grip with a wet glove and a defined step per detent |
+| Wheels | 36 knurl grooves, encoder detents (12 per turn); Ø11.0 × 0.3 relief in the underside over the encoder, the hex shaft rising from its floor | Grip with a wet glove and a defined step per detent; the relief keeps 0.6 between the wheel and the 2.8 encoder top |
 | Start/Stop | Ø7 × 0.3 tactile dish in the cap, cap 0.6 proud; the 20 mm thumb dish over the chestpiece is larger and flat | The thumb tells button and thumb rest apart without looking |
 | Light pipes | PLP2 press fit with crush ribs; Ø6 shroud from the top wall down to 3.0 above the PCB around the status LED | The panel hole holds the pipe; the shroud keeps the RGB light out of the slots and the cap ring |
 | Adapter mounting | Column free in its opening, flange screwed to the underside, gasket at the PCB | The microphone sits on the PCB, which the housing clamps; a soft adapter mount would not break that path. The acoustic test of each adapter revision measures handling noise |
