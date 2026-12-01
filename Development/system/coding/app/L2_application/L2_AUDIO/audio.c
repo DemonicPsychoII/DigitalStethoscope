@@ -119,6 +119,9 @@ static struct audio_bpm_signals audio_BpmSignals;
 /** Only the BPM worker uses it. */
 static struct audio_bpm_worker audio_BpmWorker;
 
+/** Cycle count of the oldest wake-up the BPM worker has not taken yet; 0 when none is pending. */
+static atomic_t audio_BpmWakeUpCycle = ATOMIC_INIT(0);
+
 static struct k_spinlock audio_ReportSlotLock; /**< Protects both report slots between the BPM worker and L2_CONTROL. */
 static bool audio_HasMinimumLengthReport;
 static uint32_t audio_MinimumLengthSessionIdentity;
@@ -188,6 +191,11 @@ static enum feedback_code audio_getFaultCode(enum i2s_result result);
  * @param[in] third Unused.
  */
 static void audio_bpmWorkerThread(void *first, void *second, void *third);
+
+/**
+ * @brief Note the cycle count of the first wake-up since the worker last woke, then wake the BPM worker.
+ */
+static void audio_wakeBpmWorker(void);
 
 /**
  * @brief Pass the validity update to L2_CONTROL, then put the minimum length and the outcome into their slots.
@@ -331,7 +339,7 @@ static enum i2s_result audio_runStream(uint32_t sessionIdentity)
 
         audio_beginListeningPaths(&audio_ListeningPaths, requestedPath);
         audio_beginBpmSession(&audio_BpmSession, &audio_EnvelopeStore, &audio_BpmSignals, sessionIdentity);
-        k_sem_give(&audio_BpmWorkerWakeUp);
+        audio_wakeBpmWorker();
         audio_Handlers.event(AUDIO_EVENT_STARTED, FEEDBACK_NONE);
 
         while((result == I2S_RESULT_OK) && !isStopRequested)
@@ -350,7 +358,7 @@ static enum i2s_result audio_runStream(uint32_t sessionIdentity)
 
         if(isSessionEnded)
         {
-            k_sem_give(&audio_BpmWorkerWakeUp);
+            audio_wakeBpmWorker();
         }
 
         if(result == I2S_RESULT_OK)
@@ -426,7 +434,7 @@ static enum i2s_result audio_processBlock(uint32_t *processingCycles)
 
         if(isWorkerSignalled)
         {
-            k_sem_give(&audio_BpmWorkerWakeUp);
+            audio_wakeBpmWorker();
         }
 
         result = i2s_allocateTransmitBlock(&transmitFrames);
@@ -522,15 +530,41 @@ static void audio_bpmWorkerThread(void *first, void *second, void *third)
     ARG_UNUSED(second);
     ARG_UNUSED(third);
 
+    uint32_t longestProcessingCycles = 0U;
+    uint32_t longestLatencyCycles = 0U;
+
     for(;;)
     {
         struct audio_bpm_reports reports;
 
         (void)k_sem_take(&audio_BpmWorkerWakeUp, K_FOREVER);
 
+        const uint32_t wakeUpCycle = (uint32_t)atomic_set(&audio_BpmWakeUpCycle, 0);
+        const uint32_t startCycle = k_cycle_get_32();
+
         audio_runBpmWorkerStep(&audio_BpmWorker, &audio_EnvelopeStore, &audio_BpmSignals, &reports);
+
+        const uint32_t endCycle = k_cycle_get_32();
+        const uint32_t processingCycles = endCycle - startCycle;
+        const uint32_t latencyCycles = ((wakeUpCycle != 0U) ? (endCycle - wakeUpCycle) : processingCycles);
+
         audio_publishBpmReports(&reports);
+
+        longestProcessingCycles = MAX(longestProcessingCycles, processingCycles);
+        longestLatencyCycles = MAX(longestLatencyCycles, latencyCycles);
+        LOG_DBG("BPM worker step: processing %u us, signal to decision %u us; longest since boot %u us and %u us",
+                k_cyc_to_us_ceil32(processingCycles),
+                k_cyc_to_us_ceil32(latencyCycles),
+                k_cyc_to_us_ceil32(longestProcessingCycles),
+                k_cyc_to_us_ceil32(longestLatencyCycles));
     }
+}
+
+static void audio_wakeBpmWorker(void)
+{
+    /* Bit 0 is set so that a cycle count of 0 still marks a pending wake-up. */
+    (void)atomic_cas(&audio_BpmWakeUpCycle, 0, (atomic_val_t)(k_cycle_get_32() | 1U));
+    k_sem_give(&audio_BpmWorkerWakeUp);
 }
 
 static void audio_publishBpmReports(const struct audio_bpm_reports *reports)

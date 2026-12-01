@@ -112,9 +112,25 @@ static inline int atomic_get(const atomic_t *value)
     return *value;
 }
 
-static inline void atomic_set(atomic_t *destination, int value)
+static inline int atomic_set(atomic_t *destination, int value)
 {
+    const int previous = *destination;
+
     *destination = value;
+
+    return previous;
+}
+
+static inline bool atomic_cas(atomic_t *target, int oldValue, int newValue)
+{
+    const bool isSwapped = (*target == oldValue);
+
+    if(isSwapped)
+    {
+        *target = newValue;
+    }
+
+    return isSwapped;
 }
 
 typedef int atomic_val_t;
