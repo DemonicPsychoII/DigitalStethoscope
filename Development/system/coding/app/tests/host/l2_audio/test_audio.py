@@ -136,11 +136,11 @@ def test_volume_scales_linearly_and_rounds_to_nearest(harness, record_property):
     assert not silent.any()
 
 
-def test_murmur_output_beyond_the_limit_saturates(harness, record_property):
+def test_bpm_output_beyond_the_limit_saturates(harness, record_property):
     evidence(
         record_property,
         harness,
-        "Murmur position with an output beyond 8,388,607",
+        "BPM position with an output beyond 8,388,607",
         LISTENING_BASIS,
         "output saturates at the 24-bit limits; no wrap-around",
         "VT-03",
@@ -148,10 +148,31 @@ def test_murmur_output_beyond_the_limit_saturates(harness, record_property):
     square = numpy.where(
         (numpy.arange(3200) // 80) % 2 == 0, SAMPLE_MAXIMUM, SAMPLE_MINIMUM
     )
-    output, _, murmur, _ = listen(harness, square, 100, MURMUR)
-    assert murmur.max() > SAMPLE_MAXIMUM
+    output, _, _, bpm = listen(harness, square, 100, BPM)
+    assert bpm.max() > SAMPLE_MAXIMUM
     assert output.max() == SAMPLE_MAXIMUM
     assert output.min() == SAMPLE_MINIMUM
+    assert numpy.abs(output - to_output(bpm)).max() <= 1
+
+
+def test_murmur_output_soft_limits_below_ceiling(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "Murmur position with full-scale square wave stays within soft-limiter ceiling",
+        LISTENING_BASIS,
+        "output enters the soft-limiter knee above 75 % and stays within the 93.75 % ceiling; no wrap-around",
+        "VT-03",
+    )
+    square = numpy.where(
+        (numpy.arange(3200) // 80) % 2 == 0, SAMPLE_MAXIMUM, SAMPLE_MINIMUM
+    )
+    output, _, murmur, _ = listen(harness, square, 100, MURMUR)
+    knee = SAMPLE_MAXIMUM * 0.75
+    ceiling = SAMPLE_MAXIMUM * 0.9375
+    assert murmur.max() > knee
+    assert murmur.max() <= ceiling
+    assert murmur.min() >= -ceiling
     assert numpy.abs(output - to_output(murmur)).max() <= 1
 
 

@@ -9,7 +9,7 @@
  * Implementation of the L2_CONTROL module.
  *
  * Parameters: P10 and P11 in design/cross-module.md, P22 in
- * design/FEEDBACK/parameters.md and P23 in design/COMMUNICATION/parameters.md.
+ * design/FEEDBACK/parameters.md, and P13 and P23 in design/COMMUNICATION/parameters.md.
  */
 
 /***********************************************************************/
@@ -17,8 +17,10 @@
 /***********************************************************************/
 
 #include "control.h"
+#include "control_delivery_policy.h"
 #include "control_error_policy.h"
 
+#include <errno.h>
 #include <stdbool.h>
 
 #include <zephyr/kernel.h>
@@ -34,10 +36,11 @@
 /* DEFINES                                                             */
 /***********************************************************************/
 
-#define CONTROL_LAMP_TEST_MINIMUM_MILLISECONDS     1000 /**< P22: startup lamp test at least 1 s. */
-#define CONTROL_QUICK_FLASHES_MILLISECONDS         1500 /**< P22: three quick flashes at 2 Hz. */
-#define CONTROL_ACKNOWLEDGEMENT_FLASH_MILLISECONDS 1000 /**< P22: long flash of 1 s after an acknowledgement. */
-#define CONTROL_WIFI_STOP_WAIT_MILLISECONDS        5000 /**< P23: Wi-Fi cleanup is capped at 5 s. */
+#define CONTROL_LAMP_TEST_MINIMUM_MILLISECONDS     1000  /**< P22: startup lamp test at least 1 s. */
+#define CONTROL_QUICK_FLASHES_MILLISECONDS         1500  /**< P22: three quick flashes at 2 Hz. */
+#define CONTROL_ACKNOWLEDGEMENT_FLASH_MILLISECONDS 1000  /**< P22: long flash of 1 s after an acknowledgement. */
+#define CONTROL_WIFI_STOP_WAIT_MILLISECONDS        5000  /**< P23: Wi-Fi cleanup is capped at 5 s. */
+#define CONTROL_DELIVERY_DEADLINE_MILLISECONDS     10000 /**< P13: one deadline from Stop for all delivery attempts and the cancellation. */
 
 /** The control thread checks the input readings at least this often; within the P10 status budget of 500 ms. */
 #define CONTROL_INPUT_CHECK_MILLISECONDS 100
@@ -68,6 +71,7 @@ enum control_state
     CONTROL_STATE_LISTENING, /**< Microphone to DAC. */
     CONTROL_STATE_STOPPING,  /**< Stop sent to L2_AUDIO; waiting for its report. */
     CONTROL_STATE_ANALYSING, /**< Audio stopped; waiting for the session outcome of the BPM worker; Start is Busy. */
+    CONTROL_STATE_SENDING,   /**< The result or the error report is handed to L2_COMMUNICATION; Start cancels its delivery. */
     CONTROL_STATE_HALTED,    /**< Restart-required error in effect; every input is dropped. */
 };
 
@@ -114,8 +118,8 @@ static enum feedback_code control_initialAudioFault = FEEDBACK_NONE; /**< Set be
 /* Only the control thread uses these after control_init(). */
 static enum control_state control_currentState;
 static struct control_error_latch control_errorLatch;
-static enum feedback_code control_wifiIndication = FEEDBACK_NONE; /**< Wi-Fi status shown in Idle; NONE shows IDLE. */
-static bool control_isQuickFlashActive;                           /**< WIFI_CONNECTED is shown in Idle until control_quickFlashesEnd. */
+static enum feedback_code control_wifiIndication = FEEDBACK_NONE;     /**< Wi-Fi status shown in Idle; NONE shows IDLE. */
+static enum feedback_code control_quickFlashFeedback = FEEDBACK_NONE; /**< Shown with three quick flashes in Idle until control_quickFlashesEnd; NONE when none run. */
 static k_timepoint_t control_quickFlashesEnd;
 static k_timepoint_t control_acknowledgementFlashEnd;            /**< Until then the next error is not shown yet, so a press must not acknowledge it. */
 static enum feedback_code control_shownFeedback = FEEDBACK_NONE; /**< Last row passed to L1_PHYSICALINTERFACE, overlays excluded. */
@@ -133,6 +137,9 @@ static uint32_t control_sessionIdentity;    /**< Identity of the current or last
 static bool control_isMinimumLengthReached; /**< The current session reached the minimum length (P05). */
 static bool control_hasSessionOutcome;      /**< control_sessionOutcome holds the outcome of the current session. */
 static struct audio_session_outcome control_sessionOutcome;
+static uint64_t control_sessionEndMonotonicMicroseconds; /**< Kernel timestamp of the accepted Stop: the measurement end of the result. */
+static k_timepoint_t control_deliveryDeadline;           /**< P13 deadline of the result of the current session, counted from Stop. */
+static bool control_isDeliveryAwaited;                   /**< A delivery job was admitted and its outcome is not taken yet. */
 
 /** Raised by the BPM worker when a minimum-length report or an outcome waits in its slot. */
 static struct k_poll_signal control_reportSignal = K_POLL_SIGNAL_INITIALIZER(control_reportSignal);
@@ -210,9 +217,17 @@ static void control_takeBpmReports(void);
 static void control_enterAnalysing(void);
 
 /**
- * @brief End Analysing with the outcome: return to Idle and latch MEASUREMENT_INVALID for an invalid result.
+ * @brief End Analysing with the outcome: hand a result or an error report to L2_COMMUNICATION and wait in Sending,
+ * otherwise return to Idle; latch MEASUREMENT_INVALID for an invalid result and DELIVERY_NOT_POSSIBLE for a refused delivery.
  */
 static void control_finishSession(void);
+
+/**
+ * @brief Take the outcome of the delivery job once it has ended: leave Sending, show the receipt or latch its error.
+ *
+ * After Start cancelled the job, only its error is latched; the indication waits until audio has stopped.
+ */
+static void control_checkDelivery(void);
 
 /**
  * @brief Listening path of a switch position.
@@ -332,6 +347,13 @@ static void control_applyWiFiFeedback(enum feedback_code code);
  * @brief Latch CONTROL_INPUT_FAILURE for a failed potentiometer or for a switch without a valid position while listening.
  */
 static void control_checkInputs(void);
+
+/**
+ * @brief Show a status with three quick flashes in Idle.
+ *
+ * @param[in] status FEEDBACK_WIFI_CONNECTED or FEEDBACK_DELIVERY_RECEIVED.
+ */
+static void control_startQuickFlashes(enum feedback_code status);
 
 /**
  * @brief Show the Idle indication again once the quick flashes have ended.
@@ -472,7 +494,7 @@ static void control_handleListeningFilter(const struct physicalinterface_listeni
     if(reading->status == PHYSICALINTERFACE_INPUT_VALID)
     {
         audio_setListeningPath(control_getListeningPath(reading->filter));
-        LOG_INF("Listening filter switch: %s", filterNames[reading->filter]);
+        LOG_DBG("Listening filter switch: %s", filterNames[reading->filter]);
     }
     else
     {
@@ -496,7 +518,7 @@ static void control_handleVolume(const struct physicalinterface_volume_reading *
     }
     else if(reading->status == PHYSICALINTERFACE_INPUT_ABSENT)
     {
-        LOG_INF("Volume potentiometer absent; volume %u %%", volumePercent);
+        LOG_DBG("Volume potentiometer absent; volume %u %%", volumePercent);
     }
     else
     {
@@ -634,6 +656,7 @@ static void control_handleWakeUp(void)
         control_takeBpmReports();
     }
 
+    control_checkDelivery();
     control_checkQuickFlashes();
 }
 
@@ -719,12 +742,12 @@ static void control_handleShortPress(void)
         }
         else
         {
-            LOG_INF("Button press dropped: error %d is not shown yet", shownError);
+            LOG_DBG("Button press dropped: error %d is not shown yet", shownError);
         }
         break;
 
     case CONTROL_PRESS_REJECT:
-        LOG_INF("Start blocked until the latched errors are acknowledged");
+        LOG_DBG("Start blocked until the latched errors are acknowledged");
         physicalinterface_showFeedback(FEEDBACK_INPUT_REJECTED);
         break;
 
@@ -754,6 +777,8 @@ static void control_handleWorkflowShortPress(void)
 
         if(isStopAccepted)
         {
+            control_sessionEndMonotonicMicroseconds = k_ticks_to_us_floor64((uint64_t)k_uptime_ticks());
+            control_deliveryDeadline = sys_timepoint_calc(K_MSEC(CONTROL_DELIVERY_DEADLINE_MILLISECONDS));
             control_currentState = CONTROL_STATE_STOPPING;
             control_updateIndication();
         }
@@ -764,8 +789,20 @@ static void control_handleWorkflowShortPress(void)
 
         break;
 
+    case CONTROL_STATE_SENDING:
+        /* An outcome published before this press ends the job with its receipt or error, not as a cancellation. */
+        control_checkDelivery();
+
+        if(control_currentState == CONTROL_STATE_SENDING)
+        {
+            LOG_DBG("Start during sending: cancelling the delivery");
+        }
+
+        control_startListening();
+        break;
+
     default:
-        LOG_INF("Button press in state %d rejected; busy", control_currentState);
+        LOG_DBG("Button press in state %d rejected; busy", control_currentState);
         physicalinterface_showFeedback(FEEDBACK_INPUT_REJECTED);
         break;
     }
@@ -781,12 +818,12 @@ static void control_handleLongPress(void)
     }
     else if(control_currentState != CONTROL_STATE_IDLE)
     {
-        LOG_INF("Button hold outside Idle rejected");
+        LOG_DBG("Button hold outside Idle rejected");
         physicalinterface_showFeedback(FEEDBACK_INPUT_REJECTED);
     }
     else
     {
-        LOG_INF("Button hold in Idle: requesting Wi-Fi setup");
+        LOG_DBG("Button hold in Idle: requesting Wi-Fi setup");
 
         const bool isSetupRequestAccepted = (communication_postEvent(COMMUNICATION_EVENT_SETUP_REQUESTED) == 0);
 
@@ -815,7 +852,7 @@ static void control_startListening(void)
         control_isMinimumLengthReached = false;
         control_hasSessionOutcome = false;
         control_currentState = CONTROL_STATE_STARTING;
-        control_isQuickFlashActive = false;
+        control_quickFlashFeedback = FEEDBACK_NONE;
         (void)communication_postEvent(COMMUNICATION_EVENT_LISTENING_STARTED);
 
         const bool isWiFiStopped = (communication_waitForWiFiStop(K_MSEC(CONTROL_WIFI_STOP_WAIT_MILLISECONDS)) == 0);
@@ -840,7 +877,7 @@ static void control_startListening(void)
         }
         else
         {
-            LOG_INF("Start sent to AUDIO");
+            LOG_DBG("Start sent to AUDIO");
         }
     }
 }
@@ -894,7 +931,7 @@ static void control_raiseError(enum feedback_code code, const char *cause)
 
         if(isIndicationDeferred)
         {
-            LOG_INF("Unless it is an audio error, it is shown after the startup or after audio has stopped");
+            LOG_DBG("Unless it is an audio error, it is shown after the startup or after audio has stopped");
         }
 
         control_logLatchedErrors();
@@ -911,7 +948,7 @@ static void control_applyErrorEffects(void)
 
     if(isHalted && (control_currentState == CONTROL_STATE_ANALYSING))
     {
-        LOG_INF("Analysis discarded for the latched error");
+        LOG_DBG("Analysis discarded for the latched error");
         control_hasSessionOutcome = false;
         control_returnToIdle();
     }
@@ -925,6 +962,10 @@ static void control_applyErrorEffects(void)
 
         LOG_ERR("Halted: every input is blocked until restart");
         control_currentState = CONTROL_STATE_HALTED;
+    }
+    else if(control_currentState == CONTROL_STATE_SENDING)
+    {
+        /* The error is shown at once and takes effect when the delivery job has ended. */
     }
     else if(!isIndicationDeferred)
     {
@@ -942,10 +983,10 @@ static void control_logLatchedErrors(void)
 {
     for(uint32_t index = 0U; index < control_errorLatch.errorCount; index++)
     {
-        LOG_INF("Latched error %u of %u: %d", index + 1U, control_errorLatch.errorCount, control_errorLatch.errors[index]);
+        LOG_DBG("Latched error %u of %u: %d", index + 1U, control_errorLatch.errorCount, control_errorLatch.errors[index]);
     }
 
-    LOG_INF("Error to show: %d", control_getShownError(&control_errorLatch));
+    LOG_DBG("Error to show: %d", control_getShownError(&control_errorLatch));
 }
 
 static void control_applyWiFiFeedback(enum feedback_code code)
@@ -960,20 +1001,18 @@ static void control_applyWiFiFeedback(enum feedback_code code)
         }
 
         control_wifiIndication = FEEDBACK_NONE;
-        control_isQuickFlashActive = false;
-        control_raiseError(code, "Wi-Fi workflow error");
+        control_quickFlashFeedback = FEEDBACK_NONE;
+        control_raiseError(code, "Communication error");
     }
     else if(code == FEEDBACK_WIFI_CONNECTED)
     {
         control_wifiIndication = FEEDBACK_NONE;
-        control_isQuickFlashActive = true;
-        control_quickFlashesEnd = sys_timepoint_calc(K_MSEC(CONTROL_QUICK_FLASHES_MILLISECONDS));
-        control_updateIndication();
+        control_startQuickFlashes(FEEDBACK_WIFI_CONNECTED);
     }
     else
     {
         control_wifiIndication = (((code == FEEDBACK_WIFI_CONNECTING) || (code == FEEDBACK_PORTAL_OPEN)) ? code : FEEDBACK_NONE);
-        control_isQuickFlashActive = false;
+        control_quickFlashFeedback = FEEDBACK_NONE;
         control_updateIndication();
     }
 }
@@ -999,18 +1038,25 @@ static void control_checkInputs(void)
     }
 }
 
+static void control_startQuickFlashes(enum feedback_code status)
+{
+    control_quickFlashFeedback = status;
+    control_quickFlashesEnd = sys_timepoint_calc(K_MSEC(CONTROL_QUICK_FLASHES_MILLISECONDS));
+    control_updateIndication();
+}
+
 static void control_checkQuickFlashes(void)
 {
     bool isQuickFlashTimeOver = false;
 
-    if(control_isQuickFlashActive)
+    if(control_quickFlashFeedback != FEEDBACK_NONE)
     {
         isQuickFlashTimeOver = sys_timepoint_expired(control_quickFlashesEnd);
     }
 
-    if(control_isQuickFlashActive && isQuickFlashTimeOver)
+    if(isQuickFlashTimeOver)
     {
-        control_isQuickFlashActive = false;
+        control_quickFlashFeedback = FEEDBACK_NONE;
         control_updateIndication();
     }
 }
@@ -1048,13 +1094,17 @@ static enum feedback_code control_getStatusFeedback(void)
         status = FEEDBACK_ANALYSIS_RUNNING;
         break;
 
+    case CONTROL_STATE_SENDING:
+        status = FEEDBACK_DELIVERY_SENDING;
+        break;
+
     case CONTROL_STATE_IDLE:
     case CONTROL_STATE_STARTING:
     case CONTROL_STATE_HALTED:
     default:
-        if(control_isQuickFlashActive)
+        if(control_quickFlashFeedback != FEEDBACK_NONE)
         {
-            status = FEEDBACK_WIFI_CONNECTED;
+            status = control_quickFlashFeedback;
         }
         else if(control_wifiIndication != FEEDBACK_NONE)
         {
@@ -1082,7 +1132,7 @@ static void control_takeBpmReports(void)
 
     if(hasMinimumLengthReport && (minimumLengthSessionIdentity == control_sessionIdentity) && isSessionRunning)
     {
-        LOG_INF("Session reached the minimum length");
+        LOG_DBG("Session reached the minimum length");
         control_isMinimumLengthReached = true;
         control_updateIndication();
     }
@@ -1105,7 +1155,7 @@ static void control_enterAnalysing(void)
 
     if(isHalted)
     {
-        LOG_INF("Listening stopped; session discarded for the latched error");
+        LOG_DBG("Listening stopped; session discarded for the latched error");
         control_returnToIdle();
     }
     else
@@ -1125,9 +1175,48 @@ static void control_finishSession(void)
 {
     const struct audio_session_outcome outcome = control_sessionOutcome;
     const int beatsPerMinuteTenths = (int)((outcome.beatsPerMinute * 10.0f) + 0.5f);
+    struct communication_delivery delivery;
+    int submissionResult = -ENOENT;
 
     control_hasSessionOutcome = false;
-    control_returnToIdle();
+
+    const bool hasDelivery = control_buildDelivery(&outcome, control_sessionEndMonotonicMicroseconds, &delivery);
+
+    if(hasDelivery)
+    {
+        submissionResult = communication_submitDelivery(&delivery, control_deliveryDeadline);
+    }
+
+    /* After the submission, so an admitted job already holds the lease when L2_COMMUNICATION returns to Idle. */
+    (void)communication_postEvent(COMMUNICATION_EVENT_LISTENING_STOPPED);
+
+    const enum feedback_code submissionError = control_getSubmissionError(submissionResult);
+
+    control_isDeliveryAwaited = (hasDelivery && (submissionResult == 0));
+
+    if(control_isDeliveryAwaited)
+    {
+        LOG_DBG("%s handed to COMMUNICATION", ((delivery.kind == COMMUNICATION_DELIVERY_HEART_RATE) ? "Heart rate" : "Error report"));
+        control_currentState = CONTROL_STATE_SENDING;
+        control_updateIndication();
+    }
+    else
+    {
+        control_enterIdle();
+    }
+
+    if(hasDelivery && (submissionResult == -ENOENT))
+    {
+        LOG_DBG("Wi-Fi not configured: result not sent");
+    }
+    else if(submissionError != FEEDBACK_NONE)
+    {
+        LOG_WRN("Delivery not admitted (%d): result lost", submissionResult);
+    }
+    else
+    {
+        /* Admitted, or nothing to deliver. */
+    }
 
     switch(outcome.kind)
     {
@@ -1148,6 +1237,47 @@ static void control_finishSession(void)
     default:
         LOG_INF("Session cancelled: shorter than the minimum length");
         break;
+    }
+
+    if(submissionError != FEEDBACK_NONE)
+    {
+        control_raiseError(submissionError, "Result cannot be sent");
+    }
+}
+
+static void control_checkDelivery(void)
+{
+    enum feedback_code feedback = FEEDBACK_NONE;
+
+    if(control_isDeliveryAwaited)
+    {
+        feedback = control_getDeliveryOutcomeFeedback(communication_getDeliveryOutcome());
+    }
+
+    if(feedback != FEEDBACK_NONE)
+    {
+        const bool isSending = (control_currentState == CONTROL_STATE_SENDING);
+
+        control_isDeliveryAwaited = false;
+
+        if(isSending)
+        {
+            control_enterIdle();
+        }
+
+        if(feedback == FEEDBACK_DELIVERY_RECEIVED)
+        {
+            LOG_INF("Result received by the server");
+
+            if(isSending)
+            {
+                control_startQuickFlashes(FEEDBACK_DELIVERY_RECEIVED);
+            }
+        }
+        else
+        {
+            control_raiseError(feedback, "Delivery ended without receipt; result lost");
+        }
     }
 }
 

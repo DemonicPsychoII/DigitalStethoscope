@@ -29,18 +29,20 @@
 /***********************************************************************/
 
 const struct filter_section_coefficients filter_MurmurSections[] = {
-    {.b0 = 9.8895425e-01f, .b1 = -1.9779085e+00f, .b2 = 9.8895425e-01f, .a1 = -1.9777865e+00f, .a2 = 9.780305e-01f}, /* high-pass 40 Hz */
+    {.b0 = 1.557841e+00f, .b1 = -3.115682e+00f, .b2 = 1.557841e+00f, .a1 = -1.9655709e+00f, .a2 = 9.661537e-01f},    /* high-pass 62 Hz, make-up gain 4 dB */
     {.b0 = 2.9954582e-02f, .b1 = 5.9909165e-02f, .b2 = 2.9954582e-02f, .a1 = -1.4542435e+00f, .a2 = 5.7406193e-01f}, /* low-pass 1000 Hz */
+    {.b0 = 1.0069766e+00f, .b1 = -1.963809e+00f, .b2 = 9.5920086e-01f, .a1 = -1.963809e+00f, .a2 = 9.661774e-01f},   /* peak 125 Hz, 3 dB */
+    {.b0 = 1.0260861e+00f, .b1 = -1.897556e+00f, .b2 = 8.8471466e-01f, .a1 = -1.897556e+00f, .a2 = 9.108007e-01f},   /* peak 300 Hz, 4 dB */
 };
 
-_Static_assert((sizeof(filter_MurmurSections) / sizeof(filter_MurmurSections[0])) == FILTER_SECTION_COUNT, "P08 gives one section per edge");
+_Static_assert((sizeof(filter_MurmurSections) / sizeof(filter_MurmurSections[0])) == FILTER_MURMUR_SECTION_COUNT, "P08 defines the Murmur section count");
 
 const struct filter_section_coefficients filter_BPMSections[] = {
     {.b0 = 9.8895425e-01f, .b1 = -1.9779085e+00f, .b2 = 9.8895425e-01f, .a1 = -1.9777865e+00f, .a2 = 9.780305e-01f}, /* high-pass 40 Hz */
     {.b0 = 8.3253806e-04f, .b1 = 1.6650761e-03f, .b2 = 8.3253806e-04f, .a1 = -1.9167413e+00f, .a2 = 9.2007136e-01f}, /* low-pass 150 Hz */
 };
 
-_Static_assert((sizeof(filter_BPMSections) / sizeof(filter_BPMSections[0])) == FILTER_SECTION_COUNT, "P08 gives one section per edge");
+_Static_assert((sizeof(filter_BPMSections) / sizeof(filter_BPMSections[0])) == FILTER_BPM_SECTION_COUNT, "P08 defines the BPM section count");
 
 const float filter_EnvelopeCoefficient = 1.961569e-03f; /* one-pole low-pass 5 Hz */
 
