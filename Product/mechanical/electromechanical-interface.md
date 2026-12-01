@@ -180,7 +180,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Exposed rim length at the outer face | 9.9 (chord at y ±22.0) | [der] |
 | Rim travel per detent | 4.7 (π × 18.0 / 12 detents) | [der] from [3] |
 | Rim force per detent | 0.18 N nominal (1.6 mN·m / 9.0 mm), 0.03 to 0.32 N over the tolerance | [der] from [3] |
-| Shaft | hex 1.70 across flats, 2.6 long, into the encoder hole (hex 1.72 to 1.73 across flats, 2.7 long), inserted from the top face; ends 0.5 above the PCB; no PCB hole | [3] |
+| Shaft | hex 1.70 across flats, 2.6 long from the relief floor at z 19.0, into the encoder hole (hex 1.72 to 1.73 across flats, 2.7 long), inserted from the top face; ends at z 16.4, 0.8 above the PCB; no PCB hole | [3] |
 | Upper bearing | Ø2.0 pin of the top shell, z 20.3…21.9, under a Ø5.0 collar, z 21.9…25.0; the pin runs in a Ø2.1 × 1.6 bore in the wheel's top face; 0.2 axial play between the collar and the pin end | [der] |
 | Underside relief | Ø11.0 × 0.3 around the shaft, over the 5.7 × 6.2 encoder body | [der] from [3] |
 | Clearances | 0.6 to the encoder top under the relief, 0.38 to the slot, 0.5 to the bottom-shell tongue, 0.94 to the H4/H5 top bosses | envelope check |
@@ -330,7 +330,7 @@ least 3 thick serves when no nest is at hand.
 | Step | Parts | Path (housing coordinates) |
 |---|---|---|
 | 0 | PCB with its parts, before the housing: firmware flashed over USB-C and the function test passed on the open board, where BOOT and RESET are reachable | — |
-| 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±8.0 | — |
+| 1 | The two designed print-support tubes under the rear bosses of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±8.0 | — |
 | 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up | along −z |
 | 3 | Top shell laid face down into the assembly nest | — |
 | 4 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside | along +z |
@@ -339,7 +339,7 @@ least 3 thick serves when no nest is at hand.
 | 7 | Bottom shell with its cover-screw and adapter inserts, its tongues entering the jack notch and the wheel slots | along +z |
 | 8 | Five M2.5 × 16 screws from the underside; then the USB check: with a USB-C cable connected, the device runs and Start/Stop, the filter knob in its three positions and both wheels act through the housing | along +z |
 | 9 | Charge light pipe LP2 pressed in horizontally from the rear; the housing stays upside down | along +x |
-| 10 | Gasket bonded into the seal rim of the chestpiece adapter AD1; AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
+| 10 | Gasket bonded into the seal rim of the loose chestpiece adapter AD1 and left to cure; AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
 | 11 | Support pad PAD1 bonded under the front end | along +z |
 | 12 | Chestpiece stem pushed into the adapter | along −x |
 | 13 | Cell plugged into J3 and laid into the bay; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
@@ -347,8 +347,8 @@ least 3 thick serves when no nest is at hand.
 | 15 | Battery cover screw ISO 7045 M2.5 × 6 | along +z |
 
 The gasket and the pad are bonded with Loctite 406 instant adhesive; the silicone gasket is
-primed with Loctite SF 770 first [24]. With the primer, an instant adhesive bonds silicone rubber about
-three times as strongly as without [23]. The spare cell is a service part supplied with its PHR-2
+primed with Loctite SF 770 first [24]. With the 770 primer, Henkel measures Loctite 401 on silicone rubber
+at about three times the shear strength without it [23]. The spare cell is a service part supplied with its PHR-2
 plug crimped on, so that changing the cell needs no crimping tool.
 
 ## 13. PCB layout requirements
