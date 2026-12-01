@@ -250,6 +250,13 @@ static void control_postEvent(const struct control_event *event);
 static void control_thread(void *first, void *second, void *third);
 
 /**
+ * @brief Dispatch one queued event, check the inputs, take the BPM reports and check the quick flashes.
+ *
+ * The inputs are checked before the reports, so a halting input error discards an outcome that arrives in the same pass.
+ */
+static void control_handleWakeUp(void);
+
+/**
  * @brief Act on one event in the current state.
  *
  * @param[in] event Event from the queue.
@@ -304,6 +311,8 @@ static void control_raiseError(enum feedback_code code, const char *cause);
 
 /**
  * @brief Halt the device if the latched errors require it now, then show the indication.
+ *
+ * In Analysing a halting error discards the session and its outcome at once.
  */
 static void control_applyErrorEffects(void);
 
@@ -337,9 +346,9 @@ static void control_checkQuickFlashes(void);
 static struct physicalinterface_listening_filter_reading control_getSwitchReading(void);
 
 /**
- * @brief Tell whether error indications wait: during startup and while audio is started.
+ * @brief Tell whether error indications wait: during startup, while audio is started and while the outcome is awaited.
  *
- * @return True in Startup, Starting, Listening and Stopping.
+ * @return True in Startup, Starting, Listening, Stopping and Analysing.
  */
 static bool control_isIndicationDeferred(void);
 
@@ -595,33 +604,37 @@ static void control_thread(void *first, void *second, void *third)
 
     for(;;)
     {
-        struct control_event event;
-        unsigned int isReportSignalled = 0U;
-        int reportSignalResult = 0;
-
         pollEvents[0].state = K_POLL_STATE_NOT_READY;
         pollEvents[1].state = K_POLL_STATE_NOT_READY;
         (void)k_poll(pollEvents, ARRAY_SIZE(pollEvents), K_MSEC(CONTROL_INPUT_CHECK_MILLISECONDS));
 
-        const bool isEventReceived = (k_msgq_get(&control_events, &event, K_NO_WAIT) == 0);
-
-        if(isEventReceived)
-        {
-            control_dispatch(&event);
-        }
-
-        k_poll_signal_check(&control_reportSignal, &isReportSignalled, &reportSignalResult);
-
-        if(isReportSignalled != 0U)
-        {
-            /* Reset before the slots are read, so a report that arrives meanwhile raises the signal again. */
-            k_poll_signal_reset(&control_reportSignal);
-            control_takeBpmReports();
-        }
-
-        control_checkInputs();
-        control_checkQuickFlashes();
+        control_handleWakeUp();
     }
+}
+
+static void control_handleWakeUp(void)
+{
+    struct control_event event;
+    unsigned int isReportSignalled = 0U;
+    int reportSignalResult = 0;
+    const bool isEventReceived = (k_msgq_get(&control_events, &event, K_NO_WAIT) == 0);
+
+    if(isEventReceived)
+    {
+        control_dispatch(&event);
+    }
+
+    control_checkInputs();
+    k_poll_signal_check(&control_reportSignal, &isReportSignalled, &reportSignalResult);
+
+    if(isReportSignalled != 0U)
+    {
+        /* Reset before the slots are read, so a report that arrives meanwhile raises the signal again. */
+        k_poll_signal_reset(&control_reportSignal);
+        control_takeBpmReports();
+    }
+
+    control_checkQuickFlashes();
 }
 
 static void control_dispatch(const struct control_event *event)
@@ -892,9 +905,16 @@ static void control_applyErrorEffects(void)
 {
     bool isAudioStarted = ((control_currentState == CONTROL_STATE_STARTING) || (control_currentState == CONTROL_STATE_LISTENING) || (control_currentState == CONTROL_STATE_STOPPING));
     const bool isHaltedAtOnce = control_hasAdmission(&control_errorLatch, CONTROL_ADMISSION_HALTED_AT_ONCE);
+    const bool isHalted = control_isHalted(&control_errorLatch);
     const bool isIndicationDeferred = control_isIndicationDeferred();
 
-    if(isHaltedAtOnce && (control_currentState != CONTROL_STATE_HALTED))
+    if(isHalted && (control_currentState == CONTROL_STATE_ANALYSING))
+    {
+        LOG_INF("Analysis discarded for the latched error");
+        control_hasSessionOutcome = false;
+        control_returnToIdle();
+    }
+    else if(isHaltedAtOnce && (control_currentState != CONTROL_STATE_HALTED))
     {
         if(isAudioStarted)
         {
