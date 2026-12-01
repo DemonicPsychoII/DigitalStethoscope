@@ -12,6 +12,233 @@
 		(comment 1 "DigitalStethoscope main board")
 	)
 	(lib_symbols
+		(symbol "DigitalStethoscope:BAT54C"
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "D"
+				(id 0)
+				(at 0 7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "BAT54C,215"
+				(id 1)
+				(at 0 -7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(id 2)
+				(at 0 -10.16 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Datasheet" "https://lcsc.com/product-detail/Schottky-Barrier-Diodes-SBD_NXP_BAT54C-215_BAT54C-215_C37704.html"
+				(id 3)
+				(at 0 -12.70 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Manufacturer" "Nexperia(安世)"
+				(id 4)
+				(at 0 -15.24 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "MPN" "BAT54C,215"
+				(id 5)
+				(at 0 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "LCSC Part" "C37704"
+				(id 6)
+				(at 0 -20.32 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "ki_keywords" "Schottky Barrier Diodes (SBD)"
+				(id 8)
+				(at 0 -22.86 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "ki_description" "BAT54C,215"
+				(id 9)
+				(at 0 -25.40 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(symbol "BAT54C_0_1"
+				(polyline
+					(pts
+						(xy -2.54 1.02)
+						(xy 0.00 2.54)
+						(xy -2.54 4.32)
+						(xy -2.54 1.02)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.54 -4.06)
+						(xy 0.00 -2.54)
+						(xy -2.54 -0.76)
+						(xy -2.54 -4.06)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.76 1.02)
+						(xy 0.76 0.76)
+						(xy 0.25 0.76)
+						(xy 0.25 4.57)
+						(xy -0.25 4.57)
+						(xy -0.25 4.32)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.76 -4.06)
+						(xy 0.76 -4.32)
+						(xy 0.25 -4.32)
+						(xy 0.25 -0.51)
+						(xy -0.25 -0.51)
+						(xy -0.25 -0.76)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.00 2.54)
+						(xy 2.54 2.54)
+						(xy 2.54 -2.54)
+						(xy 0.00 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -6.35 2.54 0)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -6.35 -2.54 0)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 6.35 -0.00 180)
+					(length 3.81)
+					(name "K"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
 		(symbol "DigitalStethoscope:C"
 			(pin_numbers
 				(hide yes)
@@ -5562,7 +5789,7 @@
 		)
 		(uuid "0dcfe90a-369f-5eb5-b85d-514b34de31cb")
 	)
-	(global_label "HEADPHONE_DETECT"
+	(global_label "HEADPHONE_SWITCH"
 		(shape passive)
 		(at 284.48 36.83 0)
 		(fields_autoplaced yes)
@@ -5827,7 +6054,7 @@
 		)
 		(uuid "903c81b5-6bdf-5c3d-90d7-2470a00014a3")
 	)
-	(global_label "HEADPHONE_DETECT"
+	(global_label "HEADPHONE_SWITCH"
 		(shape passive)
 		(at 308.61 48.26 270)
 		(fields_autoplaced yes)
@@ -5850,15 +6077,15 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:R")
-		(at 314.96 41.91 0)
+		(at 314.96 54.61 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a53812c2-6cf5-5f8a-ab05-50acd9af62da")
-		(property "Reference" "R23"
-			(at 317.5 40.64 0)
+		(uuid "70a98086-10a4-5479-97ef-7f7054385407")
+		(property "Reference" "R38"
+			(at 317.5 53.34 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5866,8 +6093,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k"
-			(at 317.5 43.18 0)
+		(property "Value" "47k"
+			(at 317.5 55.88 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5876,7 +6103,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:R_0402"
-			(at 314.96 41.91 0)
+			(at 314.96 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5885,7 +6112,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 314.96 41.91 0)
+			(at 314.96 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5893,8 +6120,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
-			(at 314.96 41.91 0)
+		(property "Description" "Limits the current of the headphone signal into GPIO11 while no plug is in"
+			(at 314.96 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5902,8 +6129,8 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25900"
-			(at 314.96 41.91 0)
+		(property "LCSC" "C25792"
+			(at 314.96 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5911,8 +6138,8 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF4701TCE"
-			(at 314.96 41.91 0)
+		(property "MPN" "0402WGF4702TCE"
+			(at 314.96 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5921,7 +6148,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL"
-			(at 314.96 41.91 0)
+			(at 314.96 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5930,7 +6157,378 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 314.96 41.91 0)
+			(at 314.96 54.61 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "856d3334-cbca-596d-a4ba-51da962eef96")
+		)
+		(pin "2"
+			(uuid "1e279b51-2b4a-5de1-992a-fa46b16cdc44")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "R38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 314.96 50.8)
+			(xy 314.96 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "34b3a065-b34b-5921-80dd-157218ba3d80")
+	)
+	(global_label "HEADPHONE_SWITCH"
+		(shape passive)
+		(at 314.96 48.26 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "3334d3bd-fef4-514c-89c1-3961c253e7d1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 314.96 48.26 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 314.96 58.42)
+			(xy 314.96 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8cbb092b-39ea-5de6-b9ee-a53415c30201")
+	)
+	(global_label "HEADPHONE_DETECT"
+		(shape passive)
+		(at 314.96 60.96 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "87bec2c6-c0cb-5572-9c8f-caef24e1a72c")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 314.96 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:BAT54C")
+		(at 335.28 33.02 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "c3038f34-ae35-508c-83f5-587c07cc1d87")
+		(property "Reference" "D5"
+			(at 335.28 25.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BAT54C"
+			(at 335.28 27.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:BAT54C_SOT-23"
+			(at 335.28 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 335.28 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Clamps GPIO11 above -0.3 V while the headphone signal swings below ground"
+			(at 335.28 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C37704"
+			(at 335.28 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "BAT54C,215"
+			(at 335.28 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Nexperia"
+			(at 335.28 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 335.28 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "fe26210d-7953-5c95-9480-e2caaae5ea34")
+		)
+		(pin "2"
+			(uuid "f7891d70-e490-5c73-b9ab-2abbe4a663c2")
+		)
+		(pin "3"
+			(uuid "f881b9d8-01df-5952-bc08-7215fdde6fe6")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "D5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 328.93 30.48)
+			(xy 326.39 30.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9b3b98c1-f2db-584e-9d2b-91e124bc0514")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 326.39 30.48 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a14d7dd1-dec4-5140-940b-8954a9763fa0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 326.39 30.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 328.93 35.56)
+			(xy 326.39 35.56)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a76ab3b-7a7c-59b6-8e7b-23ecede9ad60")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 326.39 35.56 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "aa66b695-e952-570f-b477-f33d8124b3cc")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 326.39 35.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 341.63 33.02)
+			(xy 344.17 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d021d98-0cbe-5d93-9f7c-130f102aa9ba")
+	)
+	(global_label "HEADPHONE_DETECT"
+		(shape passive)
+		(at 344.17 33.02 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "145d3ef6-baf0-5fb7-be2f-d40e4c54e620")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 344.17 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 368.3 41.91 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a53812c2-6cf5-5f8a-ab05-50acd9af62da")
+		(property "Reference" "R23"
+			(at 370.84 40.64 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4.7k"
+			(at 370.84 43.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 368.3 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 368.3 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 368.3 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25900"
+			(at 368.3 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF4701TCE"
+			(at 368.3 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 368.3 41.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 368.3 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5955,8 +6553,8 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 38.1)
-			(xy 314.96 35.56)
+			(xy 368.3 38.1)
+			(xy 368.3 35.56)
 		)
 		(stroke
 			(width 0)
@@ -5966,7 +6564,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 314.96 35.56 90)
+		(at 368.3 35.56 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5976,7 +6574,7 @@
 		)
 		(uuid "5681e990-e327-5318-bfee-df7dcf6d93ba")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 314.96 35.56 0)
+			(at 368.3 35.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5987,8 +6585,8 @@
 	)
 	(wire
 		(pts
-			(xy 314.96 45.72)
-			(xy 314.96 48.26)
+			(xy 368.3 45.72)
+			(xy 368.3 48.26)
 		)
 		(stroke
 			(width 0)
@@ -5998,7 +6596,7 @@
 	)
 	(global_label "I2C_DATA"
 		(shape passive)
-		(at 314.96 48.26 270)
+		(at 368.3 48.26 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6008,7 +6606,7 @@
 		)
 		(uuid "b8189c6b-b151-5049-8b66-e26554717a1d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 314.96 48.26 0)
+			(at 368.3 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6019,7 +6617,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:R")
-		(at 320.04 41.91 0)
+		(at 374.65 41.91 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6027,7 +6625,7 @@
 		(dnp no)
 		(uuid "abab0a3e-7d12-5089-9c7a-7f6004b37ffb")
 		(property "Reference" "R24"
-			(at 322.58 40.64 0)
+			(at 377.19 40.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6036,7 +6634,7 @@
 			)
 		)
 		(property "Value" "4.7k"
-			(at 322.58 43.18 0)
+			(at 377.19 43.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6045,7 +6643,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:R_0402"
-			(at 320.04 41.91 0)
+			(at 374.65 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6054,7 +6652,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 320.04 41.91 0)
+			(at 374.65 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6063,7 +6661,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 320.04 41.91 0)
+			(at 374.65 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6072,7 +6670,7 @@
 			)
 		)
 		(property "LCSC" "C25900"
-			(at 320.04 41.91 0)
+			(at 374.65 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6081,7 +6679,7 @@
 			)
 		)
 		(property "MPN" "0402WGF4701TCE"
-			(at 320.04 41.91 0)
+			(at 374.65 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6090,7 +6688,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL"
-			(at 320.04 41.91 0)
+			(at 374.65 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6099,7 +6697,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 320.04 41.91 0)
+			(at 374.65 41.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6124,8 +6722,8 @@
 	)
 	(wire
 		(pts
-			(xy 320.04 38.1)
-			(xy 320.04 35.56)
+			(xy 374.65 38.1)
+			(xy 374.65 35.56)
 		)
 		(stroke
 			(width 0)
@@ -6135,7 +6733,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 320.04 35.56 90)
+		(at 374.65 35.56 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6145,7 +6743,7 @@
 		)
 		(uuid "7d6b3e13-6575-51dd-8cc3-f7c41eac95f9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 320.04 35.56 0)
+			(at 374.65 35.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6156,8 +6754,8 @@
 	)
 	(wire
 		(pts
-			(xy 320.04 45.72)
-			(xy 320.04 48.26)
+			(xy 374.65 45.72)
+			(xy 374.65 48.26)
 		)
 		(stroke
 			(width 0)
@@ -6167,7 +6765,7 @@
 	)
 	(global_label "I2C_CLOCK"
 		(shape passive)
-		(at 320.04 48.26 270)
+		(at 374.65 48.26 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6177,7 +6775,7 @@
 		)
 		(uuid "ae68983c-4dba-595c-99e9-75499a14c34e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 320.04 48.26 0)
+			(at 374.65 48.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)

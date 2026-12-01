@@ -57,7 +57,8 @@ the button is released.
 ## 3. Pin map
 
 GPIO35 to GPIO37 are wired to the octal PSRAM inside the module and stay unconnected [1, §3].
-Every GPIO of the MVP keeps its function; "MVP" names the pin of the DevKitC carrier it replaces
+Every GPIO of the MVP keeps its function except Start/Stop, which moves from GPIO16 to GPIO3 because
+GPIO15 and GPIO16 carry the 32.768 kHz crystal; "MVP" names the pin of the DevKitC carrier it replaces
 ([esp32s3_devkitc_procpu.overlay](../../Development/system/coding/app/boards/esp32s3_devkitc_procpu.overlay)).
 
 | GPIO | Module pin | Net | Function | Level | MVP |
@@ -65,6 +66,7 @@ Every GPIO of the MVP keeps its function; "MVP" names the pin of the DevKitC car
 | 0 | 27 | BOOT | download mode, BOOT button S3, 10 kΩ pull-up | low = download | same |
 | 1 | 39 | VOLUME_RIGHT_A | right wheel E2, phase A, PCNT unit 1 signal | 10 kΩ pull-up | potentiometer wiper |
 | 2 | 38 | VOLUME_RIGHT_B | right wheel E2, phase B, PCNT unit 1 control | 10 kΩ pull-up | — |
+| 3 | 15 | START_STOP_BUTTON | Start/Stop button through D3, 10 kΩ pull-up; strapping pin of the JTAG source, ignored with the default eFuses [2, Table 3-5] | low = pressed | GPIO16 |
 | 4 | 4 | MICROPHONE_CLOCK | I2S0 bit clock | | same |
 | 5 | 5 | MICROPHONE_WORD_SELECT | I2S0 word select | | same |
 | 6 | 6 | MICROPHONE_DATA | I2S0 data in, 100 kΩ pull-down | | same |
@@ -72,19 +74,19 @@ Every GPIO of the MVP keeps its function; "MVP" names the pin of the DevKitC car
 | 8 | 12 | DAC_MASTER_CLOCK | I2S1 master clock for the DAC | | — |
 | 9 | 17 | I2C_DATA | I2C data: DAC 0x18, fuel gauge 0x36; 4.7 kΩ | | — |
 | 10 | 18 | I2C_CLOCK | I2C clock; 4.7 kΩ | | — |
-| 11 | 19 | HEADPHONE_DETECT | jack tip switch | high = plug in | — |
+| 11 | 19 | HEADPHONE_DETECT | jack tip switch through 47 kΩ, clamped by D5 | high = plug in | — |
 | 12 | 20 | FUEL_GAUGE_ALERT | MAX17048 ALRT, 10 kΩ pull-up | low = alert | — |
 | 13 | 21 | CHARGER_FAULT | BQ25185 STAT1, 10 kΩ pull-up | low = fault | — |
 | 14 | 22 | STATUS_BLUE | status LED blue cathode, 100 Ω, LEDC channel 2 | low = on | — |
-| 15 | 8 | VOLUME_LEFT_B | left wheel E1, phase B, PCNT unit 0 control | 10 kΩ pull-up | — |
-| 16 | 9 | START_STOP_BUTTON | Start/Stop button through D3, 10 kΩ pull-up | low = pressed | same |
+| 15 | 8 | XTAL_32K_P | 32.768 kHz crystal Y1 | | — |
+| 16 | 9 | XTAL_32K_N | 32.768 kHz crystal Y1 | | — |
 | 17 | 10 | START_STOP_LIGHT | red LED of the Start/Stop button, 330 Ω | high = on | same |
 | 18 | 11 | FILTER_RAW | slide switch, rear position | low = selected | same |
 | 19 | 13 | USB_DATA_MINUS_MODULE | USB Serial/JTAG D−, 22 Ω | | USB on the DevKitC |
 | 20 | 14 | USB_DATA_PLUS_MODULE | USB Serial/JTAG D+, 22 Ω | | USB on the DevKitC |
 | 21 | 23 | FILTER_MURMUR | slide switch, middle position | low = selected | same |
 | 38 | 31 | FILTER_BPM | slide switch, front position | low = selected | same |
-| 39 | 32 | SPARE_GPIO39 | test point TP26 | | — |
+| 39 | 32 | VOLUME_LEFT_B | left wheel E1, phase B, PCNT unit 0 control | 10 kΩ pull-up | — |
 | 40 | 33 | DAC_BIT_CLOCK | I2S1 bit clock | | same |
 | 41 | 34 | DAC_WORD_CLOCK | I2S1 word clock | | same |
 | 42 | 35 | DAC_DATA | I2S1 data out | | same |
@@ -94,7 +96,6 @@ Every GPIO of the MVP keeps its function; "MVP" names the pin of the DevKitC car
 | 46 | 16 | POWER_HOLD | keeps the 3.3 V converter on, 100 kΩ pull-down | high = hold | — |
 | 47 | 24 | STATUS_GREEN | status LED green cathode, 100 Ω, LEDC channel 1 | low = on | — |
 | 48 | 25 | STATUS_RED | status LED red cathode, 330 Ω, LEDC channel 0 | low = on | WS2812 data |
-| 3 | 15 | — | unconnected strapping pin | | — |
 | EN | 3 | MODULE_ENABLE | reset: 10 kΩ / 1 µF, RESET button S4, buck PG | low = reset | same |
 
 **Filter slide SW2.** The C&K JS203011SCQN is a double-pole three-position switch; its commons,
@@ -134,27 +135,28 @@ count(E1) − count(E2), and forward on either wheel is louder.
 | Cell protection | AO3401A in the cell line, gate to GND | The pack carries its own protection circuit and PTC against over-current and short circuit [18]; the P-MOSFET blocks a reversed hand-crimped plug and conducts in both directions for charge and discharge |
 | Fuel gauge | MAX17048 on VBAT, QSTRT and CTG to GND | Pin use from [12, Pin Description]; the gauge sleeps when the I2C lines fall low with the 3.3 V rail off |
 | 3.3 V rail | TPS63802 buck-boost, MODE tied to VSYS (forced PWM), 0.47 µH DFE252012F, 2 × 22 µF | Buck-boost keeps 3.3 V down to the 3.0 V cut-off of the cell; forced PWM keeps the switching frequency fixed and out of the audio band [15, §8.4]; inductor and output capacitance from [15, Table 10-1] |
-| Power latch | Start/Stop pulls the gate of Q1 low through D3 → EN = VSYS; firmware holds Q2 on through GPIO46; 1 MΩ / 2.2 µF on EN | EN thresholds 1.1 V rising, 1.0 V falling [15, §8.5]; the RC holds EN above 1.0 V for 2.2 s × ln(3.7 V / 1.0 V) = 2.9 s after a reset, longer than the firmware needs to re-assert GPIO46; BAT54C keeps VSYS off the 3.3 V GPIO |
+| Power latch | Start/Stop pulls the gate of Q1 low through D3 → EN = VSYS; firmware holds Q2 on through GPIO46; 100 kΩ / 22 µF (25 V, 0805) on EN | EN thresholds 1.1 V rising, 1.0 V falling [15, §8.5]. Q1 leaks up to 5 µA at a junction temperature of 55 °C [33]; through 100 kΩ that is 0.5 V, below the 1.0 V threshold, so the leakage cannot switch the converter on. The RC holds EN above 1.0 V for 2.2 s × ln(3.7 V / 1.0 V) = 2.9 s after a reset, longer than the firmware needs to re-assert GPIO46; a 25 V capacitor keeps most of its capacitance at the 3.7 to 4.5 V on EN. BAT54C keeps VSYS off the 3.3 V GPIO |
 | DAC | TLV320DAC3100 with MCLK from GPIO8, reset on GPIO45 | The Zephyr `ti,tlv320dac` driver derives its clock dividers from MCLK and needs `reset-gpios` [28]; RESET held low until the rails are up gives a pop-free start, because the headphone drivers stay off after reset and power up with soft stepping [26, §6.3.10.12] |
 | DAC supplies | AVDD, HPVDD, SPKVDD on 3V3_AUDIO behind a 120 Ω ferrite; IOVDD 3V3; DVDD 1.8 V LDO; 100 nF + 10 µF per supply | Supply ranges and the decoupling of [26, §4.3, Figure 7-1]; SPKVDD ≥ AVDD avoids leakage [26, §4.3 note 1]; the ferrite keeps converter ripple out of the analogue supply |
 | Headphone coupling | 2 × 220 µF X5R per channel, 10 kΩ bleed to GND | AC-coupled outputs [26, §6.3.10.12.1]; with 50 % DC-bias derating the 220 µF per channel give fc = 1 / (2π × 32 Ω × 220 µF) = 23 Hz into 32 Ω, below the 20–200 Hz of heart sounds |
-| Jack detect | Tip switch pin 4 to GPIO11 with 100 kΩ to 3V3 | With no plug the switch touches the tip and its 10 kΩ bleed pulls the line to 0.3 V; a plug opens it [8, schematic SJ-3524] |
-| Microphone | ICS-43434, LR to GND (left slot), 100 nF + 1 µF behind FB2, 100 kΩ SD pull-down, 0.8 mm NPTH sound hole, ring land 1.025/1.625 mm with four paste segments | Pin use, decoupling and the 100 kΩ pull-down [19, Table 8, §"Power Supply Decoupling"]; land and stencil pattern [19, Fig. 13 and 14]; the hole is larger than the 0.375 mm port and ≥ 0.5 mm [19, §"PCB Design"] |
+| Jack detect | Tip switch pin 4 with 100 kΩ to 3V3, then 47 kΩ in series to GPIO11; the two diodes of a BAT54C (D5) from GND to GPIO11 | With no plug the switch touches the tip and its 10 kΩ bleed pulls the switch node to 3.3 V × 10 / 110 = 0.3 V, below the 0.825 V input-low limit [2, Table 5-4]; a plug opens it [8, schematic SJ-3524]. With no plug the tip also carries the headphone signal. Even a swing of the full 3.3 V below ground drives at most 3.3 V / 47 kΩ = 70 µA, and at 0.1 mA the Schottky diodes clamp GPIO11 at most 0.24 V below ground [34], inside the −0.3 V input minimum [2, Table 5-4]. Their reverse current of at most 2 µA [34] lowers the high level through 147 kΩ by at most 0.3 V |
+| Microphone | ICS-43434, LR to GND (left slot), 100 nF + 1 µF behind FB2, 100 kΩ SD pull-down, 0.8 mm NPTH sound hole, ring land 1.2/1.625 mm with four paste segments | Pin use, decoupling and the 100 kΩ pull-down [19, Table 8, §"Power Supply Decoupling"]; land and stencil pattern [19, Fig. 13 and 14]; the hole is larger than the 0.375 mm port and ≥ 0.5 mm [19, §"PCB Design"]. The package ring is 1.025/1.625 mm and TDK draws the land 1:1 [19, Fig. 13]; the board ring starts at 1.2 mm, so that its copper stays 0.2 mm from the 0.8 mm hole of the interface [20, §3], and still overlaps the package ring by 0.21 mm all round for the acoustic seal |
 | Status light | LTST-C19HE1WT common anode on 3V3, cathodes on LEDC PWM through 330 Ω (red) and 100 Ω (green, blue) | Pin assignment R 1, G 2, B 3, anode 4 [10]; ≈ 4 mA red, ≤ 6 mA green and blue at a light-pipe distance of 0.72 mm |
 | Controls | Slide switch common on GND with 10 kΩ pull-ups; encoders with 10 kΩ / 10 nF | The MVP decoder reads the same three active-low lines; RC of 0.1 ms debounces the contacts before the PCNT glitch filter |
 | ESD | SRV05-4 on the encoder lines and on the filter and Start/Stop GPIOs, TPD1E10B06 on tip, ring and the Start/Stop contact, USBLC6 on USB | Every line a user touches through the housing; the Start/Stop contact also connects to VSYS through the latch, so it gets a rail-free bidirectional TVS instead of the SRV05-4, whose steering diodes would switch the device on through the 3V3 rail while it is off [11] |
 | Ground | Solid GND plane on In1; GND pour on top and bottom; ground vias along the edge | A continuous reference plane under every signal; the audio parts sit together at the rear next to the jack, so digital return currents do not cross them, instead of splitting the plane as [26, §9.1] suggests |
 | Stack-up | JLC04161H-7628: top signal + GND, In1 GND, In2 signals + 3V3 pour, bottom signals + GND | JLCPCB standard 4-layer 1.6 mm stack [21]; In2 sits next to the In1 plane |
 | Rules | 0.15 mm track and space, 0.3/0.6 mm vias, 0.3 mm copper to edge | Inside JLCPCB's 4-layer limits of 0.09 mm track and space and 0.15 mm vias [21] with margin |
-| DAC exposed pad | Four 0.3 mm vias from the exposed pad to the In1 GND plane; the GND pins 1, 11, 16, 18, 20, 25 and 29 tie into the pad on the top layer | The exposed pad is the analogue and digital ground of the DAC3100 [26, Pin Functions]; short ties keep the ground return of the headphone drivers inside the pad |
-| Vias | 0.3 mm drill, 0.6 mm pad, tented on both sides | Covered vias keep solder paste and flux out of the holes next to fine-pitch pads and give the Altium and KiCad outputs the same mask |
+| DAC exposed pad | Five 0.3 mm vias from the exposed pad to the In1 GND plane, at the centre and 1.475 mm from it on both axes; paste as four 1.4 mm squares, 64 % of the pad, around a 0.6 mm cross-shaped gap that holds the vias; the GND pins 1, 11, 16, 18, 20, 25 and 29 tie into the pad on the top layer | The exposed pad is the analogue and digital ground of the DAC3100 [26, Pin Functions]; short ties keep the ground return of the headphone drivers inside the pad. The via positions are those of TI's RHB0032E land pattern, whose stencil example prints 75 % of the pad [26]; the apertures keep paste off the via holes, and TI asks for vias under paste to be filled, plugged or tented [26], here tented on the bottom side |
+| Thermal vias | BQ25185: two 0.3 mm vias in the exposed pad, 0.5 mm either side of its centre along its length. Module: four 0.3 mm vias where the gaps between the nine 0.9 mm EPAD segments cross. All tented on the bottom side | Both carry heat into the In1 GND plane: the charger dissipates up to (5 V − 3.7 V) × 0.3 A = 0.39 W, and soldering the module's EPAD to ground improves its thermal performance [1, §9]. The charger vias sit where TI's DLH0010A land pattern places them [6]; Espressif places the module's thermal vias in the gaps between the EPAD segments [1, Fig. 11-1], and at the crossings the 0.6 mm via pads stay clear of the segments |
+| Vias | 0.3 mm drill, 0.6 mm pad, tented on both sides; the vias inside the exposed pads of the DAC and the charger are tented on the bottom side | Covered vias keep solder paste and flux out of the holes next to fine-pitch pads and give the Altium and KiCad outputs the same mask |
 | Bottom side over the cell bay | Nothing below the board over u 7.8…60.8 except the two SMT contact tails of J3 over u 7.8…8.13, which reach 0.55 mm below the board with their solder; SW2 is a surface-mount part; vias are tented | The cell top reaches 1.0 mm below the board after cycling [18] [20, §7]; the interface allows the J3 tails over u 7.8…9.0 at most 0.6 mm below the board and nothing else [20, §13] |
 | Power light | The red ring of the Start/Stop button (GPIO17) and the RGB status light show that the device is on; the green side LED D2 shows charging, independent of the 3.3 V rail | D2 runs from VBUS through STAT2 [6, Table 6-2]; the module drives the other two only while it runs |
 | Mounting holes | 2.7 mm NPTH, no copper in the Ø7.4 boss area on the outer layers | Plastic housing and brass inserts carry no ground; the boss presses only on the outer surfaces, so inner layers route through the area |
 | Assembly marks | Three fiducials; board name and revision; S/N field; date-code field `WWYY` and order-number field `JLCJLCJLCJLC`; pin-1 and polarity marks ("+" at J3 pin 1 on the bottom, "+" at the anode of SW1's LED, "1" at the Tag-Connect pin 1); designators where they fit | Fiducials let the placement machine align the board; the S/N field takes the serial number because the device label sits on the removable battery cover; JLCPCB fills `WWYY` with the date code and `JLCJLCJLCJLC` with its order number when the order asks for it. Silkscreen text is 1.0 mm high with 0.15 mm lines and keeps 0.15 mm from pads, JLCPCB's legend limits [21]; designators that find no free place appear only in the assembly drawings |
 | Programming | Tag-Connect TC2030-IDC-NL pads: 1 3V3, 2 EN, 3 GND, 4 IO0, 5 TX, 6 RX | Console and download access with the housing open even when USB is reconfigured by firmware [5] |
-| RTC crystal | Not fitted | XTAL_32K uses GPIO15/16 [2, §2.3], which carry the left wheel and the MVP Start/Stop button; the power latch removes 3V3 when the device is off, so a 32 kHz crystal could not keep time; the device takes its time from SNTP |
-| Test points | VBUS, VSYS, VBAT, CELL_POSITIVE, 3V3, 3V3_AUDIO, 3V3_MICROPHONE, 1V8, GND, I2C, both I2S links, MCLK, EN, BOOT, UART, headphone L/R, spare GPIO; USB D+ and D− at the pads of R16 and R15 | 1.0 mm pads on the top side; the bottom side over the cell stays free [20, §7]. The USB lines have no test pads of their own, so the coupled pair carries no stubs |
+| RTC crystal | Epson FC-135 32.768 kHz (Q13FC13500004, LCSC C32346): CL 12.5 pF, ESR ≤ 70 kΩ, ±20 ppm at 25 °C, on XTAL_32K_P/N (GPIO15/16) with 18 pF C0G from each pin to GND; no parallel resistor; no copper between its pads on the top layer. The RTC slow clock runs from it (overlay `&clock`) | A crystal clock keeps the RTC timer, the sleep timing and the timestamps of recordings at the crystal's ±20 ppm [31] while the device is on; the power latch removes 3V3 when it is off, so the time of day still comes from SNTP. Espressif asks for ESR ≤ 70 kΩ, load capacitors per the crystal's specification and, in general, no parallel resistor [3, §"RTC Clock Source"]. The load is CL = C1·C2 / (C1 + C2) + Cs [32, §3.3]: each 18 pF capacitor adds to the 2 pF of its pin [2, Table 5-4], so C1 = C2 = 20 pF, and with an estimated 2.5 pF for the traces inside the module and on the board CL = 10 + 2.5 = 12.5 pF. Epson asks for no circuit pattern between the pads [31]. XTAL_32K_P/N are GPIO15/16 [2, §2.3]; the left wheel's phase B moves to GPIO39 and Start/Stop to GPIO3 |
+| Test points | VBUS, VSYS, VBAT, CELL_POSITIVE, 3V3, 3V3_AUDIO, 3V3_MICROPHONE, 1V8, GND, I2C, both I2S links, MCLK, EN, BOOT, UART, headphone L/R; USB D+ and D− at the pads of R16 and R15 | 1.0 mm pads on the top side; the bottom side over the cell stays free [20, §7]. The USB lines have no test pads of their own, so the coupled pair carries no stubs |
 
 ## 5. Layout
 
@@ -169,7 +171,7 @@ count(E1) − count(E2), and forward on either wheel is louder.
 | 44–58, 15–26 | Slide switch with pull-ups and ESD |
 | 58–70, 10–24 | Status LED, microphone over the acoustic hole |
 | 74–90, 2–34 | Start/Stop switch, both encoders with their RC and ESD |
-| 91–120, 0–36 | ESP32-S3 module, its supply and reset parts, Tag-Connect pads |
+| 91–120, 0–36 | ESP32-S3 module, its supply and reset parts, the 32.768 kHz crystal beside pins 8 and 9, Tag-Connect pads |
 
 The decoupling capacitors of the fine-pitch parts sit 1.5 to 3 mm from the pins so that the
 pins escape between them; the module's 3.3 V capacitors sit at pin 2. The bottom side carries
@@ -179,7 +181,8 @@ only J3 and copper. No via lies inside the Ø10 seal land around the acoustic ho
 
 | Part | Check | Source |
 |---|---|---|
-| ICS-43434 | Pads 1–6 and the ring match Fig. 3 (top view) and the land pattern; pin 1 (WS) at the corner opposite the ring | [19] |
+| ICS-43434 | Pads 1–6 match Fig. 3 (top view) and the land pattern; the ring keeps the package's 1.625 mm outer diameter with a 1.2 mm inner diameter (section 4); pin 1 (WS) at the corner opposite the ring | [19] |
+| FC-135 | Two pads 1.0 × 1.8 mm, 2.5 mm apart, as in the recommended footprint; no copper between them | [31] |
 | LTST-C19HE1WT | Pad 1 red, 2 green, 3 blue, 4 common anode, as in the package drawing | [10] |
 | LTST-S270KGKT | Pad 1 cathode, pad 2 anode; lens towards the rear edge | [11] |
 | USB4105-GF-A | Signal pads A1–B12, shell tabs and pegs from the LCSC footprint against the GCT drawing; opening towards the rear edge | [9] |
@@ -217,13 +220,13 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 | KiCad 9 Python (`pcbnew`) and `kicad-cli` | Board database, ERC, DRC, Gerber, drill, ODB++, STEP, PDF | Every step runs from a command line with a machine-readable report (DRC and ERC as JSON), so a script reads the result instead of a screenshot; the file formats are open text |
 | Freerouting 2.6 | First autorouting pass through the Specctra interface | The only maintained free autorouter with a command-line mode |
 | Own grid router (`repair_routes.py`), with numpy and Pillow | Reroutes chosen nets in a box after a rip-up, with planned fan-outs (`repairs/*.json`) | Freerouting leaves connections open around the 0.4 and 0.5 mm pitch parts and cannot be told how to fan them out. A small wavefront router on a 0.05 mm raster, with obstacles inflated by KiCad's own shape functions, makes each repair a reviewable job file; KiCad's DRC checks the result |
-| `finish.py`, `silkscreen.py` | Pours, stitching vias, removal of dangling copper, silkscreen layout | The rules (delete only what keeps the copper islands of a net; silkscreen 1.0 mm high, 0.15 mm from pads) are written once and apply to every rerun |
+| `finish.py`, `silkscreen.py` | Pours, stitching vias, removal of dangling copper, silkscreen layout; each text keeps room for its length in KiCad's and in Altium's stroke font | The rules (delete only what keeps the copper islands of a net; silkscreen 1.0 mm high, 0.15 mm from pads) are written once and apply to every rerun |
 | easyeda2kicad | Symbols, footprints and 3D models of the LCSC parts | The footprints are JLCPCB's own, so the placement origin and rotation match its library. Its 3D model offsets need a check of their own: the models of J3 and of the EC05E sat 1.41 mm and 2.07 mm off their pads and carry an offset in the footprint |
 | `route_usb_pair.py` | Routes USB D+ and D− as one band on the top layer and offsets it into the two coupled tracks | A coupled pair needs both tracks to follow one centre line at a fixed gap; routing the band as one object keeps the gap constant by construction, which two separately routed nets do not. The tracks of other nets that the band crosses are removed and rerouted with `repair_routes.py` |
 | `replace_parts.py` | Brings the routed board in line with `design.py` when a part changes its footprint or position | The routing stays; only the changed parts are replaced or moved and their connections rerouted, instead of rebuilding and rerouting the whole board |
 | `finish.py`, stitching of pour islands | A GND via for every piece of the outer GND pours without one | A pour piece without a via reaches ground only through the pads it touches; the via ties it to the In1 plane |
 | build123d (run through `uv`) | 3D model of SW2 (`slide_switch_model.py`), the interface check of the board STEP, and the housing fit check, which splits the board STEP into one body per interface part | Same CAD kernel and scripting style as the housing, so board and housing share one geometry engine; `uv` runs it in a throw-away environment without touching KiCad's Python. One body per part lets the fit check measure each clearance against the part it names instead of against the whole board |
-| Altium Designer 26 DelphiScript (`altium/scripts`), started with `X2.EXE -RScriptingSystem:RunScriptFile` | Builds the Altium libraries, schematics and PCB from the exchange file, sets the rules, compiles, writes the netlist and runs the output job | AD26 opens no KiCad project without the separately installed importer; the scripting system runs unattended and builds with Altium's own objects, so Altium compiles and checks the result itself. Short probe scripts find the property names of the AD26 rule interfaces. UI automation was not used, because it depends on screen layout and dialogs |
+| Altium Designer 26 DelphiScript (`altium/scripts`), started with `X2.EXE -RScriptingSystem:RunScriptFile` | Builds the Altium libraries, schematics and PCB from the exchange file, sets the rules, compiles, writes the netlist and runs the output job | AD26 opens no KiCad project without the separately installed importer; the scripting system runs unattended and builds with Altium's own objects, so Altium compiles and checks the result itself. Short probe scripts find the property names of the AD26 rule interfaces. UI automation was not used, because it depends on screen layout and dialogs. Afterwards `run_altium.py` turns the absolute paths Altium writes into its documents and outputs into paths relative to the repository, so that no file names a local folder |
 | JLCPCB parts API (`jlcpcb_parts.py`) | LCSC number, manufacturer part, stock and library type of every BOM line | The same data the JLCPCB order page shows, read for all lines in one run |
 
 ## 9. Differences from the electromechanical interface
@@ -236,13 +239,13 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 
 | Check | Setting or waiver | Reason |
 |---|---|---|
-| KiCad DRC, `lib_footprint_mismatch` (129 warnings) | accepted as warnings | `silkscreen.py` moves footprint silkscreen that touches a pad or the board edge to the fabrication layer and places the designators; the library keeps the makers' drawings, so the placed footprints differ from it on purpose |
+| KiCad DRC, `lib_footprint_mismatch` (133 warnings) | accepted as warnings | `silkscreen.py` moves footprint silkscreen that touches a pad or the board edge to the fabrication layer and places the designators; the library keeps the makers' drawings, so the placed footprints differ from it on purpose |
 | Altium, minimum solder-mask sliver | 0.10 mm | JLCPCB's minimum solder-mask bridge for green mask on 1 oz copper [21] |
 | Altium, silkscreen to solder mask | 0.15 mm; solder-mask expansion 0 | JLCPCB's pad-to-silkscreen distance with a 1:1 mask opening [21] |
 | Altium, silkscreen to silkscreen | 0.10 mm | Text and outlines stay apart at the 0.15 mm legend line width |
 | Altium, clearance of keep-out regions (`KeepOutEdges`) | 0 mm | The keep-out regions mark mechanical areas (bosses, seal land); copper may come up to their edge but not into them |
 | Altium, clearance inside J2 (`UsbReceptacleLandPattern`) | 0.12 mm | GCT's USB4105 land pattern puts its locating holes 0.14 mm from the shell pads [9] |
-| Altium, vias (`TentedVias`) | tented on both sides | As in the KiCad design (section 4) |
+| Altium, vias | tented on both sides, set on each via in manual solder-mask mode | As in the KiCad design (section 4); the setting on the via is saved with the PCB document, so the document keeps the covered vias when it is opened again |
 | Housing fit check, wheel disc above its encoder (W1, W2) | 0.29 mm against a limit of 0.30 mm | The LCSC model of the EC05E rises to 2.81 mm above the board at a 0.7 × 0.7 mm boss beside the shaft bore; the rest of its top lies at or below the 2.7 mm body height of the Alps drawing [22], which also shows a 0.1 mm step beyond the body face, 2.8 mm in total. The interface places the wheel 0.4 mm above a 2.7 mm encoder [20, §5], which leaves 0.3 mm to that step. The board cannot lower the encoder; the remaining 0.01 mm come from the model |
 
 ## Sources
@@ -277,6 +280,10 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 28. Zephyr Project, `dts/bindings/audio/ti,tlv320dac.yaml` and `drivers/audio/tlv320dac310x.c` at revision 357467a011cd2557a1a3f0b4be83d817c4addc9b.
 29. USB Implementers Forum, *Universal Serial Bus Specification*, Revision 2.0, 2000-04-27, Table 7-9 (full-speed rise and fall time 4 to 20 ns). https://www.usb.org/document-library/usb-20-specification, accessed 2026-12-01.
 30. Alps Alpine, *EC05E1220401* land pattern and outline, LCSC copy of the Alps product page (shaft centre on the line of the two mounting tabs, 7.6 mm apart). https://datasheet.lcsc.com/datasheet/pdf/407056d724234e6f9f4337d685380e91.pdf?productCode=C116648, accessed 2026-12-01.
+31. Seiko Epson, *FC-135 32.768 kHz crystal unit, Q13FC13500004* product specification (CL 12.5 pF, R1 ≤ 70 kΩ, ±20 × 10⁻⁶ at 25 °C, recommended footprint), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/d4d1bd2e87b2e72a8e8e7fe7d590f4c0.pdf?productCode=C32346, accessed 2026-12-01.
+32. STMicroelectronics, *AN2867 Guidelines for oscillator design on STM8AF/AL/S and STM32 MCUs/MPUs*, Rev 25, October 2026, §3.3 "Load capacitance". https://www.st.com/resource/en/application_note/an2867-guidelines-for-oscillator-design-on-stm8afals-and-stm32-mcusmpus-stmicroelectronics.pdf, accessed 2026-12-01.
+33. Alpha and Omega Semiconductor, *AO3401A 30V P-Channel MOSFET*, Rev 3.1, December 2023 (IDSS −1 µA at 25 °C, −5 µA at TJ = 55 °C), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/fee353dd1e9e0bc90b295f14f381aa4c.pdf?productCode=C15127, accessed 2026-12-01.
+34. Nexperia, *BAT54C Schottky barrier diode*, product data sheet, 2022-07-01 (VF ≤ 240 mV at IF = 0.1 mA, IR ≤ 2 µA at VR = 25 V), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/753e903e66757b8dda706efd5e61ce1e.pdf?productCode=C37704, accessed 2026-12-01.
 
 ---
 

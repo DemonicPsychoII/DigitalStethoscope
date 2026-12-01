@@ -1,11 +1,13 @@
-"""Brings the routed board in line with design.py for parts whose footprint, position or orientation changed.
+"""Brings the routed board in line with design.py for parts that were added, removed or changed.
 
-Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" replace_parts.py <reference> [<reference> ...]
-For each reference the script compares the board with design.py: a different footprint is replaced
-by a new one from the project library with the nets, fields and sheet path of design.py; a different
-position or orientation is moved. The replaced footprint is deleted in the file text, because
-pcbnew's BOARD.Remove() breaks the SWIG type table of KiCad 9's Python. Tracks that ended on the
-old pads stay and are rerouted afterwards with repair_routes.py.
+Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" replace_parts.py [--refresh] <reference> [<reference> ...]
+For each reference the script compares the board with design.py. A part missing on the board is
+placed from the project library. A part no longer in design.py is removed. A part with a different
+footprint, or every listed part with --refresh after its library footprint changed, is replaced by
+a new one from the project library with the nets, fields and sheet path of design.py. A part with a
+different position or orientation is moved, and its pads take the nets of design.py. Footprints are
+deleted in the file text, because pcbnew's BOARD.Remove() breaks the SWIG type table of KiCad 9's
+Python. Tracks that ended on old pads stay and are rerouted afterwards with repair_routes.py.
 """
 
 from __future__ import annotations
@@ -58,38 +60,57 @@ def place(board, item):
     for name, value in (("LCSC", item.lcsc), ("MPN", item.manufacturer_part), ("Manufacturer", item.manufacturer),
                         ("Assembly", item.assembly)):
         board_builder.set_field(footprint, name, value)
-    for pad in footprint.Pads():
-        net = item.pins.get(pad.GetNumber())
-        if net:
-            pad.SetNet(board_builder.net_item(board, net))
+    set_nets(board, footprint, item)
     reference = footprint.Reference()
     reference.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.0)))
     reference.SetTextThickness(pcbnew.FromMM(0.15))
     return footprint
 
 
+def set_nets(board, footprint, item):
+    for pad in footprint.Pads():
+        net = item.pins.get(pad.GetNumber())
+        if net:
+            pad.SetNet(board_builder.net_item(board, net))
+
+
 def main():
-    references = sys.argv[1:]
+    arguments = sys.argv[1:]
+    refresh = "--refresh" in arguments
+    references = [argument for argument in arguments if argument != "--refresh"]
     parts = {item.reference: item for item in design.PARTS}
     board = pcbnew.LoadBoard(str(board_builder.BOARD_FILE))
-    replaced = []
+    deleted = []
     for reference in references:
-        item = parts[reference]
         footprint = board.FindFootprintByReference(reference)
+        if reference not in parts:
+            if footprint is not None:
+                deleted.append(footprint.m_Uuid.AsString())
+                print(f"{reference}: removed")
+            continue
+        item = parts[reference]
+        if footprint is None:
+            place(board, item)
+            print(f"{reference}: placed {item.footprint}")
+            continue
         name = footprint.GetFPID().GetLibItemName().wx_str()
-        if name != item.footprint:
-            replaced.append(footprint.m_Uuid.AsString())
+        if name != item.footprint or refresh:
+            deleted.append(footprint.m_Uuid.AsString())
             place(board, item)
             print(f"{reference}: {name} replaced by {item.footprint}")
             continue
         u, v, rotation = (tuple(item.place) + (0.0,))[:3]
         footprint.SetPosition(board_builder.point(u, v))
         footprint.SetOrientationDegrees(rotation)
-        print(f"{reference}: placed at {u}, {v}, {rotation}°")
+        footprint.SetValue(item.value)
+        for name, value in (("LCSC", item.lcsc), ("MPN", item.manufacturer_part), ("Manufacturer", item.manufacturer)):
+            board_builder.set_field(footprint, name, value)
+        set_nets(board, footprint, item)
+        print(f"{reference}: placed at {u}, {v}, {rotation}°, nets from design.py")
     pcbnew.SaveBoard(str(board_builder.BOARD_FILE), board)
     del board
     text = board_builder.BOARD_FILE.read_text(encoding="utf-8")
-    for uuid in replaced:
+    for uuid in deleted:
         start, end = footprint_block_span(text, uuid)
         text = text[:start] + text[end:]
     board_builder.BOARD_FILE.write_text(text, encoding="utf-8")

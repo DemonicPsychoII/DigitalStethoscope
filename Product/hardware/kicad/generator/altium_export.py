@@ -17,6 +17,7 @@ import pcbnew
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import design  # noqa: E402
+import library  # noqa: E402
 import schematic  # noqa: E402
 import sexp  # noqa: E402
 
@@ -160,7 +161,8 @@ def graphic_records(item, transform, prefix, owner, writer):
 
 def custom_pad_extras(pad, transform, prefix, owner, writer, net):
     """The microphone GND ring (library.mic_footprint): copper and mask ring drawn as arcs around the sound hole."""
-    ring_offset, ring_radius, ring_width = 0.6625, 0.6625, 0.3
+    ring_offset = ring_radius = library.MICROPHONE_RING_RADIUS
+    ring_width = library.MICROPHONE_RING_WIDTH
     orientation = math.radians(pad.GetOrientationDegrees())
     centre = pad.GetPosition() + pcbnew.VECTOR2I(int(pcbnew.FromMM(-ring_offset * math.cos(orientation))),
                                                  int(pcbnew.FromMM(ring_offset * math.sin(orientation))))
@@ -250,16 +252,21 @@ def export_library(writer):
 
 
 def text_anchor(text, absolute):
-    """Altium places a text by the lower-left corner of its unrotated box, KiCad by its centre; the
-    anchor is the box corner that becomes the lower-left one before the rotation."""
+    """Altium places a text by the lower-left corner of its first glyph cell, KiCad by its centre. In
+    Altium's stroke font each character advances by the text height and the strokes reach 0.19 of the
+    height beyond the cells, so the glyph box spans -0.19 h ... (n - 0.15) h along the line and
+    -0.19 h ... 1.19 h across it. The anchor puts the centre of that box, turned with the text, on the
+    centre of the KiCad text."""
     box = text.GetBoundingBox()
-    left, right, top, bottom = box.GetLeft(), box.GetRight(), box.GetTop(), box.GetBottom()
     turn = int(round(text.GetTextAngleDegrees())) % 360
-    corners = {0: (left, bottom), 90: (right, bottom), 180: (right, top), 270: (left, top)}
-    x, y = corners.get(turn, (left, bottom))
+    height = text.GetTextSize().y
+    centre_x, centre_y = absolute(box.GetCenter())
+    radians = math.radians(turn)
+    offset_x, offset_y = -(len(text.GetText()) - 0.34) * height / 2, -height / 2
     if text.IsMirrored():
-        x = right if x == left else left
-    return absolute(pcbnew.VECTOR2I(x, y))
+        offset_x = -offset_x
+    return (int(round(centre_x + offset_x * math.cos(radians) - offset_y * math.sin(radians))),
+            int(round(centre_y + offset_x * math.sin(radians) + offset_y * math.cos(radians))))
 
 
 def designator_record(footprint, absolute):

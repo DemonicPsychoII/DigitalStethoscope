@@ -24,7 +24,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Dimensions | 114.3 × 36.0 mm (taken from the outline) |
 | Thickness | 1.6 mm |
 | Impedance control | no; stack-up JLC04161H-7628, for which the USB pair on the top layer (0.26 mm tracks, 0.15 mm gap) is laid out at 90 Ω |
-| Via covering | tented |
+| Via covering | tented; the vias in the exposed pads of U3 (charger) and U7 (DAC) are tented on the bottom side |
 | Surface finish | ENIG (flat pads for the 0.4 mm pitch charger and the microphone land); lead-free HASL is acceptable |
 | Outer and inner copper | 1 oz / 0.5 oz |
 | Minimum hole | 0.3 mm |

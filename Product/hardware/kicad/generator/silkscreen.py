@@ -100,14 +100,26 @@ def nudge(silk, item, layer, reach=5.0):
                 if distance == 0 and (dx, dy) != (0, 0) or distance > 0 and (dx, dy) == (0, 0):
                     continue
                 item.SetPosition(pcbnew.VECTOR2I(origin.x + pcbnew.FromMM(dx * distance), origin.y + pcbnew.FromMM(dy * distance)))
-                box = box_mm(item.GetBoundingBox())
+                box = text_box(item)
                 if silk.free(layer, box):
                     silk.claim(layer, box)
                     return True
     item.SetTextAngleDegrees(angle)
     item.SetPosition(origin)
-    silk.claim(layer, box_mm(item.GetBoundingBox()))
+    silk.claim(layer, text_box(item))
     return False
+
+
+def text_box(text):
+    """Box of a text that also holds the same text in Altium's stroke font, whose characters each take
+    one text height along the line and whose strokes reach 0.19 of the height beyond the glyph cell."""
+    left, top, right, bottom = box_mm(text.GetBoundingBox())
+    height = mm(text.GetTextSize().y)
+    length = (len(text.GetText()) + 0.04) * height
+    across = 1.38 * height
+    half_x, half_y = (length / 2, across / 2) if int(round(text.GetTextAngleDegrees())) % 180 == 0 else (across / 2, length / 2)
+    centre_x, centre_y = (left + right) / 2, (top + bottom) / 2
+    return min(left, centre_x - half_x), min(top, centre_y - half_y), max(right, centre_x + half_x), max(bottom, centre_y + half_y)
 
 
 def footprint_graphics(silk, footprint):
@@ -154,7 +166,7 @@ def place_reference(silk, footprint):
     for angle, x, y in candidates:
         text.SetTextAngleDegrees(angle)
         text.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
-        box = box_mm(text.GetBoundingBox())
+        box = text_box(text)
         if silk.free(layer, box):
             text.SetVisible(True)
             silk.claim(layer, box)

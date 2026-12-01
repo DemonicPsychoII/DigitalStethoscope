@@ -52,7 +52,6 @@ def part(reference, symbol, footprint, value, pins, sheet, lcsc="", manufacturer
 # Common passives: (symbol, footprint, value, lcsc, manufacturer part, manufacturer)
 R_10K = ("R", "R_0402", "10k", "C25744", "0402WGF1002TCE", "UNI-ROYAL")
 R_100K = ("R", "R_0402", "100k", "C25741", "0402WGF1003TCE", "UNI-ROYAL")
-R_1M = ("R", "R_0402", "1M", "C26083", "0402WGF1004TCE", "UNI-ROYAL")
 R_5K1 = ("R", "R_0402", "5.1k", "C25905", "0402WGF5101TCE", "UNI-ROYAL")
 R_4K7 = ("R", "R_0402", "4.7k", "C25900", "0402WGF4701TCE", "UNI-ROYAL")
 R_1K = ("R", "R_0402", "1k", "C11702", "0402WGF1001TCE", "UNI-ROYAL")
@@ -65,9 +64,11 @@ R_91K = ("R", "R_0402", "91k", "C4147", "0402WGF9102TCE", "UNI-ROYAL")
 C_100N = ("C", "C_0402", "100nF", "C1525", "CL05B104KO5NNNC", "Samsung")
 C_10N = ("C", "C_0402", "10nF", "C15195", "CL05B103KB5NNNC", "Samsung")
 C_1U_25V = ("C", "C_0402", "1uF 25V", "C52923", "CL05A105KA5NQNC", "Samsung")
-C_2U2 = ("C", "C_0402", "2.2uF", "C12530", "CL05A225MQ5NSNC", "Samsung")
 C_10U_0603 = ("C", "C_0603", "10uF 10V", "C19702", "CL10A106KP8NNNC", "Samsung")
 C_22U_0603 = ("C", "C_0603", "22uF 6.3V", "C59461", "CL10A226MQ8NRNC", "Samsung")
+C_22U_25V = ("C", "C_0805", "22uF 25V", "C45783", "CL21A226MAQNNNE", "Samsung")
+C_18P = ("C", "C_0402", "18pF C0G", "C1549", "0402CG180J500NT", "FH")
+R_47K = ("R", "R_0402", "47k", "C25792", "0402WGF4702TCE", "UNI-ROYAL")
 C_10U_25V = ("C", "C_0805", "10uF 25V", "C15850", "CL21A106KAYNNNE", "Samsung")
 C_220U = ("C", "C_1206", "220uF 6.3V", "C412252", "GRM31CR60J227ME11L", "Murata")
 FERRITE = ("FerriteBead", "L_0603", "120R@100MHz", "C14709", "BLM18PG121SN1D", "Murata")
@@ -145,8 +146,8 @@ part("Q1", "AO3401A", "AO3401A_SOT-23", "AO3401A",
      "power", "C15127", "AO3401A", "Alpha & Omega", place=(41.0, 26.2, 0),
      description="Power switch-on: Start/Stop pulls the gate low and enables the buck-boost")
 passive("R10", R_100K, "VSYS", "POWER_BUTTON_GATE", "power", (41.0, 28.8, 0))
-passive("R11", R_1M, "BUCK_ENABLE", GND, "power", (44.0, 26.2, 90))
-passive("C8", C_2U2, "BUCK_ENABLE", GND, "power", (45.3, 26.2, 90))
+passive("R11", R_100K, "BUCK_ENABLE", GND, "power", (44.0, 26.2, 90))
+passive("C8", C_22U_25V, "BUCK_ENABLE", GND, "power", (43.9, 28.4, 0))
 part("Q2", "AO3400A", "AO3400A_SOT-23", "AO3400A",
      {"3": "POWER_BUTTON_GATE", "2": GND, "1": "POWER_HOLD"},
      "power", "C20917", "AO3400A", "Alpha & Omega", place=(41.0, 22.4, 0),
@@ -170,18 +171,23 @@ passive("C10", C_1U_25V, "1V8", GND, "power", (39.0, 10.2, 90))
 part("U1", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N16R8",
      {"1": GND, "40": GND, "41": GND, "2": "3V3", "3": "MODULE_ENABLE",
       "4": "MICROPHONE_CLOCK", "5": "MICROPHONE_WORD_SELECT", "6": "MICROPHONE_DATA",
-      "7": "VOLUME_LEFT_A", "8": "VOLUME_LEFT_B", "9": "START_STOP_BUTTON", "10": "START_STOP_LIGHT",
+      "7": "VOLUME_LEFT_A", "8": "XTAL_32K_P", "9": "XTAL_32K_N", "10": "START_STOP_LIGHT",
       "11": "FILTER_RAW", "12": "DAC_MASTER_CLOCK", "13": "USB_DATA_MINUS_MODULE", "14": "USB_DATA_PLUS_MODULE",
-      "15": None, "16": "POWER_HOLD", "17": "I2C_DATA", "18": "I2C_CLOCK", "19": "HEADPHONE_DETECT",
+      "15": "START_STOP_BUTTON", "16": "POWER_HOLD", "17": "I2C_DATA", "18": "I2C_CLOCK", "19": "HEADPHONE_DETECT",
       "20": "FUEL_GAUGE_ALERT", "21": "CHARGER_FAULT", "22": "STATUS_BLUE", "23": "FILTER_MURMUR",
       "24": "STATUS_GREEN", "25": "STATUS_RED", "26": "DAC_RESET", "27": "BOOT",
-      "28": None, "29": None, "30": None, "31": "FILTER_BPM", "32": "SPARE_GPIO39",
+      "28": None, "29": None, "30": None, "31": "FILTER_BPM", "32": "VOLUME_LEFT_B",
       "33": "DAC_BIT_CLOCK", "34": "DAC_WORD_CLOCK", "35": "DAC_DATA", "36": "UART_RECEIVE",
       "37": "UART_TRANSMIT", "38": "VOLUME_RIGHT_B", "39": "VOLUME_RIGHT_A"},
      "mcu", "C2913202", "ESP32-S3-WROOM-1-N16R8", "Espressif", place=(103.91, 18.0, -90))
 passive("C11", C_22U_0603, "3V3", GND, "mcu", (111.6, 29.4, 90))
 passive("C12", C_100N, "3V3", GND, "mcu", (112.9, 29.0, 90))
 passive("R13", R_10K, "3V3", "MODULE_ENABLE", "mcu", (108.9, 29.0, 90))
+part("Y1", "Crystal", "FC-135_3215", "32.768kHz 12.5pF", {"1": "XTAL_32K_N", "2": "XTAL_32K_P"},
+     "mcu", "C32346", "Q13FC13500004", "Seiko Epson", place=(103.3, 30.2, 0),
+     description="RTC crystal 32.768 kHz, CL 12.5 pF, ESR at most 70 kOhm")
+passive("C33", C_18P, "XTAL_32K_N", GND, "mcu", (102.05, 32.4, 90))
+passive("C34", C_18P, "XTAL_32K_P", GND, "mcu", (104.55, 32.4, 90))
 passive("C13", C_1U_25V, "MODULE_ENABLE", GND, "mcu", (110.2, 29.0, 90))
 passive("R14", R_10K, "3V3", "BOOT", "mcu", (101.0, 7.0, 90))
 part("S3", "TS-1187A", "TS-1187A", "TS-1187A-B-A-B", {"1": "BOOT", "2": "BOOT", "3": GND, "4": GND},
@@ -224,9 +230,14 @@ part("U8", "TPD1E10B06", "TPD1E10B06_X1SON-2", "TPD1E10B06DPYR", {"1": "HEADPHON
 part("U9", "TPD1E10B06", "TPD1E10B06_X1SON-2", "TPD1E10B06DPYR", {"1": "HEADPHONE_RIGHT", "2": GND},
      "audio", "C48260", "TPD1E10B06DPYR", "Texas Instruments", place=(7.6, 12.8, 0))
 part("J1", "SJ-3524-SMT", "SJ-3524-SMT", "SJ-3524-SMT-TR",
-     {"1": GND, "2": "HEADPHONE_LEFT", "3": "HEADPHONE_RIGHT", "4": "HEADPHONE_DETECT"},
+     {"1": GND, "2": "HEADPHONE_LEFT", "3": "HEADPHONE_RIGHT", "4": "HEADPHONE_SWITCH"},
      "audio", "C20182907", "SJ-3524-SMT-TR", "Same Sky", place=(10.1, 7.0, 0))
-passive("R22", R_100K, "3V3", "HEADPHONE_DETECT", "audio", (17.4, 10.6, 0))
+passive("R22", R_100K, "3V3", "HEADPHONE_SWITCH", "audio", (17.4, 10.6, 0))
+passive("R38", R_47K, "HEADPHONE_SWITCH", "HEADPHONE_DETECT", "audio", (19.8, 10.9, 0),
+        description="Limits the current of the headphone signal into GPIO11 while no plug is in")
+part("D5", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": GND, "3": "HEADPHONE_DETECT"},
+     "audio", "C37704", "BAT54C,215", "Nexperia", place=(20.8, 8.5, 0),
+     description="Clamps GPIO11 above -0.3 V while the headphone signal swings below ground")
 passive("R23", R_4K7, "3V3", "I2C_DATA", "audio", (36.6, 18.2, 0))
 passive("R24", R_4K7, "3V3", "I2C_CLOCK", "audio", (36.6, 19.4, 0))
 part("U10", "ICS-43434", "ICS-43434", "ICS-43434",
@@ -291,7 +302,7 @@ for reference, net, place in [
     ("TP17", "DAC_WORD_CLOCK", (57.5, 33.5)), ("TP18", "DAC_DATA", (60.0, 33.5)),
     ("TP19", "DAC_MASTER_CLOCK", (62.5, 33.5)), ("TP22", "MODULE_ENABLE", (47.5, 31.0)),
     ("TP23", "BOOT", (50.0, 31.0)), ("TP24", "UART_TRANSMIT", (52.5, 31.0)), ("TP25", "UART_RECEIVE", (55.0, 31.0)),
-    ("TP26", "SPARE_GPIO39", (57.5, 31.0)), ("TP27", "HEADPHONE_LEFT", (41.0, 7.5)),
+    ("TP27", "HEADPHONE_LEFT", (41.0, 7.5)),
     ("TP28", "HEADPHONE_RIGHT", (43.5, 7.5)), ("TP29", GND, (100.5, 2.0)),
 ]:
     test_point(reference, net, place)

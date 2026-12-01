@@ -12,8 +12,15 @@
  * nodes below replace its WS2812, potentiometer and SPI3 entries.
  */
 
+#include <zephyr/dt-bindings/clock/esp32s3_clock.h>
 #include <zephyr/dt-bindings/gpio/gpio.h>
 #include <zephyr/dt-bindings/pwm/pwm.h>
+
+/* RTC slow clock from the 32.768 kHz crystal Y1 on XTAL_32K_P/N (GPIO15/16). */
+&clock
+{
+    slow-clk-src = <ESP32_RTC_SLOW_CLK_SRC_XTAL32K>;
+};
 
 &psram0
 {
@@ -95,7 +102,7 @@
     {
         group1
         {
-            pinmux = <PCNT0_CH0SIG_GPIO7>, <PCNT0_CH0CTRL_GPIO15>,
+            pinmux = <PCNT0_CH0SIG_GPIO7>, <PCNT0_CH0CTRL_GPIO39>,
                      <PCNT1_CH0SIG_GPIO1>, <PCNT1_CH0CTRL_GPIO2>;
             input-enable;
         };
@@ -250,8 +257,8 @@
 
     zephyr,user
     {
-        /* Start/Stop: GPIO16 reads the button through D3; the 10 kΩ pull-up is on the board. */
-        start-stop-button-gpios = <&gpio0 16 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        /* Start/Stop: GPIO3 reads the button through D3; the 10 kΩ pull-up is on the board. */
+        start-stop-button-gpios = <&gpio0 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
 
         /* Red light of the Start/Stop button through 330 Ω. */
         start-stop-button-light-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>;
@@ -272,11 +279,11 @@
         /*
          * Power latch: the firmware drives GPIO46 high early in boot to keep the 3.3 V converter on
          * and releases it to switch the device off. GPIO46 is a strapping pin with a 100 kΩ
-         * pull-down; the 1 MΩ / 2.2 µF on the converter enable bridges a reset.
+         * pull-down; the 100 kΩ / 22 µF on the converter enable bridges a reset.
          */
         power-hold-gpios = <&gpio1 14 GPIO_ACTIVE_HIGH>;
 
-        /* Jack tip switch: high while a plug is inserted. */
+        /* Jack tip switch through 47 kΩ, clamped above -0.3 V by D5: high while a plug is inserted. */
         headphone-detect-gpios = <&gpio0 11 GPIO_ACTIVE_HIGH>;
 
         /* MAX17048 ALRT, open drain with a 10 kΩ pull-up. */

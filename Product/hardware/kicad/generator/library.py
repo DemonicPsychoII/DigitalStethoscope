@@ -55,6 +55,7 @@ SYMBOLS = {
     "TestPoint": ("Connector", "TestPoint"),
     "MountingHole": ("Mechanical", "MountingHole"),
     "Conn_02x03": ("Connector_Generic", "Conn_02x03_Odd_Even"),
+    "Crystal": ("Device", "Crystal"),
 }
 
 # Project footprint name: (source, footprint name in source, STEP model file or None)
@@ -91,6 +92,7 @@ FOOTPRINTS = {
     "TC2030-IDC-NL": ("kicad", "Connector.pretty/Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", None),
     "Fiducial_1.0": ("kicad", "Fiducial.pretty/Fiducial_1mm_Mask2mm", None),
     "MountingHole_2.7": ("kicad", "MountingHole.pretty/MountingHole_2.7mm", None),
+    "FC-135_3215": ("easyeda", "FC-135R_L3.2-W1.5", "FC-135R_L3.2-W1.5"),
 }
 
 
@@ -110,6 +112,13 @@ MODEL_PLACEMENT = {
 # (x half-width, y half-height) in mm around the footprint origin.
 COURTYARD = {
     "JS203011SCQN": (6.75, 4.25),
+}
+
+# Exposed pads whose paste is split into apertures: (pad number, [(x, y, width, height), ...]). The
+# DAC's 3.5 mm pad gets four 1.4 mm squares, 64 % of its area, around a 0.6 mm cross-shaped gap that
+# takes the thermal vias, so no paste lies over a via hole.
+EXPOSED_PAD_PASTE = {
+    "TLV320DAC3100_VQFN-32": ("33", [(x, y, 1.4, 1.4) for x in (-1.0, 1.0) for y in (-1.0, 1.0)]),
 }
 
 
@@ -210,24 +219,31 @@ def build_symbols(easyeda: pathlib.Path, kicad: pathlib.Path) -> None:
     (PROJECT / f"{LIBRARY_NAME}.kicad_sym").write_text(sexp.dump(output) + "\n", encoding="utf-8")
 
 
+# GND ring of the microphone land: radius of its centre line and its width, also used by altium_export.py.
+MICROPHONE_RING_RADIUS = 0.70625
+MICROPHONE_RING_WIDTH = 0.2125
+
+
 def mic_footprint() -> str:
     """ICS-43434 land pattern (DS-000069 Fig. 13) on the LCSC footprint origin, with a 0.8 mm NPTH sound hole.
 
     The GND ring is copper and mask only; its paste is four arc segments (Fig. 14) so that solder stays
-    out of the sound hole.
+    out of the sound hole. The ring keeps the package ring's outer diameter of 1.625 mm; its inner
+    diameter is 1.2 mm instead of 1.025 mm, so that the copper stays 0.2 mm from the 0.8 mm hole of the
+    housing interface.
     """
     port_x = 0.79
     pads = []
     for number, x, y in (("1", -1.29, 0.9), ("2", -0.46, 0.9), ("4", -0.46, -0.9), ("5", -1.29, -0.9), ("6", -1.29, 0.0)):
         pads.append(f'\t(pad "{number}" smd rect (at {x} {y}) (size 0.522 0.6) (layers "F.Cu" "F.Paste" "F.Mask"))')
     ring = (
-        f'\t(pad "3" smd custom (at {port_x + 0.6625} 0) (size 0.2 0.2) (layers "F.Cu" "F.Mask")\n'
+        f'\t(pad "3" smd custom (at {port_x + MICROPHONE_RING_RADIUS} 0) (size 0.2 0.2) (layers "F.Cu" "F.Mask")\n'
         f'\t\t(options (clearance outline) (anchor circle))\n'
-        f'\t\t(primitives (gr_circle (center -0.6625 0) (end 0 0) (width 0.3) (fill no))))'
+        f'\t\t(primitives (gr_circle (center {-MICROPHONE_RING_RADIUS} 0) (end 0 0) (width {MICROPHONE_RING_WIDTH}) (fill no))))'
     )
     paste = []
     import math
-    inner, outer, gap = 0.5625, 0.8125, 0.1
+    inner, outer, gap = 0.65, 0.8125, 0.1
     for quadrant in range(4):
         start = quadrant * 90 + math.degrees(gap / 2 / inner)
         end = (quadrant + 1) * 90 - math.degrees(gap / 2 / inner)
@@ -319,6 +335,16 @@ def build_footprints(easyeda: pathlib.Path, kicad: pathlib.Path, models: pathlib
                 if rotate_node:
                     rotate = tuple(float(value) for value in rotate_node[1][1:])
             tree.remove(old)
+        if project_name in EXPOSED_PAD_PASTE:
+            number, apertures = EXPOSED_PAD_PASTE[project_name]
+            for pad in sexp.find_all(tree, "pad"):
+                if str(pad[1]) == number:
+                    layers = sexp.find(pad, "layers")
+                    layers[1:] = [layer for layer in layers[1:] if str(layer) != "F.Paste"]
+            for x, y, width, height in apertures:
+                tree.append(sexp.parse(
+                    f"(fp_rect (start {x - width / 2:.3f} {y - height / 2:.3f}) (end {x + width / 2:.3f} {y + height / 2:.3f}) "
+                    f"(stroke (width 0) (type solid)) (fill yes) (layer \"F.Paste\"))"))
         if project_name in COURTYARD:
             half_x, half_y = COURTYARD[project_name]
             for item in list(tree[1:]):

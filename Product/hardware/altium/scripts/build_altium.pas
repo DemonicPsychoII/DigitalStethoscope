@@ -377,24 +377,6 @@ Begin
   End;
 End;
 
-Procedure AddTentedVias(Board : IPCB_Board);
-{ Vias are covered by solder mask on both sides, as in the KiCad design and the JLCPCB order. }
-Var
-  Rule : IPCB_Rule;
-Begin
-  Try
-    Rule := PCBServer.PCBRuleFactory(eRule_SolderMaskExpansion);
-    Rule.Name := 'TentedVias';
-    Rule.Scope1Expression := 'IsVia';
-    Rule.Expansion := 0;
-    Rule.IsTenting_Top := True;
-    Rule.IsTenting_Bottom := True;
-    AddRule(Board, Rule);
-  Except
-    L('rule TentedVias: ' + ExceptionMessage);
-  End;
-End;
-
 Procedure RepourPolygons(Board : IPCB_Board);
 Var
   Iterator : IPCB_BoardIterator;
@@ -454,11 +436,7 @@ Begin
     SetDistance(Rule, N, MMsToCoord(0.1));
     Try Rule.Scope1Expression := 'Not InComponent(''U10'')'; Except L(N + ' scope: ' + ExceptionMessage); End;
   End
-  Else If N = 'SolderMaskExpansion' Then
-  Begin
-    SetDistance(Rule, N, 0);
-    Try Rule.Scope1Expression := 'Not IsVia'; Except L(N + ' scope: ' + ExceptionMessage); End;
-  End
+  Else If N = 'SolderMaskExpansion' Then SetDistance(Rule, N, 0)
   Else If N = 'PlaneClearance' Then Begin Try Rule.Clearance := MMsToCoord(0.25); Except L('plane clearance: ' + ExceptionMessage); End; End
   Else If N = 'MinimumAnnularRing' Then Begin Try Rule.Minimum := MMsToCoord(0.1); Except L('annular: ' + ExceptionMessage); End; End;
 End;
@@ -747,8 +725,16 @@ Begin
         Via.Size := CC(3); Via.HoleSize := CC(4);
         Via.LowLayer := eBottomLayer; Via.HighLayer := eTopLayer;
         If F(5) <> '' Then Via.Net := FindNet(Board, F(5));
+        { Tenting set on the via itself in manual mask mode is saved with the document; a tenting
+          rule is not. }
+        Try
+          Via.SolderMaskExpansionMode := eMaskExpansionMode_Manual;
+          Via.IsTenting_Top := True;
+          Via.IsTenting_Bottom := True;
+        Except
+          L('via tenting: ' + ExceptionMessage);
+        End;
         Board.AddPCBObject(Via);
-        Try Via.IsTentingTop := True; Via.IsTentingBottom := True; Except L('via tenting: ' + ExceptionMessage); End;
       End
       Else If Kind = 'TEXT' Then
       Begin
@@ -792,7 +778,6 @@ Begin
   AddClearanceRule(Board, 'UsbReceptacleLandPattern', 'InComponent(''J2'')', 'InComponent(''J2'')', MMsToCoord(0.12));
   { TDK's ICS-43434 land pattern puts the ring land 0.11 mm from the 0.8 mm sound hole. }
   AddClearanceRule(Board, 'MicrophoneSoundHole', 'InComponent(''U10'')', 'InComponent(''U10'')', MMsToCoord(0.1));
-  AddTentedVias(Board);
   AddMicrophoneRules(Board);
   RepourPolygons(Board);
   L('components ' + IntToStr(CompNames.Count) + ', nets ' + IntToStr(NetNames.Count));
@@ -1125,7 +1110,7 @@ Var
 Begin
   Log := TStringList.Create;
   Settings := TStringList.Create;
-  Settings.LoadFromFile('C:\Users\nicop\pcbwork\altium\build_settings.txt');
+  Settings.LoadFromFile('%BUILD_SETTINGS%');
   Data := TStringList.Create;
   Fields := TStringList.Create;
   NetNames := TStringList.Create;

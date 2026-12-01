@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------------------------------------------------------------------
-NCDrill File Report For: DigitalStethoscope.PcbDoc   01.12.2026  14:52:52
+NCDrill File Report For: DigitalStethoscope.PcbDoc   01.12.2026  16:20:07
 ----------------------------------------------------------------------------------------------------------------------------------
 
 Layer Pair : Top Layer to Bottom Layer
@@ -9,7 +9,7 @@ ASCII Plated SlotHoles File : DigitalStethoscope-SlotHoles-Plated.TXT
 
 Tool       Hole Size               Hole Tolerance               Hole Type       Hole Count   Plated         Tool Travel
 ----------------------------------------------------------------------------------------------------------------------------------
-T1      0.3mm (12mil)                                             Round             367       PTH        1100.64mm (43.33inch)
+T1      0.3mm (12mil)                                             Round             377       PTH        1151.00mm (45.31inch)
 T2      0.7mm (28mil)                                             Round             2         PTH        5.40mm (0.21inch)
 T3      0.7mm (28mil)                                             Slot              4         PTH        37.76mm (1.49inch)
 T4      1mm (39mil)                                               Round             4         PTH        17.50mm (0.69inch)
@@ -19,6 +19,6 @@ T7      0.991mm (39mil)                                           Round         
 T8      1.7mm (67mil)                                             Round             2         NPTH       7.00mm (0.28inch)
 T9      2.7mm (106mil)                                            Round             5         NPTH       146.01mm (5.75inch)
 ----------------------------------------------------------------------------------------------------------------------------------
-Totals                                                                              394
+Totals                                                                              404
 
 Total Processing Time (hh:mm:ss) : 00:00:00

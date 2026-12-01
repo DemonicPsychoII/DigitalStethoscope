@@ -1,11 +1,11 @@
 Altium Designer Pick and Place Locations
-C:\Users\nicop\.t3\worktrees\DigitalStethoscope\t3-66314612-89a9b795e53b080e\Product\hardware\releases\rev-A\altium-outputs\Assembly\Pick Place\Pick Place for DigitalStethoscope.txt
+Product\hardware\releases\rev-A\altium-outputs\Assembly\Pick Place\Pick Place for DigitalStethoscope.txt
 
 ========================================================================================================================
 File Design Information:
 
 Date:       01.12.26
-Time:       14:52
+Time:       16:19
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
@@ -22,7 +22,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 732.283       78.740        "220uF 6.3V"           ""          C23        C_1206                TopLayer    0        
 2322.835      472.441       120R@100MHz            ""          FB2        L_0603                TopLayer    0        
 1811.024      295.276       GND                    ""          TP8        TestPoint_D1.0        TopLayer    0        
-1732.284      1031.496      1M                     ""          R11        R_0402                TopLayer    90       
+1732.284      1031.496      100k                   ""          R11        R_0402                TopLayer    90       
 897.638       771.654       "10uF 10V"             ""          C15        C_0603                TopLayer    0        
 3110.236      417.323       10k                    ""          R37        R_0402                TopLayer    90       
 1433.071      401.575       TLV75518PDBVR          ""          U6         TLV75518_SOT-23-5     TopLayer    0        
@@ -38,14 +38,15 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1968.504      1318.898      MICROPHONE_WORD_SELECT ""          TP14       TestPoint_D1.0        TopLayer    0        
 511.811       1322.835      VBAT                   ""          TP3        TestPoint_D1.0        TopLayer    0        
 1181.102      996.063       91k                    ""          R9         R_0402                TopLayer    0        
+4017.716      1275.591      "18pF C0G"             ""          C33        C_0402                TopLayer    90       
 1574.803      78.740        Fiducial               ""          FID3       Fiducial_1.0          TopLayer    0        
+779.528       429.134       47k                    ""          R38        R_0402                TopLayer    0        
 582.677       78.740        TPD1E10B06DPYR         ""          U8         TPD1E10B06_X1SON-2    TopLayer    90       
 1007.874      771.654       100nF                  ""          C20        C_0402                TopLayer    0        
 2440.945      472.441       "1uF 25V"              ""          C28        C_0402                TopLayer    90       
 1614.173      295.276       HEADPHONE_LEFT         ""          TP27       TestPoint_D1.0        TopLayer    0        
 1555.118      1283.465      GND                    ""          TP7        TestPoint_D1.0        TopLayer    0        
 299.213       503.937       TPD1E10B06DPYR         ""          U9         TPD1E10B06_X1SON-2    TopLayer    0        
-1783.465      1031.496      2.2uF                  ""          C8         C_0402                TopLayer    90       
 1929.134      984.252       SRV05-4                ""          U12        SRV05-4_SOT-23-6      TopLayer    0        
 354.331       1090.551      5.1k                   ""          R1         R_0402                TopLayer    0        
 1614.173      1133.858      100k                   ""          R10        R_0402                TopLayer    0        
@@ -54,10 +55,12 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 2165.354      1220.472      UART_RECEIVE           ""          TP25       TestPoint_D1.0        TopLayer    0        
 2362.205      1318.898      DAC_DATA               ""          TP18       TestPoint_D1.0        TopLayer    0        
 322.835       55.118        Fiducial               ""          FID1       Fiducial_1.0          TopLayer    0        
+4116.142      1275.591      "18pF C0G"             ""          C34        C_0402                TopLayer    90       
 393.701       503.937       10k                    ""          R21        R_0402                TopLayer    0        
 188.976       677.165       1k                     ""          R6         R_0402                TopLayer    90       
 3322.835      1000.000      10nF                   ""          C30        C_0402                TopLayer    90       
 3370.079      1000.000      10k                    ""          R35        R_0402                TopLayer    90       
+1062.992      535.433       TLV320DAC3100IRHBR     ""          U7         TLV320DAC3100_VQFN-32 TopLayer    0        
 409.449       1299.213      VBUS                   ""          TP1        TestPoint_D1.0        TopLayer    0        
 488.189       732.283       MAX17048G+T10          ""          U4         MAX17048_TDFN-8       TopLayer    0        
 2452.756      708.661       LTST-C19HE1WT          ""          D1         LTST-C19HE1WT         TopLayer    0        
@@ -74,17 +77,18 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 201.575       925.197       USB4105-GF-A           ""          J2         USB4105-GF-A          TopLayer    270      
 2460.630      1318.898      DAC_MASTER_CLOCK       ""          TP19       TestPoint_D1.0        TopLayer    0        
 1440.945      637.795       120R@100MHz            ""          FB1        L_0603                TopLayer    0        
-2621.703      708.661       ICS-43434              ""          U10        ICS-43434             TopLayer    0        
+1728.346      1118.110      "22uF 25V"             ""          C8         C_0805                TopLayer    0        
 3267.716      850.394       TPD1E10B06DPYR         ""          U13        TPD1E10B06_X1SON-2    TopLayer    0        
 3622.047      433.071       100k                   ""          R19        R_0402                TopLayer    0        
 649.606       1086.614      BQ25185DLHR            ""          U3         BQ25185_WSON-10       TopLayer    0        
 3956.693      78.740        GND                    ""          TP29       TestPoint_D1.0        TopLayer    0        
+818.898       334.646       BAT54C                 ""          D5         BAT54C_SOT-23         TopLayer    0        
 2137.795      905.512       10k                    ""          R33        R_0402                TopLayer    0        
-2263.780      1220.472      SPARE_GPIO39           ""          TP26       TestPoint_D1.0        TopLayer    0        
 1440.945      716.535       4.7k                   ""          R23        R_0402                TopLayer    0        
 850.394       129.921       10k                    ""          R20        R_0402                TopLayer    90       
 3157.480      417.323       10nF                   ""          C32        C_0402                TopLayer    90       
 2322.835      834.646       100                    ""          R29        R_0402                TopLayer    90       
+4066.929      1188.976      "32.768kHz 12.5pF"     ""          Y1         FC-135_3215           TopLayer    0        
 1350.394      196.850       TS-1187A-B-A-B         ""          S4         TS-1187A              TopLayer    0        
 1692.913      881.890       100k                   ""          R12        R_0402                TopLayer    90       
 1870.079      1318.898      MICROPHONE_CLOCK       ""          TP13       TestPoint_D1.0        TopLayer    0        
@@ -105,6 +109,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1574.803      629.921       "10k B3435"            ""          RT1        R_0402                TopLayer    0        
 1968.504      1220.472      BOOT                   ""          TP23       TestPoint_D1.0        TopLayer    0        
 1472.441      881.890       BAT54C                 ""          D3         BAT54C_SOT-23         TopLayer    0        
+2622.564      708.661       ICS-43434              ""          U10        ICS-43434             TopLayer    0        
 3314.961      708.661       330                    ""          R26        R_0402                TopLayer    90       
 3370.079      417.323       10k                    ""          R36        R_0402                TopLayer    90       
 488.189       535.433       CELL_POSITIVE          ""          TP4        TestPoint_D1.0        TopLayer    0        
@@ -143,7 +148,6 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 2066.929      1318.898      MICROPHONE_DATA        ""          TP15       TestPoint_D1.0        TopLayer    0        
 3322.835      417.323       10nF                   ""          C31        C_0402                TopLayer    90       
 3240.157      219.291       EC05E1220401           ""          E2         EC05E1220401          TopLayer    180      
-1062.992      535.433       TLV320DAC3100IRHBR     ""          U7         TLV320DAC3100_VQFN-32 TopLayer    0        
 645.669       921.260       1k                     ""          R4         R_0402                TopLayer    90       
 3157.480      1000.000      10nF                   ""          C29        C_0402                TopLayer    90       
 811.024       1086.614      "10uF 25V"             ""          C3         C_0805                TopLayer    90       

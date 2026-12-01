@@ -52,6 +52,7 @@ python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, 
 output) and KiCad's library; the library is committed, so they run only when a part changes.
 `check_interface.py` compares the board STEP with the positions, heights and keep-outs of the
 housing interface. When a part changes its footprint or position in `design.py`,
-`replace_parts.py <reference> …` updates the routed board and `repair_routes.py` reconnects it.
+`replace_parts.py <reference> …` updates the routed board (`--refresh` after a library footprint changed) and
+`repair_routes.py` reconnects it.
 The housing fit check takes the unzipped board STEP:
 `uv run --python 3.12 --with build123d --with trimesh --with manifold3d --with scipy --with shapely --with networkx --with rtree --with pillow python ../mechanical/cad/fit_check.py --pcb-step <board.step>`.

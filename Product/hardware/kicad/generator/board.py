@@ -205,6 +205,12 @@ def keepouts(board):
     rule_area(board, "battery cover boss", circle_points(design.BATTERY_COVER_BOSS, radius), [pcbnew.B_Cu])
     rule_area(board, "adapter seal land", circle_points(design.ACOUSTIC_HOLE, design.SEAL_LAND_DIAMETER / 2),
               [pcbnew.B_Cu], tracks=True, vias=True, footprints=True, pour=False)
+    for item in design.PARTS:
+        if item.footprint == "FC-135_3215":
+            # Epson FC-135: no circuit pattern on the top layer between the two pads.
+            u, v = item.place[0], item.place[1]
+            rule_area(board, f"crystal {item.reference}", [(u - 0.75, v - 0.9), (u + 0.75, v - 0.9), (u + 0.75, v + 0.9), (u - 0.75, v + 0.9)],
+                      [pcbnew.F_Cu], footprints=False)
     u_min, u_max = design.CELL_BAY_RULE_START, design.CELL_BAY[1]
     rule_area(board, "cell swelling space", [(u_min, -1), (u_max, -1), (u_max, design.BOARD_WIDTH + 1), (u_min, design.BOARD_WIDTH + 1)],
               [pcbnew.B_Cu], tracks=False, vias=False, footprints=True, pour=False)
