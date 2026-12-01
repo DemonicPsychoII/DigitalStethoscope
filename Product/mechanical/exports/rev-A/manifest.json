@@ -198,6 +198,28 @@
       "printed": false,
       "step": "step/GASKET1_acoustic-gasket.step",
       "copies": 1
+    },
+    {
+      "reference": "FIX1",
+      "name": "Assembly nest",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/FIX1_assembly-nest.step",
+      "copies": 1,
+      "stl": "stl/FIX1_assembly-nest.stl",
+      "3mf": "3mf/FIX1_assembly-nest.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "outer floor on the plate, rim and pockets up",
+      "designed_supports": 0,
+      "print_size": [
+        130.8,
+        49.8,
+        8.5
+      ]
     }
   ],
   "plates": [
@@ -244,6 +266,16 @@
         "PAD1 × 1"
       ],
       "model": "plates/plate-4-support-pad.3mf"
+    },
+    {
+      "name": "plate-5-assembly-nest",
+      "material": "PETG",
+      "filament_profile": "Bambu PETG HF @BBL P1S 0.4 nozzle",
+      "process_profile": "0.20mm Standard @BBL X1C",
+      "parts": [
+        "FIX1 × 1"
+      ],
+      "model": "plates/plate-5-assembly-nest.3mf"
     }
   ]
 }
