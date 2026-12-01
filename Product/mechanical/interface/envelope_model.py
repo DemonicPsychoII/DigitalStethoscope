@@ -208,20 +208,19 @@ class AssemblyStep:
 # pipe, the adapter, the chestpiece and the cell.
 ASSEMBLY_BASE = ("HSG-T", "PIN-W1", "PIN-W2") + tuple(f"BOSS-T-{hole}" for hole in MOUNTING_HOLES) + tuple(f"INS-{hole}" for hole in MOUNTING_HOLES)
 ASSEMBLY_SEQUENCE = (
-    AssemblyStep("status light pipe pressed into the top shell from outside", ("LP1",), (0.0, 0.0, 1.0), 12.0),
+    AssemblyStep("status light pipe pressed into the top shell from outside, before the shell lies face down", ("LP1",), (0.0, 0.0, 1.0), 12.0),
     AssemblyStep("Start/Stop cap laid into its hole from inside", ("CAP1",), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("filter knob extender laid into its slot from inside", ("KNOB1",), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("volume wheels put onto their bearing pins", ("W1", "W2"), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("PCB laid in face down, encoder shafts onto the wheel hexes", ("PCB",) + PCB_MOUNTED_PARTS, (0.0, 0.0, -1.0), 20.0),
     AssemblyStep(
-        "bottom shell laid on with its cover-screw insert",
-        ("HSG-B", "BOSS-BC", "INS-BC", "BOSS-AD1", "BOSS-AD2") + tuple(f"BOSS-B-{hole}" for hole in MOUNTING_HOLES),
+        "bottom shell laid on with its cover-screw and adapter inserts",
+        ("HSG-B", "BOSS-BC", "INS-BC", "BOSS-AD1", "BOSS-AD2", "INS-AD1", "INS-AD2") + tuple(f"BOSS-B-{hole}" for hole in MOUNTING_HOLES),
         (0.0, 0.0, -1.0),
         20.0,
     ),
     AssemblyStep("five M2.5 x 16 screws driven in from the underside", tuple(f"SCR-{hole}" for hole in MOUNTING_HOLES), (0.0, 0.0, -1.0), 20.0),
-    AssemblyStep("housing turned over; charge light pipe pressed in from the rear", ("LP2",), (-1.0, 0.0, 0.0), 6.0),
-    AssemblyStep("adapter inserts pressed in flush from the underside", ("INS-AD1", "INS-AD2"), (0.0, 0.0, -1.0), 10.0),
+    AssemblyStep("charge light pipe pressed in horizontally from the rear, the housing still upside down", ("LP2",), (-1.0, 0.0, 0.0), 6.0),
     AssemblyStep("gasket and chestpiece adapter fitted from below", ("GASKET1", "AD1"), (0.0, 0.0, -1.0), 20.0),
     AssemblyStep("two M2 x 6 adapter screws driven in from below", ("SCR-AD1", "SCR-AD2"), (0.0, 0.0, -1.0), 12.0),
     AssemblyStep("support pad bonded under the front end", ("PAD1",), (0.0, 0.0, -1.0), 3.0),

@@ -320,22 +320,36 @@ wheels on their bearing pins until the PCB holds them. Every step moves its part
 path into their final position; the envelope check moves each part along that path against all
 parts placed before it.
 
+Face down, the top shell lies in an assembly nest: a printed cradle with a locating rim and
+pockets under the Start/Stop cap (x 80.0, 0.6 proud), the status light pipe (x 64.0) and the
+filter knob over its travel (x 50.0…54.0, 0.8 proud). The pockets keep the bench off the cap and
+the knob, which both sit on their switch: the TL1240RQ has 0.25 travel [6], so a flat bench would
+put the force of the shell screws onto its end stop and onto the slide actuator. A foam mat at
+least 3 thick serves when no nest is at hand.
+
 | Step | Parts | Path (housing coordinates) |
 |---|---|---|
-| 1 | Inserts pressed into the top-shell bosses; top shell laid face down | — |
-| 2 | Status light pipe LP1, pressed in from outside | along −z |
-| 3 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside | along +z |
-| 4 | Wheels W1 and W2, hex shaft up, laid onto their bearing pins; the rim enters the slot from the open split side | along +z |
-| 5 | PCB with its parts, face down; the jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
-| 6 | Bottom shell with its cover-screw insert, its tongues entering the jack notch and the wheel slots | along +z |
-| 7 | Five M2.5 × 16 screws from the underside | along +z |
-| 8 | Housing turned over; charge light pipe LP2 pressed in from the rear | along +x |
-| 9 | Two RX-M2x4 inserts pressed flush into the underside at x 79.0, y ±8.0; gasket and chestpiece adapter AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
-| 10 | Support pad PAD1 bonded under the front end | along +z |
-| 11 | Chestpiece stem pushed into the adapter | along −x |
-| 12 | Cell plugged into J3 and laid into the bay | along +z |
-| 13 | Battery cover hooked in at the front and swung up | along +z |
-| 14 | Battery cover screw ISO 7045 M2.5 × 6 | along +z |
+| 0 | PCB with its parts, before the housing: firmware flashed over USB-C and the function test passed on the open board, where BOOT and RESET are reachable | — |
+| 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±8.0 | — |
+| 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up | along −z |
+| 3 | Top shell laid face down into the assembly nest | — |
+| 4 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside | along +z |
+| 5 | Wheels W1 and W2, hex shaft up, laid onto their bearing pins; the rim enters the slot from the open split side | along +z |
+| 6 | PCB with its parts, face down; the jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
+| 7 | Bottom shell with its cover-screw and adapter inserts, its tongues entering the jack notch and the wheel slots | along +z |
+| 8 | Five M2.5 × 16 screws from the underside; then the USB check: with a USB-C cable connected, the device runs and Start/Stop, the filter knob in its three positions and both wheels act through the housing | along +z |
+| 9 | Charge light pipe LP2 pressed in horizontally from the rear; the housing stays upside down | along +x |
+| 10 | Gasket bonded into the seal rim of the chestpiece adapter AD1; AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
+| 11 | Support pad PAD1 bonded under the front end | along +z |
+| 12 | Chestpiece stem pushed into the adapter | along −x |
+| 13 | Cell plugged into J3 and laid into the bay; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
+| 14 | Battery cover hooked in at the front and swung up | along +z |
+| 15 | Battery cover screw ISO 7045 M2.5 × 6 | along +z |
+
+The gasket and the pad are bonded with Loctite 406 instant adhesive; the silicone gasket is
+primed with Loctite SF 770 first [24]. With the primer, an instant adhesive bonds silicone rubber about
+three times as strongly as without [23]. The spare cell is a service part supplied with its PHR-2
+plug crimped on, so that changing the cell needs no crimping tool.
 
 ## 13. PCB layout requirements
 
@@ -381,6 +395,8 @@ positions are given in sections 3, 4 and 6.
 20. Research Corporation, *Electronic stethoscope*, US Patent 4,598,417 (stem 3/16 in ≈ 4.8 mm). https://patents.google.com/patent/US4598417A/en, accessed 2026-11-30.
 21. JLCPCB, *PCB capabilities* (FR4 thicknesses 0.4 to 2.0 mm, including 1.6 mm). https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-01.
 22. C&K, *JS Series Sub-Miniature Slide Switches*, catalogue pp. I-49 to I-60, 2019-11-11, p. I-51 (JS203011SCQN: DP3T, body 13 × 3.6 × 3.5, actuator 1.5 × 1.5 × 2.0 above the body, travel 2 per position, positive detent, terminals 3 and 7 common, land pattern 8 pads 1.2 × 2.5 on 2 / 4 / 2 pitch, rows 3.0 apart inside and 8.0 outside, no posts), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/6b3e64be1d585daee883fec39a25dec7.pdf?productCode=C2799350; LCSC C2799350, https://www.lcsc.com/product-detail/C2799350.html; both accessed 2026-12-01.
+23. Henkel, *The Loctite Design Guide for Bonding Rubber and Thermoplastic Elastomers*, volume 3, LT-2662A, 2011, pp. 62–63 (silicone rubber: Loctite 401 shear strength 70 psi alone, 220 psi with Loctite 770 primer; relative performance "high" for the primed instant adhesive). https://dm.henkel-dam.com/is/content/henkel/lt-2662a-brochure-design-guide-for-bonding-rubber-and-thermoplastic-elastomers-volume-3-2011, accessed 2026-12-01.
+24. Henkel, *Technical Data Sheet LOCTITE 406*, February 2012 (ethyl cyanoacrylate for bonding plastics and elastomeric materials) and *Technical Data Sheet LOCTITE SF 770*, May 2021 (primer for low-energy surfaces before LOCTITE cyanoacrylates). https://datasheets.tdx.henkel.com/LOCTITE-406-en_GL.pdf and https://datasheets.tdx.henkel.com/LOCTITE-SF-770-en_GL.pdf, both accessed 2026-12-01.
 
 ---
 

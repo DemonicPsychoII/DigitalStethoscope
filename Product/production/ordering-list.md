@@ -49,6 +49,10 @@ everything else.
   browser (bot check), and Part-DB has no DigiKey access, so DigiKey is not a verified source.
 - The pack has bare leads; PHR-2 and two SPH-002T-P0.5S contacts make its plug. Crimping needs a
   tool for JST PH contacts.
+- A spare cell reaches the user as a service part: the pack with its PHR-2 plug already crimped
+  on, made like the cell in the device. The user cannot crimp a JST PH contact, and changing the
+  cell then needs only the cover screwdriver. The 3-prototype quantities of PHR-2 and
+  SPH-002T-P0.5S include the plugs of the spare cells.
 
 ## Mechanical hardware
 
@@ -57,19 +61,31 @@ everything else.
 | Light pipe, 3 mm round lens, press-fit, 3.2 mm long | Bivar PLP2-125 | 1 (one length) | 3 | [Mouser 749-PLP2-125](https://www.mouser.de/en/ProductDetail/Bivar/PLP2-125?qs=6qR8IwHvvodoR2yuSMLqUA%3D%3D) | 0.613 € (0.427 € from 10) | 76,052 in stock | 2026-12-01, Part-DB API |
 | Light pipe, as above, 6.4 mm long | Bivar PLP2-250 | (one length) | 3 | [Mouser 749-PLP2-250](https://www.mouser.de/en/ProductDetail/Bivar/PLP2-250?qs=6qR8IwHvvoem7RtZjeem%2FA%3D%3D) | 0.639 € (0.452 € from 10) | 208,989 in stock | 2026-12-01, Part-DB API |
 | Light pipe, as above, 9.5 mm long | Bivar PLP2-375 | (one length) | 3 | [Mouser 749-PLP2-375](https://www.mouser.de/en/ProductDetail/Bivar/PLP2-375?qs=6qR8IwHvvodyTpQCS4DCvQ%3D%3D) | 0.613 € (0.427 € from 10) | 73,288 in stock | 2026-12-01, Part-DB API |
-| Pan head screw, cross recess H, M2.5 × 6, stainless A2 | ISO 7045 M2.5×6 A2 | 1 for the battery cover, plus the PCB screws | 1 pack | [Schraubenhimmel S2-7045025006K](https://www.schraubenhimmel.de/schrauben/linsenkopf/metrisch-kreuzschlitz/87294/iso-7045-edelstahl-a2-m-2-5x6-linsenschrauben-metrisch-mit-kreuzschlitz-h-kleinpaket), [Wegertseder 1122-042](https://www.wegertseder.com/ISO-7045-Linsen-Schrauben-mit-Phillips-Kreuzschlitz-H-ROSTFREI-A2) | Schraubenhimmel 4.81 € gross per 200; Wegertseder 5.02 € per 100 | Schraubenhimmel 3–5 working days; Wegertseder not stated | 2026-12-01, browser |
+| Light pipe, 3 mm round diffused lens, press-fit, 2.5 mm long: charge light in the rear wall | Bivar PLP2-100-D | 1 | 5 | [Mouser 749-PLP2100D](https://www.mouser.de/en/ProductDetail/Bivar/PLP2-100-D?qs=bY1dm4K8r4UqklJPevRolA%3D%3D) | 0.702 € (0.485 € from 10) | Not reported by the Part-DB API | 2026-12-01, Part-DB API |
+| Pan head screw, cross recess H, M2.5 × 6, stainless A2 | ISO 7045 M2.5×6 A2 | 1 for the battery cover | 1 pack | [Schraubenhimmel S2-7045025006K](https://www.schraubenhimmel.de/schrauben/linsenkopf/metrisch-kreuzschlitz/87294/iso-7045-edelstahl-a2-m-2-5x6-linsenschrauben-metrisch-mit-kreuzschlitz-h-kleinpaket), [Wegertseder 1122-042](https://www.wegertseder.com/ISO-7045-Linsen-Schrauben-mit-Phillips-Kreuzschlitz-H-ROSTFREI-A2) | Schraubenhimmel 4.81 € gross per 200; Wegertseder 5.02 € per 100 | Schraubenhimmel 3–5 working days; Wegertseder not stated | 2026-12-01, browser |
+| Pan head screw, cross recess H, M2.5 × 16, stainless A2: housing screws through the PCB | ISO 7045 M2.5×16 A2 | 5 | 1 pack | [Schraubenhimmel S2-7045025016](https://www.schraubenhimmel.de/schrauben/linsenkopf/metrisch-kreuzschlitz/87181/iso-7045-edelstahl-a2-m-2-5x16-linsenschrauben-metrisch-mit-kreuzschlitz-h) | 12.35 € gross per 1000 | 3–5 working days | 2026-12-01, browser |
+| Pan head screw, cross recess H, M2 × 6, stainless A2: chestpiece adapter | ISO 7045 M2×6 A2 | 2 | 1 pack | [Schraubenhimmel S2-704502006K](https://www.schraubenhimmel.de/schrauben/linsenkopf/metrisch-kreuzschlitz/87286/iso-7045-edelstahl-a2-m-2x6-linsenschrauben-metrisch-mit-kreuzschlitz-h-kleinpaket) | 4.72 € gross per 200 | 3–5 working days | 2026-12-01, browser |
 | Heat-set insert M2.5, 5.7 mm, pack of 70 | ruthex RX-M2.5x5.7 (GE-M25x57-001) | battery cover and PCB | 1 pack | [ruthex](https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-5-70-stuck-rx-m2-5x5-7-messing-gewindebuchsen), [3DJake](https://www.3djake.de/ruthex/gewindeeinsatz-m25-70-stueck) | 8.99 € gross at both | In stock at both | 2026-12-01, browser |
 | Heat-set insert M2, 4 mm, pack of 70 | ruthex RX-M2x4 (GE-M2x04-001) | small housing parts | 1 pack | [ruthex](https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-70-stuck-rx-m2x4-messing-gewindebuchsen), [3DJake](https://www.3djake.de/ruthex/gewindeeinsatz-m2-70-stueck) | 8.99 € gross at both | In stock at both | 2026-12-01, browser |
+| Silicone sheet, 1.0 mm, 40 Shore A, transparent: acoustic gasket, cut as a Ø6.0 / Ø2.5 ring | KE 1744100001 | 1 ring | 1 m² (minimum order) | [Kahmann & Ellerbrock 1744100001](https://www.ke.de/SILIKONPLATTE-TRANSPARENT-QUAL.-40-SHORE-1-MM-DICK-1200-MM-BREIT/1744100001) | 46.30 € net per m² | 1 day, subject to prior sale | 2026-12-01, browser |
+| Instant adhesive, ethyl cyanoacrylate for plastics and elastomers, 20 g: gasket into the adapter, support pad onto the housing | Loctite 406 | a drop each | 1 bottle | [Reichelt LOCTITE 406 20GR](https://www.reichelt.com/de/en/shop/product/loctite_406_instant_adhesive_20_g_for_plastics-94944) | 29.99 € gross | Limited stock, 1–2 business days | 2026-12-01, browser |
+| Primer for instant adhesives on low-energy surfaces, 10 g: the silicone gasket before bonding | Loctite SF 770 (770, 10G) | a film on the gasket | 1 bottle | [RS 208-6163](https://de.rs-online.com/web/p/primer-aktivatoren-debonder/2086163) | 69.69 € net, 82.93 € gross | 59 in stock | 2026-12-01, browser |
+| Polyimide film tape, one-sided, 18 mm × 33 m: pull tab under the cell | CELLCON PA-N163 | one strip | 1 roll | [Reichelt PMB 18-33](https://www.reichelt.com/de/en/shop/product/polyimide_film_tape_one-sided_18_mm_33_m-152967) | 28.90 € gross | In stock, 1–2 business days | 2026-12-01, browser |
 
 - The distance from the status LED to the housing surface sets the light-pipe length. Three of
   each length cover the prototypes until the housing fixes one.
 - The PLP2 has one verified source: TME and DigiKey did not load in the browser (bot check).
+- Loctite 406 bonds the TPU pad and the PETG directly. On the silicone gasket it needs the SF 770
+  primer: Henkel measures about three times the shear strength on silicone rubber with the primer
+  ([Henkel LT-2662A](https://dm.henkel-dam.com/is/content/henkel/lt-2662a-brochure-design-guide-for-bonding-rubber-and-thermoplastic-elastomers-volume-3-2011), pp. 62–63).
 
 ## Printing
 
 | Item | MPN | Per device | 3 prototypes | Shop links (verified) | Price | Availability | Verified |
 |---|---|---|---|---|---|---|---|
 | PETG filament, 1.75 mm, gray, 1 kg on a spool | Bambu Lab PETG Basic Gray (30107); 3DJake BL-G00-D00-1.75-1000-SPL, GTIN 6937285509734 | housing, battery cover, adapter | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/petg-basic?id=703100873995440170), [3DJake](https://www.3djake.de/bambu-lab/petg-basic-gray-1) | 18.99 € gross at both (refill without spool 15.99 €) | In stock at both | 2026-12-01, browser |
+| PETG filament, 1.75 mm, translucent, 1 kg on a spool: Start/Stop cap with its ring light guide | Bambu Lab PETG Translucent | Start/Stop cap | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/petg-translucent) | 16.99 € (list price) | Ships from the DE warehouse in 1–3 business days | 2026-12-01, browser |
+| TPU filament, 95A, 1.75 mm, 1 kg on a reusable spool: chestpiece support pad | Bambu Lab TPU 95A HF | support pad | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/tpu-95a-hf) | 20.99 € (was 34.99 €) | Ships from the DE warehouse in 1–3 business days | 2026-12-01, browser |
 
 - The TPU 95A of the chestpiece pad feeds from the external spool holder, because the AMS does not feed TPU.
 - The resistance of PETG to the disinfectants in the instructions for use is checked in
