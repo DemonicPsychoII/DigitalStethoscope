@@ -129,7 +129,7 @@ slot in the side wall.
 | MPN | Key facts | Part-DB | Availability |
 |---|---|---|---|
 | **EC10E1220501** (Alps Alpine) | 10 mm hollow-shaft incremental encoder, horizontal mounting, 9.0 mm mount height; 2-phase A/B, 12 pulses, 24 detents, detent torque 5 ± 3 mN·m; 100,000 cycles; rated 1 mA 5 V DC; status "Standard: mass-produced and recommended for new designs" [31] | no | LCSC C160889, Mouser 688-EC10E1220501 |
-| EC05E1220401 (Alps Alpine) | 5 mm hollow-shaft encoder, **vertical** mounting, 2.7 high, 12 pulses, 12 detents, one full A/B cycle per detent, detent torque 1.6 ± 1.3 mN·m, 100,000 cycles [32]; the shaft stands perpendicular to the PCB, so a wheel on it lies parallel to the PCB | no | LCSC C116648, Mouser 688-EC05E1220401 |
+| EC05E1220401 (Alps Alpine) | 5 mm hollow-shaft encoder, **vertical** mounting, 2.8 high (2.7 body and a 0.1 step), 12 pulses, 12 detents, one full A/B cycle per detent, detent torque 1.6 ± 1.3 mN·m, 100,000 cycles [32]; the shaft stands perpendicular to the PCB, so a wheel on it lies parallel to the PCB | no | LCSC C116648, Mouser 688-EC05E1220401 |
 
 - Two encoders take four GPIOs. The ESP32-S3 pulse counter decodes the quadrature in hardware;
   the pinned Zephyr revision has the `pcnt_esp32` sensor driver with the

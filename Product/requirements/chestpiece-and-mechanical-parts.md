@@ -107,8 +107,8 @@ came up in the searches.
 | (not recommended) | SHOU HAN **PJ-313D** | LCSC C668608, $0.08 @ 50 | **Its drawing shows only 3 terminals (A, B, C) and no detect switch.** | [37] |
 | **USB-C 16-position receptacle** | GCT **USB4105-GF-A** | Mouser 640-USB4105-GF-A. LCSC C3020560 (stock 0) | USB 2.0, SMT top mount, 5 A VBUS, 20,000 cycles | [38] |
 | USB-C alternative | HRO **TYPE-C-31-M-12** | LCSC C165948, $0.149 @ 50, stock 356440 | 16 contacts, SMD, 5 A, 20 V, 10,000 cycles | [39] |
-| **SP3T slide switch, top actuated** | C&K **OS103011MS8QP1** | LCSC C221831, $1.50 @ 10, stock 554. Mouser 611-OS103011MS8QP1 | SP3T on-on-on, 0.1 A 12 V DC, 10,000 cycles, vertical PC pins | [40][41] |
-| (edge-operated variant) | C&K OS103011MA7QP1 | LCSC C221830, Mouser 611-OS103011MA7QP1 | Right-angle: the actuator moves parallel to the PCB at the board edge | [40] |
+| **DP3T slide switch, top actuated** | C&K **JS203011SCQN** | LCSC C2799350 | DP3T, three positions with a positive detent, travel 2.0 per position, SMT gull-wing terminals, no part below the PCB | [53] |
+| (not recommended) | C&K OS103011MS8QP1 | LCSC C221831, Mouser 611-OS103011MS8QP1 | SP3T on-on-on, 0.1 A 12 V DC, 10,000 cycles. Its vertical PC pins reach through the PCB into the cell bay below the switch | [40][41] |
 | **Start/Stop, illuminated tactile** | E-Switch **TL1240RQ** (red LED; cap options 1J/2J) | Mouser 612-TL1240RQ. LCSC C6881018 (stock 0) | 160 ± 50 gf, travel 0.25 mm, 100,000 cycles, separate LED leads | [42][43] |
 | Light pipes (status, charge) | Bivar **PLP2-xxx** (3 mm, e.g. PLP2-125; -xxx = length in thousandths of an inch) | Mouser 749-PLP2-125 and other lengths | Clear polycarbonate, press-fit panel mount | [44][45] |
 | **BOOT / RESET** | XKB **TS-1187A-B-A-B** | LCSC C318884, $0.015 @ 200, stock 269180 | SMD, 1.6 N, 100,000 cycles | [46] |
@@ -128,8 +128,9 @@ came up in the searches.
 - **USB-C: USB4105-GF-A** for the EU/Mouser supply chain and its full drawing. TYPE-C-31-M-12
   is an LCSC alternative with the same 8.94 × 7.35 mm outline and large stock. Its footprint
   is not checked against the USB4105's.
-- **Slide switch: OS103011MS8QP1.** It is the vertical SP3T of the OS family, so the knob
-  comes through the top of the housing. Its 10,000-cycle life is fine for a mode switch.
+- **Slide switch: JS203011SCQN.** Its actuator stands on top of the body, so the knob comes
+  through the top of the housing, and each of its three positions has a detent. It is
+  reflow-soldered and has no part below the PCB, which lies over the cell bay there.
 - **Start/Stop: TL1240RQ** under a housing button. A *ring* LED around the button is not
   available as a purchased part. Every ring light guide found is a custom housing part, e.g. a
   clear PC or PMMA ring fed by the PCB LED. Concern for the usability file: the thumb presses
@@ -165,7 +166,7 @@ came up in the searches.
 | SJ-3524-SMT-TR jack | 14.5 body + 2.5 nose (17.0 total) × 6.0 × 5.0 [src]. Plug opening Ø3.6, nose Ø5.0 [src] | SMT, plug axis parallel to the PCB at the board edge | [35] |
 | GCT USB4105-GF-A | 8.94 × 7.35 × 3.31 [src]. Opening 8.34 × 2.56 [src] | SMT top mount. Mating plug overmould up to 6.5 high, needs 1.85 min insertion [src] | [38] |
 | HRO TYPE-C-31-M-12 | 8.94 × 7.35 × 3.26 [src] | SMD; check offset to PCB in drawing | [39] |
-| C&K OS103011MS8QP1 slide | 12.6 × 4.3 body [src]. Actuator top 8.0 above PCB [src] (4.0 body + 4.0 knob [drw]). Knob 2.0 wide [drw]. Travel 2.0 per position (4.0 total) [src] | THT vertical | [40][41] |
+| C&K JS203011SCQN slide | 13.0 × 3.6 × 3.5 body [src]. Actuator 1.5 × 1.5, top 5.5 above PCB (3.5 body + 2.0 actuator) [src]. Travel 2.0 per position (4.0 total) [src] | SMT gull wing, nothing below the PCB | [53] |
 | E-Switch TL1240RQ | 6.0 × 6.0 × 4.8 body [dist]. Plunger 7.2 above PCB (no cap), 8.2 with 1J cap [dist] | THT. Travel 0.25 | [42][43] |
 | XKB TS-1187A-B-A-B | 5.1 × 5.1 × 1.5 [src] | SMD | [46] |
 | Bivar PLP2-125 light pipe | Pipe Ø2.8, flange Ø3.3, length 3.2 (other lengths -250, -375 …) [src] | Panel hole Ø2.92 (0.115 +0.003/−0.002 in) in a 1.19–2.36 mm wall [src] | [44][45] |
@@ -241,6 +242,7 @@ came up in the searches.
 50. Espressif Systems, *ESP32-S3-WROOM-1 & WROOM-1U Datasheet*, v1.8, section 10.1. https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf, accessed 2026-11-30.
 51. Alps Alpine, *EC10E series* datasheet (Chinese catalogue p. 301), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/71f9ec2580d34b0fb945e182408ca223.pdf?productCode=C160889, accessed 2026-11-30.
 52. Alps Alpine, "EC10E1220501", product page (3D CAD download). https://tech.alpsalpine.com/e/products/detail/EC10E1220501/, accessed 2026-11-30.
+53. C&K, *JS Series Sub-Miniature Slide Switches*, catalogue pp. I-49 to I-60, 2019-11-11, p. I-51 (JS203011SCQN: DP3T, body 13 × 3.6 × 3.5, actuator 1.5 × 1.5 × 2.0 above the body, travel 2 per position, positive detent, SMT), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/6b3e64be1d585daee883fec39a25dec7.pdf?productCode=C2799350; LCSC C2799350, https://www.lcsc.com/product-detail/C2799350.html; both accessed 2026-12-01.
 
 ---
 
