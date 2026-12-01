@@ -46,7 +46,11 @@ class FilterParameters:
 
 
 def parameter_row(text: str, identifier: str) -> str:
-    match = re.search(rf"^\| {re.escape(identifier)} \|(.*)$", text, re.MULTILINE)
+    match = re.search(
+        rf"^\| (?:<a id=\"[^\"]*\"></a>)?{re.escape(identifier)} \|(.*)$",
+        text,
+        re.MULTILINE,
+    )
     if match is None:
         raise SystemExit(f"{PARAMETER_SOURCE}: row {identifier} not found")
     return match.group(1)

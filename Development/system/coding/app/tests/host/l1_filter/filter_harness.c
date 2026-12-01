@@ -1,3 +1,8 @@
+/***********************************************************************
+ * Copyright DemonicPsychoII
+ * Project: DigitalStethoscope
+ ***********************************************************************/
+
 /* Host harness for L1_FILTER.
  *
  *   band <murmur|bpm> <blockSize>       reads one sample per line from stdin, runs the band filter
@@ -8,6 +13,10 @@
  *   envelope <blockSize>                as band, through the two-stage envelope low-pass
  */
 
+/***********************************************************************/
+/* INCLUDES                                                            */
+/***********************************************************************/
+
 #include "filter.h"
 
 #include <stdbool.h>
@@ -15,65 +24,48 @@
 #include <stdlib.h>
 #include <string.h>
 
+/***********************************************************************/
+/* DEFINES                                                             */
+/***********************************************************************/
+
 #define HARNESS_MAXIMUM_SAMPLES 200000U
 #define HARNESS_MAXIMUM_BLOCK   1024U
+
+/***********************************************************************/
+/* TYPES                                                               */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL CONSTANTS                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL CONSTANTS                                                     */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL VARIABLES                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL VARIABLES                                                     */
+/***********************************************************************/
 
 static float harness_Input[HARNESS_MAXIMUM_SAMPLES];
 static float harness_Output[HARNESS_MAXIMUM_SAMPLES];
 
-static size_t harness_readSamples(void)
-{
-    size_t count = 0U;
-    float value = 0.0f;
+/***********************************************************************/
+/* LOCAL FUNCTION PROTOTYPES                                           */
+/***********************************************************************/
 
-    while((count < HARNESS_MAXIMUM_SAMPLES) && (scanf("%f", &value) == 1))
-    {
-        harness_Input[count] = value;
-        count++;
-    }
+static size_t harness_readSamples(void);
+static enum filter_kind harness_kind(const char *name);
+static void harness_runBand(struct filter_instance *instance, size_t count, size_t blockSize, bool isInPlace);
+static void harness_runEnvelope(size_t count, size_t blockSize);
 
-    return count;
-}
-
-static enum filter_kind harness_kind(const char *name)
-{
-    return (strcmp(name, "murmur") == 0) ? FILTER_KIND_MURMUR : FILTER_KIND_BPM;
-}
-
-static void harness_runBand(struct filter_instance *instance, size_t count, size_t blockSize, bool isInPlace)
-{
-    for(size_t first = 0U; first < count; first += blockSize)
-    {
-        const size_t size = ((count - first) < blockSize) ? (count - first) : blockSize;
-
-        if(isInPlace)
-        {
-            float block[HARNESS_MAXIMUM_BLOCK];
-
-            memcpy(block, &harness_Input[first], size * sizeof(float));
-            filter_processBlock(instance, block, block, size);
-            memcpy(&harness_Output[first], block, size * sizeof(float));
-        }
-        else
-        {
-            filter_processBlock(instance, &harness_Input[first], &harness_Output[first], size);
-        }
-    }
-}
-
-static void harness_runEnvelope(size_t count, size_t blockSize)
-{
-    struct filter_envelope envelope;
-
-    filter_clearEnvelope(&envelope);
-
-    for(size_t first = 0U; first < count; first += blockSize)
-    {
-        const size_t size = ((count - first) < blockSize) ? (count - first) : blockSize;
-
-        filter_smoothEnvelope(&envelope, &harness_Input[first], &harness_Output[first], size);
-    }
-}
+/***********************************************************************/
+/* GLOBAL FUNCTIONS                                                    */
+/***********************************************************************/
 
 int main(int argumentCount, char **arguments)
 {
@@ -129,4 +121,62 @@ int main(int argumentCount, char **arguments)
     }
 
     return status;
+}
+
+/***********************************************************************/
+/* LOCAL FUNCTIONS                                                     */
+/***********************************************************************/
+
+static size_t harness_readSamples(void)
+{
+    size_t count = 0U;
+    float value = 0.0f;
+
+    while((count < HARNESS_MAXIMUM_SAMPLES) && (scanf("%f", &value) == 1))
+    {
+        harness_Input[count] = value;
+        count++;
+    }
+
+    return count;
+}
+
+static enum filter_kind harness_kind(const char *name)
+{
+    return (strcmp(name, "murmur") == 0) ? FILTER_KIND_MURMUR : FILTER_KIND_BPM;
+}
+
+static void harness_runBand(struct filter_instance *instance, size_t count, size_t blockSize, bool isInPlace)
+{
+    for(size_t first = 0U; first < count; first += blockSize)
+    {
+        const size_t size = ((count - first) < blockSize) ? (count - first) : blockSize;
+
+        if(isInPlace)
+        {
+            float block[HARNESS_MAXIMUM_BLOCK];
+
+            memcpy(block, &harness_Input[first], size * sizeof(float));
+            filter_processBlock(instance, block, block, size);
+            memcpy(&harness_Output[first], block, size * sizeof(float));
+        }
+        else
+        {
+            filter_processBlock(instance, &harness_Input[first], &harness_Output[first], size);
+        }
+    }
+}
+
+static void harness_runEnvelope(size_t count, size_t blockSize)
+{
+    struct filter_envelope envelope;
+
+    filter_clearEnvelope(&envelope);
+
+    for(size_t first = 0U; first < count; first += blockSize)
+    {
+        const size_t size = ((count - first) < blockSize) ? (count - first) : blockSize;
+
+        filter_smoothEnvelope(&envelope, &harness_Input[first], &harness_Output[first], size);
+    }
 }

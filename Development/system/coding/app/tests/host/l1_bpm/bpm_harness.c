@@ -1,3 +1,8 @@
+/***********************************************************************
+ * Copyright DemonicPsychoII
+ * Project: DigitalStethoscope
+ ***********************************************************************/
+
 /* Host harness for L1_BPM. It includes bpm.c so that the stage E collection
  * can be fed with given decisions. Commands come from stdin, one per line:
  *
@@ -28,6 +33,10 @@
  *   decision <count> <accepted> <bpm> <strength> <reason> <first> <last> <heldShift>
  */
 
+/***********************************************************************/
+/* INCLUDES                                                            */
+/***********************************************************************/
+
 #include <stdint.h>
 
 static void harness_afterWindowValueCopy(uint32_t value);
@@ -41,15 +50,24 @@ static void harness_afterWindowValueCopy(uint32_t value);
 #include <stdlib.h>
 #include <string.h>
 
+/***********************************************************************/
+/* DEFINES                                                             */
+/***********************************************************************/
+
 #define HARNESS_MAXIMUM_LINE  (1U << 22)
 #define HARNESS_MAXIMUM_BLOCK 1024U
 
-static char harness_Line[HARNESS_MAXIMUM_LINE];
-static struct bpm_envelope harness_Envelope;
-static struct bpm_envelope_store harness_Store;
-static struct bpm_estimator harness_Estimator;
-static struct filter_instance harness_Filter;
-static uint32_t harness_WritesDuringCopy;
+/***********************************************************************/
+/* TYPES                                                               */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL CONSTANTS                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL CONSTANTS                                                     */
+/***********************************************************************/
 
 static const char *const harness_ReasonNames[] = {
     "none",
@@ -60,6 +78,125 @@ static const char *const harness_ReasonNames[] = {
     "weak-repeat",
     "analysis-late",
 };
+
+/***********************************************************************/
+/* GLOBAL VARIABLES                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL VARIABLES                                                     */
+/***********************************************************************/
+
+static char harness_Line[HARNESS_MAXIMUM_LINE];
+static struct bpm_envelope harness_Envelope;
+static struct bpm_envelope_store harness_Store;
+static struct bpm_estimator harness_Estimator;
+static struct filter_instance harness_Filter;
+static uint32_t harness_WritesDuringCopy;
+
+/***********************************************************************/
+/* LOCAL FUNCTION PROTOTYPES                                           */
+/***********************************************************************/
+
+static enum bpm_reason harness_reason(const char *name);
+static void harness_printDecision(uint32_t count, const struct bpm_window_decision *decision);
+static void harness_decide(uint32_t count, const struct bpm_clipping_and_silence_counts *counts);
+static void harness_writeValue(float value);
+static void harness_afterWindowValueCopy(uint32_t value);
+static void harness_audio(char *arguments);
+static void harness_values(char *arguments);
+static void harness_window(char *arguments);
+static void harness_copy(char *arguments);
+static void harness_collect(char *arguments, bool isAccepted);
+static void harness_finalize(char *arguments);
+static void harness_refine(char *arguments);
+static void harness_correlate(char *arguments);
+static void harness_state(void);
+
+/***********************************************************************/
+/* GLOBAL FUNCTIONS                                                    */
+/***********************************************************************/
+
+int main(void)
+{
+    filter_initialize(&harness_Filter, FILTER_KIND_BPM);
+    bpm_beginEnvelope(&harness_Envelope, &harness_Store);
+    bpm_beginSession(&harness_Estimator);
+
+    int status = 0;
+
+    while((status == 0) && (fgets(harness_Line, (int)sizeof(harness_Line), stdin) != NULL))
+    {
+        char command[32] = {0};
+        int consumed = 0;
+
+        if(sscanf(harness_Line, "%31s%n", command, &consumed) == 1)
+        {
+            char *arguments = &harness_Line[consumed];
+
+            if(strcmp(command, "begin") == 0)
+            {
+                bpm_beginEnvelope(&harness_Envelope, &harness_Store);
+                bpm_beginSession(&harness_Estimator);
+            }
+            else if(strcmp(command, "audio") == 0)
+            {
+                harness_audio(arguments);
+            }
+            else if(strcmp(command, "values") == 0)
+            {
+                harness_values(arguments);
+            }
+            else if(strcmp(command, "window") == 0)
+            {
+                harness_window(arguments);
+            }
+            else if(strcmp(command, "copy") == 0)
+            {
+                harness_copy(arguments);
+            }
+            else if(strcmp(command, "collect") == 0)
+            {
+                harness_collect(arguments, true);
+            }
+            else if(strcmp(command, "collect-rejected") == 0)
+            {
+                harness_collect(arguments, false);
+            }
+            else if(strcmp(command, "skip") == 0)
+            {
+                bpm_addSkippedWindows(&harness_Estimator, (uint32_t)strtoul(arguments, NULL, 10));
+            }
+            else if(strcmp(command, "finalize") == 0)
+            {
+                harness_finalize(arguments);
+            }
+            else if(strcmp(command, "refine") == 0)
+            {
+                harness_refine(arguments);
+            }
+            else if(strcmp(command, "correlate") == 0)
+            {
+                harness_correlate(arguments);
+            }
+            else if(strcmp(command, "state") == 0)
+            {
+                harness_state();
+            }
+            else
+            {
+                fprintf(stderr, "unknown command %s\n", command);
+                status = 2;
+            }
+        }
+    }
+
+    return status;
+}
+
+/***********************************************************************/
+/* LOCAL FUNCTIONS                                                     */
+/***********************************************************************/
 
 static enum bpm_reason harness_reason(const char *name)
 {
@@ -344,81 +481,4 @@ static void harness_state(void)
     }
 
     printf("\n");
-}
-
-int main(void)
-{
-    filter_initialize(&harness_Filter, FILTER_KIND_BPM);
-    bpm_beginEnvelope(&harness_Envelope, &harness_Store);
-    bpm_beginSession(&harness_Estimator);
-
-    int status = 0;
-
-    while((status == 0) && (fgets(harness_Line, (int)sizeof(harness_Line), stdin) != NULL))
-    {
-        char command[32] = {0};
-        int consumed = 0;
-
-        if(sscanf(harness_Line, "%31s%n", command, &consumed) == 1)
-        {
-            char *arguments = &harness_Line[consumed];
-
-            if(strcmp(command, "begin") == 0)
-            {
-                bpm_beginEnvelope(&harness_Envelope, &harness_Store);
-                bpm_beginSession(&harness_Estimator);
-            }
-            else if(strcmp(command, "audio") == 0)
-            {
-                harness_audio(arguments);
-            }
-            else if(strcmp(command, "values") == 0)
-            {
-                harness_values(arguments);
-            }
-            else if(strcmp(command, "window") == 0)
-            {
-                harness_window(arguments);
-            }
-            else if(strcmp(command, "copy") == 0)
-            {
-                harness_copy(arguments);
-            }
-            else if(strcmp(command, "collect") == 0)
-            {
-                harness_collect(arguments, true);
-            }
-            else if(strcmp(command, "collect-rejected") == 0)
-            {
-                harness_collect(arguments, false);
-            }
-            else if(strcmp(command, "skip") == 0)
-            {
-                bpm_addSkippedWindows(&harness_Estimator, (uint32_t)strtoul(arguments, NULL, 10));
-            }
-            else if(strcmp(command, "finalize") == 0)
-            {
-                harness_finalize(arguments);
-            }
-            else if(strcmp(command, "refine") == 0)
-            {
-                harness_refine(arguments);
-            }
-            else if(strcmp(command, "correlate") == 0)
-            {
-                harness_correlate(arguments);
-            }
-            else if(strcmp(command, "state") == 0)
-            {
-                harness_state();
-            }
-            else
-            {
-                fprintf(stderr, "unknown command %s\n", command);
-                status = 2;
-            }
-        }
-    }
-
-    return status;
 }

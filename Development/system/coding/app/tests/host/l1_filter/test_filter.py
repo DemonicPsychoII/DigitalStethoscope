@@ -187,8 +187,8 @@ def test_static_check_fails_when_p08_changes_without_regenerating(
         text.replace(original, replacement, 1), encoding="utf-8", newline="\n"
     )
     result = generator("--parameters", str(changed))
-    assert result.returncode != 0
-    assert "P08" in result.stderr or "P29-ENVELOPE" in result.stderr
+    assert result.returncode == 1
+    assert "differs from P08" in result.stderr or "P29-ENVELOPE states" in result.stderr
 
 
 def test_static_check_fails_when_the_stated_envelope_coefficient_disagrees(
