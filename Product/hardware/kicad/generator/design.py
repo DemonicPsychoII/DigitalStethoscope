@@ -91,12 +91,12 @@ part("J2", "USB4105-GF-A", "USB4105-GF-A", "USB4105-GF-A",
       "A4": "VBUS", "A9": "VBUS", "B4": "VBUS", "B9": "VBUS", "A5": "USB_CC1", "B5": "USB_CC2",
       "A6": "USB_DATA_PLUS", "B6": "USB_DATA_PLUS", "A7": "USB_DATA_MINUS", "B7": "USB_DATA_MINUS",
       "A8": None, "B8": None},
-     "power", "C3020560", "USB4105-GF-A", "GCT", place=(4.87, 23.5, -90))
+     "power", "C3020560", "USB4105-GF-A", "GCT", place=(5.12, 23.5, -90))
 passive("R1", R_5K1, "USB_CC1", GND, "power", (9.0, 27.7, 0))
 passive("R2", R_5K1, "USB_CC2", GND, "power", (9.0, 20.4, 0))
 part("U2", "USBLC6-2SC6", "USBLC6_SOT-23-6", "USBLC6-2SC6",
      {"1": "USB_DATA_MINUS", "6": "USB_DATA_MINUS", "3": "USB_DATA_PLUS", "4": "USB_DATA_PLUS", "2": GND, "5": "VBUS"},
-     "power", "C7519", "USBLC6-2SC6", "STMicroelectronics", place=(10.4, 23.5, 90))
+     "power", "C7519", "USBLC6-2SC6", "STMicroelectronics", place=(10.4, 23.5, -90))
 part("D4", "SMF12A", "SMF12A_SOD-123F", "SMF12A", {"1": "VBUS", "2": GND},
      "power", "C123800", "SMF12A", "MDD", place=(10.3, 30.0, 0))
 part("U3", "BQ25185", "BQ25185_WSON-10", "BQ25185DLHR",
@@ -151,7 +151,7 @@ part("Q2", "AO3400A", "AO3400A_SOT-23", "AO3400A",
      {"3": "POWER_BUTTON_GATE", "2": GND, "1": "POWER_HOLD"},
      "power", "C20917", "AO3400A", "Alpha & Omega", place=(41.0, 22.4, 0),
      description="Power hold: the firmware keeps the gate of Q1 low")
-passive("R12", R_100K, "POWER_HOLD", GND, "power", (43.6, 22.4, 90))
+passive("R12", R_100K, "POWER_HOLD", GND, "power", (43.0, 22.4, 90))
 part("D3", "BAT54C", "BAT54C_SOT-23", "BAT54C",
      {"3": "START_STOP_SWITCH", "1": "START_STOP_BUTTON", "2": "POWER_BUTTON_GATE"},
      "power", "C37704", "BAT54C,215", "Nexperia", place=(37.4, 22.4, 0),
@@ -251,12 +251,14 @@ part("D1", "LTST-C19HE1WT", "LTST-C19HE1WT", "LTST-C19HE1WT",
 passive("R28", R_330, "STATUS_RED", "STATUS_RED_CATHODE", "interface", (59.0, 18.6, 90))
 passive("R29", R_100, "STATUS_GREEN", "STATUS_GREEN_CATHODE", "interface", (59.0, 21.2, 90))
 passive("R30", R_100, "STATUS_BLUE", "STATUS_BLUE_CATHODE", "interface", (59.0, 15.6, 90))
-part("SW2", "OS103011MS8QP1", "OS103011MS8QP1", "OS103011MS8QP1",
-     {"2": GND, "1": "FILTER_RAW", "3": "FILTER_MURMUR", "4": "FILTER_BPM", "5": GND, "6": GND},
-     "interface", "C221831", "OS103011MS8QP1", "C&K", assembly=THROUGH_HOLE, place=(50.3, 18.0, 0))
-passive("R31", R_10K, "3V3", "FILTER_RAW", "interface", (46.3, 22.0, 90))
-passive("R32", R_10K, "3V3", "FILTER_MURMUR", "interface", (52.3, 22.0, 90))
-passive("R33", R_10K, "3V3", "FILTER_BPM", "interface", (54.3, 22.0, 90))
+part("SW2", "JS203011SCQN", "JS203011SCQN", "JS203011SCQN",
+     {"3": GND, "7": GND, "1": "FILTER_RAW", "5": "FILTER_RAW", "2": "FILTER_MURMUR", "6": "FILTER_MURMUR",
+      "4": "FILTER_BPM", "8": "FILTER_BPM"},
+     "interface", "C2799350", "JS203011SCQN", "C&K", place=(50.3, 18.0, 0),
+     description="Filter slide, DP3T with both poles in parallel; terminal 1 towards the rear")
+passive("R31", R_10K, "3V3", "FILTER_RAW", "interface", (46.3, 23.0, 0))
+passive("R32", R_10K, "3V3", "FILTER_MURMUR", "interface", (52.3, 23.0, 0))
+passive("R33", R_10K, "3V3", "FILTER_BPM", "interface", (54.3, 23.0, 0))
 part("U12", "SRV05-4", "SRV05-4_SOT-23-6", "SRV05-4",
      {"1": "FILTER_RAW", "3": "FILTER_MURMUR", "4": "FILTER_BPM", "6": "START_STOP_BUTTON", "2": GND, "5": "3V3"},
      "interface", "C85364", "SRV05-4-P-T7", "ProTek Devices", place=(49.0, 25.0, 0))
@@ -287,8 +289,7 @@ for reference, net, place in [
     ("TP13", "MICROPHONE_CLOCK", (47.5, 33.5)), ("TP14", "MICROPHONE_WORD_SELECT", (50.0, 33.5)),
     ("TP15", "MICROPHONE_DATA", (52.5, 33.5)), ("TP16", "DAC_BIT_CLOCK", (55.0, 33.5)),
     ("TP17", "DAC_WORD_CLOCK", (57.5, 33.5)), ("TP18", "DAC_DATA", (60.0, 33.5)),
-    ("TP19", "DAC_MASTER_CLOCK", (62.5, 33.5)), ("TP20", "USB_DATA_PLUS", (42.5, 31.0)),
-    ("TP21", "USB_DATA_MINUS", (45.0, 31.0)), ("TP22", "MODULE_ENABLE", (47.5, 31.0)),
+    ("TP19", "DAC_MASTER_CLOCK", (62.5, 33.5)), ("TP22", "MODULE_ENABLE", (47.5, 31.0)),
     ("TP23", "BOOT", (50.0, 31.0)), ("TP24", "UART_TRANSMIT", (52.5, 31.0)), ("TP25", "UART_RECEIVE", (55.0, 31.0)),
     ("TP26", "SPARE_GPIO39", (57.5, 31.0)), ("TP27", "HEADPHONE_LEFT", (41.0, 7.5)),
     ("TP28", "HEADPHONE_RIGHT", (43.5, 7.5)), ("TP29", GND, (100.5, 2.0)),

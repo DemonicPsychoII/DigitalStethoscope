@@ -97,14 +97,16 @@ Every GPIO of the MVP keeps its function; "MVP" names the pin of the DevKitC car
 | 3 | 15 | — | unconnected strapping pin | | — |
 | EN | 3 | MODULE_ENABLE | reset: 10 kΩ / 1 µF, RESET button S4, buck PG | low = reset | same |
 
-**Filter slide SW2.** Terminal 2 is the common on GND; terminal 1 faces the rear. The actuator
-positions at x 50, 52 and 54 connect terminals 1–2, 2–3 and 2–4 [7]:
+**Filter slide SW2.** The C&K JS203011SCQN is a double-pole three-position switch; its commons,
+terminals 3 and 7, are on GND and its two poles work in parallel, so each position closes two
+contacts to the same line. Terminal 1 faces the rear. The actuator positions at x 50, 52 and 54
+connect terminals 3–1 and 7–5, 3–2 and 7–6, 3–4 and 7–8 [7]:
 
-| Position (rear to front) | x | Contact | GPIO18 FILTER_RAW | GPIO21 FILTER_MURMUR | GPIO38 FILTER_BPM |
+| Position (rear to front) | x | Contacts | GPIO18 FILTER_RAW | GPIO21 FILTER_MURMUR | GPIO38 FILTER_BPM |
 |---|---|---|---|---|---|
-| Raw | 50 | 1–2 | low | high | high |
-| Murmur | 52 | 2–3 | high | low | high |
-| BPM | 54 | 2–4 | high | high | low |
+| Raw | 50 | 3–1, 7–5 | low | high | high |
+| Murmur | 52 | 3–2, 7–6 | high | low | high |
+| BPM | 54 | 3–4, 7–8 | high | high | low |
 
 All three lines read high while the actuator moves between two positions.
 
@@ -124,7 +126,7 @@ count(E1) − count(E2), and forward on either wheel is louder.
 | Module reset | EN: 10 kΩ pull-up, 1 µF to GND; TPS63802 PG on EN | RC values from [3, §"Chip Power-up and Reset Timing"]; PG holds EN low until 3V3 is in regulation [15, §8.3.6], which covers a slowly rising or sagging supply |
 | Strapping pins | GPIO0 10 kΩ pull-up; GPIO45 and GPIO46 100 kΩ pull-down; GPIO3 open | GPIO0 high selects SPI boot; GPIO45 low selects 3.3 V VDD_SPI for the N16R8 flash; GPIO46 low is required for download mode [2, Table 3-1 Strapping Pins]. GPIO45 and GPIO46 serve as outputs whose idle state matches the strap |
 | USB | Native USB Serial/JTAG on GPIO19/20, 22 Ω series, USBLC6-2SC6, 5.1 kΩ Rd on each CC pin | Series resistors and the 90 Ω pair from [3, §"USB"]; ESD rating of the USBLC6 [10]; the Rd pull-downs mark the board as a USB-C sink |
-| USB lines | D+ and D− as 0.30 mm tracks from J2 to the 22 Ω resistors at the module, 107 mm and 109 mm long, on the top layer, In2 and the bottom layer, each next to a GND reference layer | Full-speed USB has edges of 4 to 20 ns [29, Table 7-9]; at about 6.7 ps/mm in FR4 the 108 mm take 0.72 ns, about a sixth of the fastest edge, so the lines act as lumped connections and the 22 Ω series resistors [3, §"USB"] damp the remaining reflections. The lines are not a coupled 90 Ω pair |
+| USB lines | D+ and D− run as an edge-coupled pair on the top layer over the unbroken In1 GND plane: 0.26 mm tracks with a 0.15 mm gap, 82.5 mm from the USBLC6 U2 to the 22 Ω resistors R16 and R15 at the module, without vias. U2 sits 5.3 mm behind the J2 origin; the lines pass under it from pin 1 to pin 6 and from pin 3 to pin 4, so the protection adds no stub. Between J2 and U2, 0.2 mm tracks join the A and B contacts of the receptacle on the top layer. From the J2 pads to the resistors, D+ is 89.4 mm and D− 88.5 mm long | The edge-coupled microstrip equations of IPC-2141 [21], Z0 = 87 / √(εr + 1.41) × ln(5.98 h / (0.8 w + t)) and Zdiff = 2 Z0 (1 − 0.48 e^(−0.96 s / h)), give Z0 = 59.4 Ω and Zdiff = 90.0 Ω for w 0.26, s 0.15, t 0.035 and the 0.2104 mm 7628 prepreg (εr 4.4) between the top layer and In1 of JLC04161H-7628 [21]; 90 Ω is the pair impedance of [3, §"USB"]. The bottom layer faces In2, which carries signals and the 3V3 pour, so only the top layer has a continuous ground reference. The 0.9 mm length difference lies in the connector junction and amounts to less than 10 ps, against full-speed edges of 4 to 20 ns [29, Table 7-9] |
 | VBUS surge | SMF12A TVS | 12 V stand-off keeps 5 V and 9 V-capable chargers out of conduction; 19.9 V clamp stays under the 25 V tolerance of the BQ25185 input [6, §1] [27] |
 | Charger | BQ25185, ILIM 500 mA, VBATREG 4.2 V, ICHG 300 mA, CE tied low | 500 mA fits a plain USB 2.0 port; 4.2 V is the charge voltage of the Jauch cell [18]; 300 mA (0.16 C of 1900 mAh) keeps the linear charger's dissipation at (5 V − 3.7 V) × 0.3 A = 0.39 W inside a closed plastic housing |
 | Cell temperature | 10 kΩ NTC NCP15XH103F03RC (β 3434 K) on TS, on the top side over the cell bay | The TS input expects 10 kΩ at 25 °C with β 3435 K [6, §6.3.9.1]; the Jauch pack has two wires and no thermistor [18], so the board sensor measures the cell compartment |
@@ -146,13 +148,13 @@ count(E1) − count(E2), and forward on either wheel is louder.
 | Rules | 0.15 mm track and space, 0.3/0.6 mm vias, 0.3 mm copper to edge | Inside JLCPCB's 4-layer limits of 0.09 mm track and space and 0.15 mm vias [21] with margin |
 | DAC exposed pad | Four 0.3 mm vias from the exposed pad to the In1 GND plane; the GND pins 1, 11, 16, 18, 20, 25 and 29 tie into the pad on the top layer | The exposed pad is the analogue and digital ground of the DAC3100 [26, Pin Functions]; short ties keep the ground return of the headphone drivers inside the pad |
 | Vias | 0.3 mm drill, 0.6 mm pad, tented on both sides | Covered vias keep solder paste and flux out of the holes next to fine-pitch pads and give the Altium and KiCad outputs the same mask |
-| Leads over the cell bay | SW2's four terminals and two mounting legs are cut to at most 0.5 mm below the board, solder included; J3's contact tails lie flat on the bottom copper | The cell top reaches 1.0 mm below the board after cycling [18] [20, §13]; 0.5 mm leaves 0.5 mm to the swollen cell |
+| Bottom side over the cell bay | Nothing below the board over u 7.8…60.8 except the two SMT contact tails of J3 over u 7.8…8.13, which reach 0.55 mm below the board with their solder; SW2 is a surface-mount part; vias are tented | The cell top reaches 1.0 mm below the board after cycling [18] [20, §7]; the interface allows the J3 tails over u 7.8…9.0 at most 0.6 mm below the board and nothing else [20, §13] |
 | Power light | The red ring of the Start/Stop button (GPIO17) and the RGB status light show that the device is on; the green side LED D2 shows charging, independent of the 3.3 V rail | D2 runs from VBUS through STAT2 [6, Table 6-2]; the module drives the other two only while it runs |
 | Mounting holes | 2.7 mm NPTH, no copper in the Ø7.4 boss area on the outer layers | Plastic housing and brass inserts carry no ground; the boss presses only on the outer surfaces, so inner layers route through the area |
 | Assembly marks | Three fiducials; board name and revision; S/N field; date-code field `WWYY` and order-number field `JLCJLCJLCJLC`; pin-1 and polarity marks ("+" at J3 pin 1 on the bottom, "+" at the anode of SW1's LED, "1" at the Tag-Connect pin 1); designators where they fit | Fiducials let the placement machine align the board; the S/N field takes the serial number because the device label sits on the removable battery cover; JLCPCB fills `WWYY` with the date code and `JLCJLCJLCJLC` with its order number when the order asks for it. Silkscreen text is 1.0 mm high with 0.15 mm lines and keeps 0.15 mm from pads, JLCPCB's legend limits [21]; designators that find no free place appear only in the assembly drawings |
 | Programming | Tag-Connect TC2030-IDC-NL pads: 1 3V3, 2 EN, 3 GND, 4 IO0, 5 TX, 6 RX | Console and download access with the housing open even when USB is reconfigured by firmware [5] |
 | RTC crystal | Not fitted | XTAL_32K uses GPIO15/16 [2, §2.3], which carry the left wheel and the MVP Start/Stop button; the power latch removes 3V3 when the device is off, so a 32 kHz crystal could not keep time; the device takes its time from SNTP |
-| Test points | VBUS, VSYS, VBAT, CELL_POSITIVE, 3V3, 3V3_AUDIO, 3V3_MICROPHONE, 1V8, GND, I2C, both I2S links, MCLK, USB D+/D−, EN, BOOT, UART, headphone L/R, spare GPIO | 1.0 mm pads on the top side; the bottom side over the cell stays free [20, §7] |
+| Test points | VBUS, VSYS, VBAT, CELL_POSITIVE, 3V3, 3V3_AUDIO, 3V3_MICROPHONE, 1V8, GND, I2C, both I2S links, MCLK, EN, BOOT, UART, headphone L/R, spare GPIO; USB D+ and D− at the pads of R16 and R15 | 1.0 mm pads on the top side; the bottom side over the cell stays free [20, §7]. The USB lines have no test pads of their own, so the coupled pair carries no stubs |
 
 ## 5. Layout
 
@@ -184,7 +186,7 @@ only J3 and copper. No via lies inside the Ø10 seal land around the acoustic ho
 | SJ-3524-SMT | Pads 1 sleeve, 2 tip, 3 ring, 4 tip switch, and both pegs against the recommended layout; nose towards the rear | [8] |
 | TL1240RQ | Switch holes Ø1.0 on 4.5 × 6.5, LED holes Ø0.7 at ±2.7; anode marked "+" on the pads-1/2 side | [24] |
 | TLV320DAC3100, BQ25185, TPS63802, MAX17048 | Pin 1 and exposed pad from the LCSC footprints against each data sheet's pin table | [26] [6] [15] [12] |
-| OS103011MS8QP1 | Terminal 1 4.00 mm from the common terminal 2, terminals 3 and 4 at 2.00 mm pitch, mounting legs 12.20 mm apart; terminal 1 towards the rear. The 3D model sits 2.25 mm higher, so its stand-offs rest on the board, and shows the leads cut to 0.5 mm below the board and the actuator in the middle position (`trimmed_models.py`) | [7] |
+| JS203011SCQN | Eight pads 1.2 × 2.5 mm at x −4, −2, +2, +4 from the centre in two rows at ±2.75 mm, the maker's land pattern (2 / 4 / 2 mm pitch, rows 3.0 mm apart inside and 8.0 mm outside); terminals 1…4 on one row with terminal 1 at x −4, terminals 5…8 opposite; terminal 1 towards the rear. LCSC has no 3D model; `slide_switch_model.py` builds one from the catalogue dimensions with the actuator in the middle position | [7] |
 | EC05E1220401 | The shaft centre lies on the line of the two mounting tabs, 7.6 mm apart; the board places that midpoint on the wheel axis. The LCSC 3D model has its shaft bore 2.07 mm off that line and carries a 2.07 mm offset in the footprint | [30] |
 | B2B-PH-SM4-TB | Mounting tabs and contact-tail pads from the LCSC footprint; the LCSC 3D model sits 1.41 mm off its tab pads and carries a −1.41 mm offset in the footprint, which puts the 5.0 mm wafer where the JST drawing has it | [14] |
 
@@ -197,8 +199,7 @@ JLCPCB places every part except three:
 | SW1, TL1240RQ | not in the JLCPCB parts library | soldered by hand; leads cut to ≤ 1.5 mm |
 | E1, E2, EC05E1220401 | listed by LCSC with no stock | consigned to JLCPCB or soldered by hand |
 
-SW2 is a through-hole part soldered by JLCPCB; its terminals and legs are cut to ≤ 0.5 mm below
-the board afterwards (section 4). Every other LCSC number of the BOM is checked against the JLCPCB
+SW2, JS203011SCQN (LCSC C2799350), is an Extended part that JLCPCB places. Every other LCSC number of the BOM is checked against the JLCPCB
 parts library for the manufacturer part and the stock of one board (`kicad/generator/jlcpcb_parts.py`,
 result in `kicad/jlcpcb-parts.json`); the BOM carries the library type, Basic or Extended.
 
@@ -218,7 +219,10 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 | Own grid router (`repair_routes.py`), with numpy and Pillow | Reroutes chosen nets in a box after a rip-up, with planned fan-outs (`repairs/*.json`) | Freerouting leaves connections open around the 0.4 and 0.5 mm pitch parts and cannot be told how to fan them out. A small wavefront router on a 0.05 mm raster, with obstacles inflated by KiCad's own shape functions, makes each repair a reviewable job file; KiCad's DRC checks the result |
 | `finish.py`, `silkscreen.py` | Pours, stitching vias, removal of dangling copper, silkscreen layout | The rules (delete only what keeps the copper islands of a net; silkscreen 1.0 mm high, 0.15 mm from pads) are written once and apply to every rerun |
 | easyeda2kicad | Symbols, footprints and 3D models of the LCSC parts | The footprints are JLCPCB's own, so the placement origin and rotation match its library. Its 3D model offsets need a check of their own: the models of J3 and of the EC05E sat 1.41 mm and 2.07 mm off their pads and carry an offset in the footprint |
-| build123d (run through `uv`) | Models of parts without a usable maker model, SW2 with cut leads, the interface check of the board STEP | Same CAD kernel and scripting style as the housing, so board and housing share one geometry engine; `uv` runs it in a throw-away environment without touching KiCad's Python |
+| `route_usb_pair.py` | Routes USB D+ and D− as one band on the top layer and offsets it into the two coupled tracks | A coupled pair needs both tracks to follow one centre line at a fixed gap; routing the band as one object keeps the gap constant by construction, which two separately routed nets do not. The tracks of other nets that the band crosses are removed and rerouted with `repair_routes.py` |
+| `replace_parts.py` | Brings the routed board in line with `design.py` when a part changes its footprint or position | The routing stays; only the changed parts are replaced or moved and their connections rerouted, instead of rebuilding and rerouting the whole board |
+| `finish.py`, stitching of pour islands | A GND via for every piece of the outer GND pours without one | A pour piece without a via reaches ground only through the pads it touches; the via ties it to the In1 plane |
+| build123d (run through `uv`) | 3D model of SW2 (`slide_switch_model.py`), the interface check of the board STEP, and the housing fit check, which splits the board STEP into one body per interface part | Same CAD kernel and scripting style as the housing, so board and housing share one geometry engine; `uv` runs it in a throw-away environment without touching KiCad's Python. One body per part lets the fit check measure each clearance against the part it names instead of against the whole board |
 | Altium Designer 26 DelphiScript (`altium/scripts`), started with `X2.EXE -RScriptingSystem:RunScriptFile` | Builds the Altium libraries, schematics and PCB from the exchange file, sets the rules, compiles, writes the netlist and runs the output job | AD26 opens no KiCad project without the separately installed importer; the scripting system runs unattended and builds with Altium's own objects, so Altium compiles and checks the result itself. Short probe scripts find the property names of the AD26 rule interfaces. UI automation was not used, because it depends on screen layout and dialogs |
 | JLCPCB parts API (`jlcpcb_parts.py`) | LCSC number, manufacturer part, stock and library type of every BOM line | The same data the JLCPCB order page shows, read for all lines in one run |
 
@@ -226,23 +230,20 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 
 | Item | Interface | Board | Reason |
 |---|---|---|---|
-| J3 position | x 2.4…7.4, y +1.0…+8.95 (u 0.7…5.7, v 19.0…26.95) | wafer x 2.43…7.83, y −7.93…+0.08 (u 0.73…6.13, v 10.07…18.08); contact-tail pads to x 10.7 | At the interface position J3 lies under the plated shell stakes and locating holes of the USB-C receptacle J2, which reach down to v 18.63. The board position keeps 0.3 mm of copper and 0.55 mm of wafer from them, clears the BC boss keep-out (top of the circle at v 9.7) and stays out of the light-pipe notch (u ≤ 1.3) |
-| J3 contact tails over the cell bay | bottom free of parts over x 9.5…62.5 | the SMT contact tails of J3 lie on pads to x 10.7, 0.3 mm thick; their bend reaches 0.55 mm below the board up to x 9.8 | The B2B-PH-SM4-TB needs 7.5 mm of depth (5.0 mm wafer and 2.0 mm tails [14]); behind J3 the light-pipe notch and J2 leave no room |
-| BC boss keep-out | both sides | bottom side only; J1's locating peg hole (Ø1.7, no copper) lies in the BC support face | The BC boss touches only the PCB bottom (interface section 4) and J1 sits above it on the top side |
-| SW2 | top side, x 52 | through-hole over the cell bay; terminals and legs cut to ≤ 0.5 mm below the board | OS103011MS8QP1 is a through-hole part [7] |
 | Boss keep-outs on inner layers | both sides | inner layers route through the Ø7.4 areas | The bosses press only on the outer surfaces |
 
 ## 10. Rule settings and waivers
 
 | Check | Setting or waiver | Reason |
 |---|---|---|
-| KiCad DRC, `lib_footprint_mismatch` (127 warnings) | accepted as warnings | `silkscreen.py` moves footprint silkscreen that touches a pad or the board edge to the fabrication layer and places the designators; the library keeps the makers' drawings, so the placed footprints differ from it on purpose |
+| KiCad DRC, `lib_footprint_mismatch` (129 warnings) | accepted as warnings | `silkscreen.py` moves footprint silkscreen that touches a pad or the board edge to the fabrication layer and places the designators; the library keeps the makers' drawings, so the placed footprints differ from it on purpose |
 | Altium, minimum solder-mask sliver | 0.10 mm | JLCPCB's minimum solder-mask bridge for green mask on 1 oz copper [21] |
 | Altium, silkscreen to solder mask | 0.15 mm; solder-mask expansion 0 | JLCPCB's pad-to-silkscreen distance with a 1:1 mask opening [21] |
 | Altium, silkscreen to silkscreen | 0.10 mm | Text and outlines stay apart at the 0.15 mm legend line width |
 | Altium, clearance of keep-out regions (`KeepOutEdges`) | 0 mm | The keep-out regions mark mechanical areas (bosses, seal land); copper may come up to their edge but not into them |
 | Altium, clearance inside J2 (`UsbReceptacleLandPattern`) | 0.12 mm | GCT's USB4105 land pattern puts its locating holes 0.14 mm from the shell pads [9] |
 | Altium, vias (`TentedVias`) | tented on both sides | As in the KiCad design (section 4) |
+| Housing fit check, wheel disc above its encoder (W1, W2) | 0.29 mm against a limit of 0.30 mm | The LCSC model of the EC05E rises to 2.81 mm above the board at a 0.7 × 0.7 mm boss beside the shaft bore; the rest of its top lies at or below the 2.7 mm body height of the Alps drawing [22], which also shows a 0.1 mm step beyond the body face, 2.8 mm in total. The interface places the wheel 0.4 mm above a 2.7 mm encoder [20, §5], which leaves 0.3 mm to that step. The board cannot lower the encoder; the remaining 0.01 mm come from the model |
 
 ## Sources
 
@@ -252,7 +253,7 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 4. Espressif Systems, *ESP32-S3 Hardware Design Guidelines: PCB Layout Design*, latest. https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html, accessed 2026-12-01.
 5. Espressif Systems, *ESP-IDF Programming Guide: USB Serial/JTAG Controller Console*, stable. https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/usb-serial-jtag-console.html, accessed 2026-12-01.
 6. Texas Instruments, *BQ25185 1-Cell, 1A Standalone Linear Battery Charger With Power Path*, SLUSF65B, rev. August 2026. https://www.ti.com/lit/ds/symlink/bq25185.pdf, accessed 2026-12-01.
-7. C&K, *OS Series Miniature Slide Switches*, catalogue p. I-37, 2017-08-08 (OS103011MS8QP1). https://datasheet.lcsc.com/datasheet/pdf/9e68893bade4341f8dc17b91bf8fc979.pdf?productCode=C221831, accessed 2026-12-01.
+7. C&K, *JS Series Sub-Miniature Slide Switches*, catalogue pp. I-49 to I-60, 2019-11-11, p. I-51 (JS203011SCQN: DP3T, terminals 3 and 7 common, land pattern of eight 1.2 × 2.5 mm pads). https://datasheet.lcsc.com/datasheet/pdf/6b3e64be1d585daee883fec39a25dec7.pdf?productCode=C2799350, accessed 2026-12-01.
 8. Same Sky, *SJ-352X-SMT Audio Jack*, rev. 1.07, 2025-04-15. https://www.sameskydevices.com/product/resource/sj-352x-smt.pdf, accessed 2026-12-01.
 9. Global Connector Technology, *USB4105 USB Type C Receptacle for USB 2.0, SMT Type*, drawing rev. B4, 2023-12-18. https://gct.co/files/drawings/usb4105.pdf, accessed 2026-12-01.
 10. Lite-On, *LTST-C19HE1WT*, DS22-2008-0044 rev. C, 2019-05-08 (LCSC copy). https://datasheet.lcsc.com/datasheet/pdf/90ed7984e9524cb6ec545052e2af5714.pdf?productCode=C458749, accessed 2026-12-01.

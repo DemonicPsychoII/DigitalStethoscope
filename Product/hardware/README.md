@@ -32,12 +32,14 @@ $KICAD/bin/kicad-cli.exe sch erc ../DigitalStethoscope.kicad_sch
 $KICAD/bin/python.exe route.py export board.dsn      # Specctra export for Freerouting
 java -jar freerouting.jar -de board.dsn -do board.ses -mp 14
 $KICAD/bin/python.exe route.py import board.ses
-$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # each job in turn
+$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 01…05 in turn
+$KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer; writes repairs/06
+$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 06… in turn
 $KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper
 $KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
 $KICAD/bin/kicad-cli.exe pcb drc --schematic-parity ../DigitalStethoscope.kicad_pcb
 python jlcpcb_parts.py                               # LCSC numbers against the JLCPCB library
-uv run --python 3.12 --with build123d python trimmed_models.py   # SW2 model with cut leads
+uv run --python 3.12 --with build123d python slide_switch_model.py   # SW2 3D model from the C&K catalogue
 $KICAD/bin/python.exe release.py                     # releases/rev-A, with the Gerber outline check
 $KICAD/bin/python.exe check_interface.py features features.json
 uv run --python 3.12 --with build123d python check_interface.py check features.json ../../releases/rev-A/DigitalStethoscope-revA-board.step.zip
@@ -49,4 +51,7 @@ python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, 
 `library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad
 output) and KiCad's library; the library is committed, so they run only when a part changes.
 `check_interface.py` compares the board STEP with the positions, heights and keep-outs of the
-housing interface.
+housing interface. When a part changes its footprint or position in `design.py`,
+`replace_parts.py <reference> …` updates the routed board and `repair_routes.py` reconnects it.
+The housing fit check takes the unzipped board STEP:
+`uv run --python 3.12 --with build123d --with trimesh --with manifold3d --with scipy --with shapely --with networkx --with rtree --with pillow python ../mechanical/cad/fit_check.py --pcb-step <board.step>`.

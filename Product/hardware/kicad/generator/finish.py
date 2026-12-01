@@ -4,7 +4,8 @@ Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" finish.py
 GND pours on the top and bottom layers and a 3V3 pour on In2 fill the space the tracks leave.
 Track pieces that end in nothing once the pours are filled are deleted afterwards.
 Ground vias follow the board edge every 2.5 mm, 0.9 mm inside the outline, wherever they keep
-clearance to every other net.
+clearance to every other net. Every piece of the top and bottom GND pours that holds no ground via
+or through-hole ground pad gets a via to the In1 ground plane, as near to its centre as clearance allows.
 """
 
 from __future__ import annotations
@@ -51,6 +52,57 @@ def stitch_sites(points):
             position += STITCH_PITCH
         carry = position - length
     return sites
+
+
+def stitch_islands(board):
+    """Adds a GND via to each filled piece of the outer GND pours that has no via or through-hole
+    GND pad of its own, so that the piece reaches the In1 plane. The zones must be filled."""
+    import numpy as np
+
+    gnd = board.FindNet("GND").GetNetCode()
+    anchors = [item.GetPosition() for item in board.GetTracks() if repair_routes.is_via(item) and item.GetNetCode() == gnd]
+    anchors += [pad.GetPosition() for footprint in board.GetFootprints() for pad in footprint.Pads()
+                if pad.GetNetCode() == gnd and pad.HasHole()]
+    placed = 0
+    for zone in board.Zones():
+        if zone.GetIsRuleArea() or zone.GetNetCode() != gnd:
+            continue
+        for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+            if not zone.GetLayerSet().Contains(layer):
+                continue
+            fill = zone.GetFilledPolysList(layer)
+            for index in range(fill.OutlineCount()):
+                piece = pcbnew.SHAPE_POLY_SET()
+                piece.AddOutline(fill.Outline(index))
+                for hole in range(fill.HoleCount(index)):
+                    piece.AddHole(fill.Hole(index, hole))
+                if any(piece.Contains(anchor) for anchor in anchors):
+                    continue
+                core = pcbnew.SHAPE_POLY_SET(piece)
+                core.Deflate(pcbnew.FromMM(repair_routes.VIA_DIAMETER / 2 + 0.01), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS,
+                             pcbnew.FromMM(0.005))
+                if core.OutlineCount() == 0:
+                    continue
+                bounds = piece.BBox()
+                window = repair_routes.Window(pcbnew.ToMM(bounds.GetLeft()), pcbnew.ToMM(bounds.GetTop()),
+                                              pcbnew.ToMM(bounds.GetRight()), pcbnew.ToMM(bounds.GetBottom()))
+                _, via_blocked = repair_routes.obstacle_maps(board, window, gnd, 0.15)
+                centre = bounds.Centre()
+                best = None
+                for j, i in zip(*np.nonzero(~via_blocked)):
+                    x, y = (float(value) for value in window.centre(j, i))
+                    point = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
+                    if not core.Contains(point):
+                        continue
+                    distance = math.hypot(x - pcbnew.ToMM(centre.x), y - pcbnew.ToMM(centre.y))
+                    if best is None or distance < best[0]:
+                        best = (distance, x, y)
+                if best is None:
+                    continue
+                repair_routes.add_via(board, gnd, best[1], best[2])
+                anchors.append(pcbnew.VECTOR2I(pcbnew.FromMM(best[1]), pcbnew.FromMM(best[2])))
+                placed += 1
+    return placed
 
 
 def refresh_models(board):
@@ -312,6 +364,8 @@ def main():
             grid.add_segment(layer, gnd, (x, y), (x, y), complete_routes.VIA_DIAMETER, complete_routes.VIA_DIAMETER / 2 + 0.2)
         placed += 1
     filler = pcbnew.ZONE_FILLER(board)
+    filler.Fill(board.Zones())
+    placed += stitch_islands(board)
     filler.Fill(board.Zones())
     pcbnew.SaveBoard(str(BOARD_FILE), board)
     del board

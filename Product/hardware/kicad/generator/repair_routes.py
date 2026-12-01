@@ -7,7 +7,8 @@ Each job is {"nets": [...], "box": [u0, v0, u1, v1]} in board coordinates (u, v)
 {"nets": [...]} alone, which reconnects open islands of those nets without ripping anything. A job
 may add planned copper ("tracks", "vias") after the rip and before the routing, such as the
 fan-out of a fine-pitch part, which a greedy router would otherwise wall in, may delete single
-tracks or vias by the start of their UUID ("remove") and may move parts by (du, dv) ("move"). The
+tracks or vias by the start of their UUID ("remove"), may move parts by (du, dv) ("move") and may
+limit the routing to some copper layers ("layers"). The
 script removes the job's tracks and vias that touch the box, then joins the remaining copper
 islands of each net one by one on F.Cu, In2.Cu and B.Cu. Obstacles are the other nets' pads,
 tracks and vias inflated by half the track width plus the clearance, the keep-out areas and the
@@ -228,7 +229,7 @@ def islands(board, net_code, plane_net, exclude=frozenset()):
     return list(groups.values())
 
 
-def obstacle_maps(board, window, net_code, width, ripped_box=None):
+def obstacle_maps(board, window, net_code, width, ripped_box=None, include_tracks=True, include_vias=True):
     """Per routing layer: cells where a track centre of this width may not lie; and the via map."""
     reach = width / 2 + CLEARANCE + MARGIN
     via_reach = VIA_DIAMETER / 2 + CLEARANCE + MARGIN
@@ -265,6 +266,8 @@ def obstacle_maps(board, window, net_code, width, ripped_box=None):
         if not track.GetBoundingBox().Intersects(area):
             continue
         own = track.GetNetCode() == net_code
+        if not include_tracks and not is_via(track) or not include_vias and is_via(track) and not own:
+            continue
         if is_via(track):
             x, y = mm(track.GetPosition().x), mm(track.GetPosition().y)
             if not own:
@@ -577,7 +580,7 @@ def commit_path(board, window, net_code, path, width):
         add_via(board, net_code, x, y)
 
 
-def route_net(board, net_name, box, plane_net="GND"):
+def route_net(board, net_name, box, plane_net="GND", layers=None):
     net = board.FindNet(net_name)
     code = net.GetNetCode()
     netclass = net.GetNetClassName()
@@ -617,6 +620,10 @@ def route_net(board, net_name, box, plane_net="GND"):
             window = Window(x_min, y_min, x_max, y_max)
             for width in widths:
                 blocked, via_blocked = obstacle_maps(board, window, code, width)
+                if layers is not None:
+                    for index, layer in enumerate(LAYERS):
+                        if board.GetLayerName(layer) not in layers:
+                            blocked[index][:] = True
                 sources, _ = island_cells(window, source)
                 if is_plane:
                     targets = island_cells(window, targets_group)[0] if targets_group else None
@@ -683,7 +690,7 @@ def main():
     for job in jobs:
         for net_name in job["nets"]:
             print(f"job {job.get('box', 'open islands')}: {net_name}")
-            if not route_net(board, net_name, job_box(job)):
+            if not route_net(board, net_name, job_box(job), layers=job.get("layers")):
                 failed.append(net_name)
     pcbnew.SaveBoard(str(board_file), board)
     print("failed:", failed if failed else "none")

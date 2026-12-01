@@ -5,16 +5,16 @@ C:\Users\nicop\.t3\worktrees\DigitalStethoscope\t3-66314612-89a9b795e53b080e\Pro
 File Design Information:
 
 Date:       01.12.26
-Time:       12:57
+Time:       14:52
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
 
 Center-X(mil) Center-Y(mil) Comment                Description Designator Footprint             Layer       Rotation 
 190.551       554.134       B2B-PH-SM4-TB          ""          J3         B2B-PH-SM4-TB         BottomLayer 90       
-409.449       925.197       USBLC6-2SC6            ""          U2         USBLC6_SOT-23-6       TopLayer    90       
+409.449       925.197       USBLC6-2SC6            ""          U2         USBLC6_SOT-23-6       TopLayer    270      
 1614.173      881.890       AO3400A                ""          Q2         AO3400A_SOT-23        TopLayer    0        
-1822.835      866.142       10k                    ""          R31        R_0402                TopLayer    90       
+1822.835      905.512       10k                    ""          R31        R_0402                TopLayer    0        
 1440.945      763.779       4.7k                   ""          R24        R_0402                TopLayer    0        
 850.394       440.945       100nF                  ""          C16        C_0402                TopLayer    90       
 2322.835      614.173       100                    ""          R30        R_0402                TopLayer    90       
@@ -38,8 +38,6 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1968.504      1318.898      MICROPHONE_WORD_SELECT ""          TP14       TestPoint_D1.0        TopLayer    0        
 511.811       1322.835      VBAT                   ""          TP3        TestPoint_D1.0        TopLayer    0        
 1181.102      996.063       91k                    ""          R9         R_0402                TopLayer    0        
-1771.653      1220.472      USB_DATA_MINUS         ""          TP21       TestPoint_D1.0        TopLayer    0        
-1980.315      708.661       OS103011MS8QP1         ""          SW2        OS103011MS8QP1        TopLayer    0        
 1574.803      78.740        Fiducial               ""          FID3       Fiducial_1.0          TopLayer    0        
 582.677       78.740        TPD1E10B06DPYR         ""          U8         TPD1E10B06_X1SON-2    TopLayer    90       
 1007.874      771.654       100nF                  ""          C20        C_0402                TopLayer    0        
@@ -71,8 +69,9 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 4338.583      1141.732      "1uF 25V"              ""          C13        C_0402                TopLayer    90       
 590.551       921.260       18k                    ""          R3         R_0402                TopLayer    90       
 2688.976      1240.158      M2.5                   ""          H2         MountingHole_2.7      TopLayer    0        
+1980.315      708.661       JS203011SCQN           ""          SW2        JS203011SCQN          TopLayer    0        
 2204.724      472.441       3V3_MICROPHONE         ""          TP10       TestPoint_D1.0        TopLayer    0        
-191.732       925.197       USB4105-GF-A           ""          J2         USB4105-GF-A          TopLayer    270      
+201.575       925.197       USB4105-GF-A           ""          J2         USB4105-GF-A          TopLayer    270      
 2460.630      1318.898      DAC_MASTER_CLOCK       ""          TP19       TestPoint_D1.0        TopLayer    0        
 1440.945      637.795       120R@100MHz            ""          FB1        L_0603                TopLayer    0        
 2621.703      708.661       ICS-43434              ""          U10        ICS-43434             TopLayer    0        
@@ -80,17 +79,16 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 3622.047      433.071       100k                   ""          R19        R_0402                TopLayer    0        
 649.606       1086.614      BQ25185DLHR            ""          U3         BQ25185_WSON-10       TopLayer    0        
 3956.693      78.740        GND                    ""          TP29       TestPoint_D1.0        TopLayer    0        
-2137.795      866.142       10k                    ""          R33        R_0402                TopLayer    90       
+2137.795      905.512       10k                    ""          R33        R_0402                TopLayer    0        
 2263.780      1220.472      SPARE_GPIO39           ""          TP26       TestPoint_D1.0        TopLayer    0        
 1440.945      716.535       4.7k                   ""          R23        R_0402                TopLayer    0        
 850.394       129.921       10k                    ""          R20        R_0402                TopLayer    90       
 3157.480      417.323       10nF                   ""          C32        C_0402                TopLayer    90       
 2322.835      834.646       100                    ""          R29        R_0402                TopLayer    90       
 1350.394      196.850       TS-1187A-B-A-B         ""          S4         TS-1187A              TopLayer    0        
-1716.535      881.890       100k                   ""          R12        R_0402                TopLayer    90       
+1692.913      881.890       100k                   ""          R12        R_0402                TopLayer    90       
 1870.079      1318.898      MICROPHONE_CLOCK       ""          TP13       TestPoint_D1.0        TopLayer    0        
-1673.228      1220.472      USB_DATA_PLUS          ""          TP20       TestPoint_D1.0        TopLayer    0        
-2059.055      866.142       10k                    ""          R32        R_0402                TopLayer    90       
+2059.055      905.512       10k                    ""          R32        R_0402                TopLayer    0        
 397.638       275.591       SJ-3524-SMT-TR         ""          J1         SJ-3524-SMT           TopLayer    0        
 1181.102      1271.653      0.47uH                 ""          L1         L_1008                TopLayer    0        
 4393.701      1157.480      "22uF 6.3V"            ""          C11        C_0603                TopLayer    90       

@@ -1,4 +1,4 @@
-"""Compares the board STEP with the positions of the electromechanical interface (section 3, 4 and 6).
+"""Compares the board STEP with the positions of the electromechanical interface (sections 3, 4, 6 and 13).
 
 Two steps, because pcbnew and build123d live in different Python environments:
 
@@ -26,12 +26,13 @@ EXPECTED = [
     ("SW1 centre u", "box:SW1:cu", 78.3, "section 6"), ("SW1 centre v", "box:SW1:cv", 18.0, "section 6"),
     ("SW1 plunger top above board top", "box:SW1:top", 7.2, "section 5"),
     ("D1 centre u", "box:D1:cu", 62.3, "section 6"), ("D1 centre v", "box:D1:cv", 18.0, "section 6"),
-    ("SW2 centre u", "mount:SW2:u", 50.3, "section 6"), ("SW2 centre v", "mount:SW2:v", 18.0, "section 6"),
+    ("SW2 centre u", "mount:SW2:u", 50.3, "section 6/13"), ("SW2 centre v", "mount:SW2:v", 18.0, "section 6/13"),
+    ("SW2 terminal 1 u", "mount:SW2:pin1u", 46.3, "section 13"), ("SW2 terminal 1 v", "mount:SW2:pin1v", 15.25, "section 13"),
     ("E1 shaft u", "shaft:E1:u", 82.3, "section 6"), ("E1 shaft v", "shaft:E1:v", 32.5, "section 6"),
     ("E2 shaft u", "shaft:E2:u", 82.3, "section 6"), ("E2 shaft v", "shaft:E2:v", 3.5, "section 6"),
     ("J1 nose tip u", "box:J1:umin", -1.5, "section 6: nose 0.2…2.7 → u −1.5…1.0"),
     ("J1 axis v", "box:J1:cv", 7.0, "section 6"), ("J1 body top above board top", "box:J1:top", 5.0, "section 6"),
-    ("J2 shell front u", "box:J2:umin", -0.1, "section 6"), ("J2 centre v", "box:J2:cv", 23.5, "section 6"),
+    ("J2 shell front u", "box:J2:umin", 0.15, "section 6/13"), ("J2 centre v", "box:J2:cv", 23.5, "section 6"),
     ("J2 top above board top", "box:J2:top", 3.31, "section 6"),
     ("D2 lens face u", "box:D2:umin", 1.3, "section 6"), ("D2 centre v", "box:D2:cv", 15.0, "section 6"),
     ("S3 centre u", "box:S3:cu", 26.3, "section 6"), ("S3 centre v", "box:S3:cv", 5.0, "section 6"),
@@ -46,8 +47,9 @@ EXPECTED = [
     ("mounting hole diameter", "hole:H1:d", 2.7, "section 3"),
     ("board length", "board:length", 114.3, "section 3"), ("board width", "board:width", 36.0, "section 3"),
     ("board thickness", "board:thickness", 1.6, "section 3"),
+    ("J3 wafer rear end u", "box:J3:umin", 0.73, "section 13"),
+    ("J3 wafer v min", "box:J3:vmin", 10.07, "section 13"), ("J3 wafer v max", "box:J3:vmax", 18.08, "section 13"),
 ]
-REPORTED = [("J3 body (bottom)", "J3", "interface: u 0.7…5.7, v 19.0…26.95; moved, see design-notes.md section 9")]
 
 
 def features(output: str) -> None:
@@ -76,9 +78,14 @@ def features(output: str) -> None:
                 u, v = uv(pad.GetPosition())
                 data["holes"][reference] = {"u": u, "v": v, "d": pcbnew.ToMM(pad.GetDrillSize().x)}
         if reference in ("E1", "E2", "SW2"):
-            numbers = ("4", "5") if reference != "SW2" else ("5", "6")
-            mounts = [uv(pad.GetPosition()) for pad in footprint.Pads() if pad.GetNumber() in numbers]
-            data["shafts"][reference] = {"u": sum(p[0] for p in mounts) / 2, "v": sum(p[1] for p in mounts) / 2}
+            if reference == "SW2":
+                mounts = [uv(pad.GetPosition()) for pad in footprint.Pads()]
+                first = next(uv(pad.GetPosition()) for pad in footprint.Pads() if pad.GetNumber() == "1")
+                data["shafts"][reference] = {"u": sum(p[0] for p in mounts) / len(mounts), "v": sum(p[1] for p in mounts) / len(mounts),
+                                             "pin1u": first[0], "pin1v": first[1]}
+            else:
+                mounts = [uv(pad.GetPosition()) for pad in footprint.Pads() if pad.GetNumber() in ("4", "5")]
+                data["shafts"][reference] = {"u": sum(p[0] for p in mounts) / 2, "v": sum(p[1] for p in mounts) / 2}
     pathlib.Path(output).write_text(json.dumps(data, indent=1), encoding="utf-8")
 
 
@@ -98,7 +105,7 @@ def load_solids(step_file: str):
     return import_step(step_file).solids()
 
 
-def zone_checks(solids, boxes, data) -> int:
+def zone_checks(solids, boxes, data) -> tuple[int, int]:
     """Height and depth limits of the interface sections 7 and 13, from the bounding boxes of the part
     solids (conservative: a box is larger than its part)."""
     import math
@@ -115,19 +122,26 @@ def zone_checks(solids, boxes, data) -> int:
         farthest = max(math.hypot(x - cu, y - cv) for x in (b[0], b[3]) for y in (b[1], b[4]))
         return nearest, farthest
 
-    # Cell bay x 9.5…62.5, y ±17.75 (u 7.8…60.8, v 0.25…35.75): lead ends with solder at most 0.5
-    # below the PCB bottom (z 0). Real geometry: each solid that reaches under the bay is cut with it.
+    # Interface section 13: nothing below the PCB bottom over the cell bay x 9.5…62.5, y ±17.75
+    # (u 7.8…60.8, v 0.25…35.75), except the J3 contact tails over x 9.5…10.7 (u 7.8…9.0), which end
+    # with their solder at most 0.6 below the PCB bottom (z 0). Real geometry: each solid that reaches
+    # under the bay is cut with it.
     from build123d import Box, Location
 
-    bay = Box(53.0, 35.5, 20.0).moved(Location((7.8 + 26.5, 0.25 + 17.75, -10.0)))
-    lowest = 0.0
-    for solid, b in zip(solids, boxes):
-        if b[2] >= -0.01 or b[3] <= 7.8 or b[0] >= 60.8:
-            continue
-        common = solid & bay
-        if common.volume > 1e-6:
-            lowest = min(lowest, common.bounding_box().min.Z)
-    rows.append(("lowest point over the cell bay, below the PCB bottom", "≥ −0.50", f"{lowest:.2f}", lowest >= -0.5 - 1e-6))
+    def region(u0, u1):
+        return Box(u1 - u0, 35.5, 20.0).moved(Location(((u0 + u1) / 2, 0.25 + 17.75, -10.0)))
+
+    for label, (u0, u1), limit in (("lowest point over the cell bay outside the J3 tail strip, below the PCB bottom", (9.0, 60.8), 0.0),
+                                   ("lowest point over the J3 tail strip u 7.8…9.0, below the PCB bottom", (7.8, 9.0), -0.6)):
+        bay = region(u0, u1)
+        lowest = 0.0
+        for solid, b in zip(solids, boxes):
+            if b[2] >= -0.01 or b[3] <= u0 or b[0] >= u1:
+                continue
+            common = solid & bay
+            if common.volume > 1e-6:
+                lowest = min(lowest, common.bounding_box().min.Z)
+        rows.append((label, f"≥ {limit:.2f}", f"{lowest:.2f}", lowest >= limit - 1e-6))
     # Status light shroud: annulus Ø3.6…6.4 around D1, parts at most 2.8 above the PCB top.
     in_ring = [b for b in parts if b[5] > top + 0.01 and distances(b, 62.3, 18.0)[0] < 3.2 and distances(b, 62.3, 18.0)[1] > 1.8]
     tallest = max((b[5] - top for b in in_ring), default=0.0)
@@ -155,7 +169,7 @@ def zone_checks(solids, boxes, data) -> int:
     for label, limit, value, passed in rows:
         failures += not passed
         print(f"| {label} | {limit} | {value} | {'pass' if passed else 'FAIL'} |")
-    return failures
+    return failures, len(rows)
 
 
 def check(feature_file: str, step_file: str) -> int:
@@ -196,7 +210,7 @@ def check(feature_file: str, step_file: str) -> int:
             box = part_box(rest[0])
             if box:
                 value = {"cu": (box[0] + box[3]) / 2, "cv": (box[1] + box[4]) / 2, "umin": box[0], "umax": box[3],
-                         "top": box[5] - BOARD_THICKNESS}[rest[1]]
+                         "vmin": box[1], "vmax": box[4], "top": box[5] - BOARD_THICKNESS}[rest[1]]
         if value is None:
             print(f"| {label} | {expected:.2f} | missing | | FAIL |")
             failures += 1
@@ -205,13 +219,9 @@ def check(feature_file: str, step_file: str) -> int:
         passed = abs(delta) <= TOLERANCE + 1e-9
         failures += not passed
         print(f"| {label} | {expected:.2f} ({source}) | {value:.2f} | {delta:+.2f} | {'pass' if passed else 'FAIL'} |")
-    for label, reference, note in REPORTED:
-        box = part_box(reference)
-        if box:
-            print(f"| {label} | {note} | u {box[0]:.2f}…{box[3]:.2f}, v {box[1]:.2f}…{box[4]:.2f}, z {box[2]:.2f}…{box[5]:.2f} | | deviation |")
     print(f"\n{len(EXPECTED) - failures} of {len(EXPECTED)} position checks passed")
-    zone_failures = zone_checks(solids, boxes, data)
-    print(f"\n{7 - zone_failures} of 7 zone checks passed")
+    zone_failures, zone_count = zone_checks(solids, boxes, data)
+    print(f"\n{zone_count - zone_failures} of {zone_count} zone checks passed")
     return 1 if failures or zone_failures else 0
 
 

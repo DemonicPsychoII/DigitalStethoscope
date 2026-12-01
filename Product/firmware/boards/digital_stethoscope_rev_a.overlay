@@ -257,11 +257,12 @@
         start-stop-button-light-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>;
 
         /*
-         * Filter slide SW2, terminal 2 common on GND, terminal 1 towards the rear. Positions from
-         * the rear to the front of the housing (actuator at x 50 / 52 / 54 mm):
-         *   Raw    terminals 1-2   GPIO18 low, GPIO21 high, GPIO38 high
-         *   Murmur terminals 2-3   GPIO18 high, GPIO21 low, GPIO38 high
-         *   BPM    terminals 2-4   GPIO18 high, GPIO21 high, GPIO38 low
+         * Filter slide SW2, C&K JS203011SCQN (DP3T): commons 3 and 7 on GND, both poles in
+         * parallel, terminal 1 towards the rear. Positions from the rear to the front of the
+         * housing (actuator at x 50 / 52 / 54 mm):
+         *   Raw    terminals 3-1 and 7-5   GPIO18 low, GPIO21 high, GPIO38 high
+         *   Murmur terminals 3-2 and 7-6   GPIO18 high, GPIO21 low, GPIO38 high
+         *   BPM    terminals 3-4 and 7-8   GPIO18 high, GPIO21 high, GPIO38 low
          * All three high while the actuator moves between two positions.
          */
         listening-filter-switch-gpios = <&gpio0 18 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,

@@ -33,7 +33,7 @@ SYMBOLS = {
     "USB4105-GF-A": ("easyeda", "USB4105-GF-A"),
     "SJ-3524-SMT": ("easyeda", "SJ-3524-SMT-TR"),
     "EC05E1220401": ("easyeda", "EC05E1220401"),
-    "OS103011MS8QP1": ("easyeda", "OS103011MS8QP1"),
+    "JS203011SCQN": ("easyeda", "JS203011SCQN"),
     "LTST-C19HE1WT": ("easyeda", "LTST-C19HE1WT_C458749"),
     "LTST-S270KGKT": ("easyeda", "LTST-S270KGKT"),
     "TS-1187A": ("easyeda", "TS-1187A-B-A-B"),
@@ -67,7 +67,7 @@ FOOTPRINTS = {
     "USB4105-GF-A": ("easyeda_custom_model", "TYPE-C-SMD_SBC-160S1A-20-S412", "USB4105-GF-A"),
     "SJ-3524-SMT": ("easyeda_custom_model", "AUDIO-SMD_SJ-3524-SMT-TR", "SJ-3524-SMT"),
     "EC05E1220401": ("easyeda", "SW-SMD_EC05E1220401", "SW-SMD_EC05E1220401-L7.6-W6.2-H2.7-P2.0"),
-    "OS103011MS8QP1": ("easyeda", "SW-TH_OS103011MS8QP1", "SW-TH_OS103011MS8QP1"),
+    "JS203011SCQN": ("easyeda_custom_model", "SW-SMD_JS203011SCQN", "JS203011SCQN"),
     "LTST-C19HE1WT": ("easyeda", "LED-ARRAY-SMD_4P-L1.6-W1.6-TL-CW", "LED-ARRAY-SMD_4P-L1.6-W1.6-H0.4-TL-CW"),
     "LTST-S270KGKT": ("easyeda_custom_model", "LED-SMD_L1.7-W0.6-RD", "LTST-S270KGKT"),
     "TS-1187A": ("easyeda", "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5", "SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5"),
@@ -99,6 +99,17 @@ FOOTPRINTS = {
 # origin towards the antenna (datasheet Fig. 10-1 against the footprint's pad field).
 MODEL_PLACEMENT = {
     "ESP32-S3-WROOM-1": ((0.0, 3.64, 0.0), (0.0, 0.0, 0.0)),
+    # The LCSC models of the JST header and the Alps encoder sit off their own pads: the header's
+    # tabs 1.41 mm from the tab pads, the encoder's shaft bore 2.07 mm from the line of its mounting
+    # tabs, on which the Alps land pattern puts the shaft.
+    "B2B-PH-SM4-TB": ((0.0, -1.41, 0.0), (0.0, 0.0, 0.0)),
+    "EC05E1220401": ((0.0, 2.07, 0.0), (0.0, 0.0, 0.0)),
+}
+
+# Courtyards that also cover the pads where the LCSC footprint draws the body only:
+# (x half-width, y half-height) in mm around the footprint origin.
+COURTYARD = {
+    "JS203011SCQN": (6.75, 4.25),
 }
 
 
@@ -308,6 +319,12 @@ def build_footprints(easyeda: pathlib.Path, kicad: pathlib.Path, models: pathlib
                 if rotate_node:
                     rotate = tuple(float(value) for value in rotate_node[1][1:])
             tree.remove(old)
+        if project_name in COURTYARD:
+            half_x, half_y = COURTYARD[project_name]
+            for item in list(tree[1:]):
+                if isinstance(item, list) and item and str(item[0]) in ("fp_line", "fp_rect", "fp_poly") and                         any(isinstance(node, list) and str(node[0]) == "layer" and node[1] == "F.CrtYd" for node in item):
+                    tree.remove(item)
+            tree.append(sexp.parse(f"(fp_rect (start {-half_x} {-half_y}) (end {half_x} {half_y}) (stroke (width 0.05) (type solid)) (fill none) (layer \"F.CrtYd\"))"))
         if model:
             shutil.copy(model_source / f"{model}.step", model_folder / f"{model}.step")
             offset, rotate = MODEL_PLACEMENT.get(project_name, (offset, rotate))

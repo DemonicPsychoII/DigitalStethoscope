@@ -26,7 +26,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF1001TCE",
       "library_type": "Basic",
-      "stock": 26609899,
+      "stock": 26602707,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C123800": {
@@ -65,7 +65,7 @@
       "found": true,
       "jlcpcb_model": "CL05A225MQ5NSNC",
       "library_type": "Basic",
-      "stock": 2569226,
+      "stock": 2556370,
       "manufacturer": "Samsung Electro-Mechanics"
     },
     "C14709": {
@@ -79,7 +79,7 @@
       "found": true,
       "jlcpcb_model": "BLM18PG121SN1D",
       "library_type": "Basic",
-      "stock": 1870654,
+      "stock": 1866655,
       "manufacturer": "Murata Electronics"
     },
     "C15127": {
@@ -93,7 +93,7 @@
       "found": true,
       "jlcpcb_model": "AO3401A",
       "library_type": "Basic",
-      "stock": 757703,
+      "stock": 754842,
       "manufacturer": "Alpha & Omega Semicon"
     },
     "C15195": {
@@ -109,7 +109,7 @@
       "found": true,
       "jlcpcb_model": "CL05B103KB5NNNC",
       "library_type": "Basic",
-      "stock": 4464148,
+      "stock": 4459014,
       "manufacturer": "Samsung Electro-Mechanics"
     },
     "C1525": {
@@ -129,7 +129,7 @@
       "found": true,
       "jlcpcb_model": "CL05B104KO5NNNC",
       "library_type": "Basic",
-      "stock": 37231625,
+      "stock": 37200933,
       "manufacturer": "Samsung Electro-Mechanics"
     },
     "C15850": {
@@ -143,7 +143,7 @@
       "found": true,
       "jlcpcb_model": "CL21A106KAYNNNE",
       "library_type": "Basic",
-      "stock": 9479182,
+      "stock": 9479232,
       "manufacturer": "Samsung Electro-Mechanics"
     },
     "C160352": {
@@ -156,7 +156,7 @@
       "found": true,
       "jlcpcb_model": "B2B-PH-SM4-TB(LF)(SN)",
       "library_type": "Extended",
-      "stock": 88693,
+      "stock": 88640,
       "manufacturer": "JST"
     },
     "C179677": {
@@ -169,7 +169,7 @@
       "found": true,
       "jlcpcb_model": "TLV320DAC3100IRHBR",
       "library_type": "Extended",
-      "stock": 789,
+      "stock": 787,
       "manufacturer": "Texas Instruments"
     },
     "C19702": {
@@ -186,7 +186,7 @@
       "found": true,
       "jlcpcb_model": "CL10A106KP8NNNC",
       "library_type": "Basic",
-      "stock": 11718601,
+      "stock": 11698093,
       "manufacturer": "Samsung Electro-Mechanics"
     },
     "C19725033": {
@@ -199,7 +199,7 @@
       "found": true,
       "jlcpcb_model": "BQ25185DLHR",
       "library_type": "Extended",
-      "stock": 4682,
+      "stock": 4675,
       "manufacturer": "Texas Instruments"
     },
     "C20182907": {
@@ -225,21 +225,8 @@
       "found": true,
       "jlcpcb_model": "AO3400A",
       "library_type": "Basic",
-      "stock": 1136628,
+      "stock": 1135403,
       "manufacturer": "Alpha & Omega Semicon"
-    },
-    "C221831": {
-      "manufacturer_part": "OS103011MS8QP1",
-      "assembly": "tht",
-      "references": [
-        "SW2"
-      ],
-      "quantity": 1,
-      "found": true,
-      "jlcpcb_model": "OS103011MS8QP1",
-      "library_type": "Extended",
-      "stock": 567,
-      "manufacturer": "C&K"
     },
     "C25076": {
       "manufacturer_part": "0402WGF1000TCE",
@@ -252,7 +239,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF1000TCE",
       "library_type": "Basic",
-      "stock": 8282987,
+      "stock": 8273623,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C25092": {
@@ -266,7 +253,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF220JTCE",
       "library_type": "Basic",
-      "stock": 6063578,
+      "stock": 6054805,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C25104": {
@@ -280,7 +267,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF3300TCE",
       "library_type": "Basic",
-      "stock": 1827715,
+      "stock": 1827186,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C25741": {
@@ -298,7 +285,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF1003TCE",
       "library_type": "Basic",
-      "stock": 10512662,
+      "stock": 10506412,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C25744": {
@@ -324,7 +311,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF1002TCE",
       "library_type": "Basic",
-      "stock": 28479434,
+      "stock": 28443241,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C25762": {
@@ -337,7 +324,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF1802TCE",
       "library_type": "Extended",
-      "stock": 509860,
+      "stock": 509510,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C25900": {
@@ -351,7 +338,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF4701TCE",
       "library_type": "Basic",
-      "stock": 14656346,
+      "stock": 14642316,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C25905": {
@@ -365,7 +352,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF5101TCE",
       "library_type": "Basic",
-      "stock": 4644035,
+      "stock": 4643116,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C26083": {
@@ -378,7 +365,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF1004TCE",
       "library_type": "Basic",
-      "stock": 2840014,
+      "stock": 2836208,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C2682616": {
@@ -394,6 +381,19 @@
       "stock": 29225,
       "manufacturer": "Analog Devices Inc./Maxim Integrated"
     },
+    "C2799350": {
+      "manufacturer_part": "JS203011SCQN",
+      "assembly": "smt",
+      "references": [
+        "SW2"
+      ],
+      "quantity": 1,
+      "found": true,
+      "jlcpcb_model": "JS203011SCQN",
+      "library_type": "Extended",
+      "stock": 1704,
+      "manufacturer": "C&K"
+    },
     "C2845237": {
       "manufacturer_part": "TPS63802DLAR",
       "assembly": "smt",
@@ -404,7 +404,7 @@
       "found": true,
       "jlcpcb_model": "TPS63802DLAR",
       "library_type": "Extended",
-      "stock": 10765,
+      "stock": 10772,
       "manufacturer": "Texas Instruments"
     },
     "C2877863": {
@@ -417,7 +417,7 @@
       "found": true,
       "jlcpcb_model": "TLV75518PDBVR",
       "library_type": "Extended",
-      "stock": 3161,
+      "stock": 3127,
       "manufacturer": "Texas Instruments"
     },
     "C2913202": {
@@ -430,7 +430,7 @@
       "found": true,
       "jlcpcb_model": "ESP32-S3-WROOM-1-N16R8",
       "library_type": "Extended",
-      "stock": 26955,
+      "stock": 26766,
       "manufacturer": "Espressif Systems"
     },
     "C3020560": {
@@ -443,7 +443,7 @@
       "found": true,
       "jlcpcb_model": "USB4105-GF-A",
       "library_type": "Extended",
-      "stock": 2050,
+      "stock": 2095,
       "manufacturer": "Global Connector Technology"
     },
     "C318884": {
@@ -457,7 +457,7 @@
       "found": true,
       "jlcpcb_model": "TS-1187A-B-A-B",
       "library_type": "Basic",
-      "stock": 566433,
+      "stock": 565175,
       "manufacturer": "XKB Connection"
     },
     "C37704": {
@@ -470,7 +470,7 @@
       "found": true,
       "jlcpcb_model": "BAT54C,215",
       "library_type": "Extended",
-      "stock": 344591,
+      "stock": 344505,
       "manufacturer": "Nexperia"
     },
     "C412252": {
@@ -486,7 +486,7 @@
       "found": true,
       "jlcpcb_model": "GRM31CR60J227ME11L",
       "library_type": "Extended",
-      "stock": 15482,
+      "stock": 14982,
       "manufacturer": "Murata Electronics"
     },
     "C4147": {
@@ -499,7 +499,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF9102TCE",
       "library_type": "Extended",
-      "stock": 263990,
+      "stock": 263890,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C458749": {
@@ -512,7 +512,7 @@
       "found": true,
       "jlcpcb_model": "LTST-C19HE1WT",
       "library_type": "Extended",
-      "stock": 70791,
+      "stock": 70809,
       "manufacturer": "Lite-On"
     },
     "C48260": {
@@ -527,7 +527,7 @@
       "found": true,
       "jlcpcb_model": "TPD1E10B06DPYR",
       "library_type": "Extended",
-      "stock": 386545,
+      "stock": 386119,
       "manufacturer": "Texas Instruments"
     },
     "C52923": {
@@ -544,7 +544,7 @@
       "found": true,
       "jlcpcb_model": "CL05A105KA5NQNC",
       "library_type": "Basic",
-      "stock": 10289529,
+      "stock": 10260658,
       "manufacturer": "Samsung Electro-Mechanics"
     },
     "C5656610": {
@@ -557,7 +557,7 @@
       "found": true,
       "jlcpcb_model": "ICS-43434",
       "library_type": "Extended",
-      "stock": 8962,
+      "stock": 8360,
       "manufacturer": "TDK InvenSense"
     },
     "C59461": {
@@ -572,7 +572,7 @@
       "found": true,
       "jlcpcb_model": "CL10A226MQ8NRNC",
       "library_type": "Basic",
-      "stock": 4757535,
+      "stock": 4739327,
       "manufacturer": "Samsung Electro-Mechanics"
     },
     "C64042": {
@@ -585,7 +585,7 @@
       "found": true,
       "jlcpcb_model": "0402WGF5113TCE",
       "library_type": "Extended",
-      "stock": 81052,
+      "stock": 80852,
       "manufacturer": "UNI-ROYAL(Uniroyal Elec)"
     },
     "C703140": {
@@ -598,7 +598,7 @@
       "found": true,
       "jlcpcb_model": "DFE252012F-R47M=P2",
       "library_type": "Extended",
-      "stock": 3526,
+      "stock": 3521,
       "manufacturer": "Murata Electronics"
     },
     "C7519": {
@@ -611,7 +611,7 @@
       "found": true,
       "jlcpcb_model": "USBLC6-2SC6",
       "library_type": "Extended",
-      "stock": 29194,
+      "stock": 28195,
       "manufacturer": "STMicroelectronics"
     },
     "C77131": {
@@ -624,7 +624,7 @@
       "found": true,
       "jlcpcb_model": "NCP15XH103F03RC",
       "library_type": "Extended",
-      "stock": 254131,
+      "stock": 254151,
       "manufacturer": "Murata Electronics"
     },
     "C85364": {
@@ -638,7 +638,7 @@
       "found": true,
       "jlcpcb_model": "SRV05-4-P-T7",
       "library_type": "Extended",
-      "stock": 79655,
+      "stock": 79645,
       "manufacturer": "ProTek Devices"
     }
   }

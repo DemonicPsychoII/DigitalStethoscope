@@ -23,7 +23,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Layers | 4 |
 | Dimensions | 114.3 × 36.0 mm (taken from the outline) |
 | Thickness | 1.6 mm |
-| Impedance control | no; stack-up JLC04161H-7628 |
+| Impedance control | no; stack-up JLC04161H-7628, for which the USB pair on the top layer (0.26 mm tracks, 0.15 mm gap) is laid out at 90 Ω |
 | Via covering | tented |
 | Surface finish | ENIG (flat pads for the 0.4 mm pitch charger and the microphone land); lead-free HASL is acceptable |
 | Outer and inner copper | 1 oz / 0.5 oz |
@@ -33,7 +33,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | PCBA type | Standard |
 | Assembly side | both sides: top (all parts) and bottom (J3 only) |
 | Tooling holes | added by JLCPCB on the rails |
-| Confirm parts placement | yes, check J3 (bottom), D2 (side-view LED, lens towards the rear edge), U10 (microphone) and the SOT-23 parts in the placement preview |
+| Confirm parts placement | yes, check J3 (bottom), D2 (side-view LED, lens towards the rear edge), U10 (microphone), SW2 (terminal 1 towards the rear edge) and the SOT-23 parts in the placement preview |
 | Mark on PCB | date code in the `WWYY` field and order number in the `JLCJLCJLCJLC` field of the top silkscreen; confirm both placeholder texts on the order page |
 
 ## Parts JLCPCB does not place
@@ -47,8 +47,6 @@ In the JLCPCB BOM step these three lines show no LCSC part; set them to "do not 
 
 ## After assembly
 
-- Cut the four terminals and the two mounting legs of SW2 (through hole) to ≤ 0.5 mm below the
-  board, solder included; they sit over the cell, which swells to 1.0 mm below the board.
 - Cut the leads of SW1 after hand soldering to ≤ 1.5 mm.
 - Crimp the cell plug (JST PHR-2 with two SPH-002T-P0.5S) so that the red wire lands on pin 1,
   marked "+" on the bottom silkscreen next to J3.

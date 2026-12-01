@@ -3469,21 +3469,21 @@
 			)
 		)
 	)
-	(symbol "OS103011MS8QP1"
+	(symbol "JS203011SCQN"
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "SW"
 			(id 0)
-			(at 0 15.24 0)
+			(at 0 12.70 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "OS103011MS8QP1"
+		(property "Value" "JS203011SCQN"
 			(id 1)
-			(at 0 -13.97 0)
+			(at 0 -12.70 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3492,7 +3492,7 @@
 		)
 		(property "Footprint" ""
 			(id 2)
-			(at 0 -16.51 0)
+			(at 0 -15.24 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3500,9 +3500,9 @@
 				hide
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/Others_C-K-OS103011MS8QP1_C221831.html"
+		(property "Datasheet" "https://www.lcsc.com/datasheet/C2799350.pdf"
 			(id 3)
-			(at 0 -19.05 0)
+			(at 0 -17.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3512,7 +3512,7 @@
 		)
 		(property "Manufacturer" "C&K"
 			(id 4)
-			(at 0 -21.59 0)
+			(at 0 -20.32 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3520,9 +3520,9 @@
 				hide
 			)
 		)
-		(property "MPN" "OS103011MS8QP1"
+		(property "MPN" "JS203011SCQN"
 			(id 5)
-			(at 0 -24.13 0)
+			(at 0 -22.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3530,9 +3530,9 @@
 				hide
 			)
 		)
-		(property "LCSC Part" "C221831"
+		(property "LCSC Part" "C2799350"
 			(id 6)
-			(at 0 -26.67 0)
+			(at 0 -25.40 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3540,9 +3540,9 @@
 				hide
 			)
 		)
-		(property "ki_keywords" "Slide Switches"
+		(property "ki_keywords" "Pre-ordered Chips"
 			(id 8)
-			(at 0 -29.21 0)
+			(at 0 -27.94 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -3550,12 +3550,11 @@
 				hide
 			)
 		)
-		(symbol "OS103011MS8QP1_0_1"
+		(symbol "JS203011SCQN_0_1"
 			(polyline
 				(pts
-					(xy 2.54 5.08)
-					(xy 0.00 5.08)
-					(xy 0.00 2.54)
+					(xy -4.06 -0.00)
+					(xy 8.38 -0.00)
 				)
 				(stroke
 					(width 0)
@@ -3567,21 +3566,10 @@
 			)
 			(polyline
 				(pts
-					(xy 2.54 5.08)
-					(xy 2.54 2.54)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 5.08)
-					(xy 5.08 2.54)
+					(xy 4.57 5.08)
+					(xy -0.51 5.08)
+					(xy -0.51 3.05)
+					(xy -0.76 4.06)
 				)
 				(stroke
 					(width 0)
@@ -3595,6 +3583,35 @@
 				(pts
 					(xy 7.62 5.08)
 					(xy 7.62 2.54)
+					(xy 7.37 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 5.08)
+					(xy 5.08 2.54)
+					(xy 4.83 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 5.08)
+					(xy -2.54 2.54)
+					(xy -2.79 3.81)
 				)
 				(stroke
 					(width 0)
@@ -3608,6 +3625,78 @@
 				(pts
 					(xy -5.08 5.08)
 					(xy -5.08 2.54)
+					(xy -5.33 3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 4.57 -5.08)
+					(xy -0.51 -5.08)
+					(xy -0.51 -3.05)
+					(xy -0.76 -4.06)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 7.62 -5.08)
+					(xy 7.62 -2.54)
+					(xy 7.37 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 5.08 -5.08)
+					(xy 5.08 -2.54)
+					(xy 4.83 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.54 -5.08)
+					(xy -2.54 -2.54)
+					(xy -2.79 -3.81)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -5.08 -5.08)
+					(xy -5.08 -2.54)
+					(xy -5.33 -3.81)
 				)
 				(stroke
 					(width 0)
@@ -3620,79 +3709,14 @@
 			(polyline
 				(pts
 					(xy 7.62 2.54)
-					(xy 7.11 3.30)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 5.08 2.54)
-					(xy 4.57 3.30)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 2.54 2.54)
-					(xy 2.03 3.30)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
+					(xy 7.62 0.76)
+					(xy 0.00 0.76)
 					(xy 0.00 2.54)
-					(xy -0.51 3.30)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy -5.08 2.54)
-					(xy -5.59 3.30)
-				)
-				(stroke
-					(width 0)
-					(type default)
-				)
-				(fill
-					(type none)
-				)
-			)
-			(polyline
-				(pts
-					(xy 1.78 2.29)
-					(xy 3.30 2.29)
-					(xy 3.30 1.78)
-					(xy 6.86 1.78)
-					(xy 6.86 2.29)
-					(xy 8.38 2.29)
-					(xy 8.38 1.02)
-					(xy 1.78 1.02)
-					(xy 1.78 2.29)
+					(xy 1.02 2.54)
+					(xy 1.02 1.52)
+					(xy 6.35 1.52)
+					(xy 6.35 2.54)
+					(xy 7.62 2.54)
 				)
 				(stroke
 					(width 0)
@@ -3704,21 +3728,29 @@
 			)
 			(polyline
 				(pts
-					(xy 1.27 -6.35)
-					(xy 1.27 -11.43)
+					(xy 0.00 -2.54)
+					(xy 0.00 -0.76)
+					(xy 7.62 -0.76)
+					(xy 7.62 -2.54)
+					(xy 6.60 -2.54)
+					(xy 6.60 -1.52)
+					(xy 1.27 -1.52)
+					(xy 1.27 -2.54)
+					(xy 0.00 -2.54)
 				)
 				(stroke
 					(width 0)
 					(type default)
 				)
 				(fill
-					(type none)
+					(type background)
 				)
 			)
 			(polyline
 				(pts
-					(xy 0.00 -11.43)
-					(xy 2.54 -11.43)
+					(xy -4.06 -0.00)
+					(xy -6.60 -0.00)
+					(xy -5.33 0.25)
 				)
 				(stroke
 					(width 0)
@@ -3728,17 +3760,33 @@
 					(type none)
 				)
 			)
+			(text "C"
+				(at -0.25 -7.62 0)
+				(effects
+					(font
+						(size 3.17 3.17)
+					)
+				)
+			)
+			(text "C"
+				(at -0.25 5.84 0)
+				(effects
+					(font
+						(size 3.17 3.17)
+					)
+				)
+			)
 			(pin passive line
-				(at -5.08 10.16 270)
-				(length 5.08)
-				(name "1"
+				(at 7.62 7.62 270)
+				(length 2.54)
+				(name "8"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "1"
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3747,34 +3795,16 @@
 				)
 			)
 			(pin passive line
-				(at 2.54 10.16 270)
-				(length 5.08)
-				(name "2"
+				(at 5.08 7.62 270)
+				(length 2.54)
+				(name "7"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 5.08 10.16 270)
-				(length 5.08)
-				(name "3"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "3"
+				(number "7"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3783,16 +3813,16 @@
 				)
 			)
 			(pin passive line
-				(at 7.62 10.16 270)
-				(length 5.08)
-				(name "4"
+				(at -2.54 7.62 270)
+				(length 2.54)
+				(name "6"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "4"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3801,8 +3831,8 @@
 				)
 			)
 			(pin passive line
-				(at 6.35 -6.35 180)
-				(length 5.08)
+				(at -5.08 7.62 270)
+				(length 2.54)
 				(name "5"
 					(effects
 						(font
@@ -3819,16 +3849,70 @@
 				)
 			)
 			(pin passive line
-				(at 6.35 -8.89 180)
-				(length 5.08)
-				(name "6"
+				(at 7.62 -7.62 90)
+				(length 2.54)
+				(name "4"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "6"
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 -7.62 90)
+				(length 2.54)
+				(name "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -7.62 90)
+				(length 2.54)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -5.08 -7.62 90)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)

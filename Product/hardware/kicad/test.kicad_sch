@@ -2686,8 +2686,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "99a1d0f7-5e8c-54fb-8569-da824aea859e")
-		(property "Reference" "TP20"
+		(uuid "562558f3-b913-5dbc-a8ef-6ba3226f16ac")
+		(property "Reference" "TP22"
 			(at 137.16 29.21 0)
 			(effects
 				(font
@@ -2696,7 +2696,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "USB_DATA_PLUS"
+		(property "Value" "MODULE_ENABLE"
 			(at 137.16 31.75 0)
 			(effects
 				(font
@@ -2769,12 +2769,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9eb964f7-963b-5b86-b127-dde5119f2867")
+			(uuid "0272f809-2e0f-5977-a490-21b45f20d803")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP20")
+					(reference "TP22")
 					(unit 1)
 				)
 			)
@@ -2789,9 +2789,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "33215893-0270-5abe-81cd-94cd348ba08e")
+		(uuid "8afd4997-74ef-5485-b1e1-bc88bc67e132")
 	)
-	(global_label "USB_DATA_PLUS"
+	(global_label "MODULE_ENABLE"
 		(shape passive)
 		(at 134.62 33.02 270)
 		(fields_autoplaced yes)
@@ -2801,7 +2801,7 @@
 			)
 			(justify right)
 		)
-		(uuid "2f1f4d32-5f89-593a-80bc-c20667450ec1")
+		(uuid "7d18702d-0d97-5e0f-bbb8-275a2b8fae56")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 134.62 33.02 0)
 			(effects
@@ -2820,8 +2820,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "75efe51e-94aa-5bc8-9a17-73341a3d0a7f")
-		(property "Reference" "TP21"
+		(uuid "f2fada5b-e4a8-5175-a02d-4c6569069d3b")
+		(property "Reference" "TP23"
 			(at 142.24 29.21 0)
 			(effects
 				(font
@@ -2830,7 +2830,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "USB_DATA_MINUS"
+		(property "Value" "BOOT"
 			(at 142.24 31.75 0)
 			(effects
 				(font
@@ -2903,12 +2903,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "70a294b2-5262-5760-9ea5-364615d8108d")
+			(uuid "ab64bc59-2fa4-5a00-8b5c-70808de62324")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP21")
+					(reference "TP23")
 					(unit 1)
 				)
 			)
@@ -2923,9 +2923,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2483407d-924b-5ac9-be16-6be610dcdd18")
+		(uuid "15d86aec-6a37-54a3-83b8-a003735aab6b")
 	)
-	(global_label "USB_DATA_MINUS"
+	(global_label "BOOT"
 		(shape passive)
 		(at 139.7 33.02 270)
 		(fields_autoplaced yes)
@@ -2935,7 +2935,7 @@
 			)
 			(justify right)
 		)
-		(uuid "2f79252c-5f99-572d-9126-f94e79fc445c")
+		(uuid "651a3e92-c1d7-5c96-9e0e-9c0edc6911cf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 139.7 33.02 0)
 			(effects
@@ -2954,8 +2954,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "562558f3-b913-5dbc-a8ef-6ba3226f16ac")
-		(property "Reference" "TP22"
+		(uuid "fa6f8ef3-07fe-5119-a350-f4cfe8d1bac4")
+		(property "Reference" "TP24"
 			(at 148.59 29.21 0)
 			(effects
 				(font
@@ -2964,7 +2964,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "MODULE_ENABLE"
+		(property "Value" "UART_TRANSMIT"
 			(at 148.59 31.75 0)
 			(effects
 				(font
@@ -3037,12 +3037,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "0272f809-2e0f-5977-a490-21b45f20d803")
+			(uuid "f121bc9a-b60e-5321-9f87-8f7ed5b3c102")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP22")
+					(reference "TP24")
 					(unit 1)
 				)
 			)
@@ -3057,9 +3057,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "8afd4997-74ef-5485-b1e1-bc88bc67e132")
+		(uuid "ca63326d-cea6-57ee-a7e1-350670fb90e9")
 	)
-	(global_label "MODULE_ENABLE"
+	(global_label "UART_TRANSMIT"
 		(shape passive)
 		(at 146.05 33.02 270)
 		(fields_autoplaced yes)
@@ -3069,7 +3069,7 @@
 			)
 			(justify right)
 		)
-		(uuid "7d18702d-0d97-5e0f-bbb8-275a2b8fae56")
+		(uuid "6c810228-c9f3-5980-b9ad-c2b41a559043")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 146.05 33.02 0)
 			(effects
@@ -3088,8 +3088,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "f2fada5b-e4a8-5175-a02d-4c6569069d3b")
-		(property "Reference" "TP23"
+		(uuid "9e8ad250-a1b8-502c-8b09-e8df41939334")
+		(property "Reference" "TP25"
 			(at 154.94 29.21 0)
 			(effects
 				(font
@@ -3098,7 +3098,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "BOOT"
+		(property "Value" "UART_RECEIVE"
 			(at 154.94 31.75 0)
 			(effects
 				(font
@@ -3171,12 +3171,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "ab64bc59-2fa4-5a00-8b5c-70808de62324")
+			(uuid "533edc12-ef3e-5045-a881-a72c83b6e791")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP23")
+					(reference "TP25")
 					(unit 1)
 				)
 			)
@@ -3191,9 +3191,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "15d86aec-6a37-54a3-83b8-a003735aab6b")
+		(uuid "7e1921e5-ff88-5911-8ba7-54ec0ce52f9e")
 	)
-	(global_label "BOOT"
+	(global_label "UART_RECEIVE"
 		(shape passive)
 		(at 152.4 33.02 270)
 		(fields_autoplaced yes)
@@ -3203,7 +3203,7 @@
 			)
 			(justify right)
 		)
-		(uuid "651a3e92-c1d7-5c96-9e0e-9c0edc6911cf")
+		(uuid "ac4b380e-676c-5da1-ac24-c6e518b7ceeb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 152.4 33.02 0)
 			(effects
@@ -3222,8 +3222,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "fa6f8ef3-07fe-5119-a350-f4cfe8d1bac4")
-		(property "Reference" "TP24"
+		(uuid "5354e34e-5113-5c5a-86ba-a96095d562d4")
+		(property "Reference" "TP26"
 			(at 160.02 29.21 0)
 			(effects
 				(font
@@ -3232,7 +3232,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "UART_TRANSMIT"
+		(property "Value" "SPARE_GPIO39"
 			(at 160.02 31.75 0)
 			(effects
 				(font
@@ -3305,12 +3305,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f121bc9a-b60e-5321-9f87-8f7ed5b3c102")
+			(uuid "8aecfd53-f826-59bb-a44a-c4d37a0f84aa")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP24")
+					(reference "TP26")
 					(unit 1)
 				)
 			)
@@ -3325,9 +3325,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ca63326d-cea6-57ee-a7e1-350670fb90e9")
+		(uuid "c07e559c-8d7f-57da-ae32-bb0e7c540820")
 	)
-	(global_label "UART_TRANSMIT"
+	(global_label "SPARE_GPIO39"
 		(shape passive)
 		(at 157.48 33.02 270)
 		(fields_autoplaced yes)
@@ -3337,7 +3337,7 @@
 			)
 			(justify right)
 		)
-		(uuid "6c810228-c9f3-5980-b9ad-c2b41a559043")
+		(uuid "0be7a6c6-f428-5a4a-a9ab-1cfe768cb413")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 157.48 33.02 0)
 			(effects
@@ -3356,8 +3356,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "9e8ad250-a1b8-502c-8b09-e8df41939334")
-		(property "Reference" "TP25"
+		(uuid "627c7083-f5fe-585a-a9da-5924691c2cfd")
+		(property "Reference" "TP27"
 			(at 166.37 29.21 0)
 			(effects
 				(font
@@ -3366,7 +3366,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "UART_RECEIVE"
+		(property "Value" "HEADPHONE_LEFT"
 			(at 166.37 31.75 0)
 			(effects
 				(font
@@ -3439,12 +3439,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "533edc12-ef3e-5045-a881-a72c83b6e791")
+			(uuid "f085d0ad-5eb3-517b-baff-86c44d228d27")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP25")
+					(reference "TP27")
 					(unit 1)
 				)
 			)
@@ -3459,9 +3459,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7e1921e5-ff88-5911-8ba7-54ec0ce52f9e")
+		(uuid "47c23f86-574b-522a-80d5-c327882c06f9")
 	)
-	(global_label "UART_RECEIVE"
+	(global_label "HEADPHONE_LEFT"
 		(shape passive)
 		(at 163.83 33.02 270)
 		(fields_autoplaced yes)
@@ -3471,7 +3471,7 @@
 			)
 			(justify right)
 		)
-		(uuid "ac4b380e-676c-5da1-ac24-c6e518b7ceeb")
+		(uuid "ef6efd85-ab05-58eb-9de4-ab0a58926f02")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 163.83 33.02 0)
 			(effects
@@ -3490,8 +3490,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "5354e34e-5113-5c5a-86ba-a96095d562d4")
-		(property "Reference" "TP26"
+		(uuid "c35c0a7f-98da-53ff-90d8-9b16cfa6ee2f")
+		(property "Reference" "TP28"
 			(at 172.72 29.21 0)
 			(effects
 				(font
@@ -3500,7 +3500,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SPARE_GPIO39"
+		(property "Value" "HEADPHONE_RIGHT"
 			(at 172.72 31.75 0)
 			(effects
 				(font
@@ -3573,12 +3573,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "8aecfd53-f826-59bb-a44a-c4d37a0f84aa")
+			(uuid "8d4d6dd3-76be-55d8-8508-0e28cdedeb0a")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP26")
+					(reference "TP28")
 					(unit 1)
 				)
 			)
@@ -3593,9 +3593,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c07e559c-8d7f-57da-ae32-bb0e7c540820")
+		(uuid "4a71cd63-4675-513f-b5ec-b20c19ae8fed")
 	)
-	(global_label "SPARE_GPIO39"
+	(global_label "HEADPHONE_RIGHT"
 		(shape passive)
 		(at 170.18 33.02 270)
 		(fields_autoplaced yes)
@@ -3605,7 +3605,7 @@
 			)
 			(justify right)
 		)
-		(uuid "0be7a6c6-f428-5a4a-a9ab-1cfe768cb413")
+		(uuid "f1df5660-6ab5-566c-bc0b-094c3fe8365b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 170.18 33.02 0)
 			(effects
@@ -3624,8 +3624,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "627c7083-f5fe-585a-a9da-5924691c2cfd")
-		(property "Reference" "TP27"
+		(uuid "596db294-46ee-5bb2-a4e2-9b1596a2e819")
+		(property "Reference" "TP29"
 			(at 179.07 29.21 0)
 			(effects
 				(font
@@ -3634,7 +3634,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "HEADPHONE_LEFT"
+		(property "Value" "GND"
 			(at 179.07 31.75 0)
 			(effects
 				(font
@@ -3707,12 +3707,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f085d0ad-5eb3-517b-baff-86c44d228d27")
+			(uuid "90289c30-9500-56f4-9015-2a8e4448ceff")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP27")
+					(reference "TP29")
 					(unit 1)
 				)
 			)
@@ -3727,9 +3727,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "47c23f86-574b-522a-80d5-c327882c06f9")
+		(uuid "1d3781f5-90ea-5eb6-b371-9ccb173ddfbe")
 	)
-	(global_label "HEADPHONE_LEFT"
+	(global_label "GND"
 		(shape passive)
 		(at 176.53 33.02 270)
 		(fields_autoplaced yes)
@@ -3739,277 +3739,9 @@
 			)
 			(justify right)
 		)
-		(uuid "ef6efd85-ab05-58eb-9de4-ab0a58926f02")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 176.53 33.02 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-	)
-	(symbol
-		(lib_id "DigitalStethoscope:TestPoint")
-		(at 181.61 30.48 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "c35c0a7f-98da-53ff-90d8-9b16cfa6ee2f")
-		(property "Reference" "TP28"
-			(at 184.15 29.21 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "HEADPHONE_RIGHT"
-			(at 184.15 31.75 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "DigitalStethoscope:TestPoint_D1.0"
-			(at 181.61 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 181.61 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 181.61 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC" ""
-			(at 181.61 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MPN" ""
-			(at 181.61 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 181.61 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Assembly" "none"
-			(at 181.61 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "8d4d6dd3-76be-55d8-8508-0e28cdedeb0a")
-		)
-		(instances
-			(project "DigitalStethoscope"
-				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP28")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 181.61 30.48)
-			(xy 181.61 33.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4a71cd63-4675-513f-b5ec-b20c19ae8fed")
-	)
-	(global_label "HEADPHONE_RIGHT"
-		(shape passive)
-		(at 181.61 33.02 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "f1df5660-6ab5-566c-bc0b-094c3fe8365b")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 181.61 33.02 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-	)
-	(symbol
-		(lib_id "DigitalStethoscope:TestPoint")
-		(at 187.96 30.48 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(dnp no)
-		(uuid "596db294-46ee-5bb2-a4e2-9b1596a2e819")
-		(property "Reference" "TP29"
-			(at 190.5 29.21 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "GND"
-			(at 190.5 31.75 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "DigitalStethoscope:TestPoint_D1.0"
-			(at 187.96 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 187.96 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 187.96 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC" ""
-			(at 187.96 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MPN" ""
-			(at 187.96 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" ""
-			(at 187.96 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Assembly" "none"
-			(at 187.96 30.48 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "90289c30-9500-56f4-9015-2a8e4448ceff")
-		)
-		(instances
-			(project "DigitalStethoscope"
-				(path "/19740c61-54f0-57e8-8483-62f35dc83370/cd30412d-82f8-538c-8762-a7d706fc00a9"
-					(reference "TP29")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 187.96 30.48)
-			(xy 187.96 33.02)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1d3781f5-90ea-5eb6-b371-9ccb173ddfbe")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 187.96 33.02 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
 		(uuid "2dc60865-5e4f-5d8f-aeb3-563e738bc3c1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 187.96 33.02 0)
+			(at 176.53 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)

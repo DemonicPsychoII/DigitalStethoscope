@@ -216,13 +216,10 @@ def derived_solids(by_reference: dict[str, Part]) -> dict[str, Solid]:
     }
 
 
-def check_clearances(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
+def check_clearances(report: Report, by_reference: dict[str, Part]) -> None:
     solids = {reference: part.solid for reference, part in by_reference.items()}
     solids.update(derived_solids(by_reference))
     for first, second, minimum, label in CLEARANCES:
-        if pcb_from_step and (first in assembly.PCB_MOUNTED_PARTS | {"PCB"} or second in assembly.PCB_MOUNTED_PARTS | {"PCB"}):
-            first = "PCB-STEP" if first in assembly.PCB_MOUNTED_PARTS | {"PCB"} else first
-            second = "PCB-STEP" if second in assembly.PCB_MOUNTED_PARTS | {"PCB"} else second
         if first not in solids or second not in solids:
             report.record(False, "clearance", label, f"{first} or {second} missing from the assembly")
             continue
@@ -287,26 +284,31 @@ def sweep(moving: list[Body], static: list[Body], direction: tuple[float, float,
     return [f"{key} {volume:.3f} mm³" for key, volume in hits.items()]
 
 
-def housing_reference(envelope_reference: str, pcb_from_step: bool) -> str:
-    """The designed or purchased part that carries an envelope body of the contract."""
+def housing_references(envelope_reference: str, pcb_from_step: bool) -> tuple[str, ...]:
+    """The designed or purchased parts that carry an envelope body of the contract."""
     if envelope_reference.startswith(("PIN-", "BOSS-T-")):
-        return "HSG-T"
+        return ("HSG-T",)
     if envelope_reference.startswith(("BOSS-B-", "BOSS-BC", "BOSS-AD")):
-        return "HSG-B"
-    if pcb_from_step and (envelope_reference in assembly.PCB_MOUNTED_PARTS or envelope_reference == "PCB"):
-        return "PCB-STEP"
-    return envelope_reference
+        return ("HSG-B",)
+    if pcb_from_step and envelope_reference == "PCB":
+        return ("PCB", assembly.BOARD_PARTS)
+    if pcb_from_step and envelope_reference in assembly.SUB_FEATURE_CUTS:
+        # A sub-feature that the board model does not reach, such as stakes ending inside the board,
+        # travels with its parent.
+        return (envelope_reference, assembly.SUB_FEATURE_CUTS[envelope_reference][0])
+    return (envelope_reference,)
 
 
 def check_assembly_order(report: Report, bodies_by_reference: dict[str, Body], pcb_from_step: bool) -> None:
     """Takes the assembly steps of the contract in order and moves each step's parts along their path."""
 
     def bodies(references) -> list[Body]:
-        resolved = dict.fromkeys(housing_reference(reference, pcb_from_step) for reference in references)
+        resolved = dict.fromkeys(carrier for reference in references for carrier in housing_references(reference, pcb_from_step))
         return [bodies_by_reference[reference] for reference in resolved if reference in bodies_by_reference]
 
     every_reference = list(contract.ASSEMBLY_BASE) + [reference for step in contract.ASSEMBLY_SEQUENCE for reference in step.references]
-    missing = sorted({reference for reference in every_reference if housing_reference(reference, pcb_from_step) not in bodies_by_reference})
+    missing = sorted({reference for reference in every_reference
+                      if not any(carrier in bodies_by_reference for carrier in housing_references(reference, pcb_from_step))})
     report.record(not missing, "assembly order", "every part of the assembly order is in the assembly", "all present" if not missing else "missing: " + ", ".join(missing))
 
     placed = bodies(contract.ASSEMBLY_BASE)
@@ -333,7 +335,7 @@ def check_paths(report: Report, bodies_by_reference: dict[str, Body], pcb_from_s
     plug = Part("J3~plug", "Cell plug PHR-2 in the header envelope", contract.cell_connector() & plug_region, printed=False)
     bodies_by_reference = dict(bodies_by_reference, **{"J3~plug": Body(plug)})
     paths = [
-        ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB", "PCB-STEP"], (0, 0, -1), 16.0),
+        ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB", assembly.BOARD_PARTS], (0, 0, -1), 16.0),
         ("cell plug pulled down", ["J3~plug"], ["HSG-B", "BT1"], (0, 0, -1), 10.0),
     ]
     for label, moving_references, static_references, direction, distance in paths:
@@ -696,7 +698,7 @@ def main() -> int:
     report = Report()
 
     check_interference(report, bodies)
-    check_clearances(report, by_reference, arguments.pcb_step is not None)
+    check_clearances(report, by_reference)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"])
     check_wheels(report, by_reference)
     check_assembly_order(report, bodies_by_reference, arguments.pcb_step is not None)
