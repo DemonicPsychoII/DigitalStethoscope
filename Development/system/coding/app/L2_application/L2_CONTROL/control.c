@@ -755,6 +755,7 @@ static void control_handleWorkflowShortPress(void)
         if(isStopAccepted)
         {
             control_currentState = CONTROL_STATE_STOPPING;
+            control_updateIndication();
         }
         else
         {
