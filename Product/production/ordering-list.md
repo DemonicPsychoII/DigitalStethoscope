@@ -40,7 +40,7 @@ everything else.
 | Item | MPN | Per device | 3 prototypes | Shop links (verified) | Price | Availability | Verified |
 |---|---|---|---|---|---|---|---|
 | Jauch Li-ion polymer pack, 3.7 V, 1900 mAh, protection circuit and PTC, 2 wires 70 mm | LP103450JH+PCM+PTC+2 WIRES 70MM (Jauch 246520) | 1 | 3 | [Endrich](https://www.endrich.com/en/product-categories/accus-batteries/lithium-ion-cells/lithium-polymer-batteries/lp103450jh) | No price shown; inquiry or sample request | Inquiry and sample request on the page | 2026-12-01, browser |
-| JST PH receptacle housing, 2 positions, mates with S2B-PH-K-S | PHR-2 | 1 | 10 | [Mouser 306-PHR-2PP](https://www.mouser.de/en/ProductDetail/JST-Commercial/PHR-2?qs=uQD7XCvsSCPbuNAeCaXSCg%3D%3D), [Reichelt JST PH2P BU](https://www.reichelt.de/de/de/shop/produkt/jst_-_buchsengehaeuse_1x2-polig_-_ph-185041) | Mouser 0.089 € (0.048 € from 10); Reichelt 0.06 € gross | Mouser 179,405 in stock; Reichelt in stock, 1–2 days | 2026-12-01, Part-DB API (Mouser), browser (Reichelt) |
+| JST PH receptacle housing, 2 positions, mates with the cell header J3 (B2B-PH-SM4-TB) | PHR-2 | 1 | 10 | [Mouser 306-PHR-2PP](https://www.mouser.de/en/ProductDetail/JST-Commercial/PHR-2?qs=uQD7XCvsSCPbuNAeCaXSCg%3D%3D), [Reichelt JST PH2P BU](https://www.reichelt.de/de/de/shop/produkt/jst_-_buchsengehaeuse_1x2-polig_-_ph-185041) | Mouser 0.089 € (0.048 € from 10); Reichelt 0.06 € gross | Mouser 179,405 in stock; Reichelt in stock, 1–2 days | 2026-12-01, Part-DB API (Mouser), browser (Reichelt) |
 | JST PH crimp contact, AWG 30–24 | SPH-002T-P0.5S | 2 | 20 | [Mouser 306-SPH-002T-P0.5S](https://www.mouser.de/en/ProductDetail/JST-Commercial/SPH-002T-P0.5S?qs=QpmGXVUTftFJKuym4Sxf3w%3D%3D), [Reichelt JST PH CKS](https://www.reichelt.de/de/de/shop/produkt/jst_-_crimpkontakt_buchse_-_ph-185072) | Mouser 0.098 € (0.037 € from 10); Reichelt 0.05 € gross | Mouser 1,334,841 in stock; Reichelt in stock, 1–2 days | 2026-12-01, Part-DB API (Mouser), browser (Reichelt) |
 
 - Endrich in Nagold is the German distributor of the Jauch pack. Name the datasheet revision in
@@ -94,33 +94,36 @@ everything else.
 | Item | MPN | Per device | 3 prototypes | Shop links (verified) | Price | Availability | Verified |
 |---|---|---|---|---|---|---|---|
 | Illuminated tactile switch, red LED, 6 × 6 mm, through hole: Start/Stop | E-Switch TL1240RQ | 1 | 5 | [Mouser 612-TL1240RQ](https://www.mouser.de/en/ProductDetail/E-Switch/TL1240RQ?qs=QtyuwXswaQjd0wNrraqViw%3D%3D) | 1.82 € (1.57 € from 10) | 925 in stock | 2026-12-01, Part-DB API |
+| Rotary encoder, 12 detents, vertical, through-shaft: volume wheels E1 and E2 | Alps Alpine EC05E1220401 | 2 | 6 | [Mouser 688-EC05E1220401](https://www.mouser.com/ProductDetail/Alps-Alpine/EC05E1220401) | not read | JLCPCB lists C116648 with stock 0 | 2026-12-01, JLCPCB parts API; the Mouser link comes from the interface sources, its page, price and stock were not read |
 
 - JLCPCB's part library does not list TL1240RQ (LCSC C6881018), and the capped variant
   TL1240RQ1JCLR (C6284896) has stock 0. The switch is soldered by hand after assembly.
 - Assemblable alternative: TL1240GQ, the same switch with a green LED, JLCPCB C6284894, 35 in
   stock, US$5.88, wave-soldered. It changes the button colour.
+- The EC05E1220401 encoders are SMT parts. JLCPCB places them from consigned stock, or they are
+  soldered by hand after assembly.
 
 ### Check of the other PCB parts
 
 The main PCB parts of [component-assessment.md](../requirements/component-assessment.md) below are
-in JLCPCB's part library with stock for the PCBA order (JLCPCB parts API, 2026-12-01). The
-through-hole parts are wave-soldered.
+in JLCPCB's part library with stock for the PCBA order (JLCPCB parts API, 2026-12-01), except the
+encoders, listed above. All of them are surface-mount parts.
 
 | MPN | JLCPCB part | Library | JLCPCB stock | Assembly |
 |---|---|---|---|---|
-| ESP32-S3-WROOM-1-N16R8 | C2913202 | extended | 27,476 | SMT |
-| ICS-43434 | C5656610 | extended | 9,000 | SMT |
-| TLV320DAC3100IRHBR | C179677 | extended | 799 | SMT |
-| BQ25185DLHR | C19725033 | extended | 4,721 | SMT |
-| TPS63802DLAR | C2845237 | extended | 11,310 | SMT |
-| MAX17048G+T10 | C2682616 | extended | 29,337 | SMT |
-| USB4105-GF-A | C3020560 | extended | 2,770 (minimum 9) | SMT |
-| SJ-3524-SMT-TR | C20182907 | extended | 1,129 | SMT |
-| EC10E1220501 (×2) | C160889 | extended | 3,146 | wave soldering |
-| OS103011MS8QP1 | C221831 | extended | 577 | wave soldering |
-| S2B-PH-K-S(LF)(SN) | C173752 | extended | 128,538 | through hole; assembly type not read |
+| ESP32-S3-WROOM-1-N16R8 | C2913202 | extended | 26,766 | SMT |
+| ICS-43434 | C5656610 | extended | 8,360 | SMT |
+| TLV320DAC3100IRHBR | C179677 | extended | 787 | SMT |
+| BQ25185DLHR | C19725033 | extended | 4,675 | SMT |
+| TPS63802DLAR | C2845237 | extended | 10,772 | SMT |
+| MAX17048G+T10 | C2682616 | extended | 29,225 | SMT |
+| USB4105-GF-A | C3020560 | extended | 2,095 | SMT |
+| SJ-3524-SMT-TR | C20182907 | extended | 1,103 | SMT |
+| EC05E1220401 (×2) | C116648 | extended | 0 | consigned or hand-soldered |
+| JS203011SCQN | C2799350 | extended | 1,704 | SMT |
+| B2B-PH-SM4-TB(LF)(SN) | C160352 | extended | 88,640 | SMT, bottom side |
 
-LCSC shows stock 0 for USB4105-GF-A, while JLCPCB's own stock of 2,770 covers the PCBA order.
+LCSC shows stock 0 for USB4105-GF-A, while JLCPCB's own stock of 2,095 covers the PCBA order.
 
 ---
 
