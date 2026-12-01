@@ -41,6 +41,7 @@ target_sources(app PRIVATE
     L2_application/L2_CONTROL/control_error_policy.c
     L2_application/L2_AUDIO/audio.c
     L2_application/L2_AUDIO/audio_processing.c
+    L2_application/L2_AUDIO/audio_bpm.c
     L2_application/L2_COMMUNICATION/communication.c
     L2_application/L2_SHELL/shell.c
     MONITOR/monitor.c
