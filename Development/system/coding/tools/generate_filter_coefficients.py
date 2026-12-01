@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate the L1_FILTER coefficient source from the audio parameters P08 and P29-ENVELOPE.
 
-The band filters are 2nd-order Butterworth sections computed with
-scipy.signal.butter(..., output="sos"); the envelope low-pass coefficient is
+The band edges are 2nd-order Butterworth sections computed with
+scipy.signal.butter(..., output="sos"). The Murmur filter adds peaking
+sections from the W3C Audio EQ Cookbook and a make-up gain. The envelope low-pass coefficient is
 1 - exp(-2 pi f / fs). Without arguments the script writes filter_coefficients.c;
 with --check it fails when the committed file differs from the generated one.
 """
@@ -38,9 +39,18 @@ class Edge:
 
 
 @dataclass(frozen=True)
+class Peak:
+    frequency_hz: float
+    gain_decibels: float
+    quality_factor: float
+
+
+@dataclass(frozen=True)
 class FilterParameters:
     sample_rate_hz: float
     band_filters: dict[str, tuple[Edge, ...]]
+    murmur_gain_decibels: float
+    murmur_peaks: tuple[Peak, ...]
     envelope_edge_hz: float
     envelope_stated_coefficient: str
 
@@ -80,6 +90,17 @@ def read_parameters(text: str) -> FilterParameters:
             Edge(order, "highpass", frequency_hz(match.group(2), match.group(3))),
             Edge(order, "lowpass", frequency_hz(match.group(4), match.group(5))),
         )
+    murmur_description = filter_row.split(" BPM:", 1)[0]
+    murmur_gain = re.search(r"Make-up gain ([\d.]+) dB\.", murmur_description)
+    murmur_peaks = re.findall(
+        r"Peak ([\d.]+) Hz, gain ([\d.]+) dB, Q ([\d.]+)\.",
+        murmur_description,
+    )
+    if murmur_gain is None or len(murmur_peaks) != 2:
+        raise SystemExit(
+            f"{PARAMETER_SOURCE}: P08 needs a Murmur make-up gain and two peaks"
+        )
+
     rate = re.search(r"Single-precision floating point at ([\d.]+) (k?Hz)", filter_row)
     if rate is None:
         raise SystemExit(f"{PARAMETER_SOURCE}: P08 does not define the sample rate")
@@ -94,6 +115,11 @@ def read_parameters(text: str) -> FilterParameters:
     return FilterParameters(
         sample_rate_hz=frequency_hz(rate.group(1), rate.group(2)),
         band_filters=band_filters,
+        murmur_gain_decibels=float(murmur_gain.group(1)),
+        murmur_peaks=tuple(
+            Peak(float(frequency), float(gain), float(quality))
+            for frequency, gain, quality in murmur_peaks
+        ),
         envelope_edge_hz=float(envelope.group(1)),
         envelope_stated_coefficient=envelope.group(2),
     )
@@ -149,27 +175,61 @@ def edge_label(edge: Edge) -> str:
     return f"{name} {edge.frequency_hz:g} Hz"
 
 
-def section_table(
-    kind: str, edges: tuple[Edge, ...], sample_rate_hz: float
-) -> list[str]:
-    sections = second_order_sections(edges, sample_rate_hz)
-    lines = [f"const struct filter_section_coefficients filter_{kind}Sections[] = {{"]
-    for edge, section in zip(edges, sections):
+def peaking_section(peak: Peak, sample_rate_hz: float) -> numpy.ndarray:
+    frequency_radians = 2.0 * math.pi * peak.frequency_hz / sample_rate_hz
+    amplitude = 10.0 ** (peak.gain_decibels / 40.0)
+    alpha = math.sin(frequency_radians) / (2.0 * peak.quality_factor)
+    first_order = -2.0 * math.cos(frequency_radians)
+    denominator = 1.0 + alpha / amplitude
+    return (
+        numpy.array(
+            [
+                1.0 + alpha * amplitude,
+                first_order,
+                1.0 - alpha * amplitude,
+                denominator,
+                first_order,
+                1.0 - alpha / amplitude,
+            ]
+        )
+        / denominator
+    )
+
+
+def section_table(kind: str, parameters: FilterParameters) -> list[str]:
+    edges = parameters.band_filters[kind]
+    sections = list(second_order_sections(edges, parameters.sample_rate_hz))
+    labels = [edge_label(edge) for edge in edges]
+    if kind == "Murmur":
+        sections[0][:3] *= 10.0 ** (parameters.murmur_gain_decibels / 20.0)
+        labels[0] += f", make-up gain {parameters.murmur_gain_decibels:g} dB"
+        for peak in parameters.murmur_peaks:
+            sections.append(peaking_section(peak, parameters.sample_rate_hz))
+            labels.append(f"peak {peak.frequency_hz:g} Hz, {peak.gain_decibels:g} dB")
+
+    initializers = []
+    for section in sections:
         # scipy returns b0, b1, b2, a0, a1, a2 with a0 normalised to 1.
         values = (section[0], section[1], section[2], section[4], section[5])
         fields = ", ".join(
             f".{name} = {single_precision_literal(value)}"
             for name, value in zip(("b0", "b1", "b2", "a1", "a2"), values)
         )
-        lines.append(f"    {{{fields}}}, /* {edge_label(edge)} */")
-    lines.append("};")
-    lines.append("")
-    lines.append(
+        initializers.append(f"    {{{fields}}},")
+
+    width = max(map(len, initializers))
+    return [
+        f"const struct filter_section_coefficients filter_{kind}Sections[] = {{",
+        *(
+            f"{initializer:<{width}} /* {label} */"
+            for initializer, label in zip(initializers, labels)
+        ),
+        "};",
+        "",
         f"_Static_assert((sizeof(filter_{kind}Sections) / "
-        f"sizeof(filter_{kind}Sections[0])) == FILTER_SECTION_COUNT, "
-        f'"P08 gives one section per edge");'
-    )
-    return lines
+        f"sizeof(filter_{kind}Sections[0])) == FILTER_{kind.upper()}_SECTION_COUNT, "
+        f'"P08 defines the {kind} section count");',
+    ]
 
 
 SECTION_RULE = "/" + "*" * 71 + "/"
@@ -212,9 +272,7 @@ def generated_source(parameters: FilterParameters) -> str:
         *section_banner("GLOBAL CONSTANTS"),
     ]
     for kind in BAND_FILTER_KINDS:
-        lines += section_table(
-            kind, parameters.band_filters[kind], parameters.sample_rate_hz
-        )
+        lines += section_table(kind, parameters)
         lines.append("")
     lines += [
         f"const float filter_EnvelopeCoefficient = {single_precision_literal(coefficient)}; "
