@@ -70,6 +70,7 @@ MOUNTING_HOLES = {
 }
 BOSS_DIAMETER = 7.2
 COVER_SCREW = (5.5, -12.0)
+COVER_PAD_TOP_Z = 3.5  # local pad of the battery cover; the cover-screw boss starts on it
 
 # Cell bay and battery cover
 CELL = (10.0, 62.0, -17.25, 17.25, INNER_Z_MIN, INNER_Z_MIN + 10.8)
@@ -92,7 +93,7 @@ BELL_RIM_DIAMETER = 38.0
 STEM_DIAMETER = 4.8
 STEM_AXIS_Z = -10.5
 STEM_TIP_X = 70.0
-SUPPORT_PAD_DIAMETER = 30.0
+SUPPORT_PAD_DIAMETER = 39.0  # covers the Ø38 bell rim
 
 # Top controls
 START_STOP_X = 80.0
@@ -225,7 +226,7 @@ def housing_parts() -> list[Part]:
 
     cover_region = box(COVER[0], COVER[1], COVER[2], COVER[3], -1.0, WALL_BOTTOM)
     cover = shell & cover_region
-    cover += cylinder_z(*COVER_SCREW, 9.0, WALL_BOTTOM, WALL_BOTTOM + 1.0)
+    cover += cylinder_z(*COVER_SCREW, 7.6, WALL_BOTTOM, COVER_PAD_TOP_Z)
     cover -= cylinder_z(*COVER_SCREW, 5.6, -1.0, 2.3)
     cover -= cylinder_z(*COVER_SCREW, 2.8, -1.0, WALL_BOTTOM + 2.0)
     body = shell - cover_region
@@ -275,9 +276,9 @@ def housing_parts() -> list[Part]:
                 tags={"in-boss", reference},
             )
         )
-    cover_boss = cylinder_z(*COVER_SCREW, BOSS_DIAMETER, WALL_BOTTOM + 1.0, PCB_BOTTOM_Z)
-    cover_boss += wall_ribs(*COVER_SCREW, WALL_BOTTOM + 1.0)
-    cover_boss -= cylinder_z(*COVER_SCREW, 4.0, WALL_BOTTOM, WALL_BOTTOM + 1.0 + 6.7)
+    cover_boss = cylinder_z(*COVER_SCREW, BOSS_DIAMETER, COVER_PAD_TOP_Z, PCB_BOTTOM_Z)
+    cover_boss += wall_ribs(*COVER_SCREW, COVER_PAD_TOP_Z)
+    cover_boss -= cylinder_z(*COVER_SCREW, 4.0, WALL_BOTTOM, COVER_PAD_TOP_Z + 6.7)
     parts.append(Part("BOSS-BC", "Battery cover screw boss", "housing", cover_boss, tags={"boss", "BC"}))
     parts.append(
         Part(
@@ -294,7 +295,7 @@ def housing_parts() -> list[Part]:
             "INS-BC",
             "ruthex RX-M2.5x5.7 insert, cover screw",
             "component",
-            cylinder_z(*COVER_SCREW, 4.6, WALL_BOTTOM + 1.0, WALL_BOTTOM + 1.0 + 5.7),
+            cylinder_z(*COVER_SCREW, 4.6, COVER_PAD_TOP_Z, COVER_PAD_TOP_Z + 5.7),
             metal=True,
             tags={"in-boss", "BC"},
         )
@@ -550,7 +551,7 @@ def component_parts() -> list[Part]:
 def adapter_solid() -> Solid:
     acoustic_x, acoustic_y = ACOUSTIC_HOLE
     column = cylinder_z(acoustic_x, acoustic_y, ADAPTER_COLUMN_DIAMETER, 0.0, PCB_BOTTOM_Z - GASKET_COMPRESSED)
-    flange = box(64.5, 81.5, -10.0, 10.0, -2.0, 0.0)
+    flange = box(64.5, 81.5, -10.0, 10.0, -2.0, 0.0) + box(75.5, 81.5, -12.5, 12.5, -2.0, 0.0)
     neck = box(64.5, 79.0, -6.0, 6.0, -14.5, -2.0)
     adapter = column + flange + neck
     adapter -= cylinder_x(0.0, STEM_AXIS_Z, STEM_DIAMETER, STEM_TIP_X - 0.5, CHESTPIECE_AXIS[0] - HEAD_BODY_DIAMETER / 2 + 0.5)

@@ -1,0 +1,77 @@
+{
+  "chestpiece": "Riester 13231 double chest-piece",
+  "parameters": {
+    "stem_outer_diameter": {
+      "value": 4.8,
+      "status": "provisional",
+      "source": "US Patent 4,598,417 (stem 3/16 in)",
+      "replaced_by": "caliper measurement of the stem outer diameter"
+    },
+    "stem_length_beyond_head_body": {
+      "value": 9.5,
+      "status": "provisional",
+      "source": "electromechanical-interface.md section 9 (stem tip at x 70.0)",
+      "replaced_by": "distance from the head body to the stem tip, measured along the stem"
+    },
+    "stem_axis_above_diaphragm": {
+      "value": 12.5,
+      "status": "provisional",
+      "source": "electromechanical-interface.md section 9",
+      "replaced_by": "height of the stem axis above the diaphragm plane"
+    },
+    "head_height": {
+      "value": 22.0,
+      "status": "provisional",
+      "source": "electromechanical-interface.md section 9",
+      "replaced_by": "height from the diaphragm plane to the bell-side face"
+    },
+    "head_body_diameter": {
+      "value": 47.0,
+      "status": "provisional",
+      "source": "electromechanical-interface.md section 9",
+      "replaced_by": "diameter of the head body at the stem"
+    },
+    "rim_diameter": {
+      "value": 52.0,
+      "status": "catalogue",
+      "source": "Riester stethoscope catalogue, non-chill rim 13240",
+      "replaced_by": "rim diameter on the diaphragm side"
+    },
+    "bell_rim_diameter": {
+      "value": 38.0,
+      "status": "catalogue",
+      "source": "Riester stethoscope catalogue, non-chill rim 13241",
+      "replaced_by": "outer diameter of the bell rim"
+    },
+    "bell_opening_diameter": {
+      "value": 34.0,
+      "status": "catalogue",
+      "source": "riester.de classic stethoscopes product page (bell 34 mm)",
+      "replaced_by": "inner diameter of the bell rim"
+    },
+    "stem_bore_allowance": {
+      "value": 0.0,
+      "status": "print process",
+      "source": "press fit on the stem; a horizontal printed bore closes by the sag of its roof",
+      "replaced_by": "fit test on the sample: increase in 0.05 steps until the stem goes in by hand and seals"
+    },
+    "gasket_outer_diameter": {
+      "value": 6.0,
+      "status": "interface",
+      "source": "electromechanical-interface.md section 9",
+      "replaced_by": "-"
+    },
+    "gasket_inner_diameter": {
+      "value": 2.5,
+      "status": "interface",
+      "source": "electromechanical-interface.md section 9",
+      "replaced_by": "-"
+    },
+    "gasket_thickness": {
+      "value": 1.0,
+      "status": "interface",
+      "source": "electromechanical-interface.md section 9",
+      "replaced_by": "thickness of the silicone sheet the gasket is cut from"
+    }
+  }
+}

@@ -13,3 +13,4 @@ Project Outputs for */
 # Slicer and Fusion scratch exports; released prints go to a part's exports/ folder.
 *.gcode
 *.gcode.3mf
+!mechanical/exports/**/*.gcode.3mf

@@ -1,0 +1,85 @@
+# Fit check, revision A
+
+PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpiece-adapter/chestpiece-parameters.json`.
+
+| Result | Group | Check | Detail |
+|---|---|---|---|
+| pass | assembly | interference of every designed part with every other part | none |
+| pass | clearance | left wheel to the top shell and its slot | W1–HSG-T~pins 0.38 mm (≥ 0.3) |
+| pass | clearance | right wheel to the top shell and its slot | W2–HSG-T~pins 0.38 mm (≥ 0.3) |
+| pass | clearance | left wheel on its bearing pin and under its collar | W1–HSG-T 0.15 mm (≥ 0.1) |
+| pass | clearance | right wheel on its bearing pin and under its collar | W2–HSG-T 0.15 mm (≥ 0.1) |
+| pass | clearance | left wheel to the bottom-shell tongue | W1–HSG-B 0.50 mm (≥ 0.3) |
+| pass | clearance | right wheel to the bottom-shell tongue | W2–HSG-B 0.50 mm (≥ 0.3) |
+| pass | clearance | left wheel to the H4 insert | W1–INS-H4 2.24 mm (≥ 0.5) |
+| pass | clearance | right wheel to the H5 insert | W2–INS-H5 2.24 mm (≥ 0.5) |
+| pass | clearance | left wheel to the module | W1–U1 4.66 mm (≥ 0.5) |
+| pass | clearance | button cap to top shell | CAP1–HSG-T 0.23 mm (≥ 0.2) |
+| pass | clearance | button cap seated on the plunger | CAP1–SW1 0.00 mm (≥ 0.0) |
+| pass | clearance | knob extender to top shell | KNOB1–HSG-T 0.20 mm (≥ 0.2) |
+| pass | clearance | knob extender to slide-switch body | KNOB1–SW2 2.40 mm (≥ 0.3) |
+| pass | clearance | status light pipe in its hole | LP1–HSG-T 0.00 mm (≥ 0.0) |
+| pass | clearance | jack nose to the rear opening | J1-NOSE–HSG-T 0.20 mm (≥ 0.15) |
+| pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.20 mm (≥ 0.15) |
+| pass | clearance | USB-C receptacle to the rear wall | J2–HSG-T 0.10 mm (≥ 0.1) |
+| pass | clearance | PCB outline to the bottom shell, bosses apart | PCB–HSG-B~bosses 0.20 mm (≥ 0.2) |
+| pass | clearance | PCB outline to the top shell, bosses apart | PCB–HSG-T~bosses 0.20 mm (≥ 0.2) |
+| pass | clearance | cell to bulkhead, ribs and stops | BT1–HSG-B 0.50 mm (≥ 0.4) |
+| pass | clearance | cell resting on the battery cover | BT1–BC1 0.00 mm (≥ 0.0) |
+| pass | clearance | cell swelling space under the PCB | BT1–PCB 1.20 mm (≥ 1.0) |
+| pass | clearance | cell connector to the rear bosses and ribs | J3–HSG-B 0.90 mm (≥ 0.5) |
+| pass | clearance | battery cover plate and tabs to the bottom-shell opening | BC1~plate–HSG-B 0.15 mm (≥ 0.1) |
+| pass | clearance | adapter column in the bottom-wall opening | AD1~column–HSG-B 0.20 mm (≥ 0.15) |
+| pass | clearance | adapter to the battery cover | AD1–BC1 0.50 mm (≥ 0.3) |
+| pass | clearance | adapter to the chestpiece head | AD1–CP1 0.50 mm (≥ 0.3) |
+| pass | clearance | adapter flange to the support pad | AD1–PAD1 2.00 mm (≥ 0.5) |
+| pass | clearance | gasket inside the seal rim on the column | GASKET1–AD1 0.00 mm (≥ 0.0) |
+| pass | clearance | chestpiece below the housing | CP1–HSG-B 1.00 mm (≥ 0.8) |
+| pass | clearance | chestpiece bell rim on the support pad | CP1–PAD1 0.00 mm (≥ 0.0) |
+| pass | clearance | filter knob at x 50 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
+| pass | clearance | filter knob at x 52 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
+| pass | clearance | filter knob at x 54 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
+| pass | controls | W1 rim beyond the side wall | 1.49 mm |
+| pass | controls | W1 disc above its encoder | 0.40 mm |
+| pass | controls | W2 rim beyond the side wall | 1.49 mm |
+| pass | controls | W2 disc above its encoder | 0.40 mm |
+| pass | controls | button cap proud of the top | 0.60 mm |
+| pass | controls | knob extender proud of the top | 0.80 mm |
+| pass | assembly path | PCB with the wheels lowered into the bottom shell | free |
+| pass | assembly path | top shell with cap, knob and status light pipe lowered onto the PCB | free |
+| pass | assembly path | charge light pipe pressed in from the rear | free |
+| pass | assembly path | adapter up through the bottom wall | free |
+| pass | assembly path | chestpiece stem out of the adapter towards the front | free |
+| pass | assembly path | cell out through the cover opening | free |
+| pass | assembly path | cell plug pulled down | free |
+| pass | assembly path | battery cover out: rear swung down 6° about the hook edge, then slid 3 mm back | largest overlap 0.000 mm³ |
+| pass | acoustic | open channel from the stem tip to the acoustic hole | Ø2.0 nominal, 25.5 mm long |
+| pass | print | HSG-T fits the P1S build volume | 125.0 × 44.0 × 15.0 mm |
+| pass | print | HSG-T walls ≥ 1.2 mm | none |
+| pass | print | HSG-T overhangs ≤ 45° or bridged | 9.0 mm² at print (-61.5, -5.5, 11.1), 76°, width 1.0 mm (narrow ceiling or ledge); 5.2 mm² at print (-62.3, -5.5, 13.2), 90°, width 0.4 mm (narrow ceiling or ledge); 3.6 mm² at print (-61.7, 3.0, 12.5), 64°, width 0.9 mm (narrow ceiling or ledge) |
+| pass | print | HSG-B fits the P1S build volume | 125.0 × 44.0 × 18.2 mm |
+| pass | print | HSG-B walls ≥ 1.2 mm | 0.42 mm at (1.4, -0.3, 0.8), 2.94 mm³ (foot of the rear wall along the R3 outer edge, backed by the battery cover) |
+| pass | print | HSG-B overhangs ≤ 45° or bridged | 210.9 mm² at print (37.2, -0.0, 11.0), 90°, width 1.4 mm (narrow ceiling or ledge); 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 20.2 mm² at print (-34.5, 19.3, 11.0), 90°, width 1.3 mm (narrow ceiling or ledge); 20.2 mm² at print (-18.5, 19.3, 11.0), 90°, width 1.3 mm (narrow ceiling or ledge); 20.2 mm² at print (-34.5, -19.3, 11.0), 90°, width 1.3 mm (narrow ceiling or ledge); 20.2 mm² at print (-18.5, -19.3, 11.0), 90°, width 1.3 mm (narrow ceiling or ledge); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling or ledge); 15 more accepted |
+| pass | print | BC1 fits the P1S build volume | 63.9 × 38.0 × 3.5 mm |
+| pass | print | BC1 walls ≥ 1.2 mm | none |
+| pass | print | BC1 overhangs ≤ 45° or bridged | 18.4 mm² at print (-28.0, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling or ledge); 2.4 mm² at print (-27.9, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling or ledge) |
+| pass | print | W1 fits the P1S build volume | 18.0 × 18.0 × 5.6 mm |
+| pass | print | W1 walls ≥ 1.2 mm | none |
+| pass | print | W1 overhangs ≤ 45° or bridged | 4.1 mm² at print (-0.0, 0.0, 1.6), 90°, width 1.1 mm (narrow ceiling or ledge) |
+| pass | print | W2 fits the P1S build volume | 18.0 × 18.0 × 5.6 mm |
+| pass | print | W2 walls ≥ 1.2 mm | none |
+| pass | print | W2 overhangs ≤ 45° or bridged | 4.1 mm² at print (-0.0, -0.0, 1.6), 90°, width 1.1 mm (narrow ceiling or ledge) |
+| pass | print | CAP1 fits the P1S build volume | 13.0 × 13.0 × 5.8 mm |
+| pass | print | CAP1 walls ≥ 1.2 mm | none |
+| pass | print | CAP1 overhangs ≤ 45° or bridged | none |
+| pass | print | KNOB1 fits the P1S build volume | 8.0 × 6.0 × 5.8 mm |
+| pass | print | KNOB1 walls ≥ 1.2 mm | none |
+| pass | print | KNOB1 overhangs ≤ 45° or bridged | 4.6 mm² at print (0.0, 0.0, 1.6), 90°, width 1.1 mm (narrow ceiling or ledge) |
+| pass | print | PAD1 fits the P1S build volume | 39.0 × 39.0 × 1.0 mm |
+| pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (103.3, -0.0, -0.5), 1125.54 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
+| pass | print | PAD1 overhangs ≤ 45° or bridged | none |
+| pass | print | AD1 fits the P1S build volume | 28.1 × 25.0 × 17.0 mm |
+| pass | print | AD1 walls ≥ 1.2 mm | none |
+| pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling or ledge); 12.2 mm² at print (-7.3, 2.8, 1.0), 52°, width 0.8 mm (narrow ceiling or ledge); 12.2 mm² at print (-7.3, -2.8, 1.0), 52°, width 0.8 mm (narrow ceiling or ledge); 4.1 mm² at print (0.6, 11.2, 11.0), 68°, width 1.0 mm (narrow ceiling or ledge); 4.1 mm² at print (0.6, -11.2, 11.0), 68°, width 1.0 mm (narrow ceiling or ledge); 3.8 mm² at print (0.6, -8.0, 15.6), 64°, width 1.0 mm (narrow ceiling or ledge); 3.8 mm² at print (0.6, 8.0, 15.6), 64°, width 1.0 mm (narrow ceiling or ledge); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling or ledge) |
+
+77 of 77 checks passed.

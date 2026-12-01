@@ -1,0 +1,249 @@
+{
+  "revision": "A",
+  "chestpiece_parameters": {
+    "stem_outer_diameter": 4.8,
+    "stem_length_beyond_head_body": 9.5,
+    "stem_axis_above_diaphragm": 12.5,
+    "head_height": 22.0,
+    "head_body_diameter": 47.0,
+    "rim_diameter": 52.0,
+    "bell_rim_diameter": 38.0,
+    "bell_opening_diameter": 34.0,
+    "stem_bore_allowance": 0.0,
+    "gasket_outer_diameter": 6.0,
+    "gasket_inner_diameter": 2.5,
+    "gasket_thickness": 1.0
+  },
+  "parts": [
+    {
+      "reference": "HSG-T",
+      "name": "Top shell",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/HSG-T_top-shell.step",
+      "copies": 1,
+      "stl": "stl/HSG-T_top-shell.stl",
+      "3mf": "3mf/HSG-T_top-shell.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "outer top face on the plate; the dish, the cap hole and the slots print as first layers",
+      "designed_supports": 0,
+      "print_size": [
+        125.0,
+        44.0,
+        15.0
+      ]
+    },
+    {
+      "reference": "HSG-B",
+      "name": "Bottom shell",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/HSG-B_bottom-shell.step",
+      "copies": 1,
+      "stl": "stl/HSG-B_bottom-shell.stl",
+      "3mf": "3mf/HSG-B_bottom-shell.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "underside on the plate; two designed support tubes carry the H1 and cover-screw bosses over the battery bay",
+      "designed_supports": 2,
+      "print_size": [
+        125.0,
+        44.0,
+        18.2
+      ]
+    },
+    {
+      "reference": "BC1",
+      "name": "Battery cover",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/BC1_battery-cover.step",
+      "copies": 1,
+      "stl": "stl/BC1_battery-cover.stl",
+      "3mf": "3mf/BC1_battery-cover.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "outer face on the plate; the two hook tabs print as 45° faces, the label recess as one bridged layer",
+      "designed_supports": 0,
+      "print_size": [
+        63.9,
+        38.0,
+        3.5
+      ]
+    },
+    {
+      "reference": "W1",
+      "name": "Volume wheel, left",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/W1_volume-wheel.step",
+      "copies": 2,
+      "stl": "stl/W1_volume-wheel.stl",
+      "3mf": "3mf/W1_volume-wheel.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "top face on the plate, hex shaft up",
+      "designed_supports": 0,
+      "print_size": [
+        17.98,
+        17.98,
+        5.6
+      ]
+    },
+    {
+      "reference": "CAP1",
+      "name": "Start/Stop button cap",
+      "material": "PETG translucent",
+      "printed": true,
+      "step": "step/CAP1_start-stop-cap.step",
+      "copies": 1,
+      "stl": "stl/CAP1_start-stop-cap.stl",
+      "3mf": "3mf/CAP1_start-stop-cap.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "touch face on the plate; the conical flange prints as a 40° overhang",
+      "designed_supports": 0,
+      "print_size": [
+        13.0,
+        13.0,
+        5.8
+      ]
+    },
+    {
+      "reference": "KNOB1",
+      "name": "Filter knob extender",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/KNOB1_filter-knob-extender.step",
+      "copies": 1,
+      "stl": "stl/KNOB1_filter-knob-extender.stl",
+      "3mf": "3mf/KNOB1_filter-knob-extender.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "socket opening on the plate",
+      "designed_supports": 0,
+      "print_size": [
+        8.0,
+        6.0,
+        5.8
+      ]
+    },
+    {
+      "reference": "PAD1",
+      "name": "Chestpiece support pad",
+      "material": "TPU 95A",
+      "printed": true,
+      "step": "step/PAD1_chestpiece-support-pad.step",
+      "copies": 1,
+      "stl": "stl/PAD1_chestpiece-support-pad.stl",
+      "3mf": "3mf/PAD1_chestpiece-support-pad.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "flat on the plate; bonded to the housing underside",
+      "designed_supports": 0,
+      "print_size": [
+        39.0,
+        39.0,
+        1.0
+      ]
+    },
+    {
+      "reference": "AD1",
+      "name": "Chestpiece adapter",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/AD1_chestpiece-adapter.step",
+      "copies": 1,
+      "stl": "stl/AD1_chestpiece-adapter.stl",
+      "3mf": "3mf/AD1_chestpiece-adapter.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        -90.0,
+        0.0
+      ],
+      "print_note": "standing on its rear face; the stem bore and the channel to the column print vertical and round",
+      "designed_supports": 0,
+      "print_size": [
+        28.15,
+        25.0,
+        17.0
+      ]
+    },
+    {
+      "reference": "GASKET1",
+      "name": "Acoustic seal ring (shown compressed)",
+      "material": "silicone sheet 1.0 mm, Shore 40A, cut",
+      "printed": false,
+      "step": "step/GASKET1_acoustic-gasket.step",
+      "copies": 1
+    }
+  ],
+  "plates": [
+    {
+      "name": "plate-1-shells",
+      "material": "PETG",
+      "filament_profile": "Bambu PETG HF @BBL P1S 0.4 nozzle",
+      "process_profile": "0.20mm Strength @BBL X1C",
+      "parts": [
+        "HSG-T × 1",
+        "HSG-B × 1",
+        "BC1 × 1"
+      ],
+      "model": "plates/plate-1-shells.3mf"
+    },
+    {
+      "name": "plate-2-small-parts",
+      "material": "PETG",
+      "filament_profile": "Bambu PETG HF @BBL P1S 0.4 nozzle",
+      "process_profile": "0.12mm Fine @BBL X1C",
+      "parts": [
+        "W1 × 2",
+        "KNOB1 × 1",
+        "AD1 × 1"
+      ],
+      "model": "plates/plate-2-small-parts.3mf"
+    },
+    {
+      "name": "plate-3-start-stop-cap",
+      "material": "PETG translucent",
+      "filament_profile": "Bambu PETG Translucent @BBL X1C",
+      "process_profile": "0.12mm Fine @BBL X1C",
+      "parts": [
+        "CAP1 × 1"
+      ],
+      "model": "plates/plate-3-start-stop-cap.3mf"
+    },
+    {
+      "name": "plate-4-support-pad",
+      "material": "TPU 95A",
+      "filament_profile": "Bambu TPU 95A HF @BBL P1S",
+      "process_profile": "0.20mm Standard @BBL X1C",
+      "parts": [
+        "PAD1 × 1"
+      ],
+      "model": "plates/plate-4-support-pad.3mf"
+    }
+  ]
+}

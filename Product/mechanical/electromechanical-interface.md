@@ -38,7 +38,7 @@ box, seen from the top side: u = x − 1.7, v = y + 18.0. The PCB top side faces
 | Side, top, bottom and front walls | 2.0 | [der]: ≥ 1.6 around the ruthex inserts [16]; 1.2 remains under the light pipe counterbore, inside the 1.19 to 2.36 panel range [12] |
 | Rear wall | 1.5 | [der]: puts the USB-C receptacle face 1.2 behind the outside (with the 0.4 recess), inside the 1.85 the plug allows [9] |
 | Inner cavity | x 1.5…123.0, y −20.0…+20.0, z 2.0…25.0 | from the walls |
-| Shell split | horizontal plane z = 12.0 | [der]: every opening of the rear, top and sides lies in the top shell; the bottom shell carries the PCB bosses, the bulkhead, the adapter and the battery cover |
+| Shell split | horizontal plane z = 12.0 | [der]: every opening of the rear, top and sides lies in the top shell; the bottom shell carries the PCB bosses, the bulkhead, the adapter and the battery cover. The jack opening and the wheel slots stay open down to the split, because the jack nose and the wheel rims stand in the wall when the top shell comes down; a tongue of the bottom shell closes each of them up to its lower edge |
 
 The body keeps the 125 × 44 × 27 mm of the concept. The flat side wall needs smaller edge
 radii than the concept's soft edges; a hand still grips a 44 × 27 mm section with R3 edges
@@ -87,7 +87,7 @@ insert in a top-shell boss.
 | H3 | 70.0, −13.5 (68.3, 4.5) | as H2 | as H1 | as H2 | |
 | H4 | 97.5, +13.5 (95.8, 31.5) | as H2 | as H1 | as H2 | |
 | H5 | 97.5, −13.5 (95.8, 4.5) | as H2 | as H1 | as H2 | |
-| BC | 5.5, −12.0 (3.8, 6.0) | Ø7.2, z 3.0…14.0, insert RX-M2.5x5.7 from below; top face supports the PCB | — | ISO 7045 M2.5 × 6, battery cover | [16][17] |
+| BC | 5.5, −12.0 (3.8, 6.0) | Ø7.2, z 3.5…14.0, insert RX-M2.5x5.7 from below; top face supports the PCB | — | ISO 7045 M2.5 × 6, battery cover | [16][17] |
 
 The H1 and BC bottom-shell bosses stand above the battery cover and are carried by 2.0 ribs from
 the rear wall and the nearer side wall, clear of the cell and the plug path.
@@ -160,8 +160,8 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | J3 | Cell connector JST B2B-PH-SM4-TB (LCSC C160352) | **bottom** | 2.4…7.4 | +1.0…+8.95 | 6.0…14.0 mated | header 5.0 × 7.95 × 6.6; 8.0 reserved for the mated plug [der] from the 8.0 mounted height on catalogue p. 1 | plug enters from below | 3.2, 22.98 | [14] |
 | BT1 | Cell Jauch LP103450JH+PCM+PTC, 2 wires 70 mm | — | 10.0…62.0 | −17.25…+17.25 | 2.0…12.8 | 52.0 × 34.5 × 10.8 | flat, leads at the rear end | — | [18] |
 | BC1 | Battery cover | — | 1.5…64.0 | −19.0…+19.0 | 0…2.0 | 62.5 × 38.0, R3 corners | screw at x 5.5, y −12.0 | — | section 8 |
-| AD1 | Chestpiece adapter | — | column 69.0; flange 64.5…81.5; neck 64.5…79.0 | column 0; flange ±10.0; neck ±6.0 | column 0…13.25; flange −2.0…0; neck −14.5…−2.0 | column Ø9.0 | section 9 | — | [der] |
-| PAD1 | Chestpiece support pad, elastomer | — | 103.0 | 0 | −1.0…0 | Ø30.0 × 1.0 | bonded to the housing underside; the bell-side face rests on it | — | [der] |
+| AD1 | Chestpiece adapter | — | column 69.0; flange 64.5…81.5; neck 64.5…79.0 | column 0; flange ±10.0, ±12.5 at x 75.5…81.5; neck ±6.0 | column 0…13.25; flange −2.0…0; neck −14.5…−2.0 | column Ø9.0 | section 9 | — | [der] |
+| PAD1 | Chestpiece support pad, elastomer | — | 103.0 | 0 | −1.0…0 | Ø39.0 × 1.0 | bonded to the housing underside; the Ø38 bell rim rests on it | — | [der] |
 | CP1 | Chestpiece Riester 13231 | — | axis 103.0 | 0 | −23.0…−1.0 | rim Ø52.0, bell rim Ø38.0 | diaphragm down, stem radial towards −x, tip at x 70.0 | — | [19]; height and stem [prov] |
 
 ### Volume wheels
@@ -189,6 +189,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Wheel footprints | circles R9.5 around x 84.0, y ±14.5 | top-side parts ≤ 2.5 high, except E1 and E2 | [der] |
 | Top general | whole top side | parts ≤ 6.0 high, except the fixed parts of section 6 | [der] |
 | Bosses | Ø7.4 at H1…H5 and BC | both sides | section 4 |
+| Status light shroud | annulus Ø3.6…Ø6.4 around D1 (x 64.0, y 0), from z 18.6 up | top-side parts in the annulus ≤ 2.8 high; the shroud of the top shell keeps the status light out of the cavity | [der] |
 
 ## 8. Cell, connector, wire path and battery cover
 
@@ -201,9 +202,11 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
   leads leave slack, folded in the rear zone (x 2.0…9.5, y −8.0…+10.0, z 2.0…6.0), which lets
   the cell come out before the plug is pulled.
 - **Battery cover:** a 2.0 plate that forms the rear underside, x 1.5…64.0, y ±19.0, R3 corners.
-  Two tabs at its front edge hook into the bulkhead (x 62.5…64.0); one ISO 7045 M2.5 × 6 screw at
-  x 5.5, y −12.0 holds its rear end. A local 3.0 pad around the screw takes a counterbore
-  Ø5.6 × 2.3, so the head (Ø5.0 × 2.1 [17]) sits flush and 5.3 of thread engages the insert.
+  Two 45° tabs at its front edge, at y ±10.5…16.5, hook under the bottom wall in front of the
+  cover, beside the adapter flange; one ISO 7045 M2.5 × 6 screw at x 5.5, y −12.0 holds its rear
+  end. A local Ø7.6 pad, 3.5 above the underside, takes a counterbore Ø5.6 × 2.3, so the head
+  (Ø5.0 × 2.1 [17]) sits flush on 1.2 of material and 4.8 of thread engages the insert. The front
+  edge has a notch R6.05 around the adapter opening, so 1.2 of bottom wall stays between them.
 - **Opening:** the cover opening passes the cell (52.0 × 34.5) with 0.5 per side and exposes J3.
   The H1 and BC bosses and their ribs stay clear of the cell's path.
 
@@ -221,9 +224,9 @@ bore and turns the sound path up to the microphone.
 | Acoustic hole and microphone port | x 69.0, y 0 |
 | Seal | gasket Ø6.0 / Ø2.5, 1.0 thick, compressed to 0.75 between the column top (z 13.25) and the PCB bottom |
 | Column | Ø9.0 through the Ø9.4 bottom-wall opening, z 0…13.25, with a Ø2.0 channel up to the gasket |
-| Flange | x 64.5…81.5, y ±10.0, z −2.0…0, against the housing underside |
+| Flange | x 64.5…81.5, y ±10.0, widened to ±12.5 at x 75.5…81.5 around the screws, z −2.0…0, against the housing underside |
 | Fixing | 2 × M2 screws from below into ruthex RX-M2x4 inserts at x 79.0, y ±8.0; bosses Ø5.8, z 2.0…7.0, hole Ø3.2 × 5.0 [16] |
-| Chestpiece axis | x 103.0, y 0; bell-side face on a Ø30 × 1.0 elastomer support pad under the housing |
+| Chestpiece axis | x 103.0, y 0; Ø38 bell rim on a Ø39 × 1.0 elastomer support pad under the housing |
 | Load path | thumb force → top shell → H4/H5 and walls → bottom shell → pad → head; the stem only locates the head |
 
 **Provisional geometry** (from the catalogue and the patent; measured on the sample and then
