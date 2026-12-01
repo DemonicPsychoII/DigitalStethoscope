@@ -127,8 +127,12 @@ WHEEL_AXIS_X = 84.0
 WHEEL_AXIS_Y = 14.5
 WHEEL_DIAMETER = 18.0
 WHEEL_THICKNESS = 3.0
-ENCODER_HEIGHT = 2.7
-WHEEL_BOTTOM_Z = PCB_TOP_Z + ENCODER_HEIGHT + 0.4
+ENCODER_HEIGHT = 2.8  # 2.7 body and the 0.1 step beyond it; the drawing gives no tolerance on either
+WHEEL_BOTTOM_Z = PCB_TOP_Z + ENCODER_HEIGHT + 0.3
+# Relief in the wheel underside over the encoder: Ø11.0 covers the 5.7 × 6.2 body around the
+# off-centre shaft (corner radius 4.67) and leaves 0.6 above the encoder top.
+WHEEL_RELIEF_DIAMETER = 11.0
+WHEEL_RELIEF_DEPTH = 0.3
 WHEEL_TOP_Z = WHEEL_BOTTOM_Z + WHEEL_THICKNESS
 WHEEL_SLOT_X = (WHEEL_AXIS_X - 7.6, WHEEL_AXIS_X + 7.6)
 WHEEL_SLOT_Z = (WHEEL_BOTTOM_Z - 0.5, WHEEL_TOP_Z + 0.5)
@@ -721,7 +725,8 @@ def component_parts() -> list[Part]:
                 f"Volume wheel, {'left' if side > 0 else 'right'}",
                 "component",
                 cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_DIAMETER, WHEEL_BOTTOM_Z, WHEEL_TOP_Z)
-                - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_BORE_DIAMETER, WHEEL_TOP_Z - WHEEL_BORE_DEPTH, WHEEL_TOP_Z + 1.0),
+                - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_BORE_DIAMETER, WHEEL_TOP_Z - WHEEL_BORE_DEPTH, WHEEL_TOP_Z + 1.0)
+                - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_RELIEF_DIAMETER, WHEEL_BOTTOM_Z - 1.0, WHEEL_BOTTOM_Z + WHEEL_RELIEF_DEPTH),
                 orientation="parallel to the PCB, rim through the side slot, bore on the bearing pin",
                 source="derived",
                 protrudes=True,
