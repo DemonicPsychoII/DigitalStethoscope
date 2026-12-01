@@ -180,7 +180,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Exposed rim length at the outer face | 9.9 (chord at y ±22.0) | [der] |
 | Rim travel per detent | 4.7 (π × 18.0 / 12 detents) | [der] from [3] |
 | Rim force per detent | 0.18 N nominal (1.6 mN·m / 9.0 mm), 0.03 to 0.32 N over the tolerance | [der] from [3] |
-| Shaft | hex 1.70 across flats, 2.6 long from the relief floor at z 19.0, into the encoder hole (hex 1.72 to 1.73 across flats, 2.7 long), inserted from the top face; ends at z 16.4, 0.8 above the PCB; no PCB hole | [3] |
+| Shaft | hex 1.70 across flats, 2.6 below the wheel's bottom face at z 18.7 (2.9 from the relief floor at z 19.0), into the encoder hole (hex 1.72 to 1.73 across flats, 2.7 long), inserted from the top face; ends at z 16.1, 0.5 above the PCB; no PCB hole | [3] |
 | Upper bearing | Ø2.0 pin of the top shell, z 20.3…21.9, under a Ø5.0 collar, z 21.9…25.0; the pin runs in a Ø2.1 × 1.6 bore in the wheel's top face; 0.2 axial play between the collar and the pin end | [der] |
 | Underside relief | Ø11.0 × 0.3 around the shaft, over the 5.7 × 6.2 encoder body | [der] from [3] |
 | Clearances | 0.6 to the encoder top under the relief, 0.38 to the slot, 0.5 to the bottom-shell tongue, 0.94 to the H4/H5 top bosses | envelope check |
