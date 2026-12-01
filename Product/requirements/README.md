@@ -47,7 +47,7 @@ table of all housing-relevant dimensions for the Fusion design.
 |---|---|
 | Chestpiece, prototypes | Riester 13231 (44 mm diaphragm, stainless steel, latex-free), with an ADC 603-01 for comparison |
 | Chestpiece, series | OEM chestpiece from ADC (ISO 13485:2016 under MDSAP); Spirit Medical as second source |
-| Cell | Jauch LP103450JH+PCM, protected, 52 × 34.5 × 10.8 mm, IEC 62133-2 and UN 38.3 from the maker |
+| Cell | Jauch LP103450JH+PCM, protected, 52 × 34.5 × 10.0 mm (11.0 mm after cycling), IEC 62133-2 and UN 38.3 from the maker |
 | Headphone jack | SJ-3524-SMT-TR with detect switch |
 | USB-C receptacle | USB4105-GF-A |
 | Filter switch | OS103011MS8QP1, top-actuated |

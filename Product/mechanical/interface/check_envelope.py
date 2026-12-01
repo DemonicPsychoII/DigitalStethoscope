@@ -1,8 +1,9 @@
 """Geometry checks of the interface envelope model.
 
 Checks interference between all bodies, the containment of the inner parts, the wheel
-protrusion, the main clearances, the antenna clearance and the cell and connector removal
-paths. Prints one line per check and exits with 1 if any check fails.
+protrusion, the main clearances, the cell swelling space, the antenna clearance, the assembly
+order of electromechanical-interface.md section 12 and the cover and plug removal paths. Prints
+one line per check and exits with 1 if any check fails.
 
     python check_envelope.py
 """
@@ -10,11 +11,15 @@ paths. Prints one line per check and exits with 1 if any check fails.
 from __future__ import annotations
 
 import itertools
+import math
 import sys
+
+from build123d import Pos
 
 import envelope_model as model
 
 INTERFERENCE_TOLERANCE = 1e-3  # mm³
+SWEEP_STEP = 0.5  # mm, smaller than the thinnest wall a part could pass through between two steps
 
 
 def volume(solid) -> float:
@@ -22,6 +27,29 @@ def volume(solid) -> float:
         return abs(solid.volume)
     except Exception:
         return 0.0
+
+
+def sweep(moving: list[model.Part], placed: list[model.Part], direction: tuple[float, float, float], distance: float) -> list[str]:
+    """Moves the parts from their assembled position along ``direction`` and lists every contact.
+
+    Parts that share a tag overlap by design and are skipped, as in the interference check.
+    """
+    length = math.sqrt(sum(component * component for component in direction))
+    unit = [component / length for component in direction]
+    hits: dict[str, float] = {}
+    for step in range(1, int(math.ceil(distance / SWEEP_STEP)) + 1):
+        offset = [component * step * SWEEP_STEP for component in unit]
+        for mover in moving:
+            moved = Pos(*offset) * mover.solid
+            moved_bounds = moved.bounding_box()
+            for blocker in placed:
+                if mover.tags & blocker.tags or not moved_bounds.overlaps(blocker.solid.bounding_box(), tolerance=0.0):
+                    continue
+                overlap = volume(moved & blocker.solid)
+                if overlap > INTERFERENCE_TOLERANCE:
+                    key = f"{mover.reference}×{blocker.reference}"
+                    hits[key] = max(hits.get(key, 0.0), overlap)
+    return [f"{key} {overlap:.2f} mm³" for key, overlap in hits.items()]
 
 
 def main() -> int:
@@ -98,7 +126,10 @@ def main() -> int:
         ("LP1", "D1", 0.3, "status light pipe above its LED"),
         ("LP2", "D2", 0.3, "charge light pipe in front of its LED"),
         ("LP2", "PCB", 0.2, "charge light pipe in the PCB notch"),
-        ("BT1", "PCB", 1.0, "cell swelling space under the PCB"),
+        ("W1", "HSG-B", 0.3, "wheel above the bottom-shell tongue"),
+        ("W2", "HSG-B", 0.3, "wheel above the bottom-shell tongue"),
+        ("J1-NOSE", "HSG-T", 0.15, "jack nose in the rear notch"),
+        ("J1-NOSE", "HSG-B", 0.15, "jack nose above the bottom-shell tongue"),
         ("BT1", "J3", 0.5, "cell to connector"),
         ("BT1", "HSG-B", 0.2, "cell to bulkhead and walls"),
         ("CP1", "HSG-B", 0.8, "chestpiece below the housing"),
@@ -113,7 +144,27 @@ def main() -> int:
         distance = by_reference[first].solid.distance_to(by_reference[second].solid)
         record(distance >= minimum - 1e-6, f"clearance {label}", f"{first}–{second} {distance:.2f} mm (≥ {minimum})")
 
-    # 6. Antenna: no metal part inside the 15 mm clearance, chestpiece distance
+    # 6. Cell swelling: the cell after cycling keeps 0.5 to every part above it, and nothing hangs
+    #    below z 13.5 over the cell bay
+    cell_x_min, cell_x_max, cell_y_min, cell_y_max, cell_z_min, _ = model.CELL
+    swollen_cell = model.box(cell_x_min, cell_x_max, cell_y_min, cell_y_max, cell_z_min, model.CELL_SWOLLEN_TOP_Z)
+    above_cell = [part for part in parts if part.category in ("component", "pcb") and part.reference != "BT1"]
+    nearest = min(above_cell, key=lambda part: swollen_cell.distance_to(part.solid))
+    nearest_distance = swollen_cell.distance_to(nearest.solid)
+    record(
+        nearest_distance >= model.LEAD_PROTRUSION_MAXIMUM - 1e-6,
+        "cell after cycling to the parts above it",
+        f"top z {model.CELL_SWOLLEN_TOP_Z:.1f}, nearest {nearest.reference} {nearest_distance:.2f} mm (≥ {model.LEAD_PROTRUSION_MAXIMUM})",
+    )
+    under_pcb_limit = model.box(*model.CELL_POCKET, model.CELL[5], model.PCB_BOTTOM_Z - model.LEAD_PROTRUSION_MAXIMUM)
+    hanging = [part.reference for part in above_cell if volume(part.solid & under_pcb_limit) > INTERFERENCE_TOLERANCE]
+    record(
+        not hanging,
+        f"nothing below z {model.PCB_BOTTOM_Z - model.LEAD_PROTRUSION_MAXIMUM:.1f} over the cell bay",
+        "clear" if not hanging else ", ".join(hanging),
+    )
+
+    # 7. Antenna: no metal part inside the 15 mm clearance, chestpiece distance
     antenna_keepout = by_reference["KO-ANT"].solid
     metal_inside = [
         part.reference
@@ -127,10 +178,17 @@ def main() -> int:
     antenna_over_board = volume(antenna_area & by_reference["PCB"].solid)
     record(antenna_over_board < INTERFERENCE_TOLERANCE, "antenna area beyond the PCB edge", f"overlap {antenna_over_board:.3f} mm³")
 
-    # 7. Removal paths with the battery cover off
-    cell_x_min, cell_x_max, cell_y_min, cell_y_max, _, cell_z_max = model.CELL
+    # 8. Assembly order: every step moves its parts along their path against all parts placed before
+    placed = [by_reference[reference] for reference in model.ASSEMBLY_BASE]
+    for number, step in enumerate(model.ASSEMBLY_SEQUENCE, start=1):
+        moving = [by_reference[reference] for reference in step.references if reference in by_reference]
+        hits = sweep(moving, placed, step.removal_direction, step.distance)
+        record(not hits, f"assembly step {number}: {step.action}", "free path" if not hits else "blocked: " + "; ".join(hits))
+        placed += moving
+
+    # 9. Removal paths with the battery cover off
     removal_paths = {
-        "cell out through the cover opening": (model.box(cell_x_min, cell_x_max, cell_y_min, cell_y_max, -1.0, cell_z_max), {"BT1"}),
+        "battery cover with its screw off downwards": (model.box(model.COVER[0], model.COVER[1], model.COVER[2], model.COVER[3], -6.0, 0.0), {"BC1", "SCR-BC"}),
         "cell plug out downwards": (model.box(2.4, 7.4, 1.0, 8.95, -1.0, 6.0), {"J3"}),
     }
     for label, (path, allowed) in removal_paths.items():
@@ -144,7 +202,7 @@ def main() -> int:
         ]
         record(not blockers, label, "free" if not blockers else "blocked by " + ", ".join(blockers))
 
-    # 8. Acoustic hole under the microphone and inside the seal
+    # 10. Acoustic hole under the microphone
     microphone = by_reference["MK1"].solid.bounding_box()
     hole_x, hole_y = model.ACOUSTIC_HOLE
     record(

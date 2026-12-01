@@ -7,18 +7,22 @@ system of that file.
 | File | Content |
 |---|---|
 | [envelope_model.py](envelope_model.py) | build123d generator of the model; every position is a named constant |
-| [check_envelope.py](check_envelope.py) | interference, containment, wheel protrusion, clearance, antenna and removal-path checks |
+| [check_envelope.py](check_envelope.py) | interference, containment, wheel protrusion, clearance, cell swelling, antenna, assembly-order and removal-path checks |
 | `interface-envelope.step` | generated model (Git LFS) |
 
 The STEP file has five groups:
 
 | Group | Bodies |
 |---|---|
-| `housing` | top shell, bottom shell, battery cover, PCB and cover bosses, adapter bosses, wheel bearing pins |
+| `housing` | top shell, bottom shell with the tongues that close the jack notch and the wheel slots, battery cover, PCB and cover bosses, adapter bosses, wheel bearing pins with their collars |
 | `pcb` | PCB outline with the mounting holes, the acoustic hole and the light pipe notch |
 | `component` | simple bodies of the parts, inserts, screws, button cap, knob extender, light pipes, wheels, seal and adapter |
 | `chestpiece` | chestpiece head, stem and support pad with the provisional dimensions |
-| `keepout` | antenna clearance, cell swelling space, adapter seal land |
+| `keepout` | antenna clearance, cell swelling space, space under the PCB over the cell bay, adapter seal land |
+
+The assembly-order check takes the steps of `ASSEMBLY_SEQUENCE` in order. It moves the parts of
+each step from their final position out along their assembly path in 0.5 mm steps and reports
+every overlap with a part that an earlier step placed.
 
 The housing and component bodies are envelopes: the Fusion design adds the snap fits, ribs,
 drafts and the knurl, and stays inside them. Parts are simple boxes and cylinders, not the
