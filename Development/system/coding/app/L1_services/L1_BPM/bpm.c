@@ -19,6 +19,14 @@
 #include <math.h>
 #include <string.h>
 
+#ifdef CONFIG_THREAD_ANALYZER
+#include <zephyr/kernel.h>
+uint32_t bpm_StageCycles[5];
+#define BPM_STAGE_MARK(index) (bpm_StageCycles[(index)] = k_cycle_get_32())
+#else
+#define BPM_STAGE_MARK(index) ((void)0)
+#endif
+
 /***********************************************************************/
 /* DEFINES                                                             */
 /***********************************************************************/
@@ -340,12 +348,16 @@ struct bpm_window_decision bpm_decideWindow(struct bpm_estimator *estimator, con
     }
     else
     {
+        BPM_STAGE_MARK(0);
         const bool hasPattern = bpm_applyLogStep(estimator->window);
+        BPM_STAGE_MARK(1);
 
         if(hasPattern)
         {
             bpm_correlateWindow(estimator);
+            BPM_STAGE_MARK(2);
             bpm_decidePeriod(estimator, &decision);
+            BPM_STAGE_MARK(3);
         }
         else
         {
@@ -354,6 +366,7 @@ struct bpm_window_decision bpm_decideWindow(struct bpm_estimator *estimator, con
     }
 
     bpm_collectDecision(&estimator->session, &decision);
+    BPM_STAGE_MARK(4);
 
     return decision;
 }

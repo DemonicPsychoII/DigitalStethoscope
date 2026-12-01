@@ -18,6 +18,12 @@
 
 #include <string.h>
 
+#ifdef CONFIG_THREAD_ANALYZER
+#include <zephyr/kernel.h>
+uint32_t audio_CopyStartCycle;
+uint32_t audio_CopyEndCycle;
+#endif
+
 /***********************************************************************/
 /* DEFINES                                                             */
 /***********************************************************************/
@@ -372,7 +378,13 @@ static void audio_handleUpdate(struct audio_bpm_worker *worker, const struct bpm
 
             bpm_addSkippedWindows(&worker->estimator, replacedCount);
 
+#ifdef CONFIG_THREAD_ANALYZER
+            audio_CopyStartCycle = k_cycle_get_32();
+#endif
             const bool isWindowIntact = bpm_copyWindow(&worker->estimator, store, update.count);
+#ifdef CONFIG_THREAD_ANALYZER
+            audio_CopyEndCycle = k_cycle_get_32();
+#endif
 
             reports->hasValidityUpdate = true;
             reports->validityUpdate.sessionIdentity = worker->sessionIdentity;

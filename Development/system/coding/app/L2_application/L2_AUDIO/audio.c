@@ -210,6 +210,11 @@ static void audio_publishBpmReports(const struct audio_bpm_reports *reports);
 
 LOG_MODULE_REGISTER(audio, LOG_LEVEL_DBG);
 
+#include <math.h>
+extern uint32_t bpm_StageCycles[5];
+extern uint32_t audio_CopyStartCycle;
+extern uint32_t audio_CopyEndCycle;
+
 /***********************************************************************/
 /* GLOBAL FUNCTIONS                                                    */
 /***********************************************************************/
@@ -533,18 +538,87 @@ static void audio_bpmWorkerThread(void *first, void *second, void *third)
     uint32_t longestProcessingCycles = 0U;
     uint32_t longestLatencyCycles = 0U;
 
+    {
+        static float benchmarkWindow[800];
+        volatile float sink = 0.0f;
+        uint32_t cycles[6];
+        const unsigned int key = irq_lock();
+
+        for(uint32_t index = 0U; index < 800U; index++)
+        {
+            benchmarkWindow[index] = 1.0f + ((float)(index % 97U) * 0.013f);
+        }
+
+        cycles[0] = k_cycle_get_32();
+        for(uint32_t index = 0U; index < 800U; index++)
+        {
+            sink += logf(benchmarkWindow[index]);
+        }
+        cycles[1] = k_cycle_get_32();
+        for(uint32_t index = 0U; index < 800U; index++)
+        {
+            sink += benchmarkWindow[index] / (sink + 3.0f);
+        }
+        cycles[2] = k_cycle_get_32();
+        for(uint32_t index = 0U; index < 183U; index++)
+        {
+            sink += sqrtf(benchmarkWindow[index] * benchmarkWindow[index + 1U]);
+        }
+        cycles[3] = k_cycle_get_32();
+        for(uint32_t shift = 201U; shift >= 19U; shift--)
+        {
+            float product = 0.0f;
+
+            for(uint32_t index = 0U; index < (800U - shift); index++)
+            {
+                product += benchmarkWindow[index] * benchmarkWindow[index + shift];
+            }
+
+            sink += product;
+        }
+        cycles[4] = k_cycle_get_32();
+        irq_unlock(key);
+        LOG_INF("BENCH cycles: 800 logf %u, 800 div %u, 183 sqrtf %u, 126270 mac %u (sink %d)",
+                cycles[1] - cycles[0],
+                cycles[2] - cycles[1],
+                cycles[3] - cycles[2],
+                cycles[4] - cycles[3],
+                (int)sink);
+    }
+
     for(;;)
     {
         struct audio_bpm_reports reports;
+        struct k_thread_runtime_stats statsBefore;
+        struct k_thread_runtime_stats statsAfter;
 
         (void)k_sem_take(&audio_BpmWorkerWakeUp, K_FOREVER);
 
         const uint32_t wakeUpCycle = (uint32_t)atomic_set(&audio_BpmWakeUpCycle, 0);
+
+        (void)memset(bpm_StageCycles, 0, sizeof(bpm_StageCycles));
+        audio_CopyStartCycle = 0U;
+        audio_CopyEndCycle = 0U;
+        (void)k_thread_runtime_stats_get(k_current_get(), &statsBefore);
         const uint32_t startCycle = k_cycle_get_32();
 
         audio_runBpmWorkerStep(&audio_BpmWorker, &audio_EnvelopeStore, &audio_BpmSignals, &reports);
 
         const uint32_t endCycle = k_cycle_get_32();
+        (void)k_thread_runtime_stats_get(k_current_get(), &statsAfter);
+
+        if(bpm_StageCycles[4] != 0U)
+        {
+            LOG_INF("RAW copy %u log %u correlate %u decide %u collect %u wall %u cpu %u latency %u",
+                    audio_CopyEndCycle - audio_CopyStartCycle,
+                    bpm_StageCycles[1] - bpm_StageCycles[0],
+                    (bpm_StageCycles[2] != 0U) ? (bpm_StageCycles[2] - bpm_StageCycles[1]) : 0U,
+                    (bpm_StageCycles[3] != 0U) ? (bpm_StageCycles[3] - bpm_StageCycles[2]) : 0U,
+                    bpm_StageCycles[4] - ((bpm_StageCycles[3] != 0U) ? bpm_StageCycles[3] : bpm_StageCycles[1]),
+                    endCycle - startCycle,
+                    (uint32_t)(statsAfter.execution_cycles - statsBefore.execution_cycles),
+                    (wakeUpCycle != 0U) ? (endCycle - wakeUpCycle) : 0U);
+        }
         const uint32_t processingCycles = endCycle - startCycle;
         const uint32_t latencyCycles = ((wakeUpCycle != 0U) ? (endCycle - wakeUpCycle) : processingCycles);
 
