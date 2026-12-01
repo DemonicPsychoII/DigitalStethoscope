@@ -243,7 +243,7 @@ descriptors, alignment and driver overhead. The BPM analysis memory is part of t
 The [listening filter and BPM analysis design](audio-processing.md) defines the filter
 characteristics, the switching between listening filters and the analysis input.
 
-BPM analysis estimates heart rate from whole-cycle periodicity after the BPM filter. Invalid windows are rejected with a reason rather than producing a numeric estimate. Session coverage is the union of accepted window intervals clipped to the session bounds.
+BPM analysis estimates heart rate from whole-cycle periodicity after the BPM filter and excludes missing blocks from every window. Invalid windows are rejected with a reason rather than producing a numeric estimate. The session BPM is the median of the accepted window estimates, so that a single window that counts S1 and S2 as separate beats, or misses one, moves the result at most to a neighbouring window estimate. Session coverage is the union of accepted window intervals clipped to the session bounds.
 
 ![Coverage as the clipped union of accepted analysis windows](rendered/shared_analysis_coverage.svg)
 
