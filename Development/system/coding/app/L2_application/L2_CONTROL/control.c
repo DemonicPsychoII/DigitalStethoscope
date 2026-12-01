@@ -773,7 +773,14 @@ static void control_handleWorkflowShortPress(void)
         break;
 
     case CONTROL_STATE_SENDING:
-        LOG_INF("Start during sending: the delivery is cancelled and the result is lost");
+        /* An outcome published before this press ends the job with its receipt or error, not as a cancellation. */
+        control_checkDelivery();
+
+        if(control_currentState == CONTROL_STATE_SENDING)
+        {
+            LOG_INF("Start during sending: cancelling the delivery");
+        }
+
         control_startListening();
         break;
 
@@ -1149,7 +1156,6 @@ static void control_finishSession(void)
     int submissionResult = -ENOENT;
 
     control_hasSessionOutcome = false;
-    (void)communication_postEvent(COMMUNICATION_EVENT_LISTENING_STOPPED);
 
     const bool hasDelivery = control_buildDelivery(&outcome, control_sessionEndMonotonicMicroseconds, &delivery);
 
@@ -1157,6 +1163,9 @@ static void control_finishSession(void)
     {
         submissionResult = communication_submitDelivery(&delivery, control_deliveryDeadline);
     }
+
+    /* After the submission, so an admitted job already holds the lease when L2_COMMUNICATION returns to Idle. */
+    (void)communication_postEvent(COMMUNICATION_EVENT_LISTENING_STOPPED);
 
     const enum feedback_code submissionError = control_getSubmissionError(submissionResult);
 

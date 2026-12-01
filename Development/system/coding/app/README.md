@@ -103,8 +103,8 @@ result as an error report without a value, to `communication_submitDelivery()` w
 session sends nothing. While the job runs, `L2_CONTROL` shows DELIVERY_SENDING; a receipt shows
 DELIVERY_RECEIVED, a failure latches DELIVERY_FAILURE, or SERVER_CONNECTION_FAILURE when no clock
 maps the measurement end. Without configured Wi-Fi the result is dropped without an error; a
-refused job latches DELIVERY_NOT_POSSIBLE. Start during sending cancels the delivery, and the
-result is lost. The delivery decision in `control_delivery_policy.c` has host tests in
+refused job latches DELIVERY_NOT_POSSIBLE. The submitted job takes the network lease before Wi-Fi recovery or setup
+resumes. Start during sending cancels the delivery, and the result is lost. The delivery decision in `control_delivery_policy.c` has host tests in
 `tests/host/l2_control/`.
 
 ### Indication and errors

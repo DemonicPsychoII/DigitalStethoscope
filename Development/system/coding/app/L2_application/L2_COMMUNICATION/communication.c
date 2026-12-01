@@ -798,6 +798,14 @@ int communication_submitDelivery(const struct communication_delivery *delivery, 
             communication_DeliveryDeadline = deadline;
             communication_DeliveryIsPending = true;
             communication_DeliveryOutcome = COMMUNICATION_DELIVERY_PENDING;
+
+            /* The job takes the lease from listening in the same step, so the thread never wakes into Idle work without it. */
+            communication_ListeningIsRequested = false;
+
+            if(communication_State == COMMUNICATION_STATE_STOPPED)
+            {
+                communication_State = COMMUNICATION_STATE_RUNNING;
+            }
         }
 
         k_spin_unlock(&communication_ControlLock, key);
@@ -977,6 +985,9 @@ static void communication_runIdleCycle(void)
 
     communication_stopWiFiWork();
 
+    /* An admitted job has the lease before any other work; during listening, Start has cancelled it and it ends before the release is confirmed. */
+    communication_runDelivery();
+
     bool isSetupRequested = false;
 
     if(!communication_ListeningIsActive && !communication_CleanupFaultIsLatched)
@@ -1003,15 +1014,13 @@ static void communication_runIdleCycle(void)
 
         if(!communication_ListeningIsActive)
         {
-            /* Back in Idle: continue a recovery that listening interrupted. */
+            /* Back in Idle: the finalized job runs before a recovery that listening interrupted. */
+            communication_runDelivery();
             communication_recoverConnection();
         }
     }
     else if(communication_CleanupFaultIsLatched)
     {
-        /* A job admitted while the fault latched may have used up its wake-up already. */
-        communication_runDelivery();
-
         (void)communication_waitForCondition(COMMUNICATION_WAIT_CONTROL_EVENT, K_FOREVER);
 
         /* A job submitted after the fault still needs its terminal outcome. */
@@ -1769,6 +1778,12 @@ static void communication_runDelivery(void)
                 result = -ETIMEDOUT;
                 isRunning = false;
             }
+            else if(communication_ListeningIsActive)
+            {
+                /* Start cancelled the job before this attempt: nothing more is sent. */
+                result = -ECANCELED;
+                isRunning = false;
+            }
             else
             {
                 result = communication_attemptDelivery(end);
@@ -1776,7 +1791,7 @@ static void communication_runDelivery(void)
 
             if(!isRunning)
             {
-                /* Budget used up before the next attempt. */
+                /* Budget used up or Start before the next attempt. */
             }
             else if((result == -ENOTCONN) && !isStaleConnectionReplaced)
             {

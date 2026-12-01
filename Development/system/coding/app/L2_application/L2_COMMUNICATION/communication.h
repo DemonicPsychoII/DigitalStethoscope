@@ -138,8 +138,12 @@ int communication_waitForWiFiStop(k_timeout_t timeout);
 /**
  * @brief Admit one finalized result for delivery under P13, without waiting.
  *
- * Call once per finalized result, after LISTENING_STOPPED. The job is running
- * until communication_getDeliveryOutcome() reports a final outcome. Prerequisites are checked once, at this call, without waiting.
+ * Call once per finalized result, before LISTENING_STOPPED. Admission ends the listening
+ * lease as LISTENING_STOPPED does and hands it to the job, which runs before any other
+ * Wi-Fi work. A later LISTENING_STARTED cancels the job; it ends before
+ * communication_waitForWiFiStop() confirms the stop. The job is running until
+ * communication_getDeliveryOutcome() reports a final outcome. Prerequisites are checked
+ * once, at this call, without waiting.
  *
  * Admission freezes the job's provenance: the result, the server Device id of the
  * Device registration valid now, and, when the current clock anchor qualifies (at most
