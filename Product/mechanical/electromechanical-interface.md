@@ -313,7 +313,7 @@ parts placed before it.
 | 11 | Chestpiece stem pushed into the adapter | along −x |
 | 12 | Cell plugged into J3 and laid into the bay; battery cover hooked in at the front, swung up and screwed | along +z |
 
-## 13. Changes affecting the PCB
+## 13. PCB layout requirements
 
 The PCB layout meets these items in addition to the outline, the holes and the part positions:
 
@@ -325,7 +325,7 @@ The PCB layout meets these items in addition to the outline, the holes and the p
 | BC boss keep-out | Bottom side only; the top side above it is free for J1 | 4, 7 |
 
 The PCB outline, its z position, the mounting holes and the encoder, jack, microphone and LED
-positions stay as in sections 3, 4 and 6.
+positions are given in sections 3, 4 and 6.
 
 ## Sources
 
