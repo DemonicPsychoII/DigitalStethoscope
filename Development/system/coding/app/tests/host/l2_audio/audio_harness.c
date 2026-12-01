@@ -1,3 +1,8 @@
+/***********************************************************************
+ * Copyright DemonicPsychoII
+ * Project: DigitalStethoscope
+ ***********************************************************************/
+
 /* Host harness for the pure parts of L2_AUDIO: listening paths, BPM session and BPM worker step.
  *
  *   listen <volume> <path> [<block> <path>]...   reads one 24-bit sample per line from stdin and
@@ -14,6 +19,10 @@
  * Paths: 0 Raw, 1 Murmur, 2 BPM.
  */
 
+/***********************************************************************/
+/* INCLUDES                                                            */
+/***********************************************************************/
+
 #include "audio_bpm.h"
 #include "audio_processing.h"
 
@@ -24,6 +33,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+/***********************************************************************/
+/* DEFINES                                                             */
+/***********************************************************************/
+
 #define HARNESS_BLOCK_SIZE       64U
 #define HARNESS_MAXIMUM_SAMPLES  64000U
 #define HARNESS_MAXIMUM_SWITCHES 8U
@@ -32,6 +45,26 @@
 #define HARNESS_BEAT_PERIOD_S    0.8
 #define HARNESS_PI               3.14159265358979323846
 
+/***********************************************************************/
+/* TYPES                                                               */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL CONSTANTS                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL CONSTANTS                                                     */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL VARIABLES                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL VARIABLES                                                     */
+/***********************************************************************/
+
 static int32_t harness_Input[HARNESS_MAXIMUM_SAMPLES];
 
 static struct audio_listening_paths harness_Paths;
@@ -39,6 +72,60 @@ static struct audio_bpm_session harness_Session;
 static struct bpm_envelope_store harness_Store;
 static struct audio_bpm_signals harness_Signals;
 static struct audio_bpm_worker harness_Worker;
+
+/***********************************************************************/
+/* LOCAL FUNCTION PROTOTYPES                                           */
+/***********************************************************************/
+
+static size_t harness_readSamples(void);
+static int harness_listen(int argumentCount, char **arguments);
+static int harness_counts(void);
+static int harness_policy(void);
+/* Heart-sound-like bursts at 75 BPM: S1 at 80 Hz, S2 at 120 Hz 300 ms later, over low noise. */
+static int32_t harness_heartbeatSample(uint64_t sampleIndex, uint32_t *noiseState);
+static void harness_printReports(const struct audio_bpm_reports *reports);
+static void harness_runWorker(void);
+static int harness_session(char **arguments);
+
+/***********************************************************************/
+/* MACROS                                                              */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL FUNCTIONS                                                    */
+/***********************************************************************/
+
+int main(int argumentCount, char **arguments)
+{
+    int status = 2;
+
+    if((argumentCount >= 4) && (strcmp(arguments[1], "listen") == 0))
+    {
+        status = harness_listen(argumentCount, arguments);
+    }
+    else if((argumentCount == 2) && (strcmp(arguments[1], "counts") == 0))
+    {
+        status = harness_counts();
+    }
+    else if((argumentCount == 2) && (strcmp(arguments[1], "policy") == 0))
+    {
+        status = harness_policy();
+    }
+    else if((argumentCount == 4) && (strcmp(arguments[1], "session") == 0))
+    {
+        status = harness_session(arguments);
+    }
+    else
+    {
+        fprintf(stderr, "usage: listen|counts|policy|session\n");
+    }
+
+    return status;
+}
+
+/***********************************************************************/
+/* LOCAL FUNCTIONS                                                     */
+/***********************************************************************/
 
 static size_t harness_readSamples(void)
 {
@@ -148,7 +235,6 @@ static int harness_policy(void)
     return 0;
 }
 
-/* Heart-sound-like bursts at 75 BPM: S1 at 80 Hz, S2 at 120 Hz 300 ms later, over low noise. */
 static int32_t harness_heartbeatSample(uint64_t sampleIndex, uint32_t *noiseState)
 {
     const double time = ((double)sampleIndex / HARNESS_SAMPLE_RATE_HZ);
@@ -162,6 +248,10 @@ static int32_t harness_heartbeatSample(uint64_t sampleIndex, uint32_t *noiseStat
     else if((phase >= 0.3) && (phase < 0.35))
     {
         value = (1.2e6 * sin(HARNESS_PI * (phase - 0.3) / 0.05) * sin(2.0 * HARNESS_PI * 120.0 * time));
+    }
+    else
+    {
+        value = 0.0;
     }
 
     *noiseState = ((*noiseState * 1664525U) + 1013904223U);
@@ -253,32 +343,4 @@ static int harness_session(char **arguments)
     harness_runWorker();
 
     return 0;
-}
-
-int main(int argumentCount, char **arguments)
-{
-    int status = 2;
-
-    if((argumentCount >= 4) && (strcmp(arguments[1], "listen") == 0))
-    {
-        status = harness_listen(argumentCount, arguments);
-    }
-    else if((argumentCount == 2) && (strcmp(arguments[1], "counts") == 0))
-    {
-        status = harness_counts();
-    }
-    else if((argumentCount == 2) && (strcmp(arguments[1], "policy") == 0))
-    {
-        status = harness_policy();
-    }
-    else if((argumentCount == 4) && (strcmp(arguments[1], "session") == 0))
-    {
-        status = harness_session(arguments);
-    }
-    else
-    {
-        fprintf(stderr, "usage: listen|counts|policy|session\n");
-    }
-
-    return status;
 }
