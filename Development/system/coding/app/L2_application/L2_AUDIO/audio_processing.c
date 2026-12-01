@@ -19,45 +19,215 @@
 /* DEFINES                                                             */
 /***********************************************************************/
 
-/** The gain is a fixed-point factor, so each sample needs no division by 100. */
-#define AUDIO_GAIN_ONE (65536)
-
 /** One step of the 24-bit value in the left-aligned 32-bit sample. */
 #define AUDIO_SAMPLE_STEP (256)
 
 #define AUDIO_SAMPLE_MAXIMUM (8388607)  /**< Largest 24-bit value. */
 #define AUDIO_SAMPLE_MINIMUM (-8388608) /**< Smallest 24-bit value. */
 
+#define AUDIO_ROUNDING_OFFSET (0.5f) /**< Added away from zero before the conversion truncates toward zero. */
+
+/***********************************************************************/
+/* TYPES                                                               */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL CONSTANTS                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL CONSTANTS                                                     */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL VARIABLES                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL VARIABLES                                                     */
+/***********************************************************************/
+
+/***********************************************************************/
+/* LOCAL FUNCTION PROTOTYPES                                           */
+/***********************************************************************/
+
+/**
+ * @brief Run every listening path over one chunk and write the selected one as output.
+ *
+ * @param[in,out] paths Listening paths.
+ * @param[in] monoSamples Mono working samples of the chunk.
+ * @param[out] bpmFilteredSamples Output of the BPM filter for the chunk.
+ * @param[out] outputSamples Output samples of the chunk.
+ * @param[in] sampleCount Number of samples, at most AUDIO_PROCESSING_CHUNK_SIZE.
+ * @param[in] gain Volume as a linear factor from 0 to 1.
+ */
+static void audio_processChunk(struct audio_listening_paths *paths, const int32_t *monoSamples, float *bpmFilteredSamples, int32_t *outputSamples, uint32_t sampleCount, float gain);
+
+/**
+ * @brief Sample of one listening path.
+ *
+ * @param[in] paths Listening paths with the current chunk.
+ * @param[in] path Listening path.
+ * @param[in] bpmFilteredSamples Output of the BPM filter for the chunk.
+ * @param[in] index Sample in the chunk.
+ *
+ * @return Sample in 24-bit units.
+ */
+static float audio_getPathSample(const struct audio_listening_paths *paths, enum audio_listening_path path, const float *bpmFilteredSamples, uint32_t index);
+
+/**
+ * @brief Round to the nearest 24-bit value, saturate and left-align it in 32 bits.
+ *
+ * @param[in] value Sample in 24-bit units.
+ *
+ * @return Output sample with the low 8 bits cleared.
+ */
+static int32_t audio_convertToOutputSample(float value);
+
+/***********************************************************************/
+/* MACROS                                                              */
+/***********************************************************************/
+
 /***********************************************************************/
 /* GLOBAL FUNCTIONS                                                    */
 /***********************************************************************/
 
-void audio_applyVolume(int32_t *samples, uint32_t sampleCount, uint32_t volumePercent)
+void audio_beginListeningPaths(struct audio_listening_paths *paths, enum audio_listening_path selectedPath)
 {
-    uint32_t clampedPercent = ((volumePercent > AUDIO_FULL_VOLUME_PERCENT) ? AUDIO_FULL_VOLUME_PERCENT : volumePercent);
-    int64_t gain = (((int64_t)clampedPercent * AUDIO_GAIN_ONE) / (int64_t)AUDIO_FULL_VOLUME_PERCENT);
+    filter_initialize(&paths->murmurFilter, FILTER_KIND_MURMUR);
+    filter_initialize(&paths->bpmFilter, FILTER_KIND_BPM);
+
+    paths->selectedPath = selectedPath;
+    paths->fadingOutPath = selectedPath;
+    paths->crossfadeSampleCount = AUDIO_CROSSFADE_SAMPLES;
+}
+
+void audio_processListeningBlock(struct audio_listening_paths *paths,
+                                 const int32_t *monoSamples,
+                                 float *bpmFilteredSamples,
+                                 int32_t *outputSamples,
+                                 uint32_t sampleCount,
+                                 enum audio_listening_path requestedPath,
+                                 uint32_t volumePercent)
+{
+    const uint32_t clampedPercent = ((volumePercent > AUDIO_FULL_VOLUME_PERCENT) ? AUDIO_FULL_VOLUME_PERCENT : volumePercent);
+    const float gain = ((float)clampedPercent / (float)AUDIO_FULL_VOLUME_PERCENT);
+    uint32_t first = 0U;
+
+    if(requestedPath != paths->selectedPath)
+    {
+        /* A change during a crossfade starts the new one from the path that was fading in. */
+        paths->fadingOutPath = paths->selectedPath;
+        paths->selectedPath = requestedPath;
+        paths->crossfadeSampleCount = 0U;
+    }
+
+    while(first < sampleCount)
+    {
+        const uint32_t remaining = (sampleCount - first);
+        const uint32_t chunkSize = ((remaining < AUDIO_PROCESSING_CHUNK_SIZE) ? remaining : AUDIO_PROCESSING_CHUNK_SIZE);
+
+        audio_processChunk(paths, &monoSamples[first], &bpmFilteredSamples[first], &outputSamples[first], chunkSize, gain);
+        first += chunkSize;
+    }
+}
+
+void audio_countClippedAndSilentSamples(const int32_t *monoSamples, uint32_t sampleCount, struct bpm_clipping_and_silence_counts *counts)
+{
+    counts->clippedSamples = 0U;
+    counts->silentSamples = 0U;
 
     for(uint32_t index = 0U; index < sampleCount; index++)
     {
-        /* Scaling the 24-bit value truncates positive and negative samples alike toward zero. */
-        int64_t value = ((int64_t)samples[index] / AUDIO_SAMPLE_STEP);
-        int64_t scaled = ((value * gain) / AUDIO_GAIN_ONE);
+        const int32_t value = (monoSamples[index] / AUDIO_SAMPLE_STEP);
 
-        if(scaled > AUDIO_SAMPLE_MAXIMUM)
+        if((value == AUDIO_SAMPLE_MAXIMUM) || (value == AUDIO_SAMPLE_MINIMUM))
         {
-            scaled = AUDIO_SAMPLE_MAXIMUM;
+            counts->clippedSamples++;
         }
-        else if(scaled < AUDIO_SAMPLE_MINIMUM)
+        else if(value == 0)
         {
-            scaled = AUDIO_SAMPLE_MINIMUM;
+            counts->silentSamples++;
         }
         else
         {
-            /* Inside the 24-bit range. */
+            /* Neither clipped nor silent. */
+        }
+    }
+}
+
+/***********************************************************************/
+/* LOCAL FUNCTIONS                                                     */
+/***********************************************************************/
+
+static void audio_processChunk(struct audio_listening_paths *paths, const int32_t *monoSamples, float *bpmFilteredSamples, int32_t *outputSamples, uint32_t sampleCount, float gain)
+{
+    for(uint32_t index = 0U; index < sampleCount; index++)
+    {
+        /* The low 8 bits are clear, so the division is exact and keeps the sign. */
+        paths->rawSamples[index] = (float)(monoSamples[index] / AUDIO_SAMPLE_STEP);
+    }
+
+    filter_processBlock(&paths->murmurFilter, paths->rawSamples, paths->murmurSamples, sampleCount);
+    filter_processBlock(&paths->bpmFilter, paths->rawSamples, bpmFilteredSamples, sampleCount);
+
+    for(uint32_t index = 0U; index < sampleCount; index++)
+    {
+        float value = audio_getPathSample(paths, paths->selectedPath, bpmFilteredSamples, index);
+
+        if(paths->crossfadeSampleCount < AUDIO_CROSSFADE_SAMPLES)
+        {
+            paths->crossfadeSampleCount++;
+
+            const float newPathGain = ((float)paths->crossfadeSampleCount / (float)AUDIO_CROSSFADE_SAMPLES);
+            const float oldPathValue = audio_getPathSample(paths, paths->fadingOutPath, bpmFilteredSamples, index);
+
+            value = ((value * newPathGain) + (oldPathValue * (1.0f - newPathGain)));
         }
 
-        samples[index] = (int32_t)(scaled * AUDIO_SAMPLE_STEP);
+        outputSamples[index] = audio_convertToOutputSample(value * gain);
     }
+}
+
+static float audio_getPathSample(const struct audio_listening_paths *paths, enum audio_listening_path path, const float *bpmFilteredSamples, uint32_t index)
+{
+    float value = paths->rawSamples[index];
+
+    if(path == AUDIO_LISTENING_PATH_MURMUR)
+    {
+        value = paths->murmurSamples[index];
+    }
+    else if(path == AUDIO_LISTENING_PATH_BPM)
+    {
+        value = bpmFilteredSamples[index];
+    }
+    else
+    {
+        /* Raw applies no band filter. */
+    }
+
+    return value;
+}
+
+static int32_t audio_convertToOutputSample(float value)
+{
+    const float rounded = ((value >= 0.0f) ? (value + AUDIO_ROUNDING_OFFSET) : (value - AUDIO_ROUNDING_OFFSET));
+    int32_t sample = 0;
+
+    if(rounded >= (float)AUDIO_SAMPLE_MAXIMUM)
+    {
+        sample = AUDIO_SAMPLE_MAXIMUM;
+    }
+    else if(rounded <= (float)AUDIO_SAMPLE_MINIMUM)
+    {
+        sample = AUDIO_SAMPLE_MINIMUM;
+    }
+    else
+    {
+        sample = (int32_t)rounded;
+    }
+
+    return (sample * AUDIO_SAMPLE_STEP);
 }
 
 /** @} */
