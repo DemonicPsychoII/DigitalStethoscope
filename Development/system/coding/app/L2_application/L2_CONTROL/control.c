@@ -794,7 +794,6 @@ static void control_startListening(void)
     }
     else
     {
-        audio_setListeningPath(control_getListeningPath(switchReading.filter));
         control_sessionIdentity++;
         control_isMinimumLengthReached = false;
         control_hasSessionOutcome = false;
