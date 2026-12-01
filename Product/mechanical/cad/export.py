@@ -32,6 +32,7 @@ FILE_NAMES = {
     "PAD1": "chestpiece-support-pad",
     "AD1": "chestpiece-adapter",
     "GASKET1": "acoustic-gasket",
+    "FIX1": "assembly-nest",
 }
 
 COLORS = {
@@ -45,6 +46,7 @@ COLORS = {
     "PAD1": (0.15, 0.15, 0.15),
     "AD1": (0.95, 0.95, 0.95),
     "GASKET1": (0.95, 0.50, 0.10),
+    "FIX1": (0.20, 0.45, 0.75),
 }
 
 
@@ -62,6 +64,7 @@ PLATES = [
     Plate("plate-2-small-parts", "PETG", "Bambu PETG HF @BBL P1S 0.4 nozzle", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1)]),
     Plate("plate-3-start-stop-cap", "PETG translucent", "Bambu PETG Translucent @BBL X1C", "0.12mm Fine @BBL X1C", [("CAP1", 1)]),
     Plate("plate-4-support-pad", "TPU 95A", "Bambu TPU 95A HF @BBL P1S", "0.20mm Standard @BBL X1C", [("PAD1", 1)]),
+    Plate("plate-5-assembly-nest", "PETG", "Bambu PETG HF @BBL P1S 0.4 nozzle", "0.20mm Standard @BBL X1C", [("FIX1", 1)]),
 ]
 PLATE_SPACING = 6.0
 
@@ -111,12 +114,13 @@ def arrange_plate(placed: list[tuple[str, object]]) -> list[tuple[str, object]]:
 
 def export(output: Path) -> dict:
     designed, purchased = assembly.assembly()
-    by_reference = {part.reference: part for part in designed}
+    fixtures = parts.fixture_parts()
+    by_reference = {part.reference: part for part in designed + fixtures}
     for folder in ("step", "stl", "3mf", "plates"):
         (output / folder).mkdir(parents=True, exist_ok=True)
 
     manifest = {"revision": parts.REVISION, "chestpiece_parameters": parts.load_chestpiece_parameters(), "parts": [], "plates": []}
-    unique = [part for part in designed if part.reference != "W2"]
+    unique = [part for part in designed if part.reference != "W2"] + fixtures
     for part in unique:
         stem = file_stem(part)
         export_step(labelled(part), str(output / "step" / f"{stem}.step"))
