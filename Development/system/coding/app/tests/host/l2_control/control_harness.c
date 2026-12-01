@@ -73,6 +73,7 @@ static const char *const harness_stateNames[] = {
     [CONTROL_STATE_LISTENING] = "Listening",
     [CONTROL_STATE_STOPPING] = "Stopping",
     [CONTROL_STATE_ANALYSING] = "Analysing",
+    [CONTROL_STATE_SENDING] = "Sending",
     [CONTROL_STATE_HALTED] = "Halted",
 };
 
@@ -87,6 +88,9 @@ static const char *const harness_feedbackNames[FEEDBACK_CODE_COUNT] = {
     [FEEDBACK_JOIN_FAILURE] = "JOIN_FAILURE",
     [FEEDBACK_STARTUP_RUNNING] = "STARTUP_RUNNING",
     [FEEDBACK_INPUT_REJECTED] = "INPUT_REJECTED",
+    [FEEDBACK_DELIVERY_SENDING] = "DELIVERY_SENDING",
+    [FEEDBACK_DELIVERY_RECEIVED] = "DELIVERY_RECEIVED",
+    [FEEDBACK_DELIVERY_FAILURE] = "DELIVERY_FAILURE",
 };
 
 /***********************************************************************/
@@ -101,6 +105,8 @@ static int64_t harness_uptimeMilliseconds = 1000;
 static struct k_mutex *harness_heldMutex; /**< Mutex that another poster holds, or NULL. */
 static bool harness_isSwitchChangeArmed;  /**< The next release of the input lock is followed by a switch change. */
 static enum physicalinterface_listening_filter harness_armedSwitchFilter;
+static int harness_submissionResult = -ENOENT; /**< Result of communication_submitDelivery; -ENOENT: Wi-Fi not configured. */
+static enum communication_delivery_outcome harness_deliveryOutcome = COMMUNICATION_DELIVERY_NONE;
 
 /***********************************************************************/
 /* LOCAL FUNCTION PROTOTYPES                                           */
@@ -129,6 +135,11 @@ static void harness_runHaltingFaultDuringAnalysing(void);
 static void harness_runHaltingFaultWithOutcome(void);
 static void harness_runSecondStartIgnoresStaleReports(void);
 static void harness_runSwitchChangeAtStart(void);
+static void harness_sendUntilSending(void);
+static void harness_runReceiptBeforeStart(void);
+static void harness_runFailureBeforeStart(void);
+static void harness_runStartWhileSending(void);
+static void harness_runErrorLatchedWhileSending(void);
 
 /***********************************************************************/
 /* MACROS                                                              */
@@ -150,6 +161,10 @@ int main(int argumentCount, char **arguments)
         {"halting_fault_with_outcome", harness_runHaltingFaultWithOutcome},
         {"second_start_ignores_stale_reports", harness_runSecondStartIgnoresStaleReports},
         {"switch_change_at_start", harness_runSwitchChangeAtStart},
+        {"receipt_before_start", harness_runReceiptBeforeStart},
+        {"failure_before_start", harness_runFailureBeforeStart},
+        {"start_while_sending", harness_runStartWhileSending},
+        {"error_latched_while_sending", harness_runErrorLatchedWhileSending},
     };
     int status = 2;
 
@@ -257,6 +272,16 @@ int k_sleep(k_timeout_t timeout)
     ARG_UNUSED(timeout);
 
     return 0;
+}
+
+int64_t k_uptime_ticks(void)
+{
+    return harness_uptimeMilliseconds;
+}
+
+uint64_t k_ticks_to_us_floor64(uint64_t ticks)
+{
+    return ticks * 1000U;
 }
 
 k_timepoint_t sys_timepoint_calc(k_timeout_t timeout)
@@ -469,6 +494,25 @@ int communication_postEvent(enum communication_event event)
     printf("communication %s\n", eventNames[event]);
 
     return 0;
+}
+
+int communication_submitDelivery(const struct communication_delivery *delivery, k_timepoint_t deadline)
+{
+    ARG_UNUSED(deadline);
+
+    printf("communication submit %s\n", (delivery->kind == COMMUNICATION_DELIVERY_HEART_RATE) ? "heart_rate" : "error_report");
+
+    if(harness_submissionResult == 0)
+    {
+        harness_deliveryOutcome = COMMUNICATION_DELIVERY_PENDING;
+    }
+
+    return harness_submissionResult;
+}
+
+enum communication_delivery_outcome communication_getDeliveryOutcome(void)
+{
+    return harness_deliveryOutcome;
 }
 
 int communication_waitForWiFiStop(k_timeout_t timeout)
@@ -747,4 +791,54 @@ static void harness_runSwitchChangeAtStart(void)
     harness_isSwitchChangeArmed = true;
     harness_pressButton("start");
     printf("path %d\n", (int)atomic_get(&audio_RequestedPath));
+}
+
+static void harness_sendUntilSending(void)
+{
+    harness_submissionResult = 0;
+    harness_listenUntilAnalysing();
+    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_wakeControl("sending");
+}
+
+static void harness_runReceiptBeforeStart(void)
+{
+    harness_sendUntilSending();
+    harness_deliveryOutcome = COMMUNICATION_DELIVERY_DELIVERED;
+    harness_pressButton("press");
+    harness_printLatched();
+}
+
+static void harness_runFailureBeforeStart(void)
+{
+    harness_sendUntilSending();
+    harness_deliveryOutcome = COMMUNICATION_DELIVERY_FAILED;
+    harness_pressButton("press");
+    harness_printLatched();
+}
+
+static void harness_runStartWhileSending(void)
+{
+    harness_sendUntilSending();
+    harness_pressButton("press");
+    harness_reportAudio(AUDIO_EVENT_STARTED, "second_started");
+    harness_deliveryOutcome = COMMUNICATION_DELIVERY_FAILED;
+    harness_wakeControl("cancelled");
+    harness_printLatched();
+    harness_publishMinimumLength(control_sessionIdentity);
+    harness_wakeControl("second_minimum");
+    harness_pressButton("second_stop");
+    harness_reportAudio(AUDIO_EVENT_STOPPED, "second_stopped");
+    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_wakeControl("second_outcome");
+}
+
+static void harness_runErrorLatchedWhileSending(void)
+{
+    harness_sendUntilSending();
+    control_handleWiFiFeedback(FEEDBACK_JOIN_FAILURE);
+    harness_wakeControl("wifi_error");
+    harness_deliveryOutcome = COMMUNICATION_DELIVERY_DELIVERED;
+    harness_wakeControl("delivered");
+    harness_printLatched();
 }
