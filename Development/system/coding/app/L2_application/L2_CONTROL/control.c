@@ -188,7 +188,7 @@ static void control_handleAudioEvent(enum audio_event event, enum feedback_code 
 static void control_handleWiFiFeedback(enum feedback_code code);
 
 /**
- * @brief Queue a validity update of the BPM worker without waiting; dropped when the queue is full.
+ * @brief Queue a validity update of the BPM worker without waiting; dropped when the queue is full or another poster holds its lock.
  *
  * @param[in] update Decision on one analysis window.
  */
@@ -224,13 +224,14 @@ static void control_finishSession(void);
 static enum audio_listening_path control_getListeningPath(enum physicalinterface_listening_filter filter);
 
 /**
- * @brief Queue an input event without waiting, leaving CONTROL_AUDIO_EVENT_RESERVE slots free.
+ * @brief Queue an input event without waiting for a slot, leaving CONTROL_AUDIO_EVENT_RESERVE slots free.
  *
  * @param[in] event Event to queue.
+ * @param[in] lockTimeout How long to wait for another poster to finish its post.
  *
  * @return True if the event was queued.
  */
-static bool control_postInputEvent(const struct control_event *event);
+static bool control_postInputEvent(const struct control_event *event, k_timeout_t lockTimeout);
 
 /**
  * @brief Queue a report of L2_AUDIO without waiting; it may use the reserved slots.
@@ -416,13 +417,13 @@ void control_completeStartup(void)
 
     (void)k_sleep(sys_timepoint_timeout(control_lampTestEnd));
 
-    bool isPosted = control_postInputEvent(&event);
+    bool isPosted = control_postInputEvent(&event, K_FOREVER);
 
     while(!isPosted)
     {
         (void)k_sleep(K_MSEC(CONTROL_STARTUP_RETRY_MILLISECONDS));
 
-        isPosted = control_postInputEvent(&event);
+        isPosted = control_postInputEvent(&event, K_FOREVER);
     }
 }
 
@@ -438,7 +439,7 @@ static void control_handleButton(enum physicalinterface_button_event event, int6
         .type = ((event == PHYSICALINTERFACE_BUTTON_LONG_PRESS) ? CONTROL_EVENT_BUTTON_LONG_PRESS : CONTROL_EVENT_BUTTON_SHORT_PRESS),
         .code = FEEDBACK_NONE,
     };
-    const bool isPosted = control_postInputEvent(&controlEvent);
+    const bool isPosted = control_postInputEvent(&controlEvent, K_FOREVER);
 
     if(!isPosted)
     {
@@ -523,7 +524,7 @@ static void control_handleWiFiFeedback(enum feedback_code code)
         .type = CONTROL_EVENT_WIFI_FEEDBACK,
         .code = code,
     };
-    const bool isPosted = control_postInputEvent(&controlEvent);
+    const bool isPosted = control_postInputEvent(&controlEvent, K_FOREVER);
 
     if(!isPosted)
     {
@@ -538,11 +539,11 @@ static void control_handleValidityUpdate(const struct audio_validity_update *upd
         .code = FEEDBACK_NONE,
         .validityUpdate = *update,
     };
-    const bool isPosted = control_postInputEvent(&controlEvent);
+    const bool isPosted = control_postInputEvent(&controlEvent, K_NO_WAIT);
 
     if(!isPosted)
     {
-        LOG_DBG("Validity update dropped: control queue full");
+        LOG_DBG("Validity update dropped: control queue full or busy");
     }
 }
 
@@ -551,20 +552,22 @@ static void control_raiseReportSignal(void)
     (void)k_poll_signal_raise(&control_reportSignal, 0);
 }
 
-static bool control_postInputEvent(const struct control_event *event)
+static bool control_postInputEvent(const struct control_event *event, k_timeout_t lockTimeout)
 {
     bool isPosted = false;
+    const bool isLocked = (k_mutex_lock(&control_inputEventLock, lockTimeout) == 0);
 
-    (void)k_mutex_lock(&control_inputEventLock, K_FOREVER);
-
-    const uint32_t freeSlotCount = k_msgq_num_free_get(&control_events);
-
-    if(freeSlotCount > CONTROL_AUDIO_EVENT_RESERVE)
+    if(isLocked)
     {
-        isPosted = (k_msgq_put(&control_events, event, K_NO_WAIT) == 0);
-    }
+        const uint32_t freeSlotCount = k_msgq_num_free_get(&control_events);
 
-    (void)k_mutex_unlock(&control_inputEventLock);
+        if(freeSlotCount > CONTROL_AUDIO_EVENT_RESERVE)
+        {
+            isPosted = (k_msgq_put(&control_events, event, K_NO_WAIT) == 0);
+        }
+
+        (void)k_mutex_unlock(&control_inputEventLock);
+    }
 
     return isPosted;
 }
