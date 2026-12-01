@@ -14,7 +14,18 @@ static inline size_t host_minimum(size_t first, size_t second)
     return result;
 }
 
+static inline size_t host_maximum(size_t first, size_t second)
+{
+    size_t result = first;
+    if(first < second)
+    {
+        result = second;
+    }
+    return result;
+}
+
 #define MIN(first, second)               host_minimum((first), (second))
+#define MAX(first, second)               host_maximum((first), (second))
 #define BUILD_ASSERT(condition, message) _Static_assert(condition, message)
 
 static inline int char2hex(char character, uint8_t *value)

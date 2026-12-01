@@ -116,4 +116,54 @@ static inline void atomic_set(atomic_t *destination, int value)
 {
     *destination = value;
 }
+
+typedef int atomic_val_t;
+#define ATOMIC_INIT(value) (value)
+
+int64_t k_uptime_get(void);
+uint32_t k_cycle_get_32(void);
+uint32_t k_cyc_to_us_ceil32(uint32_t cycles);
+
+struct k_msgq
+{
+    size_t messageSize;
+    uint32_t maximumMessages;
+    uint32_t usedMessages;
+    uint32_t readIndex;
+    char *buffer;
+};
+
+#define K_MSGQ_DEFINE(name, size, length, alignment) \
+    static char name##_buffer[(size) * (length)];    \
+    struct k_msgq name = {(size), (length), 0U, 0U, name##_buffer}
+int k_msgq_put(struct k_msgq *, const void *, k_timeout_t);
+int k_msgq_get(struct k_msgq *, void *, k_timeout_t);
+uint32_t k_msgq_num_free_get(struct k_msgq *);
+
+struct k_poll_signal
+{
+    unsigned int signaled;
+    int result;
+};
+
+#define K_POLL_SIGNAL_INITIALIZER(name) {0U, 0}
+#define K_POLL_TYPE_SIGNAL              1
+#define K_POLL_TYPE_MSGQ_DATA_AVAILABLE 2
+#define K_POLL_MODE_NOTIFY_ONLY         0
+#define K_POLL_STATE_NOT_READY          0
+
+struct k_poll_event
+{
+    int type;
+    int mode;
+    void *object;
+    int tag;
+    int state;
+};
+
+#define K_POLL_EVENT_STATIC_INITIALIZER(eventType, eventMode, eventObject, eventTag) {(eventType), (eventMode), (eventObject), (eventTag), K_POLL_STATE_NOT_READY}
+int k_poll(struct k_poll_event *, int, k_timeout_t);
+int k_poll_signal_raise(struct k_poll_signal *, int);
+void k_poll_signal_check(struct k_poll_signal *, unsigned int *, int *);
+void k_poll_signal_reset(struct k_poll_signal *);
 #endif
