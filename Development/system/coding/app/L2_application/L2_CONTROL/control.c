@@ -494,7 +494,7 @@ static void control_handleListeningFilter(const struct physicalinterface_listeni
     if(reading->status == PHYSICALINTERFACE_INPUT_VALID)
     {
         audio_setListeningPath(control_getListeningPath(reading->filter));
-        LOG_INF("Listening filter switch: %s", filterNames[reading->filter]);
+        LOG_DBG("Listening filter switch: %s", filterNames[reading->filter]);
     }
     else
     {
@@ -518,7 +518,7 @@ static void control_handleVolume(const struct physicalinterface_volume_reading *
     }
     else if(reading->status == PHYSICALINTERFACE_INPUT_ABSENT)
     {
-        LOG_INF("Volume potentiometer absent; volume %u %%", volumePercent);
+        LOG_DBG("Volume potentiometer absent; volume %u %%", volumePercent);
     }
     else
     {
@@ -742,12 +742,12 @@ static void control_handleShortPress(void)
         }
         else
         {
-            LOG_INF("Button press dropped: error %d is not shown yet", shownError);
+            LOG_DBG("Button press dropped: error %d is not shown yet", shownError);
         }
         break;
 
     case CONTROL_PRESS_REJECT:
-        LOG_INF("Start blocked until the latched errors are acknowledged");
+        LOG_DBG("Start blocked until the latched errors are acknowledged");
         physicalinterface_showFeedback(FEEDBACK_INPUT_REJECTED);
         break;
 
@@ -795,14 +795,14 @@ static void control_handleWorkflowShortPress(void)
 
         if(control_currentState == CONTROL_STATE_SENDING)
         {
-            LOG_INF("Start during sending: cancelling the delivery");
+            LOG_DBG("Start during sending: cancelling the delivery");
         }
 
         control_startListening();
         break;
 
     default:
-        LOG_INF("Button press in state %d rejected; busy", control_currentState);
+        LOG_DBG("Button press in state %d rejected; busy", control_currentState);
         physicalinterface_showFeedback(FEEDBACK_INPUT_REJECTED);
         break;
     }
@@ -818,12 +818,12 @@ static void control_handleLongPress(void)
     }
     else if(control_currentState != CONTROL_STATE_IDLE)
     {
-        LOG_INF("Button hold outside Idle rejected");
+        LOG_DBG("Button hold outside Idle rejected");
         physicalinterface_showFeedback(FEEDBACK_INPUT_REJECTED);
     }
     else
     {
-        LOG_INF("Button hold in Idle: requesting Wi-Fi setup");
+        LOG_DBG("Button hold in Idle: requesting Wi-Fi setup");
 
         const bool isSetupRequestAccepted = (communication_postEvent(COMMUNICATION_EVENT_SETUP_REQUESTED) == 0);
 
@@ -877,7 +877,7 @@ static void control_startListening(void)
         }
         else
         {
-            LOG_INF("Start sent to AUDIO");
+            LOG_DBG("Start sent to AUDIO");
         }
     }
 }
@@ -931,7 +931,7 @@ static void control_raiseError(enum feedback_code code, const char *cause)
 
         if(isIndicationDeferred)
         {
-            LOG_INF("Unless it is an audio error, it is shown after the startup or after audio has stopped");
+            LOG_DBG("Unless it is an audio error, it is shown after the startup or after audio has stopped");
         }
 
         control_logLatchedErrors();
@@ -948,7 +948,7 @@ static void control_applyErrorEffects(void)
 
     if(isHalted && (control_currentState == CONTROL_STATE_ANALYSING))
     {
-        LOG_INF("Analysis discarded for the latched error");
+        LOG_DBG("Analysis discarded for the latched error");
         control_hasSessionOutcome = false;
         control_returnToIdle();
     }
@@ -983,10 +983,10 @@ static void control_logLatchedErrors(void)
 {
     for(uint32_t index = 0U; index < control_errorLatch.errorCount; index++)
     {
-        LOG_INF("Latched error %u of %u: %d", index + 1U, control_errorLatch.errorCount, control_errorLatch.errors[index]);
+        LOG_DBG("Latched error %u of %u: %d", index + 1U, control_errorLatch.errorCount, control_errorLatch.errors[index]);
     }
 
-    LOG_INF("Error to show: %d", control_getShownError(&control_errorLatch));
+    LOG_DBG("Error to show: %d", control_getShownError(&control_errorLatch));
 }
 
 static void control_applyWiFiFeedback(enum feedback_code code)
@@ -1132,7 +1132,7 @@ static void control_takeBpmReports(void)
 
     if(hasMinimumLengthReport && (minimumLengthSessionIdentity == control_sessionIdentity) && isSessionRunning)
     {
-        LOG_INF("Session reached the minimum length");
+        LOG_DBG("Session reached the minimum length");
         control_isMinimumLengthReached = true;
         control_updateIndication();
     }
@@ -1155,7 +1155,7 @@ static void control_enterAnalysing(void)
 
     if(isHalted)
     {
-        LOG_INF("Listening stopped; session discarded for the latched error");
+        LOG_DBG("Listening stopped; session discarded for the latched error");
         control_returnToIdle();
     }
     else
@@ -1196,7 +1196,7 @@ static void control_finishSession(void)
 
     if(control_isDeliveryAwaited)
     {
-        LOG_INF("%s handed to COMMUNICATION", ((delivery.kind == COMMUNICATION_DELIVERY_HEART_RATE) ? "Heart rate" : "Error report"));
+        LOG_DBG("%s handed to COMMUNICATION", ((delivery.kind == COMMUNICATION_DELIVERY_HEART_RATE) ? "Heart rate" : "Error report"));
         control_currentState = CONTROL_STATE_SENDING;
         control_updateIndication();
     }
@@ -1207,7 +1207,7 @@ static void control_finishSession(void)
 
     if(hasDelivery && (submissionResult == -ENOENT))
     {
-        LOG_INF("Wi-Fi not configured: result not sent");
+        LOG_DBG("Wi-Fi not configured: result not sent");
     }
     else if(submissionError != FEEDBACK_NONE)
     {

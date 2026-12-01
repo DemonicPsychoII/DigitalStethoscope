@@ -555,7 +555,7 @@ static int physicalinterface_initPotentiometer(void)
 
     if(!IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED))
     {
-        LOG_INF("Volume potentiometer not fitted; reporting it absent");
+        LOG_DBG("Volume potentiometer not fitted; reporting it absent");
     }
     else
     {

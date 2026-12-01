@@ -952,7 +952,7 @@ static void communication_connectAtBoot(void)
         communication_StoredNetworkIsValid = true;
         communication_publishDeliveryPrerequisites();
 
-        LOG_INF("Connecting to \"%s\"", communication_StoredNetwork.name);
+        LOG_DBG("Connecting to \"%s\"", communication_StoredNetwork.name);
         communication_reportFeedback(FEEDBACK_WIFI_CONNECTING);
 
         communication_BootJoinIsPending = true;
@@ -1200,7 +1200,7 @@ static int communication_prepareSecureConnection(k_timepoint_t deadline)
     const unsigned int month = (unsigned int)((monthIndex < 10U) ? (monthIndex + 3U) : (monthIndex - 9U));
     const unsigned int year = (unsigned int)((yearOfEra + (era * 400U)) + ((month <= 2U) ? 1U : 0U));
 
-    LOG_INF("Time synchronized: %04u-%02u-%02u %02u:%02u:%02u.%03u UTC, uncertainty %u us",
+    LOG_DBG("Time synchronized: %04u-%02u-%02u %02u:%02u:%02u.%03u UTC, uncertainty %u us",
             year,
             month,
             day,
@@ -1436,7 +1436,7 @@ static void communication_loadRegistration(void)
         }
         else
         {
-            LOG_INF("Device registration needed: no usable stored record (%d)", readResult);
+            LOG_DBG("Device registration needed: no usable stored record (%d)", readResult);
         }
     }
 }
@@ -2572,7 +2572,7 @@ static int communication_connectToNetwork(const struct wifi_network *network, in
 
         if(isAddressKnown)
         {
-            LOG_INF("Wi-Fi address %s", address);
+            LOG_DBG("Wi-Fi address %s", address);
         }
     }
 
@@ -2595,7 +2595,7 @@ static void communication_runSetup(void)
 {
     communication_BootJoinIsPending = false;
     communication_setState(COMMUNICATION_STATE_SETUP);
-    LOG_INF("Wi-Fi setup: scanning");
+    LOG_DBG("Wi-Fi setup: scanning");
     communication_reportFeedback(FEEDBACK_WIFI_CONNECTING);
 
     /* Scan before the hotspot opens, so the list is ready when the operator's phone joins. */
@@ -2711,7 +2711,7 @@ static enum communication_setup_result communication_servePage(int *error)
         }
         else if(isIdleDeadlineExpired)
         {
-            LOG_INF("Wi-Fi setup: no activity for 5 min");
+            LOG_DBG("Wi-Fi setup: no activity for 5 min");
 
             outcome = COMMUNICATION_SETUP_CANCELLED;
         }
@@ -2810,7 +2810,7 @@ static int communication_handleConnectRequest(void)
         return -EINVAL;
     }
 
-    LOG_INF("Wi-Fi setup: joining \"%s\"", network->name);
+    LOG_DBG("Wi-Fi setup: joining \"%s\"", network->name);
     communication_reportFeedback(FEEDBACK_WIFI_CONNECTING);
     portal_setStatus(PORTAL_STATUS_CONNECTING, 0);
 
@@ -2868,7 +2868,7 @@ static void communication_saveNetwork(const struct wifi_network *network)
 
     if(result == 0)
     {
-        LOG_INF("Wi-Fi setup: joined and saved");
+        LOG_DBG("Wi-Fi setup: joined and saved");
         communication_reportFeedback(FEEDBACK_WIFI_CONNECTED);
         portal_setStatus(PORTAL_STATUS_CONNECTED, 0);
     }
@@ -2919,7 +2919,7 @@ static void communication_closeSetup(enum communication_setup_result outcome, in
 
     communication_stopWiFiWork();
 
-    LOG_INF("Wi-Fi setup closed (%d)", outcome);
+    LOG_DBG("Wi-Fi setup closed (%d)", outcome);
     communication_reportFeedback(FEEDBACK_NONE);
 }
 
