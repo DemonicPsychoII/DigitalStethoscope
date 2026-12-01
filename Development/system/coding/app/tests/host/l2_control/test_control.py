@@ -31,6 +31,7 @@ def harness(host_build_directory):
         [
             HERE / "control_harness.c",
             APPLICATION / "L2_application/L2_CONTROL/control_error_policy.c",
+            APPLICATION / "L2_application/L2_CONTROL/control_delivery_policy.c",
             APPLICATION / "L2_application/L2_AUDIO/audio_processing.c",
             APPLICATION / "L2_application/L2_AUDIO/audio_bpm.c",
             APPLICATION / "L1_services/L1_BPM/bpm.c",
@@ -84,7 +85,9 @@ def states(lines):
 
 
 def lines_after(lines, step):
-    marker = next(i for i, line in enumerate(lines) if line.startswith(f"state {step} "))
+    marker = next(
+        i for i, line in enumerate(lines) if line.startswith(f"state {step} ")
+    )
     return lines[marker + 1 :]
 
 
@@ -92,7 +95,8 @@ def lines_of_step(lines, step):
     """Lines that the step printed, from the end of the previous pass up to its own state line."""
     end = next(i for i, line in enumerate(lines) if line.startswith(f"state {step} "))
     start = max(
-        (i for i, line in enumerate(lines[:end]) if line.startswith("state ")), default=-1
+        (i for i, line in enumerate(lines[:end]) if line.startswith("state ")),
+        default=-1,
     )
     return lines[start + 1 : end]
 
@@ -113,6 +117,7 @@ def test_outcome_after_audio_stopped_ends_analysing(harness, record_property):
     assert observed["stopped"] == ("Analysing", "ANALYSIS_RUNNING")
     assert observed["outcome"] == ("Idle", "IDLE")
     assert "command start 1" in lines_of_step(lines, "start")
+    assert "communication submit heart_rate" in lines_of_step(lines, "outcome")
     assert "communication listening_stopped" in lines_of_step(lines, "outcome")
     assert any(line.startswith("log Heart rate 72.0 BPM") for line in lines)
 
@@ -159,7 +164,9 @@ def test_full_control_queue_does_not_delay_the_outcome(harness, record_property)
     assert states(lines)["outcome"] == ("Idle", "IDLE")
 
 
-def test_validity_update_does_not_wait_for_the_input_event_lock(harness, record_property):
+def test_validity_update_does_not_wait_for_the_input_event_lock(
+    harness, record_property
+):
     evidence(
         record_property,
         harness,
@@ -221,7 +228,10 @@ def test_second_start_ignores_reports_of_the_first_session(harness, record_prope
     assert observed["stale_reports"] == ("Listening", "MEASUREMENT_RUNNING")
     assert observed["second_stopped"] == ("Analysing", "ANALYSIS_RUNNING")
     assert observed["second_outcome"] == ("Idle", "IDLE")
-    assert any(line.startswith("log Session cancelled") for line in lines_after(lines, "second_stopped"))
+    assert any(
+        line.startswith("log Session cancelled")
+        for line in lines_after(lines, "second_stopped")
+    )
 
 
 def test_switch_change_at_start_keeps_the_new_path(harness, record_property):

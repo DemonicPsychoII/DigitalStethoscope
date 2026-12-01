@@ -259,6 +259,16 @@ int k_sleep(k_timeout_t timeout)
     return 0;
 }
 
+int64_t k_uptime_ticks(void)
+{
+    return harness_uptimeMilliseconds;
+}
+
+uint64_t k_ticks_to_us_floor64(uint64_t ticks)
+{
+    return ticks * 1000U;
+}
+
 k_timepoint_t sys_timepoint_calc(k_timeout_t timeout)
 {
     return harness_uptimeMilliseconds + timeout.ticks;
@@ -469,6 +479,20 @@ int communication_postEvent(enum communication_event event)
     printf("communication %s\n", eventNames[event]);
 
     return 0;
+}
+
+int communication_submitDelivery(const struct communication_delivery *delivery, k_timepoint_t deadline)
+{
+    ARG_UNUSED(deadline);
+
+    printf("communication submit %s\n", (delivery->kind == COMMUNICATION_DELIVERY_HEART_RATE) ? "heart_rate" : "error_report");
+
+    return -ENOENT;
+}
+
+enum communication_delivery_outcome communication_getDeliveryOutcome(void)
+{
+    return COMMUNICATION_DELIVERY_NONE;
 }
 
 int communication_waitForWiFiStop(k_timeout_t timeout)
