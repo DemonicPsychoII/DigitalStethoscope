@@ -1,0 +1,62 @@
+@startuml window_decision
+!theme cyborg
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam backgroundColor #0b1018
+skinparam defaultFontColor #e6edf7
+skinparam ArrowColor #a9b8ca
+skinparam ArrowFontColor #e6edf7
+skinparam activity {
+ BackgroundColor #273241
+ BorderColor #61738a
+ FontColor #e6edf7
+ DiamondBackgroundColor #1b2533
+ DiamondBorderColor #61738a
+ DiamondFontColor #e6edf7
+}
+skinparam note {
+ BackgroundColor #1b2533
+ BorderColor #61738a
+ FontColor #e6edf7
+}
+title How does one update turn the window into an estimate or a rejection?
+start
+if (Clipped samples over 1 % of the window?) then (yes)
+ :Reject: clipping;
+ stop
+endif
+if (Silent samples over 1 % of the window?) then (yes)
+ :Reject: no microphone signal;
+ stop
+endif
+:Copy the 800 window values in time order;
+:Log step: log(1 + value / window mean),\nthen subtract the mean;
+if (Mean 0 or all values equal?) then (yes)
+ :Reject: no repeat;
+ stop
+endif
+:Normalised autocorrelation for shifts of 19 to 201 values;
+:Weight each shift by (800 − shift) / 800;
+if (Local maximum of the weighted\ncorrelation between 30 and 200?) then (no)
+ :Reject: no repeat;
+ stop
+endif
+:Highest peak;
+:Faster-rate check: the shortest of 1/4, 1/3, 1/2 of its period\nwhose peak reaches 0.6 of the highest\n(0.95 when the highest is already at 70 BPM or more);
+:Hold rule: keep a peak near the held period\nunless the new period wins 10 updates in a row;
+:Refine the period with a parabola\nthrough the peak and its neighbours;
+if (BPM between 30 and 200?) then (no)
+ :Reject: outside range;
+ stop
+endif
+if (Correlation at the peak below 0.4?) then (yes)
+ :Reject: weak repeat;
+ stop
+endif
+:Accept: BPM, strength and window interval;
+stop
+legend bottom
+ Shifts are envelope values of 10 ms. Every rejection carries its reason and no BPM value.
+ Rejections up to and including the peak search leave the hold rule unchanged.
+endlegend
+@enduml

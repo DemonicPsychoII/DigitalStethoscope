@@ -9,28 +9,31 @@ skinparam componentStyle rectangle
 skinparam defaultFontName SansSerif
 title Which filter does each path apply?
 left to right direction
-component "INMP441 RX\nnormalized mono blocks\n16 kHz original rate" as source
+component "INMP441 RX\nmono blocks, 24-bit samples\n16 kHz original rate" as source
 component "Branch point\nfan-out" as branch
-package "Analysis path · BPM worker" {
- component "Analysis pool copy\nbefore volume" as pool
- component "BPM filter\nalways applied,\nown instance" as analysisFilter
- component "Whole-cycle periodicity\n· windows · estimates" as estimator
+component "BPM filter\none instance,\nalways applied" as bpmFilter
+package "Analysis path" {
+ component "Envelope, stage A\naudio thread,\nevery block" as envelope
+ component "Envelope store\nwindow and slack" as store
+ component "BPM worker\nwhole-cycle periodicity\nwindows, estimates" as estimator
 }
-package "Listening path · audio thread" {
- component "Switch position\nRaw: no filter\nMurmur: Murmur filter\nBPM: BPM filter, hears what\nthe analysis gets (same\ncoefficients, own state)" as listeningFilter
+package "Listening path, audio thread" {
+ component "Switch position\nRaw: no filter\nMurmur: Murmur filter\nBPM: output of the BPM filter,\nwhat the analysis gets" as listeningFilter
  component "Volume\n(potentiometer)" as volume
  component "Saturation\nat output conversion" as saturation
  component "PCM5102A TX\nline output" as sink
 }
 source --> branch
-branch --> pool
-pool --> analysisFilter
-analysisFilter --> estimator
+branch --> bpmFilter
+bpmFilter --> envelope
+envelope --> store
+store --> estimator : copy once per update
 branch --> listeningFilter
+bpmFilter --> listeningFilter
 listeningFilter --> volume
 volume --> saturation
 saturation --> sink
-note bottom of analysisFilter
+note bottom of envelope
  Independent of the switch: BPM
  is estimated while the listener
  uses Raw, Murmur or BPM.

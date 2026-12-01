@@ -229,8 +229,8 @@ datasheets [2] [3]. The
 and 128-frame blocks.
 
 The internal RAM figure counts the transport blocks and the mono working buffer before DMA
-descriptors, alignment and driver overhead. A mono int32 analysis block is 256 bytes plus handles
-and metadata.
+descriptors, alignment and driver overhead. The BPM analysis memory is part of the
+[BPM worker design](audio-processing.md#thread-and-memory).
 
 ## DSP and measurement design
 
@@ -238,7 +238,10 @@ and metadata.
 
 *Which filter does each path apply, and where do volume and saturation sit?*
 
-`L2_AUDIO` preserves filter state across continuously evaluated listening paths and clears filter histories on source reset. Signed microphone samples are normalized once and saturated only at output conversion, with clipping counters.
+`L2_AUDIO` preserves filter state across continuously evaluated listening paths and clears filter histories on source reset. Signed microphone samples are converted once to floating point in 24-bit units ([sample format](audio-processing.md#sample-format)) and saturated only at output conversion, with clipping counters.
+
+The [listening filter and BPM analysis design](audio-processing.md) defines the filter
+characteristics, the switching between listening filters and the analysis input.
 
 BPM analysis estimates heart rate from whole-cycle periodicity after the BPM filter and excludes missing blocks from every window. Invalid windows are rejected with a reason rather than producing a numeric estimate. The session BPM is the median of the accepted window estimates, so that a single window that counts S1 and S2 as separate beats, or misses one, moves the result at most to a neighbouring window estimate. Session coverage is the union of accepted window intervals clipped to the session bounds.
 
