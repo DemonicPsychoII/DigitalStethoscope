@@ -22,7 +22,7 @@ everything else.
 | Item | MPN | Per device | 3 prototypes | Shop links (verified) | Price | Availability | Verified |
 |---|---|---|---|---|---|---|---|
 | Riester duplex® 2.0 stethoscope, stainless-steel chestpiece; its 13231 head is the prototype chestpiece | MBS 101588, GTIN 4045396163546; Praxisdienst 133086 | 1 | 3 | [MBS Medizintechnik](https://www.mbs-medizintechnik.com/stethoskop-riester-duplex-2.0-edelstahl), [Praxisdienst](https://www.praxisdienst.com/de-de/produkt/riester-duplex-2.0-edelstahl-gruen/133086gruen) | MBS 56.27 € net; Praxisdienst 57.94 € net (68.95 € gross) | MBS in stock, 2–4 days; Praxisdienst in stock | 2026-12-01, browser |
-| ADC Adscope 603 chestpiece, black, for comparison | 603-01BK | – | 1 | [Medex Supply](https://medexsupply.com/adc-stethoscope-replacement-chestpiece-for-adc603-black/), [MFI Medical](https://mfimedical.com/products/adc-chestpiece-for-adscope-603-clinician-stethoscope) | Medex US$39.95; MFI US$32.39 + US$5.99 shipping | Medex 95 in stock, ships in 3–5 business days; MFI in stock. Both ship from the US; the recipient pays import duties | 2026-12-01, browser |
+| ADC Adscope 603 chestpiece, black, for comparison | 603-01BK | – | 1 | [Medex Supply](https://medexsupply.com/adc-stethoscope-replacement-chestpiece-for-adc603-black/), [MFI Medical](https://mfimedical.com/products/adc-chestpiece-for-adscope-603-clinician-stethoscope) | Medex US$39.95; MFI US$32.39, free shipping within the US | Medex 95 in stock, ships in 3–5 business days; MFI quotes delivery in 3–4 weeks. Both ship from the US; the recipient pays import duties | 2026-12-01, browser |
 | Riester spare membrane Ø44 mm, pack of 10 | 13236, GTIN 4045396196179 | – | 1 pack | [Medisave UK](https://www.medisave.co.uk/products/riester-cardiophon-2-0-duplex-2-0-diaphragms-x-10), [Praxisdienst](https://www.praxisdienst.com/de-de/produkt/riester-ersatzmembran-45-mm/480229) | Medisave £28.99 net per pack; Praxisdienst 1.32 € net per membrane | Medisave 3 in stock, shipping to Germany not stated; Praxisdienst on backorder | 2026-12-01, browser |
 | ADC spare diaphragm, black | 600-03N | – | 2 | [MFI Medical](https://mfimedical.com/products/adc-diaphragm-for-miscellaneous-adscope-stethoscopes), [Medex Supply](https://medexsupply.com/adc-stethoscope-replacement-diaphragm-adult-for-adc600-black/) | MFI US$7.79; Medex US$8.95 | MFI in stock; Medex ships in 3–5 business days | 2026-12-01, browser |
 
@@ -69,9 +69,9 @@ everything else.
 
 | Item | MPN | Per device | 3 prototypes | Shop links (verified) | Price | Availability | Verified |
 |---|---|---|---|---|---|---|---|
-| PETG filament, 1.75 mm, gray, 1 kg on a spool for the AMS | Bambu Lab PETG Basic Gray (30107); 3DJake BL-G00-D00-1.75-1000-SPL, GTIN 6937285509734 | housing, battery cover, adapter | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/petg-basic?id=703100873995440170), [3DJake](https://www.3djake.de/bambu-lab/petg-basic-gray-1) | 18.99 € gross at both (refill without spool 15.99 €) | In stock at both | 2026-12-01, browser |
+| PETG filament, 1.75 mm, gray, 1 kg on a spool | Bambu Lab PETG Basic Gray (30107); 3DJake BL-G00-D00-1.75-1000-SPL, GTIN 6937285509734 | housing, battery cover, adapter | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/petg-basic?id=703100873995440170), [3DJake](https://www.3djake.de/bambu-lab/petg-basic-gray-1) | 18.99 € gross at both (refill without spool 15.99 €) | In stock at both | 2026-12-01, browser |
 
-- The P1S AMS holds PLA, PLA-CF and TPU, no PETG or ASA, so the filament is bought.
+- The TPU 95A of the chestpiece pad feeds from the external spool holder, because the AMS does not feed TPU.
 - The resistance of PETG to the disinfectants in the instructions for use is checked in
   verification.
 
@@ -102,7 +102,7 @@ everything else.
 
 ### Check of the other PCB parts
 
-Every other PCB part in [component-assessment.md](../requirements/component-assessment.md) is
+The main PCB parts of [component-assessment.md](../requirements/component-assessment.md) below are
 in JLCPCB's part library with stock for the PCBA order (JLCPCB parts API, 2026-12-01). The
 through-hole parts are wave-soldered.
 
