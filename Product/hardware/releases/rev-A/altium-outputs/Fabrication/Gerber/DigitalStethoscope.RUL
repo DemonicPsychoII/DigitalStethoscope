@@ -1,0 +1,5 @@
+DRC Rules Export File for PCB: C:\Users\nicop\.t3\worktrees\DigitalStethoscope\t3-d381a08c-421baf970e6362b8\Product\hardware\altium\DigitalStethoscope.PcbDoc
+RuleKind=SolderMaskExpansion|RuleName=SolderMaskExpansion|Scope=Board|Minimum=0.00
+RuleKind=Width|RuleName=Width|Scope=Board|Minimum=5.91
+RuleKind=Clearance|RuleName=Clearance|Scope=Board|Minimum=5.91
+RuleKind=ShortCircuit|RuleName=ShortCircuit|Scope=Board|Allowed=0

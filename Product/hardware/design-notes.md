@@ -1,0 +1,234 @@
+# Main board, revision A: design notes
+
+The main board carries the whole electronics of the device on one rigid 4-layer PCB of
+114.3 × 36.0 × 1.6 mm. Its outline, holes and every part the housing touches follow the
+[electromechanical interface](../mechanical/electromechanical-interface.md); section 9 lists the
+places where the board differs from it. Bracketed numbers point to the sources at the end.
+
+| File | Content |
+|---|---|
+| [altium/](altium/) | Altium Designer project: `DigitalStethoscope.PrjPcb`, five schematic sheets, PCB, libraries with 3D models, output job |
+| [kicad/](kicad/) | Source design in KiCad 9 and the generator scripts that build it ([kicad/generator](kicad/generator/)) |
+| [releases/rev-A/](releases/rev-A/README.md) | JLCPCB order files: Gerber and drill, ODB++, BOM, placement, schematic, assembly drawings, board STEP |
+| [../firmware/boards/digital_stethoscope_rev_a.overlay](../firmware/boards/digital_stethoscope_rev_a.overlay) | Zephyr devicetree overlay with the pin map below |
+
+## 1. Block diagram
+
+```mermaid
+flowchart LR
+  USB[USB-C J2] -->|VBUS| ESD1[USBLC6 + SMF12A]
+  ESD1 --> CHG[BQ25185 charger<br/>power path]
+  CELL[Cell J3<br/>Jauch LP103450] --> RPP[AO3401A<br/>reverse polarity] -->|VBAT| CHG
+  RPP --> FG[MAX17048<br/>fuel gauge]
+  CHG -->|VSYS 3.0-4.6 V| BB[TPS63802<br/>buck-boost 3.3 V]
+  BTN[Start/Stop SW1] --> LATCH[Power latch<br/>Q1, Q2, D3]
+  LATCH -->|EN| BB
+  BB -->|3V3| MCU[ESP32-S3-WROOM-1<br/>N16R8]
+  BB --> LDO[TLV75518 1.8 V]
+  BB -->|ferrite| DAC[TLV320DAC3100]
+  LDO -->|DVDD| DAC
+  BB -->|ferrite| MIC[ICS-43434]
+  MIC -->|I2S0| MCU
+  MCU -->|I2S1 + MCLK| DAC
+  MCU <-->|I2C| DAC
+  MCU <-->|I2C| FG
+  DAC -->|220 µF ×2 per channel| JACK[3.5 mm jack J1]
+  MCU <-->|USB Serial/JTAG| ESD1
+  UI[Encoders E1/E2, slide SW2,<br/>RGB D1, button LED] <--> MCU
+```
+
+## 2. Power tree
+
+| Rail | Source | Loads | Current | Derivation |
+|---|---|---|---|---|
+| VBUS 5 V | USB-C, 5.1 kΩ Rd on CC1 and CC2 | BQ25185 input, charge LED | ≤ 500 mA | input limit of the BQ25185 set by R3 = 18 kΩ (ILIM500, VBATREG 4.2 V) [6, Table 6-1] |
+| VBAT | cell through Q3 | BQ25185 BAT, MAX17048 | charge 300 mA | ICHG = KISET / RISET = 300 A·Ω / 1 kΩ [6, §6.1.1.4] |
+| VSYS | BQ25185 SYS | TPS63802, power latch | ≤ 0.6 A peak | 3.3 V × (0.355 A + 0.05 A) / (0.85 × 3.0 V) at the lowest cell voltage; 355 mA Wi-Fi TX peak [1, Table 5-4], 85 % efficiency [15, Fig. 10-5] |
+| 3V3 | TPS63802, 511 kΩ / 91 kΩ divider | ESP32-S3 module, LEDs, pull-ups, LDO | 0.42 A peak | 355 mA module peak [1] + 30 mA headphone driver + 2 × 4.5 mA button and status LEDs + 20 mA rest |
+| 3V3_AUDIO | 3V3 through FB1 | DAC3100 AVDD, HPVDD, SPKVDD | ≤ 30 mA | 2 × 30 mW into 16 Ω at 3.3 V [26, §6.3.10.12.1] |
+| 3V3_MICROPHONE | 3V3 through FB2 | ICS-43434 | 0.55 mA | [19, Table 1] |
+| 1V8 | TLV75518 from 3V3 | DAC3100 DVDD | ≤ 5 mA | DVDD supply current [26, §4.5] |
+
+VOUT = 0.5 V × (1 + 511 kΩ / 91 kΩ) = 3.31 V [15, §10.2.2.5]. Off-state drain from the cell:
+BQ25185 battery-only quiescent current 4 µA [6], MAX17048 in sleep with SDA and SCL low 0.5 µA
+[12], TPS63802 shutdown 0.045 µA typical [15, §8.5]; the latch resistors carry no current while
+the button is released.
+
+## 3. Pin map
+
+GPIO35 to GPIO37 are wired to the octal PSRAM inside the module and stay unconnected [1, §3].
+Every GPIO of the MVP keeps its function; "MVP" names the pin of the DevKitC carrier it replaces
+([esp32s3_devkitc_procpu.overlay](../../Development/system/coding/app/boards/esp32s3_devkitc_procpu.overlay)).
+
+| GPIO | Module pin | Net | Function | Level | MVP |
+|---|---|---|---|---|---|
+| 0 | 27 | BOOT | download mode, BOOT button S3, 10 kΩ pull-up | low = download | same |
+| 1 | 39 | VOLUME_RIGHT_A | right wheel E2, phase A, PCNT unit 1 control | 10 kΩ pull-up | potentiometer wiper |
+| 2 | 38 | VOLUME_RIGHT_B | right wheel E2, phase B, PCNT unit 1 signal | 10 kΩ pull-up | — |
+| 4 | 4 | MICROPHONE_CLOCK | I2S0 bit clock | | same |
+| 5 | 5 | MICROPHONE_WORD_SELECT | I2S0 word select | | same |
+| 6 | 6 | MICROPHONE_DATA | I2S0 data in, 100 kΩ pull-down | | same |
+| 7 | 7 | VOLUME_LEFT_A | left wheel E1, phase A, PCNT unit 0 signal | 10 kΩ pull-up | — |
+| 8 | 12 | DAC_MASTER_CLOCK | I2S1 master clock for the DAC | | — |
+| 9 | 17 | I2C_DATA | I2C data: DAC 0x18, fuel gauge 0x36; 4.7 kΩ | | — |
+| 10 | 18 | I2C_CLOCK | I2C clock; 4.7 kΩ | | — |
+| 11 | 19 | HEADPHONE_DETECT | jack tip switch | high = plug in | — |
+| 12 | 20 | FUEL_GAUGE_ALERT | MAX17048 ALRT, 10 kΩ pull-up | low = alert | — |
+| 13 | 21 | CHARGER_FAULT | BQ25185 STAT1, 10 kΩ pull-up | low = fault | — |
+| 14 | 22 | STATUS_BLUE | status LED blue cathode, 100 Ω, LEDC channel 2 | low = on | — |
+| 15 | 8 | VOLUME_LEFT_B | left wheel E1, phase B, PCNT unit 0 control | 10 kΩ pull-up | — |
+| 16 | 9 | START_STOP_BUTTON | Start/Stop button through D3, 10 kΩ pull-up | low = pressed | same |
+| 17 | 10 | START_STOP_LIGHT | red LED of the Start/Stop button, 330 Ω | high = on | same |
+| 18 | 11 | FILTER_RAW | slide switch, rear position | low = selected | same |
+| 19 | 13 | USB_DATA_MINUS_MODULE | USB Serial/JTAG D−, 22 Ω | | USB on the DevKitC |
+| 20 | 14 | USB_DATA_PLUS_MODULE | USB Serial/JTAG D+, 22 Ω | | USB on the DevKitC |
+| 21 | 23 | FILTER_MURMUR | slide switch, middle position | low = selected | same |
+| 38 | 31 | FILTER_BPM | slide switch, front position | low = selected | same |
+| 39 | 32 | SPARE_GPIO39 | test point TP26 | | — |
+| 40 | 33 | DAC_BIT_CLOCK | I2S1 bit clock | | same |
+| 41 | 34 | DAC_WORD_CLOCK | I2S1 word clock | | same |
+| 42 | 35 | DAC_DATA | I2S1 data out | | same |
+| 43 | 37 | UART_TRANSMIT | UART0 TX, TP24 and Tag-Connect pin 5 | | same |
+| 44 | 36 | UART_RECEIVE | UART0 RX, TP25 and Tag-Connect pin 6 | | same |
+| 45 | 26 | DAC_RESET | DAC3100 reset, 100 kΩ pull-down | low = reset | — |
+| 46 | 16 | POWER_HOLD | keeps the 3.3 V converter on, 100 kΩ pull-down | high = hold | — |
+| 47 | 24 | STATUS_GREEN | status LED green cathode, 100 Ω, LEDC channel 1 | low = on | — |
+| 48 | 25 | STATUS_RED | status LED red cathode, 330 Ω, LEDC channel 0 | low = on | WS2812 data |
+| 3 | 15 | — | unconnected strapping pin | | — |
+| EN | 3 | MODULE_ENABLE | reset: 10 kΩ / 1 µF, RESET button S4, buck PG | low = reset | same |
+
+The filter positions read Raw, Murmur, BPM from the rear to the front of the housing: the slide
+switch common (pin 2) is on GND and position 1 (pin 1, rear) closes to Raw [7]. Rolling a wheel
+forward turns the left encoder clockwise and the right one counter-clockwise seen from above, so
+the overlay swaps signal and control of the right PCNT unit and both wheels count up for
+"louder".
+
+## 4. Design decisions
+
+| Topic | Decision | Reason |
+|---|---|---|
+| Module | ESP32-S3-WROOM-1-N16R8, antenna 6.0 mm beyond the board edge, no copper beyond the edge | Same module as the MVP firmware; the antenna area over no copper and outside the base board is Espressif's preferred placement [4, §"General Principles of PCB Layout for Modules"] |
+| Module supply | 22 µF + 100 nF at pin 2 | ≥ 10 µF at the module supply input [3, §"Power Supply"] |
+| Module reset | EN: 10 kΩ pull-up, 1 µF to GND; TPS63802 PG on EN | RC values from [3, §"Chip Power-up and Reset Timing"]; PG holds EN low until 3V3 is in regulation [15, §8.3.6], which covers a slowly rising or sagging supply |
+| Strapping pins | GPIO0 10 kΩ pull-up; GPIO45 and GPIO46 100 kΩ pull-down; GPIO3 open | GPIO0 high selects SPI boot; GPIO45 low selects 3.3 V VDD_SPI for the N16R8 flash; GPIO46 low is required for download mode [2, Table 3-1 Strapping Pins]. GPIO45 and GPIO46 serve as outputs whose idle state matches the strap |
+| USB | Native USB Serial/JTAG on GPIO19/20, 22 Ω series, USBLC6-2SC6, 5.1 kΩ Rd on each CC pin | Series resistors and the 90 Ω pair from [3, §"USB"]; ESD rating of the USBLC6 [10]; the Rd pull-downs mark the board as a USB-C sink |
+| USB pair | 0.30 mm tracks, 0.15 mm gap on the top layer over the GND plane | ≈ 90 Ω differential for the JLC04161H-7628 stack (0.21 mm prepreg, εr 4.4) by the microstrip formula of IPC-2141 [21]; full-speed USB tolerates the remaining mismatch |
+| VBUS surge | SMF12A TVS | 12 V stand-off keeps 5 V and 9 V-capable chargers out of conduction; 19.9 V clamp stays under the 25 V tolerance of the BQ25185 input [6, §1] [27] |
+| Charger | BQ25185, ILIM 500 mA, VBATREG 4.2 V, ICHG 300 mA, CE tied low | 500 mA fits a plain USB 2.0 port; 4.2 V is the charge voltage of the Jauch cell [18]; 300 mA (0.16 C of 1900 mAh) keeps the linear charger's dissipation at (5 V − 3.7 V) × 0.3 A = 0.39 W inside a closed plastic housing |
+| Cell temperature | 10 kΩ NTC NCP15XH103F03RC (β 3434 K) on TS, on the top side over the cell bay | The TS input expects 10 kΩ at 25 °C with β 3435 K [6, §6.3.9.1]; the Jauch pack has two wires and no thermistor [18], so the board sensor measures the cell compartment |
+| Charge light | Green side LED from VBUS through 1 kΩ to STAT2 | STAT2 is low while charging [6, Table 6-2]; the LED runs from VBUS, so it never draws from the cell |
+| Cell protection | AO3401A in the cell line, gate to GND | The pack carries its own protection circuit and PTC against over-current and short circuit [18]; the P-MOSFET blocks a reversed hand-crimped plug and conducts in both directions for charge and discharge |
+| Fuel gauge | MAX17048 on VBAT, QSTRT and CTG to GND | Pin use from [12, Pin Description]; the gauge sleeps when the I2C lines fall low with the 3.3 V rail off |
+| 3.3 V rail | TPS63802 buck-boost, MODE tied to VSYS (forced PWM), 0.47 µH DFE252012F, 2 × 22 µF | Buck-boost keeps 3.3 V down to the 3.0 V cut-off of the cell; forced PWM keeps the switching frequency fixed and out of the audio band [15, §8.4]; inductor and output capacitance from [15, Table 10-1] |
+| Power latch | Start/Stop pulls the gate of Q1 low through D3 → EN = VSYS; firmware holds Q2 on through GPIO46; 1 MΩ / 2.2 µF on EN | EN thresholds 1.1 V rising, 1.0 V falling [15, §8.5]; the RC holds EN above 1.0 V for 2.2 s × ln(3.7 V / 1.0 V) = 2.9 s after a reset, longer than the firmware needs to re-assert GPIO46; BAT54C keeps VSYS off the 3.3 V GPIO |
+| DAC | TLV320DAC3100 with MCLK from GPIO8, reset on GPIO45 | The Zephyr `ti,tlv320dac` driver derives its clock dividers from MCLK and needs `reset-gpios` [28]; RESET held low until the rails are up gives a pop-free start, because the headphone drivers stay off after reset and power up with soft stepping [26, §6.3.10.12] |
+| DAC supplies | AVDD, HPVDD, SPKVDD on 3V3_AUDIO behind a 120 Ω ferrite; IOVDD 3V3; DVDD 1.8 V LDO; 100 nF + 10 µF per supply | Supply ranges and the decoupling of [26, §4.3, Figure 7-1]; SPKVDD ≥ AVDD avoids leakage [26, §4.3 note 1]; the ferrite keeps converter ripple out of the analogue supply |
+| Headphone coupling | 2 × 220 µF X5R per channel, 10 kΩ bleed to GND | AC-coupled outputs [26, §6.3.10.12.1]; with 50 % DC-bias derating the 220 µF per channel give fc = 1 / (2π × 32 Ω × 220 µF) = 23 Hz into 32 Ω, below the 20–200 Hz of heart sounds |
+| Jack detect | Tip switch pin 4 to GPIO11 with 100 kΩ to 3V3 | With no plug the switch touches the tip and its 10 kΩ bleed pulls the line to 0.3 V; a plug opens it [8, schematic SJ-3524] |
+| Microphone | ICS-43434, LR to GND (left slot), 100 nF + 1 µF behind FB2, 100 kΩ SD pull-down, 0.8 mm NPTH sound hole, ring land 1.025/1.625 mm with four paste segments | Pin use, decoupling and the 100 kΩ pull-down [19, Table 8, §"Power Supply Decoupling"]; land and stencil pattern [19, Fig. 13 and 14]; the hole is larger than the 0.375 mm port and ≥ 0.5 mm [19, §"PCB Design"] |
+| Status light | LTST-C19HE1WT common anode on 3V3, cathodes on LEDC PWM through 330 Ω (red) and 100 Ω (green, blue) | Pin assignment R 1, G 2, B 3, anode 4 [10]; ≈ 4 mA red, ≤ 6 mA green and blue at a light-pipe distance of 0.72 mm |
+| Controls | Slide switch common on GND with 10 kΩ pull-ups; encoders with 10 kΩ / 10 nF | The MVP decoder reads the same three active-low lines; RC of 0.1 ms debounces the contacts before the PCNT glitch filter |
+| ESD | SRV05-4 on the encoder lines and on the filter and Start/Stop GPIOs, TPD1E10B06 on tip, ring and the Start/Stop contact, USBLC6 on USB | Every line a user touches through the housing; the Start/Stop contact also connects to VSYS through the latch, so it gets a rail-free bidirectional TVS instead of the SRV05-4, whose steering diodes would switch the device on through the 3V3 rail while it is off [11] |
+| Ground | Solid GND plane on In1; GND pour on top and bottom; ground vias along the edge | A continuous reference plane under every signal; the audio parts sit together at the rear next to the jack, so digital return currents do not cross them, instead of splitting the plane as [26, §9.1] suggests |
+| Stack-up | JLC04161H-7628: top signal + GND, In1 GND, In2 signals + 3V3 pour, bottom signals + GND | JLCPCB standard 4-layer 1.6 mm stack [21]; In2 sits next to the In1 plane |
+| Rules | 0.15 mm track and space, 0.3/0.6 mm vias, 0.3 mm copper to edge | Inside JLCPCB's 4-layer limits of 0.09 mm track and space and 0.15 mm vias [21] with margin |
+| Mounting holes | 2.7 mm NPTH, no copper in the Ø7.4 boss area on the outer layers | Plastic housing and brass inserts carry no ground; the boss presses only on the outer surfaces, so inner layers route through the area |
+| Assembly marks | Three fiducials, revision and S/N field, polarity and pin-1 marks, net-named test points | Fiducials let the placement machine align the board; the S/N field takes the serial number because the device label sits on the removable battery cover |
+| Programming | Tag-Connect TC2030-IDC-NL pads: 1 3V3, 2 EN, 3 GND, 4 IO0, 5 TX, 6 RX | Console and download access with the housing open even when USB is reconfigured by firmware [5] |
+| RTC crystal | Not fitted | XTAL_32K uses GPIO15/16 [2, §2.3], which carry the left wheel and the MVP Start/Stop button; the power latch removes 3V3 when the device is off, so a 32 kHz crystal could not keep time; the device takes its time from SNTP |
+| Test points | VBUS, VSYS, VBAT, CELL_POSITIVE, 3V3, 3V3_AUDIO, 3V3_MICROPHONE, 1V8, GND, I2C, both I2S links, MCLK, USB D+/D−, EN, BOOT, UART, headphone L/R, spare GPIO | 1.0 mm pads on the top side; the bottom side over the cell stays free [20, §7] |
+
+## 5. Layout
+
+| Area (u, v in mm) | Content |
+|---|---|
+| 0–12, 18–30 | USB-C J2, USBLC6, SMF12A, CC resistors |
+| 12–22, 22–34 | BQ25185 with its capacitors and set resistors; MAX17048 below it |
+| 26–36, 24–34 | TPS63802, inductor, output capacitors |
+| 34–46, 20–30 | Power latch Q1, Q2, D3 and the EN RC |
+| 1–16, 2–12 | Jack J1; tip and ring ESD and coupling capacitors next to it |
+| 20–40, 8–20 | DAC3100 with its decoupling, 1.8 V LDO, ferrite, I2C pull-ups |
+| 44–58, 15–26 | Slide switch with pull-ups and ESD |
+| 58–70, 10–24 | Status LED, microphone over the acoustic hole |
+| 74–90, 2–34 | Start/Stop switch, both encoders with their RC and ESD |
+| 91–120, 0–36 | ESP32-S3 module, its supply and reset parts, Tag-Connect pads |
+
+The decoupling capacitors of the fine-pitch parts sit 1.5 to 3 mm from the pins so that the
+pins escape between them; the module's 3.3 V capacitors sit at pin 2. The bottom side carries
+only J3 and copper. No via lies inside the Ø10 seal land around the acoustic hole on the bottom.
+
+## 6. Footprint checks
+
+| Part | Check | Source |
+|---|---|---|
+| ICS-43434 | Pads 1–6 and the ring match Fig. 3 (top view) and the land pattern; pin 1 (WS) at the corner opposite the ring | [19] |
+| LTST-C19HE1WT | Pad 1 red, 2 green, 3 blue, 4 common anode, as in the package drawing | [10] |
+| LTST-S270KGKT | Pad 1 cathode, pad 2 anode; lens towards the rear edge | [11] |
+| USB4105-GF-A | Signal pads A1–B12, shell tabs and pegs from the LCSC footprint against the GCT drawing; opening towards the rear edge | [9] |
+| SJ-3524-SMT | Pads 1 sleeve, 2 tip, 3 ring, 4 tip switch, and both pegs against the recommended layout; nose towards the rear | [8] |
+| TL1240RQ | Switch holes Ø1.0 on 4.5 × 6.5, LED holes Ø0.7 at ±2.7; anode marked "+" on the pads-1/2 side | [24] |
+| TLV320DAC3100, BQ25185, TPS63802, MAX17048 | Pin 1 and exposed pad from the LCSC footprints against each data sheet's pin table | [26] [6] [15] [12] |
+
+## 7. JLCPCB assembly
+
+All parts except SW1 (TL1240RQ, not in the JLCPCB library) and E1/E2 (EC05E1220401, no LCSC
+stock) are placed by JLCPCB. The release BOM marks them; they are soldered by hand, or E1/E2 are
+consigned to JLCPCB. SW2 is a through-hole part soldered by JLCPCB; its leads over the cell bay
+are cut to ≤ 1.0 mm below the board. See [releases/rev-A/README.md](releases/rev-A/README.md).
+
+## 8. Tooling
+
+| Tool | Use | Reason |
+|---|---|---|
+| Python generator scripts (`kicad/generator`) | One file (`design.py`) holds parts, nets and placement; scripts write the schematic, the PCB, the libraries and the Altium exchange file | The whole design is a reviewable text diff and regenerates identically; nets in the schematic, the PCB and the Altium project come from one source |
+| KiCad 9 and `kicad-cli` | Board database, ERC, DRC, Gerber, drill, ODB++, STEP and PDF export | Open file formats and a command line for every step, so checks and outputs run without a GUI; KiCad's Gerber/ODB++ export is accepted by JLCPCB |
+| easyeda2kicad | Symbols, footprints and 3D models of the LCSC parts | The footprints are the ones JLCPCB uses for placement, so the placement origin and rotation match its library |
+| Freerouting 2.6 plus a grid maze router (`complete_routes.py`) | Autorouting through the KiCad Specctra interface, then completion of the remaining connections | Freerouting is the only maintained free autorouter with a command-line mode; the maze router finishes the few connections around the fine-pitch parts it leaves open |
+| build123d | STEP bodies of the TL1240, the SJ-3524 jack and the TPD1E10B06, which have no maker or LCSC model | Same CAD kernel and environment as the housing scripts |
+| Altium Designer 26 DelphiScript (`altium/build`) started with `X2.EXE -RScriptingSystem:RunScriptFile` | Builds the Altium libraries, schematics and PCB from the exchange file, compiles the project, writes its netlist and runs the output job | AD26 has no KiCad importer without the separately installed KiCad Importer extension; the scripting system runs unattended and uses Altium's own objects, so Altium compiles and checks the result itself. UI automation of the import wizard was not used, because it depends on screen layout and dialogs |
+| JLCPCB parts API | Stock and library type of every BOM line | Same data the JLCPCB order page shows |
+
+## 9. Differences from the electromechanical interface
+
+| Item | Interface | Board | Reason |
+|---|---|---|---|
+| J3 position | x 2.4…7.4, y +1.0…+8.95 (u 0.7…5.7, v 19.0…26.95) | body x 3.35…8.85, y −7.95…+0.10 (u 1.65…7.15, v 10.05…18.10); contact tails to x 11.6 | At the interface position J3 lies under the through-hole shell tabs of the USB-C receptacle J2 (y +1.18), whose pads occupy the same board area on the bottom. The new position is clear of the BC boss keep-out (top of the circle at y −8.3) and of the light-pipe notch (x ≤ 3.0); the plug still enters from below in the rear zone. The housing check `cell plug pulled down` uses the old box |
+| J3 contact tails over the cell bay | bottom free of parts over x 9.5…62.5 | the two SMT contact tails of J3 reach x 11.6 on the bottom, 0.3 mm thick | B2B-PH-SM4-TB tails extend 2 mm beyond the 5 mm body [14]; the rear zone (x 2.0…9.5) is too short for body and tails |
+| BC boss keep-out | both sides | bottom side only; J1's locating peg hole (Ø1.7, no copper) lies in the BC support face | The BC boss touches only the PCB bottom (interface section 4) and J1 sits above it on the top side |
+| SW2 leads | — | through-hole leads cut to ≤ 1.0 mm below the board, over the cell bay | OS103011MS8QP1 is a through-hole part [7] |
+| Boss keep-outs on inner layers | both sides | inner layers route through the Ø7.4 areas | The bosses press only on the outer surfaces |
+
+## Sources
+
+1. Espressif Systems, *ESP32-S3-WROOM-1 & WROOM-1U Datasheet*, v1.8, 2026-03-02. https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf, accessed 2026-12-01.
+2. Espressif Systems, *ESP32-S3 Series Datasheet*, v2.2, 2026-03-05. https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf, accessed 2026-12-01.
+3. Espressif Systems, *ESP32-S3 Hardware Design Guidelines: Schematic Checklist*, latest. https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/schematic-checklist.html, accessed 2026-12-01.
+4. Espressif Systems, *ESP32-S3 Hardware Design Guidelines: PCB Layout Design*, latest. https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/pcb-layout-design.html, accessed 2026-12-01.
+5. Espressif Systems, *ESP-IDF Programming Guide: USB Serial/JTAG Controller Console*, stable. https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/usb-serial-jtag-console.html, accessed 2026-12-01.
+6. Texas Instruments, *BQ25185 1-Cell, 1A Standalone Linear Battery Charger With Power Path*, SLUSF65B, rev. August 2026. https://www.ti.com/lit/ds/symlink/bq25185.pdf, accessed 2026-12-01.
+7. C&K, *OS Series Miniature Slide Switches*, catalogue p. I-37, 2017-08-08 (OS103011MS8QP1). https://datasheet.lcsc.com/datasheet/pdf/9e68893bade4341f8dc17b91bf8fc979.pdf?productCode=C221831, accessed 2026-12-01.
+8. Same Sky, *SJ-352X-SMT Audio Jack*, rev. 1.07, 2025-04-15. https://www.sameskydevices.com/product/resource/sj-352x-smt.pdf, accessed 2026-12-01.
+9. Global Connector Technology, *USB4105 USB Type C Receptacle for USB 2.0, SMT Type*, drawing rev. B4, 2023-12-18. https://gct.co/files/drawings/usb4105.pdf, accessed 2026-12-01.
+10. Lite-On, *LTST-C19HE1WT*, DS22-2008-0044 rev. C, 2019-05-08 (LCSC copy). https://datasheet.lcsc.com/datasheet/pdf/90ed7984e9524cb6ec545052e2af5714.pdf?productCode=C458749, accessed 2026-12-01.
+11. Lite-On, *LTST-S270KGKT* (LCSC copy). https://datasheet.lcsc.com/datasheet/pdf/83ca6330b0504673b014b686b3c6052f.pdf?productCode=C125113, accessed 2026-12-01; ProTek Devices, *SRV05-4* and Texas Instruments, *TPD1E10B06*, SLLSEB1, https://www.ti.com/lit/ds/symlink/tpd1e10b06.pdf, accessed 2026-12-01.
+12. Maxim Integrated, *MAX17048/MAX17049 3µA 1-Cell/2-Cell Fuel Gauge with ModelGauge*, 19-6171 Rev 7 (LCSC copy). https://datasheet.lcsc.com/datasheet/pdf/6ea2434b9fcbd476e93afe7bcb1f53c0.pdf?productCode=C2682616, accessed 2026-12-01.
+13. STMicroelectronics, *USBLC6-2*, Rev 7, December 2021. https://www.st.com/resource/en/datasheet/usblc6-2.pdf, accessed 2026-12-01.
+14. J.S.T. Mfg., *PH connector* catalogue, p. 3 (B2B-PH-SM4-TB) (LCSC copy). https://datasheet.lcsc.com/datasheet/pdf/6c6fce4367275d84ec6a99bf09f1250f.pdf?productCode=C160352, accessed 2026-12-01.
+15. Texas Instruments, *TPS63802 2-A, High-Efficient Buck-Boost Converter*, SLVSEU9D, rev. January 2021. https://www.ti.com/lit/ds/symlink/tps63802.pdf, accessed 2026-12-01.
+16. Texas Instruments, *TLV755P 500-mA Low-Dropout Regulator*, SBVS320D, rev. September 2024. https://www.ti.com/lit/ds/symlink/tlv755p.pdf, accessed 2026-12-01.
+17. Murata, *BLM18PG121SN1D* and *DFE252012F-R47M* product data (LCSC C14709, C703140). https://www.lcsc.com/product-detail/C14709.html, accessed 2026-12-01.
+18. Jauch Quartz, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520. https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-11-30.
+19. TDK InvenSense, *ICS-43434 Multi-Mode Microphone with I2S Digital Output*, DS-000069 Rev 1.2. https://cdn-shop.adafruit.com/product-files/6049/6049_DS-000069-ICS-43434-v1.2.pdf, accessed 2026-12-01.
+20. [Electromechanical interface](../mechanical/electromechanical-interface.md) of this product.
+21. JLCPCB, *PCB Capabilities* and *JLC04161H-7628 impedance stack-up*. https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-01; IPC-2141A, *Design Guide for High-Speed Controlled Impedance Circuit Boards*, 2004 (microstrip equations).
+22. Alps Alpine, *EC05E1220401* product sheet (LCSC copy). https://datasheet.lcsc.com/datasheet/pdf/407056d724234e6f9f4337d685380e91.pdf?productCode=C116648, accessed 2026-12-01.
+23. XKB Connection, *TS-1187A-X-X-X* drawing (LCSC copy). https://datasheet.lcsc.com/datasheet/pdf/56c8799ae5193945a16a1ffbe378246a.pdf?productCode=C318884, accessed 2026-12-01.
+24. E-Switch, *Series TL1240 Tact Switches Illuminated*, catalogue p. 42. https://www.e-switch.com/wp-content/uploads/2022/06/TL1240.pdf, accessed 2026-12-01.
+25. Tag-Connect, *TC2030-IDC-NL* footprint as in the KiCad 9 library `Connector:Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical`.
+26. Texas Instruments, *TLV320DAC3100 Low-Power Stereo Audio DAC With Audio Processing and Mono Class-D Speaker Amplifier*, SLAS671C, rev. January 2017. https://www.ti.com/lit/ds/symlink/tlv320dac3100.pdf, accessed 2026-12-01.
+27. MDD, *SMF12A* TVS diode (LCSC C123800). https://www.lcsc.com/product-detail/C123800.html, accessed 2026-12-01.
+28. Zephyr Project, `dts/bindings/audio/ti,tlv320dac.yaml` and `drivers/audio/tlv320dac310x.c` at revision 357467a011cd2557a1a3f0b4be83d817c4addc9b.
+
+---
+
+Written by Claude-Opus-5.5 on behalf of Nico Friedrich running in T3 Code through Claude Code.

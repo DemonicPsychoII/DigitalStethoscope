@@ -1,0 +1,209 @@
+(footprint "OS103011MS8QP1"
+	(layer F.Cu)
+	(tedit 5DC5F6A4)
+	(attr through_hole)
+	(fp_text reference REF**
+		(at 0.000 -4.000)
+		(layer F.SilkS)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text value SW-TH_OS103011MS8QP1
+		(at 0.000 4.000)
+		(layer F.Fab)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user %R
+		(at 0 0)
+		(layer F.Fab)
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "LCSC Part" "C221831")
+	(fp_line
+		(start 2.79 0.76)
+		(end 2.79 -0.76)
+		(layer F.SilkS)
+		(width 0.20)
+	)
+	(fp_line
+		(start 2.79 -0.76)
+		(end 1.77 -0.76)
+		(layer F.SilkS)
+		(width 0.20)
+	)
+	(fp_line
+		(start 1.77 -0.76)
+		(end -1.79 -0.76)
+		(layer F.SilkS)
+		(width 0.20)
+	)
+	(fp_line
+		(start -1.79 -0.76)
+		(end -2.80 -0.76)
+		(layer F.SilkS)
+		(width 0.20)
+	)
+	(fp_line
+		(start -2.80 -0.76)
+		(end -2.80 0.76)
+		(layer F.SilkS)
+		(width 0.20)
+	)
+	(fp_line
+		(start -2.80 0.76)
+		(end -1.79 0.76)
+		(layer F.SilkS)
+		(width 0.20)
+	)
+	(fp_line
+		(start -1.79 0.76)
+		(end 1.77 0.76)
+		(layer F.SilkS)
+		(width 0.20)
+	)
+	(fp_line
+		(start 1.77 0.76)
+		(end 2.79 0.76)
+		(layer F.SilkS)
+		(width 0.20)
+	)
+	(fp_line
+		(start 0.00 2.29)
+		(end 6.30 2.29)
+		(layer F.SilkS)
+		(width 0.25)
+	)
+	(fp_line
+		(start 0.00 -2.29)
+		(end 6.35 -2.29)
+		(layer F.SilkS)
+		(width 0.25)
+	)
+	(fp_line
+		(start 0.00 -2.29)
+		(end -6.35 -2.29)
+		(layer F.SilkS)
+		(width 0.25)
+	)
+	(fp_line
+		(start 0.00 2.29)
+		(end -6.35 2.29)
+		(layer F.SilkS)
+		(width 0.25)
+	)
+	(fp_line
+		(start 6.35 -2.29)
+		(end 6.35 -1.71)
+		(layer F.SilkS)
+		(width 0.25)
+	)
+	(fp_line
+		(start 6.35 1.71)
+		(end 6.35 2.29)
+		(layer F.SilkS)
+		(width 0.25)
+	)
+	(fp_line
+		(start -6.35 -2.29)
+		(end -6.35 -1.71)
+		(layer F.SilkS)
+		(width 0.25)
+	)
+	(fp_line
+		(start -6.35 1.71)
+		(end -6.35 2.29)
+		(layer F.SilkS)
+		(width 0.25)
+	)
+	(pad 1 thru_hole oval
+		(at -4.00 0.00 180.00)
+		(size 1.600 1.300)
+		(layers *.Cu *.Mask)
+		(drill oval 0.99822 0.8001)
+	)
+	(pad 3 thru_hole oval
+		(at 2.00 0.00 180.00)
+		(size 1.600 1.300)
+		(layers *.Cu *.Mask)
+		(drill oval 1.00076 0.8001)
+	)
+	(pad 2 thru_hole oval
+		(at -0.01 0.00 180.00)
+		(size 1.600 1.300)
+		(layers *.Cu *.Mask)
+		(drill oval 1.00076 0.8001)
+	)
+	(pad 6 thru_hole oval
+		(at 6.10 0.00 -90.00)
+		(size 3.000 2.000)
+		(layers *.Cu *.Mask)
+		(drill oval 1.799996 1.100024)
+	)
+	(pad 5 thru_hole oval
+		(at -6.10 0.00 -90.00)
+		(size 3.000 2.000)
+		(layers *.Cu *.Mask)
+		(drill oval 1.799996 1.100024)
+	)
+	(pad 4 thru_hole oval
+		(at 4.00 0.00 180.00)
+		(size 1.600 1.300)
+		(layers *.Cu *.Mask)
+		(drill oval 1.00076 0.8001)
+	)
+	(fp_circle
+		(center -7.10 2.41)
+		(end -7.07 2.41)
+		(layer F.SilkS)
+		(width 0.06)
+	)
+	(fp_line
+		(start -7.10 -2.41)
+		(end 7.10 -2.41)
+		(layer F.CrtYd)
+		(width 0.05)
+	)
+	(fp_line
+		(start 7.10 -2.41)
+		(end 7.10 2.41)
+		(layer F.CrtYd)
+		(width 0.05)
+	)
+	(fp_line
+		(start 7.10 2.41)
+		(end -7.10 2.41)
+		(layer F.CrtYd)
+		(width 0.05)
+	)
+	(fp_line
+		(start -7.10 2.41)
+		(end -7.10 -2.41)
+		(layer F.CrtYd)
+		(width 0.05)
+	)
+	(model "${KIPRJMOD}/3dmodels/SW-TH_OS103011MS8QP1.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)
