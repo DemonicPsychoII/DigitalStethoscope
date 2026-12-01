@@ -168,6 +168,21 @@ def section_table(
     return lines
 
 
+SECTION_RULE = "/" + "*" * 71 + "/"
+SECTIONS_AFTER_GLOBAL_CONSTANTS = (
+    "LOCAL CONSTANTS",
+    "GLOBAL VARIABLES",
+    "LOCAL VARIABLES",
+    "LOCAL FUNCTION PROTOTYPES",
+    "GLOBAL FUNCTIONS",
+    "LOCAL FUNCTIONS",
+)
+
+
+def section_banner(section_name: str) -> list[str]:
+    return [SECTION_RULE, f"/* {section_name:<68}*/", SECTION_RULE, ""]
+
+
 def generated_source(parameters: FilterParameters) -> str:
     coefficient = envelope_coefficient(parameters)
     lines = [
@@ -185,16 +200,12 @@ def generated_source(parameters: FilterParameters) -> str:
         "do not edit.",
         " */",
         "",
-        "/***********************************************************************/",
-        "/* INCLUDES                                                            */",
-        "/***********************************************************************/",
-        "",
+        *section_banner("INCLUDES"),
         '#include "filter_coefficients.h"',
         "",
-        "/***********************************************************************/",
-        "/* GLOBAL CONSTANTS                                                    */",
-        "/***********************************************************************/",
-        "",
+        *section_banner("DEFINES"),
+        *section_banner("TYPES"),
+        *section_banner("GLOBAL CONSTANTS"),
     ]
     for kind in BAND_FILTER_KINDS:
         lines += section_table(
@@ -205,6 +216,10 @@ def generated_source(parameters: FilterParameters) -> str:
         f"const float filter_EnvelopeCoefficient = {single_precision_literal(coefficient)}; "
         f"/* one-pole low-pass {parameters.envelope_edge_hz:g} Hz */",
         "",
+    ]
+    for section_name in SECTIONS_AFTER_GLOBAL_CONSTANTS:
+        lines += section_banner(section_name)
+    lines += [
         "/** @} */",
         "",
     ]

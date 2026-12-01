@@ -20,6 +20,10 @@
 #include "filter.h"
 
 /***********************************************************************/
+/* DEFINES                                                             */
+/***********************************************************************/
+
+/***********************************************************************/
 /* TYPES                                                               */
 /***********************************************************************/
 
@@ -40,6 +44,14 @@ struct filter_section_coefficients
 extern const struct filter_section_coefficients filter_MurmurSections[FILTER_SECTION_COUNT]; /**< Murmur filter, high-pass section first. */
 extern const struct filter_section_coefficients filter_BPMSections[FILTER_SECTION_COUNT];    /**< BPM filter, high-pass section first. */
 extern const float filter_EnvelopeCoefficient;                                               /**< Step of each one-pole envelope low-pass. */
+
+/***********************************************************************/
+/* GLOBAL VARIABLES                                                    */
+/***********************************************************************/
+
+/***********************************************************************/
+/* GLOBAL FUNCTION PROTOTYPES                                          */
+/***********************************************************************/
 
 #endif /* L1_FILTER_COEFFICIENTS_H */
 
