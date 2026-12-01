@@ -42,9 +42,9 @@ PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpi
 | pass | clearance | filter knob at x 52 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | clearance | filter knob at x 54 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | W1 rim beyond the side wall | 1.49 mm |
-| pass | controls | W1 disc above its encoder | 0.40 mm |
+| pass | controls | W1 disc above its encoder | 0.60 mm |
 | pass | controls | W2 rim beyond the side wall | 1.49 mm |
-| pass | controls | W2 disc above its encoder | 0.40 mm |
+| pass | controls | W2 disc above its encoder | 0.60 mm |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 0.80 mm |
 | pass | controls | knob socket over the slide-switch actuator | 1.50 mm (≥ 1.0) |

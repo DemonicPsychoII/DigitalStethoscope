@@ -141,6 +141,8 @@ WHEEL_EDGE_CHAMFER = 0.3
 WHEEL_PIN_DIAMETER = contract.WHEEL_PIN_DIAMETER
 WHEEL_COLLAR_DIAMETER = contract.WHEEL_COLLAR_DIAMETER
 WHEEL_AXIAL_PLAY = contract.WHEEL_AXIAL_PLAY
+WHEEL_RELIEF_DIAMETER = contract.WHEEL_RELIEF_DIAMETER
+WHEEL_RELIEF_DEPTH = contract.WHEEL_RELIEF_DEPTH
 
 # Start/Stop cap on the TL1240RQ plunger
 CAP_DIAMETER = 10.0
@@ -682,7 +684,8 @@ def volume_wheel(side: int) -> Part:
         ))
     wheel -= union(grooves)
     wheel -= cylinder_z(axis_x, axis_y, WHEEL_BORE_DIAMETER + 2 * HOLE_ALLOWANCE, top - WHEEL_BORE_DEPTH, top + 1)
-    shaft = hexagon_prism_z(axis_x, axis_y, WHEEL_HEX_ACROSS_FLATS + PIN_ALLOWANCE, bottom - WHEEL_HEX_LENGTH, bottom + 0.1)
+    wheel -= cylinder_z(axis_x, axis_y, WHEEL_RELIEF_DIAMETER, bottom - 1, bottom + WHEEL_RELIEF_DEPTH)
+    shaft = hexagon_prism_z(axis_x, axis_y, WHEEL_HEX_ACROSS_FLATS + PIN_ALLOWANCE, bottom - WHEEL_HEX_LENGTH, bottom + WHEEL_RELIEF_DEPTH + 0.1)
     shaft = chamfer(shaft.edges().filter_by_position(Axis.Z, bottom - WHEEL_HEX_LENGTH - 0.01, bottom - WHEEL_HEX_LENGTH + 0.01), 0.15)
     wheel += shaft
     number = 1 if side > 0 else 2
