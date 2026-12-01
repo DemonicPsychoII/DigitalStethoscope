@@ -4,7 +4,7 @@
 |---|---|
 | [design-notes.md](design-notes.md) | Block diagram, power tree, pin map, design decisions with their data-sheet references, differences from the housing interface |
 | `altium/` | Altium Designer project `DigitalStethoscope.PrjPcb`: five schematic sheets, PCB, `DigitalStethoscope.SchLib` and `DigitalStethoscope.PcbLib` with 3D models, output job `DigitalStethoscope.OutJob` |
-| [altium/build/](altium/build/) | Script that builds the Altium project from the KiCad design inside Altium Designer 26 |
+| [altium/scripts/](altium/scripts/) | Script that builds the Altium project from the KiCad design inside Altium Designer 26 |
 | `kicad/` | Source design in KiCad 9: schematic, PCB, project library, 3D models |
 | [kicad/generator/](kicad/generator/) | Generator scripts; `design.py` holds every part, net and position |
 | [releases/rev-A/](releases/rev-A/README.md) | JLCPCB order files of revision A |
@@ -37,8 +37,8 @@ $KICAD/bin/python.exe complete_routes.py drc.json    # completes the open connec
 $KICAD/bin/python.exe finish.py                      # pours, stitching vias, zone fill
 $KICAD/bin/python.exe release.py                     # releases/rev-A
 $KICAD/bin/python.exe altium_export.py altium-data.txt
-python ../../altium/build/altium_project.py          # PrjPcb and OutJob
-python ../../altium/build/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, compile, outputs
+python ../../altium/scripts/altium_project.py          # PrjPcb and OutJob
+python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, compile, outputs
 ```
 
 `library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad

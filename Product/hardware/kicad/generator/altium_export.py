@@ -1,4 +1,4 @@
-"""Writes the KiCad design as a line-based exchange file for the Altium build script (altium/build/build_altium.pas).
+"""Writes the KiCad design as a line-based exchange file for the Altium build script (altium/scripts/build_altium.pas).
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" altium_export.py <output.txt>
 

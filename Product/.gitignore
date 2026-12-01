@@ -20,5 +20,3 @@ fp-info-cache
 _autosave-*
 *.lck
 __pycache__/
-# Altium build scripts; the repository-wide build/ rule is meant for build output.
-!/hardware/altium/build/
