@@ -34,6 +34,11 @@ PROCESS_OVERRIDES = {
 PLATE_PROCESS_OVERRIDES = {
     "plate-2-small-parts": {"brim_type": "outer_only", "brim_width": "3"},
 }
+# Bambu's PETG Basic profile runs the overhang fan at 50 %; the bridged recesses and ceilings of the
+# housing are designed for full overhang cooling.
+FILAMENT_OVERRIDES = {
+    "Bambu PETG Basic @BBL X1C": {"overhang_fan_speed": ["100"]},
+}
 
 
 def profile_index(profile_root: Path) -> dict[tuple[str, str], Path]:
@@ -96,6 +101,7 @@ def main() -> int:
         process.update(PLATE_PROCESS_OVERRIDES.get(plate.name, {}))
         process_path = write_profile(profile_folder / f"process_{plate.name}.json", process, f"{plate.process_profile} ({plate.name})", plate.process_profile)
         filament = resolve(index, "filament", plate.filament_profile)
+        filament.update(FILAMENT_OVERRIDES.get(plate.filament_profile, {}))
         filament_path = write_profile(profile_folder / f"filament_{plate.name}.json", filament, f"{plate.filament_profile} ({plate.name})", plate.filament_profile)
 
         model = arguments.exports / "plates" / f"{plate.name}.3mf"

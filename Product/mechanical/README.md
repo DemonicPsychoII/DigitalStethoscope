@@ -165,15 +165,17 @@ PHR-2 plug already crimped on, so changing the cell needs only the cover screwdr
 [slice_plates.py](cad/slice_plates.py) resolves the Bambu Studio system profiles and writes the
 complete settings it uses into [exports/rev-A/print/profiles/](exports/rev-A/print/profiles/).
 Bambu Lab P1S, 0.4 mm nozzle, textured PEI plate. Slicer supports are off; the models carry
-their designed supports. Elephant-foot compensation 0.15; thick bridges on.
+their designed supports. Elephant-foot compensation 0.15; thick bridges on. The PETG Basic profile
+(Bambu's system profile for the P1S 0.4 nozzle) runs with the overhang fan at 100 % instead of its
+50 %, because the bridged recesses and ceilings need full cooling.
 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
-| [plate-1-shells](exports/rev-A/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG HF @BBL P1S 0.4 nozzle | 0.20mm Strength | 1 h 43 min | 47.0 g |
-| [plate-2-small-parts](exports/rev-A/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG HF @BBL P1S 0.4 nozzle | 0.12mm Fine, brim | 31 min | 4.4 g |
+| [plate-1-shells](exports/rev-A/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 48 min | 45.9 g |
+| [plate-2-small-parts](exports/rev-A/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 37 min | 4.3 g |
 | [plate-3-start-stop-cap](exports/rev-A/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 7 min | 0.5 g |
 | [plate-4-support-pad](exports/rev-A/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.5 g |
-| [plate-5-assembly-nest](exports/rev-A/print/plate-5-assembly-nest.gcode.3mf) | FIX1 | Bambu PETG HF @BBL P1S 0.4 nozzle | 0.20mm Standard | 27 min | 20.8 g |
+| [plate-5-assembly-nest](exports/rev-A/print/plate-5-assembly-nest.gcode.3mf) | FIX1 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 30 min | 20.4 g |
 
 Times and weights are the slicer's estimates in the sliced files. TPU prints from the external
 spool holder, not through the AMS. The plate models without slicing are in

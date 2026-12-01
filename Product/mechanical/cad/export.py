@@ -60,11 +60,11 @@ class Plate:
 
 
 PLATES = [
-    Plate("plate-1-shells", "PETG", "Bambu PETG HF @BBL P1S 0.4 nozzle", "0.20mm Strength @BBL X1C", [("HSG-T", 1), ("HSG-B", 1), ("BC1", 1)]),
-    Plate("plate-2-small-parts", "PETG", "Bambu PETG HF @BBL P1S 0.4 nozzle", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1)]),
+    Plate("plate-1-shells", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Strength @BBL X1C", [("HSG-T", 1), ("HSG-B", 1), ("BC1", 1)]),
+    Plate("plate-2-small-parts", "PETG", "Bambu PETG Basic @BBL X1C", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1)]),
     Plate("plate-3-start-stop-cap", "PETG translucent", "Bambu PETG Translucent @BBL X1C", "0.12mm Fine @BBL X1C", [("CAP1", 1)]),
     Plate("plate-4-support-pad", "TPU 95A", "Bambu TPU 95A HF @BBL P1S", "0.20mm Standard @BBL X1C", [("PAD1", 1)]),
-    Plate("plate-5-assembly-nest", "PETG", "Bambu PETG HF @BBL P1S 0.4 nozzle", "0.20mm Standard @BBL X1C", [("FIX1", 1)]),
+    Plate("plate-5-assembly-nest", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Standard @BBL X1C", [("FIX1", 1)]),
 ]
 PLATE_SPACING = 6.0
 

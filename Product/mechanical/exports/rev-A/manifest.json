@@ -226,7 +226,7 @@
     {
       "name": "plate-1-shells",
       "material": "PETG",
-      "filament_profile": "Bambu PETG HF @BBL P1S 0.4 nozzle",
+      "filament_profile": "Bambu PETG Basic @BBL X1C",
       "process_profile": "0.20mm Strength @BBL X1C",
       "parts": [
         "HSG-T × 1",
@@ -238,7 +238,7 @@
     {
       "name": "plate-2-small-parts",
       "material": "PETG",
-      "filament_profile": "Bambu PETG HF @BBL P1S 0.4 nozzle",
+      "filament_profile": "Bambu PETG Basic @BBL X1C",
       "process_profile": "0.12mm Fine @BBL X1C",
       "parts": [
         "W1 × 2",
@@ -270,7 +270,7 @@
     {
       "name": "plate-5-assembly-nest",
       "material": "PETG",
-      "filament_profile": "Bambu PETG HF @BBL P1S 0.4 nozzle",
+      "filament_profile": "Bambu PETG Basic @BBL X1C",
       "process_profile": "0.20mm Standard @BBL X1C",
       "parts": [
         "FIX1 × 1"
