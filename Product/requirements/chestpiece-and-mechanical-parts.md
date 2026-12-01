@@ -158,7 +158,7 @@ came up in the searches.
 | Chestpiece Riester 13231 | Diaphragm Ø44 [src] (46 per [2]), bell Ø34 [src], rim Ø52 [src]. Height, stem [unv] | Press-fit stem [unv]. **Measure sample** | [1][2] |
 | Chestpiece ADC 603-01 | Diaphragm Ø44.5 [src] (47.6 per [7]), bell Ø34.9 [src]. Height, stem [unv] | Press-fit stem [unv]. **Measure sample** | [5][7] |
 | Typical stem (reference only) | Ø4.8 OD | Tube or coupler over the stem | [9] |
-| Jauch LP103450JH+PCM pack | 52.0 × 34.5 × 10.8 [dist]. Lead length 70 mm (name) | Pouch: leave swelling allowance per Jauch drawing [unv] | [27][29] |
+| Jauch LP103450JH+PCM pack | 52.0 max × 34.5 max × 10.0 max as delivered, 11.0 max after cycling [src]. Lead length 70 mm (name) | Pouch: the housing leaves room for the 11.0 thickness after cycling | [27] |
 | Molicel INR-18650-P28A | Ø18.6 max × 65.2 max [src]. Nominal Ø18.30 ± 0.30 × 65.05 ± 0.15 | — | [30][31] |
 | Keystone 1042 holder (18650) | 86 × 20.65 × 14.86 [dist] (1043 THT: 77 × 20.65 × 14.86) | SMD tabs; height 14.86 above board | [32][33] |
 | JST S2B-PH-K-S | Board-edge width 5.9 [dist]. Height, depth [unv] | THT right angle, 2 mm pitch | [34] |
@@ -181,7 +181,7 @@ came up in the searches.
    stem OD, stem length, bore Ø and depth, valve rotation, mass. Without these the adapter collar
    cannot be drawn.
 2. Decide between the protected pouch pack and the 18650 + holder. The housing thickness
-   follows: 10.8 mm pouch vs 14.86 mm holder + PCB.
+   follows: 11.0 mm pouch after cycling vs 14.86 mm holder + PCB.
 3. Ask ADC (and Spirit) for an OEM quote, a drawing or STEP model, and ISO 10993 / material
    declarations.
 
@@ -215,7 +215,7 @@ came up in the searches.
 24. Bound Tree, "3M Littmann Stethoscope Spare Parts Kit" (40016). https://www.boundtree.com/monitoring-diagnostics/stethoscope-accessories/3m-littmann-stethoscope-spare-parts-kit/p/2622-40016, accessed 2026-11-30 (search snippet).
 25. Amazon.com, "MDF Instruments MD One … MDF777BO" (Free-Parts-for-Life text). https://www.amazon.com/MDF-Instruments-MDF777-32-Stethoscope-Free-Parts/dp/B00EVDGJVQ. INFINITE MedStyle, "MDF spare parts". https://www.infinitemedstyle.com/en/cases-accessories/mdf-spare-parts/. Both accessed 2026-11-30 (search snippets).
 26. TDK InvenSense, *T5848 Bottom Port I2S Digital Output Multi-Mode Microphone*, DS-000479 Rev 1.0, LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/d238399e4bf2efa674db85db7a27f06b.pdf?productCode=C20344623, accessed 2026-11-30.
-27. Jauch Quartz GmbH, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520. https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-11-30 (search snippet).
+27. Jauch Quartz GmbH, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520 Rev. 1.1, 2024-08 (thickness 10.0 max as delivered, 11.0 max after cycling). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-12-01.
 28. DigiKey, "LP103450JH+PCM+PTC+2 WIRES 70MM". https://www.digikey.com/en/products/detail/jauch-quartz/LP103450JH-PCM-WIRES-70MM/9560994, accessed 2026-11-30 (search snippet).
 29. Endrich Bauelemente, "LP103450JH". https://www.endrich.com/en/product-categories/accus-batteries/lithium-ion-cells/lithium-polymer-batteries/lp103450jh, accessed 2026-11-30 (search snippet).
 30. NKON, "Molicel INR18650-P28A 2800mAh - 35A" (datasheet, MSDS, UL 1642, UN 38.3 downloads). https://www.nkon.nl/novat/rechargeable/li-ion/18650-size/molicel-inr18650-p28a-2800mah-35a.html, accessed 2026-11-30 (search snippet).

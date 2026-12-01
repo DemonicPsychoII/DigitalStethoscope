@@ -1,0 +1,903 @@
+"""Parametric geometry of the housing, the controls and the chestpiece adapter, revision A.
+
+Every part is built in the coordinate system of electromechanical-interface.md: x from the rear
+outer face towards the front, y to the left, z up from the housing underside, millimetres.
+Positions come from the interface envelope model; this module adds the detail of each part.
+
+The chestpiece values that the adapter depends on are read from
+chestpiece-adapter/chestpiece-parameters.json, so a measured sample changes that file only.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from build123d import (
+    Align,
+    Axis,
+    Circle,
+    Cone,
+    Face,
+    FontStyle,
+    GeomType,
+    Plane,
+    Polygon,
+    Pos,
+    Rectangle,
+    RectangleRounded,
+    Rot,
+    Solid,
+    Text,
+    Vector,
+    Wire,
+    chamfer,
+    extrude,
+    fillet,
+)
+
+MECHANICAL_DIRECTORY = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MECHANICAL_DIRECTORY / "interface"))
+
+import envelope_model as contract  # noqa: E402
+
+from envelope_model import box, cylinder_x, cylinder_z, rounded_box, stadium_x  # noqa: E402
+
+CHESTPIECE_PARAMETER_FILE = MECHANICAL_DIRECTORY / "chestpiece-adapter" / "chestpiece-parameters.json"
+REVISION = "A"
+
+
+def load_chestpiece_parameters(path: Path = CHESTPIECE_PARAMETER_FILE) -> dict[str, float]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return {name: float(entry["value"]) for name, entry in data["parameters"].items()}
+
+
+# Print process (Bambu Lab P1S, 0.4 mm nozzle). FDM prints small vertical holes undersize and
+# small pins oversize; precision fits add these allowances to the functional size.
+HOLE_ALLOWANCE = 0.10  # on the diameter of a small precision hole
+PIN_ALLOWANCE = -0.05  # on the size of a small precision pin
+SUPPORT_GAP = 0.25  # air gap between a designed support and the face it carries
+SPLIT_CLEARANCE = 0.15  # gap between parts that meet at a joint
+EDGE_CHAMFER = 0.4  # outer edges of openings that a finger or a cloth meets
+LEAD_IN_CHAMFER = 0.4  # mouths of the heat-set insert holes
+MARK_DEPTH_OUTSIDE = 0.4
+MARK_DEPTH_INSIDE = 0.3
+MARK_FONT = "Arial"
+MARKINGS = True  # debossed text and symbols; the assembly STEP leaves them out to stay small
+
+# Housing details
+LIP_HEIGHT = 1.5
+LIP_THICKNESS = 1.2
+LIP_CLEARANCE = 0.2
+LIP_START_X = 10.0  # the rear zone stays free for the cell connector and the wire slack
+LIP_JOINT_BOTTOM_Z = 11.0
+WHEEL_SLOT_X = contract.WHEEL_SLOT_X
+WHEEL_SLOT_Z = contract.WHEEL_SLOT_Z
+JACK_AXIS = contract.JACK_AXIS  # y, z
+JACK_OPENING_DIAMETER = contract.JACK_OPENING_DIAMETER
+USB_AXIS = (5.5, contract.PCB_TOP_Z + 1.73)  # y, z
+THUMB_DISH_DIAMETER = 20.0
+THUMB_DISH_DEPTH = 0.8
+LIGHT_PIPE_HOLE = 2.92
+LIGHT_SHROUD = (3.6, 6.0, contract.PCB_TOP_Z + 3.0)  # inner and outer diameter, lower end
+INSERT_HOLE_M2_5 = 4.0
+INSERT_HOLE_DEPTH_M2_5 = 6.7
+INSERT_HOLE_M2 = 3.2
+INSERT_HOLE_DEPTH_M2 = 5.0
+SCREW_CLEARANCE_M2_5 = 2.8
+SCREW_CLEARANCE_M2 = 2.4
+SCREW_HEAD_RECESS_M2_5 = 5.6
+SCREW_HEAD_RECESS_M2 = 4.4
+COUNTERBORE_TOP_Z = 4.4  # H2 to H5 screw heads seat here
+BOSS_BASE_DIAMETER = 8.4  # around the H2 to H5 counterbores, for a 1.4 wall
+BOSS_BASE_TOP_Z = 5.0
+H1_BOSS_BOTTOM_Z = 5.4  # H1 screw head seats on the boss underside, above the battery bay
+TOP_BOSS_RIB = (1.6, 22.0)  # width and lower end of the ribs from the top bosses to the side walls
+RIB_WIDTH = 2.0
+CELL_RIB_POSITIONS_X = (20.0, 36.0, 52.0)
+CELL_RIB_WIDTH = 1.6
+CELL_PLAY = 0.5
+CELL_REAR_STOP = (8.3, 9.5, 12.0)  # x range and inner |y| of the ribs behind the cell
+LEDGE_INNER_Y = contract.COVER[3] + SPLIT_CLEARANCE  # inner edge of the bottom-wall strip beside the cover
+
+# Battery cover
+COVER_PAD_DIAMETER = 7.6  # clears the rear wall by 0.2 and the cell's rear end at x 9.5
+COVER_PAD_TOP_Z = contract.WALL_BOTTOM + 1.5
+COVER_BOSS_BOTTOM_Z = COVER_PAD_TOP_Z
+COVER_COUNTERBORE_DEPTH = 2.3  # ISO 7045 M2.5 head 2.1 high sits flush
+COVER_CAPTIVE_RING = (2.2, 0.6)  # hole and thickness of the ring the screw threads through once
+COVER_TAB_Y = (10.5, 16.5)  # |y| range of the two front hook tabs, beside the adapter flange
+COVER_TAB_FOOT = 0.6  # vertical front face of a tab above the underside
+COVER_TAB_REACH = 1.4  # tab tip in front of the cover edge
+COVER_TAB_HEADROOM = 0.35  # space above the tabs so the cover can swing out about their lower edge
+COVER_COLUMN_NOTCH_RADIUS = (contract.ADAPTER_COLUMN_DIAMETER + 0.4) / 2 + 1.2 + SPLIT_CLEARANCE
+COVER_LABEL = (39.0, 22.0, 0.2, 38.0)  # recess for a 38.1 × 21.2 label: length, width, depth, centre x
+COVER_NAIL_NOTCH = (1.8, 8.0, 0.8, 5.0)  # depth in x from the rear face, width, height, centre y
+# The cover forms the rear R3 edge up to the bottom-wall top, so the rear wall of the bottom shell
+# over the cover ends 1.2 or more thick instead of in a feather edge. Where these y ranges cross the
+# rear edge, the bottom shell comes down to the underside through notches in the cover, so that the
+# rear wall stands on the print plate and spans at most 9 mm between two feet. The gaps between the
+# feet keep the cell plug, the cover-screw pad and the support tubes of the rear bosses free.
+COVER_REAR_FEET_Y = ((-19.5, -16.3), (-7.7, 0.5), (9.45, 11.1), (17.9, 19.5))
+# Front end of each foot; the foot under the cell connector stays under the rear wall, so the plug
+# comes out downwards past it.
+COVER_REAR_FEET_FRONT_X = (4.5, 2.0, 4.5, 4.5)
+# Between the two left feet the rounded rear corner of the cavity leaves the wall thicker than the
+# 1.5 rear wall above the cover; below 45° from the rear-wall face that extra wall is removed, so it
+# does not hang over the cover opening when printed.
+COVER_REAR_CORNER_RELIEF_Y = (11.1, 17.9)
+
+# Volume wheel
+WHEEL_HEX_ACROSS_FLATS = 1.70
+WHEEL_HEX_LENGTH = 2.6  # ends 0.45 above the PCB; the Alps drawing gives the 1.72 hex only over the lower 1.0 of the rotor
+WHEEL_BORE_DIAMETER = contract.WHEEL_BORE_DIAMETER
+WHEEL_BORE_DEPTH = contract.WHEEL_BORE_DEPTH
+WHEEL_KNURL_COUNT = 36
+WHEEL_KNURL_RADIUS = 0.45
+WHEEL_EDGE_CHAMFER = 0.3
+WHEEL_PIN_DIAMETER = contract.WHEEL_PIN_DIAMETER
+WHEEL_COLLAR_DIAMETER = contract.WHEEL_COLLAR_DIAMETER
+WHEEL_AXIAL_PLAY = contract.WHEEL_AXIAL_PLAY
+
+# Start/Stop cap on the TL1240RQ plunger
+CAP_DIAMETER = 10.0
+CAP_FLANGE_DIAMETER = 13.0
+CAP_TOP_Z = contract.BODY_HEIGHT + 0.6
+CAP_FLANGE_EDGE_Z = 23.2
+CAP_FLANGE_CONE_HEIGHT = 1.8  # 40° from the axis, so the cone prints face down without support
+CAP_SEAT_Z = contract.PCB_TOP_Z + 7.2  # plunger top; the flange underside rests at the same height
+CAP_PLUNGER = (4.5, 5.5)  # x × y, rectangular clear plunger; 5.5 is read from the drawing, not dimensioned
+CAP_SOCKET_DEPTH = 1.0
+CAP_SOCKET_WALL = 1.2
+CAP_TOP_CHAMFER = 0.5
+CAP_DISH = (7.0, 0.3)  # diameter and depth of the tactile dish on the cap
+
+# Filter knob extender on the JS203011SCQN actuator
+KNOB_STEM = (5.0, 3.6)  # through the slot in the top wall
+KNOB_LOWER_STEM = (5.0, 4.2)  # below the top wall, around the actuator socket
+KNOB_BLOCK = (8.0, 6.0)  # retaining skirt under the top wall
+KNOB_BLOCK_Z = (22.0, 24.2)
+KNOB_SKIRT_TAPER = 1.5  # the skirt's underside rises at 45° from the lower stem
+KNOB_TOP_Z = contract.BODY_HEIGHT + 0.8
+KNOB_ACTUATOR = contract.FILTER_SWITCH_ACTUATOR[:2]  # x along the travel, y across it
+KNOB_ACTUATOR_TOP_Z = contract.filter_switch_actuator_top_z()
+KNOB_BOTTOM_Z = KNOB_ACTUATOR_TOP_Z - contract.KNOB_SOCKET_DEPTH
+KNOB_TOP_CHAMFER = 0.4
+KNOB_PLATE_CHAMFER = 0.3
+FILTER_LABELS = (("R", -2.0), ("M", 0.0), ("B", 2.0))  # Raw, Murmur, BPM at the knob positions
+
+# Support pad under the chestpiece bell rim
+PAD_DIAMETER = 39.0
+PAD_THICKNESS = 1.0
+PAD_SCREW_ACCESS_DIAMETER = 6.6
+
+# Chestpiece adapter
+ADAPTER_FLANGE = (64.5, 81.5, -10.0, 10.0)
+ADAPTER_FLANGE_EARS = (75.5, 81.5, 12.5)  # x range and |y| of the ears around the M2 screws
+# The ears widen at 45° from the flange towards the rear, so that they print without support with
+# the adapter standing on its rear face.
+ADAPTER_FLANGE_THICKNESS = 2.0
+ADAPTER_NECK_REAR_X = 64.5
+ADAPTER_NECK_HALF_WIDTH = 6.0
+ADAPTER_NECK_FRONT_GAP = 0.5  # neck front face to the head body
+ADAPTER_WALL_BELOW_BORE = 1.6
+ADAPTER_CHANNEL_DIAMETER = 2.0
+ADAPTER_COLUMN_TOP_Z = contract.PCB_BOTTOM_Z - contract.GASKET_COMPRESSED
+ADAPTER_SEAL_RIM_INNER_DIAMETER = 7.4
+ADAPTER_SEAL_RIM_HEIGHT = 0.4
+ADAPTER_FLANGE_CORNER_RADIUS = 1.0
+
+
+@dataclass
+class Part:
+    reference: str
+    name: str
+    solid: Solid
+    material: str = "-"
+    printed: bool = True
+    print_rotation: tuple[float, float, float] = (0.0, 0.0, 0.0)  # degrees about x, y, z
+    print_note: str = ""
+    copies: int = 1
+    print_helpers: list[Solid] = field(default_factory=list)  # designed supports, print only
+    tags: set[str] = field(default_factory=set)
+
+
+# Geometry helpers
+
+
+def prism_from_xz(points: list[tuple[float, float]], y_min: float, y_max: float) -> Solid:
+    """Prism of a polygon drawn in the x-z plane, extruded from y_min to y_max."""
+    face = Face(Wire.make_polygon([Vector(x, y_min, z) for x, z in points]))
+    return Solid.extrude(face, Vector(0, y_max - y_min, 0))
+
+
+def prism_from_yz(points: list[tuple[float, float]], x_min: float, x_max: float) -> Solid:
+    """Prism of a polygon drawn in the y-z plane, extruded from x_min to x_max."""
+    face = Face(Wire.make_polygon([Vector(x_min, y, z) for y, z in points]))
+    return Solid.extrude(face, Vector(x_max - x_min, 0, 0))
+
+
+def hexagon_prism_z(center_x: float, center_y: float, across_flats: float, z_min: float, z_max: float) -> Solid:
+    circumradius = across_flats / math.sqrt(3.0)
+    points = [
+        Vector(center_x + circumradius * math.cos(math.radians(60 * index)), center_y + circumradius * math.sin(math.radians(60 * index)), z_min)
+        for index in range(6)
+    ]
+    return Solid.extrude(Face(Wire.make_polygon(points)), Vector(0, 0, z_max - z_min))
+
+
+def cone_z(center_x: float, center_y: float, bottom_diameter: float, top_diameter: float, z_min: float, z_max: float) -> Solid:
+    return Pos(center_x, center_y, z_min) * Cone(
+        bottom_diameter / 2, top_diameter / 2, z_max - z_min, align=(Align.CENTER, Align.CENTER, Align.MIN)
+    )
+
+
+def cone_x(center_y: float, center_z: float, start_diameter: float, end_diameter: float, x_min: float, x_max: float) -> Solid:
+    cone = Cone(start_diameter / 2, end_diameter / 2, x_max - x_min, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    return Pos(x_min, center_y, center_z) * (Rot(0, 90, 0) * cone)
+
+
+def union(solids: list[Solid]) -> Solid:
+    result = solids[0]
+    for solid in solids[1:]:
+        result = result + solid
+    return result
+
+
+def outer_body() -> Solid:
+    return rounded_box(
+        0, contract.BODY_LENGTH, -contract.BODY_WIDTH / 2, contract.BODY_WIDTH / 2, 0, contract.BODY_HEIGHT,
+        contract.RADIUS_PLAN_CORNER, contract.RADIUS_EDGE,
+    )
+
+
+def inner_cavity() -> Solid:
+    return rounded_box(
+        contract.INNER_X_MIN, contract.INNER_X_MAX, -contract.INNER_Y_HALF, contract.INNER_Y_HALF,
+        contract.INNER_Z_MIN, contract.INNER_Z_MAX, contract.RADIUS_PLAN_CORNER - contract.WALL_SIDE,
+    )
+
+
+def side_wall_region(side: int, x_min: float, x_max: float, z_min: float, z_max: float) -> Solid:
+    inner, outer = side * (contract.INNER_Y_HALF - 0.1), side * (contract.BODY_WIDTH / 2 + 1.0)
+    return box(x_min, x_max, min(inner, outer), max(inner, outer), z_min, z_max)
+
+
+# Markings
+
+
+def surface_plane(origin: tuple[float, float, float], reading_direction: tuple[float, float, float], outward_normal: tuple[float, float, float]) -> Plane:
+    return Plane(origin=origin, x_dir=reading_direction, z_dir=outward_normal)
+
+
+def deboss(sketch, plane: Plane, depth: float) -> Solid:
+    """Cutting tool that sinks a sketch ``depth`` into the surface the plane lies on."""
+    lifted = plane.offset(0.02)
+    placed = lifted * sketch
+    return extrude(placed, amount=depth + 0.02, dir=-plane.z_dir)
+
+
+def text_sketch(text: str, height: float):
+    return Text(text, font_size=height, font=MARK_FONT, font_style=FontStyle.BOLD, align=(Align.CENTER, Align.CENTER))
+
+
+def headphone_sketch(size: float = 4.0):
+    radius = size / 2
+    band = Circle(radius) - Circle(radius - 0.55)
+    band = band & (Pos(0, radius / 2) * Rectangle(size + 1, radius))
+    cups = Pos(-radius + 0.35, -0.5) * Rectangle(0.9, 1.8) + Pos(radius - 0.35, -0.5) * Rectangle(0.9, 1.8)
+    return band + cups
+
+
+def arrow_sketch(length: float, width: float):
+    head = width * 1.6
+    return Polygon((0, 0), (head, head / 2 + 0.0), (head, width / 2), (length, width / 2), (length, -width / 2), (head, -width / 2), (head, -head / 2), align=None)
+
+
+# Housing
+
+
+def top_shell_openings() -> list[Solid]:
+    rear_outer, rear_inner = -1.0, contract.WALL_REAR + 0.01
+    top_outer, top_inner = contract.BODY_HEIGHT + 1.0, contract.INNER_Z_MAX - 0.01
+    jack_y, jack_z = JACK_AXIS
+    usb_y, usb_z = USB_AXIS
+    charge_pipe_axis_z = contract.PCB_TOP_Z + 0.3
+    openings = [
+        cylinder_x(jack_y, jack_z, JACK_OPENING_DIAMETER, rear_outer, rear_inner),
+        stadium_x(usb_y, usb_z, 8.8, 3.0, rear_outer, rear_inner),
+        box(rear_outer, 0.4, usb_y - 6.5, usb_y + 6.5, usb_z - 3.5, usb_z + 3.5),
+        cylinder_x(-3.0, charge_pipe_axis_z, LIGHT_PIPE_HOLE + HOLE_ALLOWANCE, rear_outer, rear_inner),
+        cylinder_z(contract.START_STOP_X, 0.0, 10.6, top_inner, top_outer),
+        cylinder_z(contract.STATUS_LIGHT_X, 0.0, LIGHT_PIPE_HOLE + HOLE_ALLOWANCE, LIGHT_SHROUD[2] - 1, top_outer),
+        cylinder_z(contract.STATUS_LIGHT_X, 0.0, 3.6, contract.BODY_HEIGHT - 0.8, top_outer),
+        box(contract.FILTER_SWITCH_X - 4.75, contract.FILTER_SWITCH_X + 4.75, -2.0, 2.0, top_inner, top_outer),
+        cone_z(
+            *contract.CHESTPIECE_AXIS,
+            THUMB_DISH_DIAMETER - 2 * THUMB_DISH_DEPTH,
+            THUMB_DISH_DIAMETER,
+            contract.BODY_HEIGHT - THUMB_DISH_DEPTH,
+            contract.BODY_HEIGHT,
+        )
+        + cylinder_z(*contract.CHESTPIECE_AXIS, THUMB_DISH_DIAMETER, contract.BODY_HEIGHT - 0.001, top_outer),
+    ]
+    # The jack nose reaches into the rear wall, so the top shell can only come down over it with the
+    # opening open to the split; the bottom shell closes it below the nose.
+    openings.append(box(rear_outer, rear_inner, jack_y - JACK_OPENING_DIAMETER / 2, jack_y + JACK_OPENING_DIAMETER / 2, contract.SHELL_SPLIT_Z - 1.0, jack_z))
+    for side in (1, -1):
+        # The wheel rim stands out of the side wall, so the slot is open down to the split as well.
+        openings.append(side_wall_region(side, *WHEEL_SLOT_X, contract.SHELL_SPLIT_Z - 1.0, WHEEL_SLOT_Z[1]))
+    return openings
+
+
+def opening_chamfers() -> list[Solid]:
+    """Chamfers on the outer edges of the openings; applied to both shells."""
+    c = EDGE_CHAMFER
+    top = contract.BODY_HEIGHT
+    jack_y, jack_z = JACK_AXIS
+    tools = [
+        cone_z(contract.START_STOP_X, 0, 10.6 + 2 * c + 0.04, 10.6 - 0.04, top - c - 0.02, top + 0.02),
+        extrude(
+            Plane.XY.offset(top + 0.02) * Pos(contract.FILTER_SWITCH_X, 0) * Rectangle(9.5 + 2 * c + 0.04, 4.0 + 2 * c + 0.04),
+            amount=c + 0.04, dir=(0, 0, -1), taper=45,
+        ),
+        cone_x(jack_y, jack_z, JACK_OPENING_DIAMETER + 2 * c + 0.04, JACK_OPENING_DIAMETER - 0.04, -0.02, c + 0.02),
+    ]
+    window_height = WHEEL_SLOT_Z[1] - WHEEL_SLOT_Z[0]
+    window_center_z = (WHEEL_SLOT_Z[0] + WHEEL_SLOT_Z[1]) / 2
+    for side in (1, -1):
+        plane = Plane(origin=(contract.WHEEL_AXIS_X, side * (contract.BODY_WIDTH / 2 + 0.02), window_center_z), x_dir=(1, 0, 0), z_dir=(0, side, 0))
+        tools.append(extrude(plane * Rectangle(WHEEL_SLOT_X[1] - WHEEL_SLOT_X[0] + 2 * c, window_height + 2 * c), amount=c + 0.04, dir=(0, -side, 0), taper=45))
+    for reference in ("H2", "H3", "H4", "H5"):
+        hole_x, hole_y = contract.MOUNTING_HOLES[reference]
+        tools.append(cone_z(hole_x, hole_y, SCREW_HEAD_RECESS_M2_5 + 2 * c + 0.04, SCREW_HEAD_RECESS_M2_5 - 0.04, -0.02, c + 0.02))
+    return tools
+
+
+def housing_marks_top_shell() -> list[Solid]:
+    if not MARKINGS:
+        return []
+    top = contract.BODY_HEIGHT
+    reading = (0, -1, 0)  # read from behind with the front ahead
+    tools = []
+    for label, offset in FILTER_LABELS:
+        x = contract.FILTER_SWITCH_X + offset
+        tools.append(deboss(text_sketch(label, 2.2), surface_plane((x, -4.6, top), reading, (0, 0, 1)), MARK_DEPTH_OUTSIDE))
+        tools.append(deboss(Rectangle(0.9, 0.4), surface_plane((x, -2.9, top), reading, (0, 0, 1)), MARK_DEPTH_OUTSIDE))
+    for side in (1, -1):
+        wall_y = side * contract.BODY_WIDTH / 2
+        reading_side = (-side, 0, 0)
+        center_z = (WHEEL_SLOT_Z[0] + WHEEL_SLOT_Z[1]) / 2
+        tools.append(deboss(text_sketch("+", 3.0), surface_plane((WHEEL_SLOT_X[1] + 2.6, wall_y, center_z), reading_side, (0, side, 0)), MARK_DEPTH_OUTSIDE))
+        tools.append(deboss(text_sketch("–", 3.0), surface_plane((WHEEL_SLOT_X[0] - 2.6, wall_y, center_z), reading_side, (0, side, 0)), MARK_DEPTH_OUTSIDE))
+    inner_top = surface_plane((30.0, 0.0, contract.INNER_Z_MAX), (1, 0, 0), (0, 0, -1))
+    tools.append(deboss(text_sketch(f"DS HSG-T REV {REVISION}", 3.0), inner_top, MARK_DEPTH_INSIDE))
+    return tools
+
+
+def housing_marks_bottom_shell() -> list[Solid]:
+    if not MARKINGS:
+        return []
+    rear = (0, -1, 0)
+    jack_y, _ = JACK_AXIS
+    usb_y, _ = USB_AXIS
+    tools = [
+        deboss(text_sketch("USB", 2.6), surface_plane((0.0, usb_y, 9.0), rear, (-1, 0, 0)), MARK_DEPTH_OUTSIDE),
+        deboss(headphone_sketch(4.0), surface_plane((0.0, jack_y, 9.0), rear, (-1, 0, 0)), MARK_DEPTH_OUTSIDE),
+        deboss(text_sketch(f"DS HSG-B REV {REVISION}", 3.0), surface_plane((104.0, 0.0, contract.WALL_BOTTOM), (1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE),
+    ]
+    return tools
+
+
+def top_shell() -> Part:
+    body = outer_body() - inner_cavity()
+    shell = body & box(-1, contract.BODY_LENGTH + 1, -contract.BODY_WIDTH, contract.BODY_WIDTH, contract.SHELL_SPLIT_Z, contract.BODY_HEIGHT + 1)
+    rib_width, rib_bottom = TOP_BOSS_RIB
+    for hole_x, hole_y in contract.MOUNTING_HOLES.values():
+        shell += cylinder_z(hole_x, hole_y, contract.BOSS_DIAMETER, contract.PCB_TOP_Z, contract.INNER_Z_MAX + 0.5)
+        wall_y = math.copysign(contract.INNER_Y_HALF + 0.5, hole_y)
+        shell += box(hole_x - rib_width / 2, hole_x + rib_width / 2, min(hole_y, wall_y), max(hole_y, wall_y), rib_bottom, contract.INNER_Z_MAX + 0.5)
+    for side in (1, -1):
+        axis_y = side * contract.WHEEL_AXIS_Y
+        wheel_top = contract.WHEEL_BOTTOM_Z + contract.WHEEL_THICKNESS
+        collar_bottom = wheel_top + WHEEL_AXIAL_PLAY
+        pin_bottom = wheel_top - WHEEL_BORE_DEPTH + WHEEL_AXIAL_PLAY
+        shell += cylinder_z(contract.WHEEL_AXIS_X, axis_y, WHEEL_COLLAR_DIAMETER, collar_bottom, contract.INNER_Z_MAX + 0.5)
+        shell += cylinder_z(contract.WHEEL_AXIS_X, axis_y, WHEEL_PIN_DIAMETER, pin_bottom, collar_bottom + 0.1)
+    shroud_inner, shroud_outer, shroud_bottom = LIGHT_SHROUD
+    shell += cylinder_z(contract.STATUS_LIGHT_X, 0.0, shroud_outer, shroud_bottom, contract.INNER_Z_MAX + 0.5)
+    shell -= cylinder_z(contract.STATUS_LIGHT_X, 0.0, shroud_inner, shroud_bottom - 1, contract.INNER_Z_MAX - 1.2)
+    for opening in top_shell_openings() + opening_chamfers() + housing_marks_top_shell():
+        shell -= opening
+    for hole_x, hole_y in contract.MOUNTING_HOLES.values():
+        shell -= cylinder_z(hole_x, hole_y, INSERT_HOLE_M2_5, contract.PCB_TOP_Z - 1.0, contract.PCB_TOP_Z + INSERT_HOLE_DEPTH_M2_5)
+        shell -= cone_z(hole_x, hole_y, INSERT_HOLE_M2_5 + 2 * LEAD_IN_CHAMFER, INSERT_HOLE_M2_5, contract.PCB_TOP_Z - 0.01, contract.PCB_TOP_Z + LEAD_IN_CHAMFER)
+    return Part(
+        "HSG-T",
+        "Top shell",
+        shell,
+        material="PETG",
+        print_rotation=(180.0, 0.0, 0.0),
+        print_note="outer top face on the plate; the dish, the cap hole and the slots print as first layers",
+    )
+
+
+def battery_cover_shape(clearance: float = 0.0, tab_headroom: float = 0.0) -> Solid:
+    """Battery cover plate with its two front hook tabs, grown by ``clearance`` for the bottom-shell cut.
+
+    The tabs lean forward at 45°: the bottom wall in front of the cover overlaps them from inside,
+    so the cover front cannot drop once the rear screw holds the cover against the tabs. The plate
+    has a notch at the front middle so that 1.2 of bottom wall stays around the adapter opening.
+    """
+    rear_x, front_x, _, half_width = contract.COVER
+    z_min, z_max = -1.0, contract.WALL_BOTTOM + clearance
+    plate = rounded_box(rear_x - clearance, front_x + clearance, -half_width - clearance, half_width + clearance, z_min, z_max, 3.0 + clearance)
+    plate -= cylinder_z(*contract.ACOUSTIC_HOLE, 2 * (COVER_COLUMN_NOTCH_RADIUS - clearance), z_min - 1, z_max + 1)
+    for (foot_y_min, foot_y_max), foot_front_x in zip(COVER_REAR_FEET_Y, COVER_REAR_FEET_FRONT_X):
+        plate -= box(rear_x - 2.0, foot_front_x - clearance, foot_y_min + clearance, foot_y_max - clearance, z_min - 1, z_max + 1)
+    shift = 0.414 * clearance  # the 45° face moves by clearance × (√2 − 1) along z where it meets a vertical face
+    foot, reach = COVER_TAB_FOOT, COVER_TAB_REACH
+    top = contract.WALL_BOTTOM + max(clearance, tab_headroom)
+    profile = [
+        (front_x - 1.0, z_min),
+        (front_x + foot + clearance, z_min),
+        (front_x + foot + clearance, foot - shift),
+        (front_x + reach + clearance, reach - shift),
+        (front_x + reach + clearance, top),
+        (front_x - 1.0, top),
+    ]
+    for side in (1, -1):
+        tab_inner, tab_outer = COVER_TAB_Y[0] - clearance, COVER_TAB_Y[1] + clearance
+        plate += prism_from_xz(profile, min(side * tab_inner, side * tab_outer), max(side * tab_inner, side * tab_outer))
+    return plate
+
+
+def cover_cut_for_bottom_shell() -> Solid:
+    return battery_cover_shape(SPLIT_CLEARANCE, COVER_TAB_HEADROOM)
+
+
+def cover_tab_backing() -> Solid:
+    """Thickens the bottom wall above the hook tabs so that the 45° overlap does not end in a thin edge."""
+    front_x = contract.COVER[1]
+    blocks = []
+    for side in (1, -1):
+        inner, outer = side * (COVER_TAB_Y[0] - 1.0), side * contract.INNER_Y_HALF
+        blocks.append(box(front_x, front_x + COVER_TAB_REACH + 2.0, min(inner, outer), max(inner, outer), contract.WALL_BOTTOM - 0.1, contract.WALL_BOTTOM + 1.6))
+    return union(blocks)
+
+
+def cell_rib(side: int, center_x: float, rib_inner: float | None = None, width: float = CELL_RIB_WIDTH) -> Solid:
+    """Rib from the side wall that locates the cell; its underside rises at 45° from the bottom-wall strip."""
+    rib_inner = abs(contract.CELL[3]) + CELL_PLAY if rib_inner is None else rib_inner
+    wall = contract.INNER_Y_HALF + 0.3
+    bottom = contract.WALL_BOTTOM + SPLIT_CLEARANCE
+    points = [
+        (wall, 11.5),
+        (rib_inner, 11.5),
+        (rib_inner, bottom + (LEDGE_INNER_Y - rib_inner)),
+        (LEDGE_INNER_Y, bottom),
+        (LEDGE_INNER_Y, contract.WALL_BOTTOM - 0.1),
+        (wall, contract.WALL_BOTTOM - 0.1),
+    ]
+    return prism_from_yz([(side * y, z) for y, z in points], center_x - width / 2, center_x + width / 2)
+
+
+def below_split_or_inside_cavity() -> Solid:
+    """Bottom-shell material may reach into the walls below the split; above it, the walls belong to the top shell."""
+    gap = SPLIT_CLEARANCE
+    below = box(-1, contract.BODY_LENGTH + 1, -contract.BODY_WIDTH, contract.BODY_WIDTH, -1, contract.SHELL_SPLIT_Z)
+    inside = rounded_box(
+        contract.INNER_X_MIN + gap, contract.INNER_X_MAX - gap, -contract.INNER_Y_HALF + gap, contract.INNER_Y_HALF - gap,
+        contract.SHELL_SPLIT_Z - 0.1, contract.BODY_HEIGHT, contract.RADIUS_PLAN_CORNER - contract.WALL_SIDE - gap,
+    )
+    return below + inside
+
+
+def rear_boss_ribs(center_x: float, center_y: float, underside_z: float, flat_until: float) -> Solid:
+    """Ribs from a rear boss to the rear wall and the nearer side wall.
+
+    The side rib keeps the boss underside flat out to ``flat_until`` from the boss axis, then
+    descends at 45° to the bottom-wall strip beside the cover, so that it prints without support.
+    """
+    side = 1 if center_y > 0 else -1
+    wall = contract.INNER_Y_HALF + 0.3
+    rib_top = contract.PCB_BOTTOM_Z - 0.5
+    flat_end = abs(center_y) + flat_until
+    slope_end_z = max(contract.WALL_BOTTOM + SPLIT_CLEARANCE, underside_z - (LEDGE_INNER_Y - flat_end))
+    points = [
+        (abs(center_y), rib_top),
+        (wall, rib_top),
+        (wall, contract.WALL_BOTTOM - 0.1),
+        (LEDGE_INNER_Y, contract.WALL_BOTTOM - 0.1),
+        (LEDGE_INNER_Y, slope_end_z),
+        (flat_end + (underside_z - slope_end_z), slope_end_z),
+        (flat_end, underside_z),
+        (abs(center_y), underside_z),
+    ]
+    to_side = prism_from_yz([(side * y, z) for y, z in points], center_x - RIB_WIDTH / 2, center_x + RIB_WIDTH / 2)
+    to_rear = box(contract.INNER_X_MIN - 0.3, center_x, center_y - RIB_WIDTH / 2, center_y + RIB_WIDTH / 2, underside_z, rib_top)
+    return (to_side + to_rear) & below_split_or_inside_cavity()
+
+
+def bulkhead() -> Solid:
+    """Front wall of the cell bay; its lower part leans forward at 45° onto the bottom wall in front of the cover."""
+    front_of_cell_bay = contract.BULKHEAD_X[0]
+    points = [
+        (front_of_cell_bay, contract.SHELL_SPLIT_Z),
+        (front_of_cell_bay, 5.9),
+        (66.4, contract.WALL_BOTTOM),
+        (66.4, 1.2),
+        (67.8, 1.2),
+        (67.8, contract.WALL_BOTTOM),
+        (contract.BULKHEAD_X[1], 7.7),
+        (contract.BULKHEAD_X[1], contract.SHELL_SPLIT_Z),
+    ]
+    wall = prism_from_xz(points, -contract.INNER_Y_HALF - 0.3, contract.INNER_Y_HALF + 0.3)
+    return wall - cylinder_z(*contract.ACOUSTIC_HOLE, contract.ADAPTER_COLUMN_DIAMETER + 1.4, 0, contract.SHELL_SPLIT_Z + 1)
+
+
+def alignment_lip() -> Solid:
+    """Lip of the bottom shell inside the top-shell wall: aligns the shells and forms a labyrinth at the split."""
+    outer_offset = LIP_CLEARANCE
+    inner_offset = LIP_CLEARANCE + LIP_THICKNESS
+    corner = contract.RADIUS_PLAN_CORNER - contract.WALL_SIDE
+    z_max = contract.SHELL_SPLIT_Z + LIP_HEIGHT
+
+    def ring(offset_outside: float, offset_inside: float, bottom: float, top: float) -> Solid:
+        outer = rounded_box(
+            contract.INNER_X_MIN + offset_outside, contract.INNER_X_MAX - offset_outside,
+            -contract.INNER_Y_HALF + offset_outside, contract.INNER_Y_HALF - offset_outside, bottom, top, corner - offset_outside,
+        )
+        inner = rounded_box(
+            contract.INNER_X_MIN + offset_inside, contract.INNER_X_MAX - offset_inside,
+            -contract.INNER_Y_HALF + offset_inside, contract.INNER_Y_HALF - offset_inside, bottom - 1, top + 1, corner - offset_inside,
+        )
+        return outer - inner
+
+    # Below the split the lip grows out of the wall on a 45° ledge, so that the ledge prints without
+    # support; above the split it stands 0.2 inside the top shell.
+    ledge_depth = inner_offset + 0.3
+    ledge_bottom = LIP_JOINT_BOTTOM_Z - ledge_depth
+    lip = ring(outer_offset, inner_offset, LIP_JOINT_BOTTOM_Z, z_max) + ring(-0.3, inner_offset, LIP_JOINT_BOTTOM_Z, contract.SHELL_SPLIT_Z)
+    inner_length = contract.INNER_X_MAX - contract.INNER_X_MIN - 2 * inner_offset
+    inner_width = 2 * (contract.INNER_Y_HALF - inner_offset)
+    centre = ((contract.INNER_X_MIN + contract.INNER_X_MAX) / 2, 0.0)
+    sloped_face = Plane.XY.offset(LIP_JOINT_BOTTOM_Z + 0.01) * Pos(*centre) * RectangleRounded(inner_length, inner_width, corner - inner_offset)
+    sloped_inside = extrude(sloped_face, amount=ledge_depth + 0.02, dir=(0, 0, -1), taper=-45)
+    into_wall = rounded_box(
+        contract.INNER_X_MIN - 0.3, contract.INNER_X_MAX + 0.3, -contract.INNER_Y_HALF - 0.3, contract.INNER_Y_HALF + 0.3,
+        ledge_bottom, LIP_JOINT_BOTTOM_Z + 0.01, corner + 0.3,
+    )
+    ledge = into_wall - sloped_inside
+    lip += ledge
+    return lip & box(LIP_START_X, contract.BODY_LENGTH, -contract.BODY_WIDTH, contract.BODY_WIDTH, ledge_bottom, z_max)
+
+
+def bottom_shell() -> Part:
+    body = outer_body() - inner_cavity()
+    shell = body & box(-1, contract.BODY_LENGTH + 1, -contract.BODY_WIDTH, contract.BODY_WIDTH, -1, contract.SHELL_SPLIT_Z)
+    shell += contract.bottom_shell_tongues(outer_body() - inner_cavity())
+    shell += cover_tab_backing()
+    shell += alignment_lip()
+    shell += bulkhead()
+    for side in (1, -1):
+        for rib_x in CELL_RIB_POSITIONS_X:
+            shell += cell_rib(side, rib_x)
+        stop_x_min, stop_x_max, stop_inner = CELL_REAR_STOP
+        shell += cell_rib(side, (stop_x_min + stop_x_max) / 2, rib_inner=stop_inner, width=stop_x_max - stop_x_min)
+
+    h1_x, h1_y = contract.MOUNTING_HOLES["H1"]
+    shell += cylinder_z(h1_x, h1_y, contract.BOSS_DIAMETER, H1_BOSS_BOTTOM_Z, contract.PCB_BOTTOM_Z)
+    shell += rear_boss_ribs(h1_x, h1_y, H1_BOSS_BOTTOM_Z, flat_until=2.8)
+    cover_x, cover_y = contract.COVER_SCREW
+    shell += cylinder_z(cover_x, cover_y, contract.BOSS_DIAMETER, COVER_BOSS_BOTTOM_Z, contract.PCB_BOTTOM_Z)
+    shell += rear_boss_ribs(cover_x, cover_y, COVER_BOSS_BOTTOM_Z, flat_until=COVER_PAD_DIAMETER / 2 + 0.4)
+    for reference in ("H2", "H3", "H4", "H5"):
+        hole_x, hole_y = contract.MOUNTING_HOLES[reference]
+        shell += cylinder_z(hole_x, hole_y, contract.BOSS_DIAMETER, contract.WALL_BOTTOM - 0.5, contract.PCB_BOTTOM_Z)
+        shell += cylinder_z(hole_x, hole_y, BOSS_BASE_DIAMETER, contract.WALL_BOTTOM - 0.5, BOSS_BASE_TOP_Z)
+        base_step = (BOSS_BASE_DIAMETER - contract.BOSS_DIAMETER) / 2
+        shell += cone_z(hole_x, hole_y, BOSS_BASE_DIAMETER, contract.BOSS_DIAMETER, BOSS_BASE_TOP_Z - 0.01, BOSS_BASE_TOP_Z + base_step)
+    for insert_x, insert_y in contract.ADAPTER_INSERTS:
+        shell += cylinder_z(insert_x, insert_y, 5.8, contract.WALL_BOTTOM - 0.5, contract.WALL_BOTTOM + 5.0)
+
+    shell -= cover_cut_for_bottom_shell()
+    relief_bottom = contract.WALL_BOTTOM + SPLIT_CLEARANCE
+    relief_x_min, relief_x_max = contract.WALL_REAR, contract.WALL_REAR + 3.0
+    shell -= prism_from_xz(
+        [(relief_x_min, relief_bottom - 0.1), (relief_x_max, relief_bottom - 0.1), (relief_x_max, relief_bottom + 3.0), (relief_x_min, relief_bottom)],
+        COVER_REAR_CORNER_RELIEF_Y[0] - SPLIT_CLEARANCE, COVER_REAR_CORNER_RELIEF_Y[1] + SPLIT_CLEARANCE,
+    )
+    for reference, (hole_x, hole_y) in contract.MOUNTING_HOLES.items():
+        shell -= cylinder_z(hole_x, hole_y, SCREW_CLEARANCE_M2_5, -1, contract.PCB_BOTTOM_Z + 1)
+        if reference != "H1":
+            shell -= cylinder_z(hole_x, hole_y, SCREW_HEAD_RECESS_M2_5, -1, COUNTERBORE_TOP_Z)
+    shell -= cylinder_z(cover_x, cover_y, INSERT_HOLE_M2_5, contract.WALL_BOTTOM, COVER_BOSS_BOTTOM_Z + INSERT_HOLE_DEPTH_M2_5)
+    shell -= cone_z(cover_x, cover_y, INSERT_HOLE_M2_5 + 2 * LEAD_IN_CHAMFER, INSERT_HOLE_M2_5, COVER_BOSS_BOTTOM_Z - 0.01, COVER_BOSS_BOTTOM_Z + LEAD_IN_CHAMFER)
+    shell -= cylinder_z(*contract.ACOUSTIC_HOLE, contract.ADAPTER_COLUMN_DIAMETER + 0.4, -1, contract.WALL_BOTTOM + 1)
+    for insert_x, insert_y in contract.ADAPTER_INSERTS:
+        shell -= cylinder_z(insert_x, insert_y, INSERT_HOLE_M2, -1, INSERT_HOLE_DEPTH_M2)
+        shell -= cone_z(insert_x, insert_y, INSERT_HOLE_M2 + 2 * LEAD_IN_CHAMFER, INSERT_HOLE_M2, -0.01, LEAD_IN_CHAMFER)
+    for tool in opening_chamfers() + housing_marks_bottom_shell():
+        shell -= tool
+
+    supports = [
+        cylinder_z(h1_x, h1_y, 5.8, 0, H1_BOSS_BOTTOM_Z - SUPPORT_GAP) - cylinder_z(h1_x, h1_y, 3.6, -1, H1_BOSS_BOTTOM_Z),
+        cylinder_z(cover_x, cover_y, 6.6, 0, COVER_BOSS_BOTTOM_Z - SUPPORT_GAP) - cylinder_z(cover_x, cover_y, 4.8, -1, COVER_BOSS_BOTTOM_Z),
+    ]
+    return Part(
+        "HSG-B",
+        "Bottom shell",
+        shell,
+        material="PETG",
+        print_note="underside on the plate; two designed support tubes carry the H1 and cover-screw bosses over the battery bay",
+        print_helpers=supports,
+    )
+
+
+def battery_cover() -> Part:
+    cover = outer_body() & battery_cover_shape()
+    cover_x, cover_y = contract.COVER_SCREW
+    cover += cylinder_z(cover_x, cover_y, COVER_PAD_DIAMETER, contract.WALL_BOTTOM - 0.1, COVER_PAD_TOP_Z)
+    ring_hole, ring_thickness = COVER_CAPTIVE_RING
+    cover -= cylinder_z(cover_x, cover_y, SCREW_HEAD_RECESS_M2_5, -1, COVER_COUNTERBORE_DEPTH)
+    cover -= cone_z(cover_x, cover_y, SCREW_HEAD_RECESS_M2_5 + 2 * EDGE_CHAMFER + 0.04, SCREW_HEAD_RECESS_M2_5 - 0.04, -0.02, EDGE_CHAMFER + 0.02)
+    cover -= cylinder_z(cover_x, cover_y, SCREW_CLEARANCE_M2_5, -1, COVER_PAD_TOP_Z - ring_thickness)
+    cover -= cylinder_z(cover_x, cover_y, ring_hole, -1, COVER_PAD_TOP_Z + 1)
+    notch_depth, notch_width, notch_height, notch_y = COVER_NAIL_NOTCH
+    cover -= box(-1, notch_depth, notch_y - notch_width / 2, notch_y + notch_width / 2, -1, notch_height)
+    label_length, label_width, label_depth, label_x = COVER_LABEL
+    cover -= box(label_x - label_length / 2, label_x + label_length / 2, -label_width / 2, label_width / 2, -1, label_depth)
+    inner = contract.WALL_BOTTOM
+    if MARKINGS:
+        cover -= deboss(text_sketch("CELL LEADS", 3.0), surface_plane((40.0, 0.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+        cover -= deboss(arrow_sketch(9.0, 1.2), surface_plane((20.0, 0.0, inner), (1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+        cover -= deboss(text_sketch(f"DS BC1 REV {REVISION}", 2.5), surface_plane((40.0, -9.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+    return Part(
+        "BC1",
+        "Battery cover",
+        cover,
+        material="PETG",
+        print_note="outer face on the plate; the two hook tabs print as 45° faces, the label recess as one bridged layer",
+    )
+
+
+def volume_wheel(side: int) -> Part:
+    axis_x, axis_y = contract.WHEEL_AXIS_X, side * contract.WHEEL_AXIS_Y
+    bottom, top = contract.WHEEL_BOTTOM_Z, contract.WHEEL_BOTTOM_Z + contract.WHEEL_THICKNESS
+    wheel = cylinder_z(axis_x, axis_y, contract.WHEEL_DIAMETER, bottom, top)
+    wheel = chamfer(wheel.edges().filter_by(GeomType.CIRCLE), WHEEL_EDGE_CHAMFER)
+    grooves = []
+    for index in range(WHEEL_KNURL_COUNT):
+        angle = 2 * math.pi * index / WHEEL_KNURL_COUNT
+        grooves.append(cylinder_z(
+            axis_x + contract.WHEEL_DIAMETER / 2 * math.cos(angle),
+            axis_y + contract.WHEEL_DIAMETER / 2 * math.sin(angle),
+            2 * WHEEL_KNURL_RADIUS,
+            bottom - 1,
+            top + 1,
+        ))
+    wheel -= union(grooves)
+    wheel -= cylinder_z(axis_x, axis_y, WHEEL_BORE_DIAMETER + 2 * HOLE_ALLOWANCE, top - WHEEL_BORE_DEPTH, top + 1)
+    shaft = hexagon_prism_z(axis_x, axis_y, WHEEL_HEX_ACROSS_FLATS + PIN_ALLOWANCE, bottom - WHEEL_HEX_LENGTH, bottom + 0.1)
+    shaft = chamfer(shaft.edges().filter_by_position(Axis.Z, bottom - WHEEL_HEX_LENGTH - 0.01, bottom - WHEEL_HEX_LENGTH + 0.01), 0.15)
+    wheel += shaft
+    number = 1 if side > 0 else 2
+    return Part(
+        f"W{number}",
+        f"Volume wheel, {'left' if side > 0 else 'right'}",
+        wheel,
+        material="PETG",
+        print_rotation=(180.0, 0.0, 0.0),
+        print_note="top face on the plate, hex shaft up",
+        tags={f"W{number}"},
+    )
+
+
+def button_cap() -> Part:
+    axis_x = contract.START_STOP_X
+    plunger_x, plunger_y = CAP_PLUNGER
+    cap = cylinder_z(axis_x, 0, CAP_DIAMETER, CAP_FLANGE_EDGE_Z, CAP_TOP_Z)
+    cap = chamfer(cap.edges().filter_by(GeomType.CIRCLE).filter_by_position(Axis.Z, CAP_TOP_Z - 0.01, CAP_TOP_Z + 0.01), CAP_TOP_CHAMFER)
+    cap += cone_z(axis_x, 0, CAP_FLANGE_DIAMETER, CAP_DIAMETER, CAP_FLANGE_EDGE_Z, CAP_FLANGE_EDGE_Z + CAP_FLANGE_CONE_HEIGHT)
+    cap += cylinder_z(axis_x, 0, CAP_FLANGE_DIAMETER, CAP_SEAT_Z, CAP_FLANGE_EDGE_Z)
+    socket_half_x = plunger_x / 2 + HOLE_ALLOWANCE + CAP_SOCKET_WALL
+    socket_half_y = plunger_y / 2 + HOLE_ALLOWANCE + CAP_SOCKET_WALL
+    cap += box(axis_x - socket_half_x, axis_x + socket_half_x, -socket_half_y, socket_half_y, CAP_SEAT_Z - CAP_SOCKET_DEPTH, CAP_SEAT_Z + 0.1)
+    cap -= box(
+        axis_x - plunger_x / 2 - HOLE_ALLOWANCE, axis_x + plunger_x / 2 + HOLE_ALLOWANCE,
+        -plunger_y / 2 - HOLE_ALLOWANCE, plunger_y / 2 + HOLE_ALLOWANCE,
+        CAP_SEAT_Z - CAP_SOCKET_DEPTH - 1, CAP_SEAT_Z,
+    )
+    dish_diameter, dish_depth = CAP_DISH
+    cap -= cone_z(axis_x, 0, dish_diameter - 2 * dish_depth, dish_diameter + 0.04, CAP_TOP_Z - dish_depth, CAP_TOP_Z + 0.02)
+    return Part(
+        "CAP1",
+        "Start/Stop button cap",
+        cap,
+        material="PETG translucent",
+        print_rotation=(180.0, 0.0, 0.0),
+        print_note="touch face on the plate; the conical flange prints as a 40° overhang",
+        tags={"SW1"},
+    )
+
+
+def knob_extender() -> Part:
+    center_x = contract.FILTER_SWITCH_X
+    block_x, block_y = KNOB_BLOCK
+    stem_x, stem_y = KNOB_STEM
+    lower_x, lower_y = KNOB_LOWER_STEM
+    taper = KNOB_SKIRT_TAPER
+    skirt_bottom, skirt_top = KNOB_BLOCK_Z
+    knob = box(center_x - block_x / 2, center_x + block_x / 2, -block_y / 2, block_y / 2, skirt_bottom + taper, skirt_top)
+    knob += extrude(
+        Plane.XY.offset(skirt_bottom + taper) * Pos(center_x, 0) * Rectangle(block_x, block_y), amount=taper, dir=(0, 0, -1), taper=45,
+    )
+    lower_stem = box(center_x - lower_x / 2, center_x + lower_x / 2, -lower_y / 2, lower_y / 2, KNOB_BOTTOM_Z, skirt_bottom + 0.1)
+    lower_stem = chamfer(lower_stem.edges().filter_by_position(Axis.Z, KNOB_BOTTOM_Z - 0.01, KNOB_BOTTOM_Z + 0.01), KNOB_PLATE_CHAMFER)
+    knob += lower_stem
+    stem = box(center_x - stem_x / 2, center_x + stem_x / 2, -stem_y / 2, stem_y / 2, KNOB_BLOCK_Z[1] - 0.1, KNOB_TOP_Z)
+    stem = chamfer(stem.edges().filter_by_position(Axis.Z, KNOB_TOP_Z - 0.01, KNOB_TOP_Z + 0.01), KNOB_TOP_CHAMFER)
+    knob += stem
+    actuator_x, actuator_y = KNOB_ACTUATOR
+    knob -= box(
+        center_x - (actuator_x + HOLE_ALLOWANCE) / 2, center_x + (actuator_x + HOLE_ALLOWANCE) / 2,
+        -(actuator_y + 2 * HOLE_ALLOWANCE) / 2, (actuator_y + 2 * HOLE_ALLOWANCE) / 2,
+        KNOB_BOTTOM_Z - 1, KNOB_ACTUATOR_TOP_Z,
+    )
+    return Part(
+        "KNOB1",
+        "Filter knob extender",
+        knob,
+        material="PETG",
+        print_note="socket opening on the plate",
+        tags={"SW2"},
+    )
+
+
+def support_pad() -> Part:
+    axis_x, axis_y = contract.CHESTPIECE_AXIS
+    pad = cylinder_z(axis_x, axis_y, PAD_DIAMETER, -PAD_THICKNESS, 0)
+    for reference in ("H4", "H5"):
+        pad -= cylinder_z(*contract.MOUNTING_HOLES[reference], PAD_SCREW_ACCESS_DIAMETER, -2, 1)
+    return Part(
+        "PAD1",
+        "Chestpiece support pad",
+        pad,
+        material="TPU 95A",
+        print_note="flat on the plate; bonded to the housing underside",
+    )
+
+
+# Acoustic path
+
+
+@dataclass
+class AdapterGeometry:
+    stem_outer_diameter: float
+    stem_axis_z: float
+    stem_tip_x: float
+    neck_front_x: float
+    neck_bottom_z: float
+    neck_half_width: float
+    bore_diameter: float
+
+
+def adapter_geometry(parameters: dict[str, float]) -> AdapterGeometry:
+    axis_x = contract.CHESTPIECE_AXIS[0]
+    head_body_radius = parameters["head_body_diameter"] / 2
+    stem_axis_z = contract.HEAD_TOP_Z - parameters["head_height"] + parameters["stem_axis_above_diaphragm"]
+    stem_tip_x = axis_x - head_body_radius - parameters["stem_length_beyond_head_body"]
+    bore_diameter = parameters["stem_outer_diameter"] + parameters["stem_bore_allowance"]
+    geometry = AdapterGeometry(
+        stem_outer_diameter=parameters["stem_outer_diameter"],
+        stem_axis_z=stem_axis_z,
+        stem_tip_x=stem_tip_x,
+        neck_front_x=axis_x - head_body_radius - ADAPTER_NECK_FRONT_GAP,
+        neck_bottom_z=stem_axis_z - bore_diameter / 2 - ADAPTER_WALL_BELOW_BORE,
+        neck_half_width=max(ADAPTER_NECK_HALF_WIDTH, bore_diameter / 2 + 1.6),
+        bore_diameter=bore_diameter,
+    )
+    if geometry.stem_tip_x <= ADAPTER_NECK_REAR_X + 1.2:
+        raise ValueError(f"stem tip x {geometry.stem_tip_x:.2f} leaves no rear wall in the adapter neck")
+    if geometry.stem_axis_z + bore_diameter / 2 + 1.2 > -ADAPTER_FLANGE_THICKNESS:
+        raise ValueError("stem axis too high: less than 1.2 mm of wall between the bore and the flange")
+    return geometry
+
+
+def chestpiece_adapter(parameters: dict[str, float] | None = None) -> Part:
+    parameters = parameters or load_chestpiece_parameters()
+    geometry = adapter_geometry(parameters)
+    acoustic_x, acoustic_y = contract.ACOUSTIC_HOLE
+    flange_x_min, flange_x_max, flange_y_min, flange_y_max = ADAPTER_FLANGE
+    flange_bottom = -ADAPTER_FLANGE_THICKNESS
+
+    ear_x_min, ear_x_max, ear_half_width = ADAPTER_FLANGE_EARS
+    flange = box(flange_x_min, flange_x_max, flange_y_min, flange_y_max, flange_bottom, 0.0)
+    lead = ear_half_width - flange_y_max
+    ear_outline = [(ear_x_min - lead, flange_y_max), (ear_x_min, ear_half_width), (ear_x_max, ear_half_width), (ear_x_max, flange_y_max)]
+    for side in (1, -1):
+        ear = Solid.extrude(Face(Wire.make_polygon([Vector(x, side * y, flange_bottom) for x, y in ear_outline])), Vector(0, 0, -flange_bottom))
+        flange = flange + ear
+    flange = flange.clean()
+    flange = fillet(flange.edges().filter_by(Axis.Z), ADAPTER_FLANGE_CORNER_RADIUS)
+    neck = box(ADAPTER_NECK_REAR_X, geometry.neck_front_x, -geometry.neck_half_width, geometry.neck_half_width, geometry.neck_bottom_z, flange_bottom + 0.1)
+    column = cylinder_z(acoustic_x, acoustic_y, contract.ADAPTER_COLUMN_DIAMETER, -0.1, ADAPTER_COLUMN_TOP_Z)
+    seal_rim = cylinder_z(acoustic_x, acoustic_y, contract.ADAPTER_COLUMN_DIAMETER, ADAPTER_COLUMN_TOP_Z - 0.1, ADAPTER_COLUMN_TOP_Z + ADAPTER_SEAL_RIM_HEIGHT)
+    seal_rim -= cylinder_z(acoustic_x, acoustic_y, ADAPTER_SEAL_RIM_INNER_DIAMETER, ADAPTER_COLUMN_TOP_Z, ADAPTER_COLUMN_TOP_Z + 1)
+    adapter = flange + neck + column + seal_rim
+
+    channel = ADAPTER_CHANNEL_DIAMETER + HOLE_ALLOWANCE
+    adapter -= cylinder_x(0.0, geometry.stem_axis_z, geometry.bore_diameter, geometry.stem_tip_x, geometry.neck_front_x + 1)
+    adapter -= cone_x(0.0, geometry.stem_axis_z, geometry.bore_diameter, geometry.bore_diameter + 2 * EDGE_CHAMFER, geometry.neck_front_x - EDGE_CHAMFER, geometry.neck_front_x + 0.02)
+    adapter -= cylinder_x(0.0, geometry.stem_axis_z, channel, acoustic_x - channel / 2, geometry.stem_tip_x + 0.1)
+    adapter -= cylinder_z(acoustic_x, acoustic_y, channel, geometry.stem_axis_z - channel / 2, ADAPTER_COLUMN_TOP_Z + 1)
+    for insert_x, insert_y in contract.ADAPTER_INSERTS:
+        adapter -= cylinder_z(insert_x, insert_y, SCREW_CLEARANCE_M2, flange_bottom - 1, 1)
+        adapter -= cylinder_z(insert_x, insert_y, SCREW_HEAD_RECESS_M2, geometry.neck_bottom_z - 1, flange_bottom)
+    bore_mark = f"{REVISION} {geometry.bore_diameter:.2f}"
+    side_plane = surface_plane(
+        ((ADAPTER_NECK_REAR_X + geometry.neck_front_x) / 2, -geometry.neck_half_width, (geometry.neck_bottom_z + flange_bottom) / 2), (1, 0, 0), (0, -1, 0)
+    )
+    if MARKINGS:
+        adapter -= deboss(text_sketch(bore_mark, 2.5), side_plane, MARK_DEPTH_INSIDE)
+    return Part(
+        "AD1",
+        "Chestpiece adapter",
+        adapter,
+        material="PETG",
+        print_rotation=(0.0, -90.0, 0.0),
+        print_note="standing on its rear face; the stem bore and the channel to the column print vertical and round",
+        tags={"adapter"},
+    )
+
+
+def gasket(parameters: dict[str, float] | None = None) -> Part:
+    parameters = parameters or load_chestpiece_parameters()
+    acoustic_x, acoustic_y = contract.ACOUSTIC_HOLE
+    compressed = contract.GASKET_COMPRESSED
+    ring = cylinder_z(acoustic_x, acoustic_y, parameters["gasket_outer_diameter"], contract.PCB_BOTTOM_Z - compressed, contract.PCB_BOTTOM_Z)
+    ring -= cylinder_z(acoustic_x, acoustic_y, parameters["gasket_inner_diameter"], contract.PCB_BOTTOM_Z - 2, contract.PCB_BOTTOM_Z + 1)
+    return Part(
+        "GASKET1",
+        "Acoustic seal ring (shown compressed)",
+        ring,
+        material="silicone sheet 1.0 mm, Shore 40A, cut",
+        printed=False,
+        tags={"adapter"},
+    )
+
+
+def housing_parts() -> list[Part]:
+    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad()]
+
+
+def adapter_parts(parameters: dict[str, float] | None = None) -> list[Part]:
+    parameters = parameters or load_chestpiece_parameters()
+    return [chestpiece_adapter(parameters), gasket(parameters)]
+
+
+def all_parts() -> list[Part]:
+    return housing_parts() + adapter_parts()
+
+
+def print_orientation(solid: Solid, rotation: tuple[float, float, float]) -> Solid:
+    """Rotates a part into its print orientation and places it on the plate at the origin."""
+    rotated = Rot(*rotation) * solid if any(rotation) else solid
+    bounding = rotated.bounding_box()
+    return Pos(-(bounding.min.X + bounding.max.X) / 2, -(bounding.min.Y + bounding.max.Y) / 2, -bounding.min.Z) * rotated
+
+
+def placed_for_print(part: Part, with_helpers: bool = True) -> Solid:
+    """The part, with its designed supports unless ``with_helpers`` is false, in print orientation."""
+    combined = part.solid
+    if with_helpers:
+        for helper in part.print_helpers:
+            combined = combined + helper
+    rotated = Rot(*part.print_rotation) * combined if any(part.print_rotation) else combined
+    reference = Rot(*part.print_rotation) * (union([part.solid] + part.print_helpers)) if any(part.print_rotation) else union([part.solid] + part.print_helpers)
+    bounding = reference.bounding_box()
+    return Pos(-(bounding.min.X + bounding.max.X) / 2, -(bounding.min.Y + bounding.max.Y) / 2, -bounding.min.Z) * rotated
