@@ -126,6 +126,18 @@ DOI und Seitenzahlen sind nicht verifiziert; Stage-1-Audit bleibt unverändert.
 
 **Identitätsnachweise:** [Primärquelle 1](https://physionet.org/content/challenge-2022/1.0.0/)
 
+### 2afc_signal_detection
+
+**Geprüft:** 2026-11-30
+
+Autoren korrigiert. Titel, Zeitschrift, Seiten und DOI des Ausgangseintrags gehören zu Katkov, Tsodyks und Sagi; der Ausgangseintrag nannte Macmillan und Creelman. Ob die zitierenden Aussagen dieses Werk oder Macmillan und Creelman, Detection Theory, meinen, ist an den Aussagen zu prüfen.
+
+**Vorher:** https://www.sciencedirect.com/science/article/pii/S0022249605000921; DOI: https://doi.org/10.1016/j.jmp.2005.11.002
+
+**Jetzt:** [Fundstelle](https://doi.org/10.1016/j.jmp.2005.11.002) · ok — Crossref-Metadaten zum DOI am 2026-11-30 abgerufen; Autoren, Titel, Zeitschrift, Band, Heft und Seiten geprüft
+
+**Identitätsnachweise:** [Primärquelle 1](https://api.crossref.org/works/10.1016/j.jmp.2005.11.002)
+
 ## Korrekturen an Einheiten und Schlüsseln
 
 - [U098](08-evaluation/07-firmware-funktion-ressourcen.md#u098) (2026-10-12): Ursprungsliste in inventory-merged.json/inventory.json war eine Kopie der U100-Ursprünge; inventory.md nennt die Traceability-JSON, die die Aussage tatsächlich belegt. Ursprüngliche Liste: preThesis/02-entscheidungen/widersprueche.md:1-4; preThesis/02-entscheidungen/open-questions.md:7-11; preThesis/05-hardware/hardware.md:32-34; Development/system/coding/bringup-zephyr/README.md:1-160.
