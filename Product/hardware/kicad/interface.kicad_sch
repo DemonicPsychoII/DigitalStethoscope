@@ -2698,7 +2698,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C6881018"
+		(property "LCSC" ""
 			(at 53.34 33.02 0)
 			(effects
 				(font

@@ -169,9 +169,18 @@ def custom_pad_extras(pad, transform, prefix, owner, writer, net):
     writer.add(prefix + "ARC", owner, "TOPSOLDER", cx, cy, pcbnew.FromMM(ring_radius), 0, 360000, pcbnew.FromMM(ring_width + 0.1), "")
 
 
+ALTIUM_MODEL_LIMIT = 1_000_000  # bytes; Altium embeds each model in the PcbDoc, which stays under 5 MiB
+ALTIUM_LARGE_MODELS_KEPT = {"WIRELM-SMD_ESP32-S3-WROOM-1.step"}
+
+
 def model_records(footprint, prefix, owner, writer, flipped=False):
+    """3D bodies for the Altium PCB. The LCSC package models of 1 to 3 MB stay out, except the module's,
+    because Altium embeds every model in the PcbDoc; the release STEP from KiCad has all of them."""
     for model in footprint.Models():
-        filename = pathlib.Path(model.m_Filename.replace("${KIPRJMOD}", str(PROJECT))).name
+        path = pathlib.Path(model.m_Filename.replace("${KIPRJMOD}", str(PROJECT)))
+        filename = path.name
+        if path.exists() and path.stat().st_size > ALTIUM_MODEL_LIMIT and filename not in ALTIUM_LARGE_MODELS_KEPT:
+            continue
         offset = model.m_Offset
         rotation = model.m_Rotation
         writer.add(prefix + "BODY", owner, filename, angle(rotation.x), angle(rotation.y), angle(rotation.z),
@@ -240,6 +249,27 @@ def export_library(writer):
         model_records(footprint, "L", path.stem, writer)
 
 
+def text_anchor(text, absolute):
+    """Altium places a text by the lower-left corner of its unrotated box, KiCad by its centre; the
+    anchor is the box corner that becomes the lower-left one before the rotation."""
+    box = text.GetBoundingBox()
+    left, right, top, bottom = box.GetLeft(), box.GetRight(), box.GetTop(), box.GetBottom()
+    turn = int(round(text.GetTextAngleDegrees())) % 360
+    corners = {0: (left, bottom), 90: (right, bottom), 180: (right, top), 270: (left, top)}
+    x, y = corners.get(turn, (left, bottom))
+    if text.IsMirrored():
+        x = right if x == left else left
+    return absolute(pcbnew.VECTOR2I(x, y))
+
+
+def designator_record(footprint, absolute):
+    """Visibility, anchor, angle and height of the reference designator on the silkscreen."""
+    text = footprint.Reference()
+    visible = text.IsVisible() and text.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)
+    x, y = text_anchor(text, absolute)
+    return 1 if visible else 0, x, y, angle(text.GetTextAngleDegrees()), nm(text.GetTextSize().y)
+
+
 def export_board(writer):
     board = pcbnew.LoadBoard(str(BOARD_FILE))
 
@@ -257,7 +287,7 @@ def export_board(writer):
         elif isinstance(drawing, pcbnew.PCB_TEXT):
             layer = LAYERS.get(drawing.GetLayer())
             if layer:
-                x, y = absolute(drawing.GetPosition())
+                x, y = text_anchor(drawing, absolute)
                 writer.add("TEXT", layer, x, y, nm(drawing.GetTextSize().y), angle(drawing.GetTextAngleDegrees()),
                            1 if drawing.IsMirrored() else 0, drawing.GetText())
     write_outline_loop(board, absolute, writer)
@@ -270,7 +300,8 @@ def export_board(writer):
         writer.add("COMP", reference, footprint.GetFPID().GetLibItemName().wx_str(), x, y, angle(footprint.GetOrientationDegrees()), side,
                    footprint.GetValue(), item.lcsc if item else "", item.manufacturer_part if item else "",
                    item.manufacturer if item else "", item.assembly if item else "none",
-                   1 if footprint.GetAttributes() & pcbnew.FP_BOARD_ONLY else 0)
+                   1 if footprint.GetAttributes() & pcbnew.FP_BOARD_ONLY else 0,
+                   *designator_record(footprint, absolute))
         for pad in footprint.Pads():
             writer.add("PAD", reference, *pad_record(pad, absolute), pad.GetNetname())
             if pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:
@@ -305,9 +336,9 @@ def export_board(writer):
         flat = [value for point in points for value in point]
         if zone.GetIsRuleArea():
             layers = [LAYERS[layer] for layer in zone.GetLayerSet().Seq() if layer in LAYERS]
-            layer = "ALL" if len(layers) == 4 else layers[0]
-            writer.add("KEEPOUT", zone.GetZoneName(), layer, int(zone.GetDoNotAllowTracks()), int(zone.GetDoNotAllowVias()),
-                       int(zone.GetDoNotAllowCopperPour()), int(zone.GetDoNotAllowFootprints()), len(points), *flat)
+            for layer in (["ALL"] if len(layers) == 4 else layers):
+                writer.add("KEEPOUT", zone.GetZoneName(), layer, int(zone.GetDoNotAllowTracks()), int(zone.GetDoNotAllowVias()),
+                           int(zone.GetDoNotAllowCopperPour()), int(zone.GetDoNotAllowFootprints()), len(points), *flat)
         else:
             writer.add("POLY", LAYERS[zone.GetLayer()], zone.GetNetname(), zone.GetAssignedPriority(), len(points), *flat)
             for layer in zone.GetLayerSet().Seq():

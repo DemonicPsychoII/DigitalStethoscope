@@ -249,6 +249,7 @@ def design_rules(board):
     settings.m_HoleToHoleMin = millimetres(0.25)
     settings.m_HoleClearance = millimetres(0.2)
     settings.m_SilkClearance = millimetres(0.0)
+    settings.m_MinSilkTextHeight = millimetres(1.0)  # JLCPCB minimum legend text height
     settings.SetAuxOrigin(point(0, 0))
     settings.SetGridOrigin(point(0, 0))
 

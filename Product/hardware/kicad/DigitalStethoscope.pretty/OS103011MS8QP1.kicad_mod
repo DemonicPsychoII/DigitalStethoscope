@@ -195,9 +195,9 @@
 		(layer F.CrtYd)
 		(width 0.05)
 	)
-	(model "${KIPRJMOD}/3dmodels/SW-TH_OS103011MS8QP1.step"
+	(model "${KIPRJMOD}/3dmodels/SW-TH_OS103011MS8QP1-leads-cut.step"
 		(offset
-			(xyz 0 0 0)
+			(xyz 0 0 2.25)
 		)
 		(scale
 			(xyz 1 1 1)

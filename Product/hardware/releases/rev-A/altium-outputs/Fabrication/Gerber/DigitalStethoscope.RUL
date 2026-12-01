@@ -1,4 +1,10 @@
-DRC Rules Export File for PCB: C:\Users\nicop\.t3\worktrees\DigitalStethoscope\t3-d381a08c-421baf970e6362b8\Product\hardware\altium\DigitalStethoscope.PcbDoc
+DRC Rules Export File for PCB: C:\Users\nicop\.t3\worktrees\DigitalStethoscope\t3-66314612-89a9b795e53b080e\Product\hardware\altium\DigitalStethoscope.PcbDoc
+RuleKind=SolderMaskExpansion|RuleName=SolderMaskExpansion_1|Scope=Board|Minimum=0.00
+RuleKind=Width|RuleName=MicrophoneRingWidth|Scope=Board|Minimum=3.94
+RuleKind=SolderMaskExpansion|RuleName=TentedVias|Scope=Board|Minimum=0.00
+RuleKind=Clearance|RuleName=MicrophoneSoundHole|Scope=Board|Minimum=3.94
+RuleKind=Clearance|RuleName=UsbReceptacleLandPattern|Scope=Board|Minimum=4.72
+RuleKind=Clearance|RuleName=KeepOutEdges|Scope=Board|Minimum=0.00
 RuleKind=SolderMaskExpansion|RuleName=SolderMaskExpansion|Scope=Board|Minimum=0.00
 RuleKind=Width|RuleName=Width|Scope=Board|Minimum=5.91
 RuleKind=Clearance|RuleName=Clearance|Scope=Board|Minimum=5.91

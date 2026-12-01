@@ -223,7 +223,7 @@
 	)
 	(model "${KIPRJMOD}/3dmodels/SW-SMD_EC05E1220401-L7.6-W6.2-H2.7-P2.0.step"
 		(offset
-			(xyz 0 0 0)
+			(xyz 0 2.07 0)
 		)
 		(scale
 			(xyz 1 1 1)

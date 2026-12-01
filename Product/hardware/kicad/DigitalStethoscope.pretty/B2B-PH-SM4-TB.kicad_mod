@@ -127,7 +127,7 @@
 	)
 	(model "${KIPRJMOD}/3dmodels/CONN-SMD_B2B-PH-SM4-TB-LF-SN.step"
 		(offset
-			(xyz 0 0 0)
+			(xyz 0 -1.41 0)
 		)
 		(scale
 			(xyz 1 1 1)

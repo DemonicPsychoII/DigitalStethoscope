@@ -66,7 +66,6 @@ def write_outjob() -> None:
         (find_output(sentinel, "ODB"), "Fabrication", False),
         (find_output(assembly, "Pick Place"), "Assembly", False),
         (find_output(assembly, "BOM_PartType"), "Assembly", False),
-        (find_output(assembly, "ExportSTEP"), "Assembly", False),
         (find_output(assembly, "Schematic Print"), "Documentation", False),
         (find_output(assembly, "Assembly"), "Documentation", False),
         (find_output(fabrication, "Design Rules Check"), "Reports", False),

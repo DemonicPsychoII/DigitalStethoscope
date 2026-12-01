@@ -84,17 +84,19 @@
     };
 
     /*
-     * Volume wheels E1 (left) and E2 (right): A on the signal input, B on the control input.
-     * Rolling a wheel forward turns E1 clockwise and E2 counter-clockwise seen from above, so the
-     * right wheel uses B as signal and A as control; both units then count up when a wheel is
-     * rolled forward. The hardware pull-ups are 10 kΩ with 10 nF.
+     * Volume wheels E1 (left) and E2 (right), Alps EC05E1220401: 12 detents per turn with one full
+     * A/B cycle per detent; turned clockwise seen from above, A changes before B. Both units take
+     * A as the signal and B as the control input and count up when their encoder turns clockwise
+     * (two counts per detent). Rolling a wheel forward turns E1 clockwise and E2 counter-clockwise,
+     * so the volume step is count(E1) - count(E2): forward on either wheel is louder.
+     * The hardware pull-ups are 10 kOhm with 10 nF.
      */
     pcnt_default: pcnt_default
     {
         group1
         {
             pinmux = <PCNT0_CH0SIG_GPIO7>, <PCNT0_CH0CTRL_GPIO15>,
-                     <PCNT1_CH0SIG_GPIO2>, <PCNT1_CH0CTRL_GPIO1>;
+                     <PCNT1_CH0SIG_GPIO1>, <PCNT1_CH0CTRL_GPIO2>;
             input-enable;
         };
     };
@@ -255,8 +257,12 @@
         start-stop-button-light-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>;
 
         /*
-         * Raw/Murmur/BPM slide switch, from the rear to the front of the housing. The common is on
-         * GND and each position pulls its own line low, which the MVP decoder also reads.
+         * Filter slide SW2, terminal 2 common on GND, terminal 1 towards the rear. Positions from
+         * the rear to the front of the housing (actuator at x 50 / 52 / 54 mm):
+         *   Raw    terminals 1-2   GPIO18 low, GPIO21 high, GPIO38 high
+         *   Murmur terminals 2-3   GPIO18 high, GPIO21 low, GPIO38 high
+         *   BPM    terminals 2-4   GPIO18 high, GPIO21 high, GPIO38 low
+         * All three high while the actuator moves between two positions.
          */
         listening-filter-switch-gpios = <&gpio0 18 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,
                                         <&gpio0 21 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>,

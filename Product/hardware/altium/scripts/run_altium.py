@@ -9,6 +9,7 @@ waits for the marker file and closes Altium again.
 from __future__ import annotations
 
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -49,6 +50,11 @@ def main() -> int:
     time.sleep(3)
     subprocess.run(["taskkill", "/F", "/IM", "X2.EXE"], capture_output=True)
     process.wait(timeout=60)
+    odb = HARDWARE / "releases" / "rev-A" / "altium-outputs" / "Fabrication" / "ODB"
+    # The ODB++ output also writes an unpacked copy and a .tgz next to the zip; the zip is enough.
+    shutil.rmtree(odb / "odb", ignore_errors=True)
+    for archive in odb.glob("*.tgz"):
+        archive.unlink()
     print("work folder:", work)
     if log.exists():
         print(log.read_text(encoding="utf-8", errors="replace"))

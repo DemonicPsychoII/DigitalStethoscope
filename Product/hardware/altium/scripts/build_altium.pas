@@ -18,6 +18,8 @@ Var
   NetObjects : TInterfaceList;
   CompNames : TStringList;
   CompObjects : TInterfaceList;
+  PendingComp : IPCB_Component;
+  PendingLine : String;
   ModelFolder : String;
 
 Procedure L(S : String);
@@ -64,8 +66,8 @@ Begin
   Result := eTopLayer;
   If Name = 'TOP' Then Result := eTopLayer
   Else If Name = 'BOTTOM' Then Result := eBottomLayer
-  Else If Name = 'MID1' Then Result := eInternalPlane1
-  Else If Name = 'MID2' Then Result := eMidLayer1
+  Else If Name = 'MID1' Then Result := eMidLayer1
+  Else If Name = 'MID2' Then Result := eMidLayer2
   Else If Name = 'TOPOVERLAY' Then Result := eTopOverlay
   Else If Name = 'BOTTOMOVERLAY' Then Result := eBottomOverlay
   Else If Name = 'TOPPASTE' Then Result := eTopPaste
@@ -151,7 +153,7 @@ Begin
   Result := Pad;
 End;
 
-Procedure Register(Board : IPCB_Board; Obj : IPCB_Primitive);
+Procedure RegisterPrimitive(Board : IPCB_Board; Obj : IPCB_Primitive);
 Begin
   Try
     PCBServer.SendMessageToRobots(Board.I_ObjectAddress, c_Broadcast, PCBM_BoardRegisteration, Obj.I_ObjectAddress);
@@ -168,7 +170,7 @@ Begin
   Track.Width := W;
   Track.Layer := LayerOf(LayerName);
   If NetName <> '' Then Track.Net := FindNet(Board, NetName);
-  If Owner = Nil Then Board.AddPCBObject(Track) Else Begin Owner.AddPCBObject(Track); Register(Board, Track); End;
+  If Owner = Nil Then Board.AddPCBObject(Track) Else Begin Owner.AddPCBObject(Track); RegisterPrimitive(Board, Track); End;
 End;
 
 Procedure AddArc(Owner : IPCB_Group; Board : IPCB_Board; LayerName : String; CX, CY, R : TCoord; A1, A2 : Double; W : TCoord; NetName : String);
@@ -181,7 +183,7 @@ Begin
   Arc.LineWidth := W;
   Arc.Layer := LayerOf(LayerName);
   If NetName <> '' Then Arc.Net := FindNet(Board, NetName);
-  If Owner = Nil Then Board.AddPCBObject(Arc) Else Begin Owner.AddPCBObject(Arc); Register(Board, Arc); End;
+  If Owner = Nil Then Board.AddPCBObject(Arc) Else Begin Owner.AddPCBObject(Arc); RegisterPrimitive(Board, Arc); End;
 End;
 
 Function MakeRegion(Start : Integer; DX, DY : TCoord) : IPCB_Region;
@@ -311,17 +313,132 @@ Begin
   L('save ' + Path + ' -> ' + BoolToStr(Result, True));
 End;
 
+Procedure SetDistance(Rule : IPCB_Rule; N : String; Value : TCoord);
+{ Each rule interface names its distance differently; AD26 uses these names. }
+Begin
+  Try
+    If N = 'SilkToSolderMaskClearance' Then Rule.SilkToMaskGap := Value
+    Else If N = 'SilkToSilkClearance' Then Rule.SilkToSilkClearance := Value
+    Else If N = 'MinimumSolderMaskSliver' Then Rule.MinSolderMaskSliver := Value
+    Else If N = 'SolderMaskExpansion' Then Rule.Expansion := Value;
+    L(N + ' set: ' + Rule.Descriptor);
+  Except
+    L(N + ': ' + ExceptionMessage);
+  End;
+End;
+
+Procedure AddRule(Board : IPCB_Board; Rule : IPCB_Rule);
+Begin
+  Board.AddPCBObject(Rule);
+  L('rule added ' + Rule.Name + ': ' + Rule.Descriptor);
+End;
+
+Procedure AddClearanceRule(Board : IPCB_Board; Name, Scope1, Scope2 : String; Gap : TCoord);
+Var
+  Rule : IPCB_ClearanceConstraint;
+Begin
+  Try
+    Rule := PCBServer.PCBRuleFactory(eRule_Clearance);
+    Rule.Name := Name;
+    Rule.Scope1Expression := Scope1;
+    Rule.Scope2Expression := Scope2;
+    Rule.Gap := Gap;
+    AddRule(Board, Rule);
+  Except
+    L('rule ' + Name + ': ' + ExceptionMessage);
+  End;
+End;
+
+Procedure AddMicrophoneRules(Board : IPCB_Board);
+{ TDK's ICS-43434 land pattern: the ring land and its mask opening end 0.11 mm from the sound hole. }
+Var
+  Rule : IPCB_Rule;
+Begin
+  Try
+    Rule := PCBServer.PCBRuleFactory(eRule_MinimumSolderMaskSliver);
+    Rule.Name := 'MicrophoneLandPattern';
+    Rule.Scope1Expression := 'InComponent(''U10'')';
+    Rule.Scope2Expression := 'All';
+    Rule.MinSolderMaskSliver := MMsToCoord(0.05);
+    AddRule(Board, Rule);
+  Except
+    L('rule MicrophoneLandPattern: ' + ExceptionMessage);
+  End;
+  Try
+    Rule := PCBServer.PCBRuleFactory(eRule_MaxMinWidth);
+    Rule.Name := 'MicrophoneRingWidth';
+    Rule.Scope1Expression := 'InComponent(''U10'')';
+    Rule.MinWidth[eTopLayer] := MMsToCoord(0.1);
+    Rule.MaxWidth[eTopLayer] := MMsToCoord(2);
+    Rule.FavoredWidth[eTopLayer] := MMsToCoord(0.3);
+    AddRule(Board, Rule);
+  Except
+    L('rule MicrophoneRingWidth: ' + ExceptionMessage);
+  End;
+End;
+
+Procedure AddTentedVias(Board : IPCB_Board);
+{ Vias are covered by solder mask on both sides, as in the KiCad design and the JLCPCB order. }
+Var
+  Rule : IPCB_Rule;
+Begin
+  Try
+    Rule := PCBServer.PCBRuleFactory(eRule_SolderMaskExpansion);
+    Rule.Name := 'TentedVias';
+    Rule.Scope1Expression := 'IsVia';
+    Rule.Expansion := 0;
+    Rule.IsTenting_Top := True;
+    Rule.IsTenting_Bottom := True;
+    AddRule(Board, Rule);
+  Except
+    L('rule TentedVias: ' + ExceptionMessage);
+  End;
+End;
+
+Procedure RepourPolygons(Board : IPCB_Board);
+Var
+  Iterator : IPCB_BoardIterator;
+  Poly : IPCB_Polygon;
+  Count : Integer;
+Begin
+  Count := 0;
+  Iterator := Board.BoardIterator_Create;
+  Iterator.AddFilter_ObjectSet(MkSet(ePolyObject));
+  Iterator.AddFilter_LayerSet(AllLayers);
+  Iterator.AddFilter_Method(eProcessAll);
+  Poly := Iterator.FirstPCBObject;
+  While Poly <> Nil Do
+  Begin
+    Poly.Rebuild;
+    Count := Count + 1;
+    Poly := Iterator.NextPCBObject;
+  End;
+  Board.BoardIterator_Destroy(Iterator);
+  L('polygons repoured ' + IntToStr(Count));
+End;
+
 Procedure TryRule(Rule : IPCB_Rule; Name : String);
 Var
   N : String;
 Begin
   N := Rule.Name;
-  If N = 'Clearance' Then Begin Try Rule.Gap := MMsToCoord(0.15); Except L('clearance gap'); End; End
+  If N = 'Clearance' Then
+  Begin
+    Try
+      Rule.Gap := MMsToCoord(0.15);
+      Rule.Scope1Expression := '(Not IsKeepOut) And (Not InComponent(''J2'')) And (Not InComponent(''U10''))';
+      Rule.Scope2Expression := 'Not IsKeepOut';
+      L(N + ' set: ' + Rule.Descriptor);
+    Except
+      L('clearance: ' + ExceptionMessage);
+    End;
+  End
   Else If N = 'Width' Then
   Begin
-    Try Rule.MinWidth[eTopLayer] := MMsToCoord(0.15); Rule.MinWidth[eBottomLayer] := MMsToCoord(0.15); Rule.MinWidth[eMidLayer1] := MMsToCoord(0.15); Except L('width min: ' + ExceptionMessage); End;
-    Try Rule.MaxWidth[eTopLayer] := MMsToCoord(2); Rule.MaxWidth[eBottomLayer] := MMsToCoord(2); Rule.MaxWidth[eMidLayer1] := MMsToCoord(2); Except L('width max: ' + ExceptionMessage); End;
-    Try Rule.FavoredWidth[eTopLayer] := MMsToCoord(0.2); Rule.FavoredWidth[eBottomLayer] := MMsToCoord(0.2); Rule.FavoredWidth[eMidLayer1] := MMsToCoord(0.2); Except L('width favored: ' + ExceptionMessage); End;
+    Try Rule.Scope1Expression := 'Not InComponent(''U10'')'; Except L('width scope: ' + ExceptionMessage); End;
+    Try Rule.MinWidth[eTopLayer] := MMsToCoord(0.15); Rule.MinWidth[eBottomLayer] := MMsToCoord(0.15); Rule.MinWidth[eMidLayer1] := MMsToCoord(0.15); Rule.MinWidth[eMidLayer2] := MMsToCoord(0.15); Except L('width min: ' + ExceptionMessage); End;
+    Try Rule.MaxWidth[eTopLayer] := MMsToCoord(2); Rule.MaxWidth[eBottomLayer] := MMsToCoord(2); Rule.MaxWidth[eMidLayer1] := MMsToCoord(2); Rule.MaxWidth[eMidLayer2] := MMsToCoord(2); Except L('width max: ' + ExceptionMessage); End;
+    Try Rule.FavoredWidth[eTopLayer] := MMsToCoord(0.2); Rule.FavoredWidth[eBottomLayer] := MMsToCoord(0.2); Rule.FavoredWidth[eMidLayer1] := MMsToCoord(0.2); Rule.FavoredWidth[eMidLayer2] := MMsToCoord(0.2); Except L('width favored: ' + ExceptionMessage); End;
   End
   Else If N = 'RoutingVias' Then
   Begin
@@ -330,9 +447,17 @@ Begin
   End
   Else If N = 'HoleSize' Then Begin Try Rule.MinLimit := MMsToCoord(0.3); Rule.MaxLimit := MMsToCoord(3.0); Except L('hole size: ' + ExceptionMessage); End; End
   Else If N = 'HoleToHoleClearance' Then Begin Try Rule.Gap := MMsToCoord(0.25); Except L('hole to hole: ' + ExceptionMessage); End; End
-  Else If (N = 'SilkToSolderMaskClearance') Or (N = 'SilkToSilkClearance') Or (N = 'ComponentClearance') Or (N = 'SilkToBoardRegionClearance') Then
+  Else If N = 'SilkToSolderMaskClearance' Then SetDistance(Rule, N, MMsToCoord(0.15))
+  Else If N = 'SilkToSilkClearance' Then SetDistance(Rule, N, MMsToCoord(0.1))
+  Else If N = 'MinimumSolderMaskSliver' Then
   Begin
-    Try Rule.DRCEnabled := False; Except L('disable ' + N + ': ' + ExceptionMessage); End;
+    SetDistance(Rule, N, MMsToCoord(0.1));
+    Try Rule.Scope1Expression := 'Not InComponent(''U10'')'; Except L(N + ' scope: ' + ExceptionMessage); End;
+  End
+  Else If N = 'SolderMaskExpansion' Then
+  Begin
+    SetDistance(Rule, N, 0);
+    Try Rule.Scope1Expression := 'Not IsVia'; Except L(N + ' scope: ' + ExceptionMessage); End;
   End
   Else If N = 'PlaneClearance' Then Begin Try Rule.Clearance := MMsToCoord(0.25); Except L('plane clearance: ' + ExceptionMessage); End; End
   Else If N = 'MinimumAnnularRing' Then Begin Try Rule.Minimum := MMsToCoord(0.1); Except L('annular: ' + ExceptionMessage); End; End;
@@ -358,31 +483,22 @@ Begin
 End;
 
 Procedure ConfigureLayers(Board : IPCB_Board);
+{ Four copper layers: In1 carries the GND pour as a polygon, so isolated pieces are removed as in the
+  KiCad fill; In2 carries signals and the 3V3 pour. }
 Var
   Stack : Variant;
 Begin
   Try
     Stack := Board.LayerStack_V7;
-    Stack.InsertLayer(eInternalPlane1);
     Stack.InsertLayer(eMidLayer1);
+    Stack.InsertLayer(eMidLayer2);
     L('layers inserted');
   Except
     L('layer insert: ' + ExceptionMessage);
   End;
   Try
-    Board.LayerStack_V7.LayerObject_V7[eInternalPlane1].NetName := 'GND';
-    L('plane net set (V7)');
-  Except
-    Try
-      Board.LayerStack.LayerObject[eInternalPlane1].NetName := 'GND';
-      L('plane net set');
-    Except
-      L('plane net: ' + ExceptionMessage);
-    End;
-  End;
-  Try
-    Board.LayerStack_V7.LayerObject_V7[eInternalPlane1].Name := 'GND';
-    Board.LayerStack_V7.LayerObject_V7[eMidLayer1].Name := '3V3 and signals';
+    Board.LayerStack_V7.LayerObject_V7[eMidLayer1].Name := 'GND';
+    Board.LayerStack_V7.LayerObject_V7[eMidLayer2].Name := '3V3 and signals';
   Except
   End;
   Try
@@ -437,7 +553,7 @@ Begin
         Begin
           Obj := MakePad(2, LOx, LOy);
           LibComp.AddPCBObject(Obj);
-          Register(Lib.Board, Obj);
+          RegisterPrimitive(Lib.Board, Obj);
         End
         Else If Kind = 'LTRACK' Then AddTrack(LibComp, Lib.Board, F(2), LOx + CC(3), LOy + CC(4), LOx + CC(5), LOy + CC(6), CC(7), '')
         Else If Kind = 'LARC' Then AddArc(LibComp, Lib.Board, F(2), LOx + CC(3), LOy + CC(4), CC(5), AA(6), AA(7), CC(8), '')
@@ -447,7 +563,7 @@ Begin
           Obj := MakeRegion(3, LOx, LOy);
           Obj.Layer := LayerOf(F(2));
           LibComp.AddPCBObject(Obj);
-          Register(Lib.Board, Obj);
+          RegisterPrimitive(Lib.Board, Obj);
         End
         Else If Kind = 'LBODY' Then
           AddBody(LibComp, F(2), AA(3), AA(4), AA(5), CC(6), -CC(7), CC(8), False, LOx, LOy);
@@ -492,6 +608,34 @@ Begin
   L('pads ' + IntToStr(Total) + ', drilled ' + IntToStr(Drilled));
 End;
 
+Procedure FinishComponent(Board : IPCB_Board);
+{ Adds the component after its pads, graphics and bodies, so the board registers them with it, then
+  places the designator where the KiCad silkscreen has it: fields 12 board-only, 13 visible,
+  14/15 anchor, 16 rotation, 17 height. }
+Begin
+  If PendingComp = Nil Then Exit;
+  Board.AddPCBObject(PendingComp);
+  RegisterPrimitive(Board, PendingComp);
+  Split(PendingLine);
+  Try
+    If F(13) <> '' Then
+    Begin
+      PendingComp.NameOn := (F(12) <> '1') And (F(13) = '1');
+      PendingComp.NameAutoPosition := eAutoPos_Manual;
+      PendingComp.Name.Size := CC(17);
+      PendingComp.Name.Width := Round(CC(17) * 0.1875);
+      PendingComp.Name.Rotation := AA(16);
+      PendingComp.Name.MirrorFlag := F(6) = 'B';
+      PendingComp.Name.XLocation := Ox + CC(14);
+      PendingComp.Name.YLocation := Oy + CC(15);
+      PendingComp.Name.GraphicallyInvalidate;
+    End;
+  Except
+    L('designator place ' + F(1) + ': ' + ExceptionMessage);
+  End;
+  PendingComp := Nil;
+End;
+
 Procedure BuildPcb(OutputFolder : String);
 Var
   Doc : IServerDocument;
@@ -519,12 +663,18 @@ Begin
   ConfigureLayers(Board);
   ConfigureRules(Board);
   PCBServer.PreProcess;
+  PendingComp := Nil;
   PolygonsOk := True;
   For I := 0 To Data.Count - 1 Do
   Begin
     Line := Data[I];
     Split(Line);
     Kind := F(0);
+    If (Kind <> 'PAD') And (Kind <> 'CTRACK') And (Kind <> 'CARC') And (Kind <> 'CREGION') And (Kind <> 'CBODY') And (Kind <> 'CFILLCIRCLE') Then
+    Begin
+      FinishComponent(Board);
+      Split(Line);
+    End;
     Try
       If Kind = 'NET' Then FindNet(Board, F(1))
       Else If Kind = 'BOUTLINE' Then
@@ -552,14 +702,15 @@ Begin
           Comp.Name.Width := MMsToCoord(0.12);
           Comp.Name.Layer := eTopOverlay;
           If F(6) = 'B' Then Comp.Name.Layer := eBottomOverlay;
-          If F(13) = '1' Then Comp.NameOn := False;
+          If F(12) = '1' Then Comp.NameOn := False;
         Except
           L('designator style: ' + ExceptionMessage);
         End;
         Comp.CommentOn := False;
         Comp.SourceDesignator := F(1);
         Comp.SourceUniqueId := '\' + Copy(F(1) + 'XXXXXXXX', 1, 8);
-        Board.AddPCBObject(Comp);
+        PendingComp := Comp;
+        PendingLine := Line;
         CompNames.Add(F(1));
         CompObjects.Add(Comp);
       End
@@ -573,7 +724,6 @@ Begin
           Obj := MakePad(2, Ox, Oy);
           If F(18) <> '' Then Obj.Net := FindNet(Board, F(18));
           Comp.AddPCBObject(Obj);
-          Register(Board, Obj);
         End
         Else If Kind = 'CTRACK' Then AddTrack(Comp, Board, F(2), Ox + CC(3), Oy + CC(4), Ox + CC(5), Oy + CC(6), CC(7), '')
         Else If Kind = 'CARC' Then AddArc(Comp, Board, F(2), Ox + CC(3), Oy + CC(4), CC(5), AA(6), AA(7), CC(8), F(9))
@@ -583,7 +733,7 @@ Begin
           Obj := MakeRegion(3, Ox, Oy);
           Obj.Layer := LayerOf(F(2));
           Comp.AddPCBObject(Obj);
-          Register(Board, Obj);
+          RegisterPrimitive(Board, Obj);
         End
         Else If Kind = 'CBODY' Then
           AddBody(Comp, F(2), AA(3), AA(4), AA(5), CC(6), -CC(7), CC(8), F(9) = '1', Comp.X, Comp.Y);
@@ -598,13 +748,14 @@ Begin
         Via.LowLayer := eBottomLayer; Via.HighLayer := eTopLayer;
         If F(5) <> '' Then Via.Net := FindNet(Board, F(5));
         Board.AddPCBObject(Via);
+        Try Via.IsTentingTop := True; Via.IsTentingBottom := True; Except L('via tenting: ' + ExceptionMessage); End;
       End
       Else If Kind = 'TEXT' Then
       Begin
         Text := PCBServer.PCBObjectFactory(eTextObject, eNoDimension, eCreate_Default);
         Text.XLocation := Ox + CC(2); Text.YLocation := Oy + CC(3);
         Text.Size := CC(4);
-        Text.Width := Round(CC(4) / 7);
+        Text.Width := Round(CC(4) * 0.1875);
         Text.Rotation := AA(5);
         Text.Layer := LayerOf(F(1));
         Text.MirrorFlag := F(6) = '1';
@@ -618,14 +769,14 @@ Begin
         Region.IsKeepout := True;
         Try
           If F(3) = '1' Then
-            Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via, eKeepout_Track, eKeepout_Copper, eKeepout_SMDPad, eKeepout_THPad))
+            Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via, eKeepout_Track, eKeepout_Copper))
           Else
             Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via));
         Except
         End;
         Board.AddPCBObject(Region);
       End
-      Else If (Kind = 'POLY') And (F(1) <> 'MID1') Then
+      Else If Kind = 'POLY' Then
       Begin
         If Not MakePolygon(Board, 1) Then PolygonsOk := False;
       End;
@@ -633,7 +784,17 @@ Begin
       L('board line ' + IntToStr(I) + ' ' + Kind + ': ' + ExceptionMessage);
     End;
   End;
+  FinishComponent(Board);
   PCBServer.PostProcess;
+  { Keep-out regions mark mechanical areas (bosses, seal land); copper may come up to their edge. }
+  AddClearanceRule(Board, 'KeepOutEdges', 'IsKeepOut', 'All', 0);
+  { GCT's USB4105 land pattern puts its locating holes 0.14 mm from the shell pads. }
+  AddClearanceRule(Board, 'UsbReceptacleLandPattern', 'InComponent(''J2'')', 'InComponent(''J2'')', MMsToCoord(0.12));
+  { TDK's ICS-43434 land pattern puts the ring land 0.11 mm from the 0.8 mm sound hole. }
+  AddClearanceRule(Board, 'MicrophoneSoundHole', 'InComponent(''U10'')', 'InComponent(''U10'')', MMsToCoord(0.1));
+  AddTentedVias(Board);
+  AddMicrophoneRules(Board);
+  RepourPolygons(Board);
   L('components ' + IntToStr(CompNames.Count) + ', nets ' + IntToStr(NetNames.Count));
   ReportPads(Board);
   Board.ViewManager_FullUpdate;

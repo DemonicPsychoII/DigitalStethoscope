@@ -117,7 +117,7 @@ part("D2", "LTST-S270KGKT", "LTST-S270KGKT", "LTST-S270KGKT", {"2": "CHARGE_LED_
      "power", "C125113", "LTST-S270KGKT", "Lite-On", place=(2.12, 15.0, 90))
 part("J3", "B2B-PH-SM4-TB", "B2B-PH-SM4-TB", "B2B-PH-SM4-TB",
      {"1": "CELL_POSITIVE", "2": GND, "3": GND, "4": GND}, "power", "C160352", "B2B-PH-SM4-TB(LF)(SN)", "JST",
-     place=(4.4, 14.075, -90), bottom=True)
+     place=(3.5, 14.075, -90), bottom=True)
 part("Q3", "AO3401A", "AO3401A_SOT-23", "AO3401A",
      {"3": "CELL_POSITIVE", "2": "VBAT", "1": "CELL_PROTECTION_GATE"},
      "power", "C15127", "AO3401A", "Alpha & Omega", place=(9.0, 15.6, 0),
@@ -239,7 +239,7 @@ passive("R25", R_100K, "MICROPHONE_DATA", GND, "audio", (60.4, 23.0, 90))
 # ---------------------------------------------------------------- user interface
 part("SW1", "TL1240", "TL1240", "TL1240RQ",
      {"1": "START_STOP_SWITCH", "2": "START_STOP_SWITCH", "3": GND, "4": GND, "5": "START_STOP_LED_ANODE", "6": GND},
-     "interface", "C6881018", "TL1240RQ", "E-Switch", assembly=HAND, place=(78.3, 18.0, 0),
+     "interface", "", "TL1240RQ", "E-Switch", assembly=HAND, place=(78.3, 18.0, 0),
      description="Illuminated Start/Stop, hand-soldered after assembly")
 passive("R26", R_330, "START_STOP_LIGHT", "START_STOP_LED_ANODE", "interface", (84.2, 18.0, 90))
 passive("R27", R_10K, "3V3", "START_STOP_BUTTON", "interface", (74.0, 22.6, 90))

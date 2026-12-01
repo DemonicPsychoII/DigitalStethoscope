@@ -6,8 +6,8 @@ Run with KiCad's Python:
 Each job is {"nets": [...], "box": [u0, v0, u1, v1]} in board coordinates (u, v) of design.py, or
 {"nets": [...]} alone, which reconnects open islands of those nets without ripping anything. A job
 may add planned copper ("tracks", "vias") after the rip and before the routing, such as the
-fan-out of a fine-pitch part, which a greedy router would otherwise wall in, and may delete single
-tracks or vias by the start of their UUID ("remove"). The
+fan-out of a fine-pitch part, which a greedy router would otherwise wall in, may delete single
+tracks or vias by the start of their UUID ("remove") and may move parts by (du, dv) ("move"). The
 script removes the job's tracks and vias that touch the box, then joins the remaining copper
 islands of each net one by one on F.Cu, In2.Cu and B.Cu. Obstacles are the other nets' pads,
 tracks and vias inflated by half the track width plus the clearance, the keep-out areas and the
@@ -676,6 +676,8 @@ def main():
     print(f"removed {remove_by_uuid(board_file, uuids)} tracks and vias")
     board = pcbnew.LoadBoard(str(board_file))
     for job in jobs:
+        for reference, du, dv in job.get("move", []):
+            board.FindFootprintByReference(reference).Move(pcbnew.VECTOR2I(pcbnew.FromMM(du), pcbnew.FromMM(-dv)))
         add_fixed_copper(board, job)
     failed = []
     for job in jobs:

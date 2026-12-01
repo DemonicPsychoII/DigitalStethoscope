@@ -3,7 +3,7 @@
 | Folder or file | Content |
 |---|---|
 | [design-notes.md](design-notes.md) | Block diagram, power tree, pin map, design decisions with their data-sheet references, differences from the housing interface |
-| `altium/` | Altium Designer project `DigitalStethoscope.PrjPcb`: five schematic sheets, PCB, `DigitalStethoscope.SchLib` and `DigitalStethoscope.PcbLib` with 3D models, output job `DigitalStethoscope.OutJob` |
+| `altium/` | Altium Designer project `DigitalStethoscope.PrjPcb`: five schematic sheets, PCB, `DigitalStethoscope.SchLib` and `DigitalStethoscope.PcbLib`, output job `DigitalStethoscope.OutJob`. The PCB embeds the module's 3D model and every model under 1 MB; the complete board model is the release STEP |
 | [altium/scripts/](altium/scripts/) | Script that builds the Altium project from the KiCad design inside Altium Designer 26 |
 | `kicad/` | Source design in KiCad 9: schematic, PCB, project library, 3D models |
 | [kicad/generator/](kicad/generator/) | Generator scripts; `design.py` holds every part, net and position |
@@ -32,15 +32,21 @@ $KICAD/bin/kicad-cli.exe sch erc ../DigitalStethoscope.kicad_sch
 $KICAD/bin/python.exe route.py export board.dsn      # Specctra export for Freerouting
 java -jar freerouting.jar -de board.dsn -do board.ses -mp 14
 $KICAD/bin/python.exe route.py import board.ses
-$KICAD/bin/kicad-cli.exe pcb drc --format json -o drc.json ../DigitalStethoscope.kicad_pcb
-$KICAD/bin/python.exe complete_routes.py drc.json    # completes the open connections
-$KICAD/bin/python.exe finish.py                      # pours, stitching vias, zone fill
-$KICAD/bin/python.exe release.py                     # releases/rev-A
+$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # each job in turn
+$KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper
+$KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
+$KICAD/bin/kicad-cli.exe pcb drc --schematic-parity ../DigitalStethoscope.kicad_pcb
+python jlcpcb_parts.py                               # LCSC numbers against the JLCPCB library
+uv run --python 3.12 --with build123d python trimmed_models.py   # SW2 model with cut leads
+$KICAD/bin/python.exe release.py                     # releases/rev-A, with the Gerber outline check
+$KICAD/bin/python.exe check_interface.py features features.json
+uv run --python 3.12 --with build123d python check_interface.py check features.json ../../releases/rev-A/DigitalStethoscope-revA-board.step.zip
 $KICAD/bin/python.exe altium_export.py altium-data.txt
-python ../../altium/scripts/altium_project.py          # PrjPcb and OutJob
-python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, compile, outputs
+python ../../altium/scripts/altium_project.py        # PrjPcb and OutJob
+python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, rules, compile, outputs
 ```
 
 `library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad
 output) and KiCad's library; the library is committed, so they run only when a part changes.
-`check_interface.py` compares the board STEP with the housing interface.
+`check_interface.py` compares the board STEP with the positions, heights and keep-outs of the
+housing interface.

@@ -65,7 +65,7 @@ def refresh_models(board):
 
 
 def dangling_items(board_file):
-    """UUIDs of the tracks and vias that KiCad's DRC reports as dangling."""
+    """UUIDs of the tracks and vias that KiCad's DRC reports as dangling, and of tracks shorter than 0.01 mm."""
     import json
     import subprocess
 
@@ -74,8 +74,14 @@ def dangling_items(board_file):
     subprocess.run([str(cli), "pcb", "drc", "--format", "json", "-o", str(report_file), str(board_file)], capture_output=True)
     report = json.loads(report_file.read_text(encoding="utf-8"))
     report_file.unlink(missing_ok=True)
-    return [item["uuid"] for violation in report["violations"] if violation["type"] in ("track_dangling", "via_dangling")
-            for item in violation["items"]]
+    uuids = [item["uuid"] for violation in report["violations"] if violation["type"] in ("track_dangling", "via_dangling")
+             for item in violation["items"]]
+    # A track of almost zero length joins nothing, but it makes the via or spur it touches look connected.
+    board = pcbnew.LoadBoard(str(board_file))
+    uuids += [track.m_Uuid.AsString() for track in board.GetTracks()
+              if track.Type() != pcbnew.PCB_VIA_T and track.GetLength() < pcbnew.FromMM(0.01)]
+    del board
+    return uuids
 
 
 def remove_dangling(board_file):
@@ -105,12 +111,84 @@ def remove_dangling(board_file):
         if not detached:
             break
         removed += repair_routes.remove_by_uuid(board_file, detached)
-    return removed + trim_overhangs(board_file)
+    return removed
+
+
+def remove_spurs(board_file):
+    """Deletes dead-end copper: a track or via whose copper touches at most one other item of its net
+    (track, via, pad or filled zone). Such a spur carries no current; KiCad's anchor-based check misses
+    it when it ends in a via with a short stub. Each removal must keep the net's number of islands."""
+    removed = 0
+    for _ in range(20):
+        board = pcbnew.LoadBoard(str(board_file))
+        layers = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+        items_by_net = {}
+        for track in board.GetTracks():
+            items_by_net.setdefault(track.GetNetCode(), []).append(track)
+        pads_by_net = {}
+        for footprint in board.GetFootprints():
+            for pad in footprint.Pads():
+                pads_by_net.setdefault(pad.GetNetCode(), []).append(pad)
+        zones_by_net = {}
+        for zone in board.Zones():
+            if not zone.GetIsRuleArea():
+                zones_by_net.setdefault(zone.GetNetCode(), []).append(zone)
+        spurs = set()
+        for net_code, items in items_by_net.items():
+            if net_code <= 0:
+                continue
+            others = items + pads_by_net.get(net_code, [])
+            for item in items:
+                touches = 0
+                for layer in layers:
+                    if not item.IsOnLayer(layer):
+                        continue
+                    shape = item.GetEffectiveShape(layer)
+                    box = item.GetBoundingBox()
+                    for other in others:
+                        if other is item or not other.IsOnLayer(layer) or not box.Intersects(other.GetBoundingBox()):
+                            continue
+                        if shape.Collide(other.GetEffectiveShape(layer), 0):
+                            touches += 1
+                    for zone in zones_by_net.get(net_code, []):
+                        if zone.IsOnLayer(layer) and zone.HasFilledPolysForLayer(layer):
+                            fill = zone.GetFilledPolysList(layer)
+                            if fill.Collide(shape, 0):
+                                touches += 1
+                if touches <= 1:
+                    spurs.add((net_code, item.m_Uuid.AsString()))
+        detached = set()
+        for net_code in {net for net, _ in spurs}:
+            plane = board.FindNet("GND").GetNetCode() == net_code
+            baseline = len(repair_routes.islands(board, net_code, plane))
+            excluded = set()
+            for _, uuid in sorted(spur for spur in spurs if spur[0] == net_code):
+                if len(repair_routes.islands(board, net_code, plane, excluded | {uuid})) <= baseline:
+                    excluded.add(uuid)
+            detached |= excluded
+        del board
+        if not detached:
+            break
+        removed += repair_routes.remove_by_uuid(board_file, detached)
+    return removed
+
+
+def clean_dangling(board_file):
+    """Alternates deleting dangling copper and spurs and trimming overhangs until nothing changes."""
+    total = 0
+    for _ in range(6):
+        changed = remove_dangling(board_file) + remove_spurs(board_file) + trim_overhangs(board_file)
+        total += changed
+        if not changed:
+            break
+    return total
 
 
 def trim_overhangs(board_file):
     """Shortens the dangling tracks that carry a junction in their middle: the open end moves back
-    to the junction nearest to it, if the net keeps its number of copper islands."""
+    to the junction nearest to it. A track end that only overlaps the copper of another track moves
+    onto that track's centre line (at most 0.15 mm). Each change must keep the net's number of
+    copper islands."""
     candidates = set(dangling_items(board_file))
     if not candidates:
         return 0
@@ -129,31 +207,90 @@ def trim_overhangs(board_file):
             return any(other.HitTest(point, 0) for other in same) or any(pad.HitTest(point, 0, layer) for pad in own_pads)
 
         start, end = track.GetStart(), track.GetEnd()
-        if covered(start) == covered(end):
+        snapped = False
+        for use_start, point in ((True, start), (False, end)):
+            if covered(point):
+                continue
+            for other in same:
+                if other.Type() == pcbnew.PCB_VIA_T:
+                    continue
+                projected = pcbnew.SEG(other.GetStart(), other.GetEnd()).NearestPoint(point)
+                reach = (track.GetWidth() + other.GetWidth()) // 2
+                if 0 < (projected - point).EuclideanNorm() <= min(reach, pcbnew.FromMM(0.15)):
+                    plane = board.FindNet("GND").GetNetCode() == net_code
+                    baseline = len(repair_routes.islands(board, net_code, plane))
+                    (track.SetStart if use_start else track.SetEnd)(projected)
+                    if len(repair_routes.islands(board, net_code, plane)) > baseline:
+                        (track.SetStart if use_start else track.SetEnd)(point)
+                    else:
+                        trimmed += 1
+                        snapped = True
+                        break
+        if snapped or covered(start) == covered(end):
             continue
         open_end, fixed_end = (start, end) if not covered(start) else (end, start)
-        anchors = [point for other in same
-                   for point in ([other.GetPosition()] if other.Type() == pcbnew.PCB_VIA_T else [other.GetStart(), other.GetEnd()])
-                   if track.HitTest(point, 0)]
-        anchors = [point for point in anchors if (point - fixed_end).EuclideanNorm() > pcbnew.FromMM(0.01)
-                   and (point - open_end).EuclideanNorm() > pcbnew.FromMM(0.001)]
+        centre_line = pcbnew.SEG(start, end)
+        anchors = []
+        for other in same:
+            if other.Type() == pcbnew.PCB_VIA_T:
+                if track.HitTest(other.GetPosition(), 0):
+                    anchors.append((other.GetPosition(), None, None))
+                continue
+            for use_start, point in ((True, other.GetStart()), (False, other.GetEnd())):
+                projected = centre_line.NearestPoint(point)
+                if (projected - point).EuclideanNorm() <= (track.GetWidth() + other.GetWidth()) // 2:
+                    anchors.append((projected, other, use_start))
+        anchors = [anchor for anchor in anchors if (anchor[0] - fixed_end).EuclideanNorm() > pcbnew.FromMM(0.01)
+                   and (anchor[0] - open_end).EuclideanNorm() > pcbnew.FromMM(0.001)]
         if not anchors:
             continue
         plane = board.FindNet("GND").GetNetCode() == net_code
         baseline = len(repair_routes.islands(board, net_code, plane))
-        nearest = min(anchors, key=lambda point: (point - open_end).EuclideanNorm())
+        nearest, other, use_start = min(anchors, key=lambda anchor: (anchor[0] - open_end).EuclideanNorm())
         set_open = track.SetStart if open_end == start else track.SetEnd
         set_open(nearest)
+        other_point = None
+        if other is not None:
+            other_point = other.GetStart() if use_start else other.GetEnd()
+            (other.SetStart if use_start else other.SetEnd)(nearest)
         if len(repair_routes.islands(board, net_code, plane)) > baseline:
             set_open(open_end)
+            if other is not None:
+                (other.SetStart if use_start else other.SetEnd)(other_point)
         else:
             trimmed += 1
     pcbnew.SaveBoard(str(board_file), board)
     return trimmed
 
 
+def name_unconnected_pads(board):
+    """Gives each unused pad the net the schematic gives its pin, unconnected-(...), so the board and
+    the schematic agree in the DRC parity check."""
+    import re
+    import subprocess
+    import tempfile
+
+    cli = pathlib.Path(sys.executable).parent / "kicad-cli.exe"
+    netlist = pathlib.Path(tempfile.mkdtemp()) / "netlist.net"
+    subprocess.run([str(cli), "sch", "export", "netlist", "-o", str(netlist),
+                    str(board_builder.PROJECT / f"{board_builder.NAME}.kicad_sch")], check=True, capture_output=True)
+    text = netlist.read_text(encoding="utf-8")
+    named = 0
+    pattern = r'\(net \(code "\d+"\) \(name "(unconnected-[^"]+)"\)[^\n]*\n\s*\(node \(ref "([^"]+)"\) \(pin "([^"]+)"\)'
+    for name, reference, pin in re.findall(pattern, text):
+        footprint = board.FindFootprintByReference(reference)
+        if footprint is None:
+            continue
+        for pad in footprint.Pads():
+            if pad.GetNumber() == pin and pad.GetNetCode() == 0:
+                pad.SetNet(board_builder.net_item(board, name))
+                named += 1
+    return named
+
+
 def main():
     board = pcbnew.LoadBoard(str(BOARD_FILE))
+    print(f"{name_unconnected_pads(board)} unused pads named as in the schematic")
     refresh_models(board)
     for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
         board_builder.copper_zone(board, "GND", layer)
@@ -178,7 +315,7 @@ def main():
     filler.Fill(board.Zones())
     pcbnew.SaveBoard(str(BOARD_FILE), board)
     del board
-    removed = remove_dangling(BOARD_FILE)
+    removed = clean_dangling(BOARD_FILE)
     board = pcbnew.LoadBoard(str(BOARD_FILE))
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(str(BOARD_FILE), board)

@@ -82,11 +82,85 @@ def features(output: str) -> None:
     pathlib.Path(output).write_text(json.dumps(data, indent=1), encoding="utf-8")
 
 
-def check(feature_file: str, step_file: str) -> int:
+def load_solids(step_file: str):
+    """The solids of the board STEP; a .step.zip from the release folder is unpacked first."""
+    import tempfile
+    import zipfile
+
     from build123d import import_step
 
+    if step_file.endswith(".zip"):
+        folder = tempfile.mkdtemp(prefix="board-step-")
+        with zipfile.ZipFile(step_file) as archive:
+            name = next(member for member in archive.namelist() if member.lower().endswith(".step"))
+            archive.extract(name, folder)
+        step_file = str(pathlib.Path(folder) / name)
+    return import_step(step_file).solids()
+
+
+def zone_checks(solids, boxes, data) -> int:
+    """Height and depth limits of the interface sections 7 and 13, from the bounding boxes of the part
+    solids (conservative: a box is larger than its part)."""
+    import math
+
+    top = BOARD_THICKNESS
+    parts = [b for b in boxes if (b[3] - b[0]) < 40]
+    rows = []
+
+    def inside(b, court):
+        return court[0] - 0.5 <= (b[0] + b[3]) / 2 <= court[2] + 0.5 and court[1] - 0.5 <= (b[1] + b[4]) / 2 <= court[3] + 0.5
+
+    def distances(b, cu, cv):
+        nearest = math.hypot(max(b[0] - cu, 0, cu - b[3]), max(b[1] - cv, 0, cv - b[4]))
+        farthest = max(math.hypot(x - cu, y - cv) for x in (b[0], b[3]) for y in (b[1], b[4]))
+        return nearest, farthest
+
+    # Cell bay x 9.5…62.5, y ±17.75 (u 7.8…60.8, v 0.25…35.75): lead ends with solder at most 0.5
+    # below the PCB bottom (z 0). Real geometry: each solid that reaches under the bay is cut with it.
+    from build123d import Box, Location
+
+    bay = Box(53.0, 35.5, 20.0).moved(Location((7.8 + 26.5, 0.25 + 17.75, -10.0)))
+    lowest = 0.0
+    for solid, b in zip(solids, boxes):
+        if b[2] >= -0.01 or b[3] <= 7.8 or b[0] >= 60.8:
+            continue
+        common = solid & bay
+        if common.volume > 1e-6:
+            lowest = min(lowest, common.bounding_box().min.Z)
+    rows.append(("lowest point over the cell bay, below the PCB bottom", "≥ −0.50", f"{lowest:.2f}", lowest >= -0.5 - 1e-6))
+    # Status light shroud: annulus Ø3.6…6.4 around D1, parts at most 2.8 above the PCB top.
+    in_ring = [b for b in parts if b[5] > top + 0.01 and distances(b, 62.3, 18.0)[0] < 3.2 and distances(b, 62.3, 18.0)[1] > 1.8]
+    tallest = max((b[5] - top for b in in_ring), default=0.0)
+    rows.append(("tallest part in the D1 shroud annulus Ø3.6…6.4", "≤ 2.80", f"{tallest:.2f}", tallest <= 2.8 + 1e-6))
+    # Wheel footprints R9.5 around the shafts: parts at most 2.5 high, the encoders excepted.
+    encoders = [data["courtyards"][name] for name in ("E1", "E2")]
+    for name, (wu, wv) in (("left", (82.3, 32.5)), ("right", (82.3, 3.5))):
+        near = [b for b in parts if b[5] > top + 0.01 and not any(inside(b, court) for court in encoders)
+                and distances(b, wu, wv)[0] < 9.5]
+        tallest = max((b[5] - top for b in near), default=0.0)
+        rows.append((f"tallest part under the {name} wheel, R9.5, encoders excepted", "≤ 2.50", f"{tallest:.2f}", tallest <= 2.5 + 1e-6))
+    # Top side: parts at most 6.0 high, except the fixed parts SW1 and SW2 of section 6.
+    fixed = [data["courtyards"][name] for name in ("SW1", "SW2")]
+    general = [b for b in parts if b[5] > top + 0.01 and not any(inside(b, court) for court in fixed)]
+    tallest = max((b[5] - top for b in general), default=0.0)
+    rows.append(("tallest top-side part, SW1 and SW2 excepted", "≤ 6.00", f"{tallest:.2f}", tallest <= 6.0 + 1e-6))
+    # Along x to the chestpiece axis and thumb dish at x 103.0 (u 101.3).
+    microphone = data["holes"]["U10"]["u"]
+    rows.append(("microphone port behind the chestpiece axis", "34.00", f"{101.3 - microphone:.2f}", abs(101.3 - microphone - 34.0) <= TOLERANCE))
+    button = (data["courtyards"]["SW1"][0] + data["courtyards"]["SW1"][2]) / 2
+    rows.append(("Start/Stop behind the thumb dish", "23.00", f"{101.3 - button:.2f}", abs(101.3 - button - 23.0) <= TOLERANCE))
+    print("\n| Zone check | Limit | Board | Result |")
+    print("|---|---|---|---|")
+    failures = 0
+    for label, limit, value, passed in rows:
+        failures += not passed
+        print(f"| {label} | {limit} | {value} | {'pass' if passed else 'FAIL'} |")
+    return failures
+
+
+def check(feature_file: str, step_file: str) -> int:
     data = json.loads(pathlib.Path(feature_file).read_text(encoding="utf-8"))
-    solids = import_step(step_file).solids()
+    solids = load_solids(step_file)
     boxes = []
     for solid in solids:
         bb = solid.bounding_box()
@@ -136,7 +210,9 @@ def check(feature_file: str, step_file: str) -> int:
         if box:
             print(f"| {label} | {note} | u {box[0]:.2f}…{box[3]:.2f}, v {box[1]:.2f}…{box[4]:.2f}, z {box[2]:.2f}…{box[5]:.2f} | | deviation |")
     print(f"\n{len(EXPECTED) - failures} of {len(EXPECTED)} position checks passed")
-    return 1 if failures else 0
+    zone_failures = zone_checks(solids, boxes, data)
+    print(f"\n{7 - zone_failures} of 7 zone checks passed")
+    return 1 if failures or zone_failures else 0
 
 
 if __name__ == "__main__":
