@@ -238,7 +238,7 @@ static bool communication_SecureConnectionIsRetained;                           
 static k_timepoint_t communication_SecureConnectionIdleDeadline;                   /**< The retained connection is closed at this time. */
 static uint64_t communication_SecureConnectionAnchorLimitMicroseconds;             /**< P25-MAPPING: monotonic time until which the clock anchor of the handshake qualifies for a delivery. */
 static k_timepoint_t communication_NextPreparationTime;                            /**< No Idle preparation before this time after a failed or interrupted attempt. */
-static bool communication_ServerConnectionFailureIsLatched;                        /**< SERVER_CONNECTION_FAILURE was logged in the current unavailable episode; it is logged once per episode. */
+static bool communication_ServerConnectionFailureIsLatched;                        /**< SERVER_CONNECTION_FAILURE was logged and reported in the current unavailable episode; once per episode. */
 
 /* Device registration (design/COMMUNICATION/server-communication.md); used by the communication thread only. */
 static char communication_PhysicalIdentifier[WIFI_DEVICE_IDENTIFIER_SIZE];      /**< Factory identity; "" when it could not be read. */
@@ -247,7 +247,7 @@ static bool communication_RegistrationIsReady;                                  
 static bool communication_RegistrationIsUnsaved;                                /**< ServerDeviceId came from the server but its record save failed. */
 static char communication_ServerDeviceId[FHIR_SERVER_DEVICE_ID_SIZE];           /**< Validated id; meaningful when ready or unsaved. */
 static k_timepoint_t communication_NextRegistrationTime;                        /**< No registration attempt before this time after a failed or interrupted one. */
-static bool communication_RegistrationFailureIsLatched;                         /**< DEVICE_REGISTRATION_FAILURE was logged in the current episode; it is logged once per episode. */
+static bool communication_RegistrationFailureIsLatched;                         /**< DEVICE_REGISTRATION_FAILURE was logged and reported in the current episode; once per episode. */
 static int communication_RegistrationFailedAttempts;                            /**< Failed issued attempts since boot; interrupted ones are not counted. */
 static char communication_RequestBody[FHIR_OUTGOING_BODY_CAPACITY];             /**< Frozen body of the current request. */
 static char communication_RequestCondition[FHIR_OBSERVATION_CONDITION_SIZE];    /**< If-None-Exist value; sized for the longer Observation condition. */
@@ -1343,6 +1343,7 @@ static void communication_prepareTransportInIdle(void)
         {
             communication_ServerConnectionFailureIsLatched = true;
             LOG_ERR("SERVER_CONNECTION_FAILURE (%d); retry in %d s, offline listening stays available", result, COMMUNICATION_SECURE_RETRY_DELAY_S);
+            communication_reportFeedback(FEEDBACK_SERVER_CONNECTION_FAILURE);
         }
     }
     else
@@ -1405,6 +1406,7 @@ static void communication_loadRegistration(void)
         {
             communication_RegistrationFailureIsLatched = true;
             LOG_ERR("DEVICE_REGISTRATION_FAILURE (%d); registration unavailable until restart", (identityResult != 0) ? identityResult : readResult);
+            communication_reportFeedback(FEEDBACK_DEVICE_REGISTRATION_FAILURE);
         }
         else if(readResult == 0)
         {
@@ -1465,16 +1467,27 @@ static void communication_registerInIdle(void)
                 communication_NextPreparationTime = sys_timepoint_calc(K_SECONDS(COMMUNICATION_SECURE_RETRY_DELAY_S));
             }
 
+            const bool isFailureEpisodeNew = !communication_RegistrationFailureIsLatched;
+
             if(communication_RegistrationFailedAttempts >= COMMUNICATION_REGISTRATION_ATTEMPTS)
             {
                 communication_RegistrationIsAvailable = false;
                 communication_RegistrationFailureIsLatched = true;
                 LOG_ERR("Device registration failed %d times (%d); registration unavailable until restart", communication_RegistrationFailedAttempts, result);
             }
-            else if((result != -ECANCELED) && !communication_RegistrationFailureIsLatched)
+            else if((result != -ECANCELED) && isFailureEpisodeNew)
             {
                 communication_RegistrationFailureIsLatched = true;
                 LOG_ERR("DEVICE_REGISTRATION_FAILURE (%d); retry in %d s, offline listening stays available", result, retryDelaySeconds);
+            }
+            else
+            {
+                /* A later failure of the same episode, or Start interrupted the attempt. */
+            }
+
+            if(isFailureEpisodeNew && communication_RegistrationFailureIsLatched)
+            {
+                communication_reportFeedback(FEEDBACK_DEVICE_REGISTRATION_FAILURE);
             }
         }
         else

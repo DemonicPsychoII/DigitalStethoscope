@@ -97,6 +97,16 @@ Start while analysing, and latches MEASUREMENT_INVALID for an invalid result. Th
 the session signals, the worker step and its session policy have host tests in
 `tests/host/l2_audio/`.
 
+After the outcome, `L2_CONTROL` hands a valid result as a heart rate to 0.1 BPM, or an invalid
+result as an error report without a value, to `communication_submitDelivery()` with the
+[P13](../../design/COMMUNICATION/parameters.md#p13) deadline of 10 s from Stop; a cancelled
+session sends nothing. While the job runs, `L2_CONTROL` shows DELIVERY_SENDING; a receipt shows
+DELIVERY_RECEIVED, a failure latches DELIVERY_FAILURE, or SERVER_CONNECTION_FAILURE when no clock
+maps the measurement end. Without configured Wi-Fi the result is dropped without an error; a
+refused job latches DELIVERY_NOT_POSSIBLE. Start during sending cancels the delivery, and the
+result is lost. The delivery decision in `control_delivery_policy.c` has host tests in
+`tests/host/l2_control/`.
+
 ### Indication and errors
 
 `physicalinterface_showFeedback()` takes one catalogue code and drives both lights from
@@ -108,7 +118,9 @@ latched error on the serial log. With an error shown that clears by short press,
 short press acknowledges it; restart errors ignore the press. Errors other than audio
 errors that occur during startup or while listening are latched silently and shown after
 the startup or after the manual Stop.
-Wi-Fi errors from `L2_COMMUNICATION` pass through the control queue and permit Start.
+Wi-Fi errors, SERVER_CONNECTION_FAILURE and DEVICE_REGISTRATION_FAILURE from `L2_COMMUNICATION`
+pass through the control queue and permit Start; the two server errors are reported once per
+failure episode.
 
 While the button is down the red light is steady on instead of its code, and the code
 resumes at the release. When `L2_CONTROL` accepts a 2 s hold in Idle, the red light blinks at

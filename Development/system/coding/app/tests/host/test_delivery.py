@@ -274,6 +274,8 @@ def test_no_clock_anchor_reports_server_connection_failure(simulate, record_prop
     assert trace.values("exchange_observation") == []
     assert "no clock for the measurement end, result not sent" in trace.production_log
     assert "DELIVERY_FAILURE" not in trace.production_log
+    # L2_CONTROL takes this error from the delivery outcome, so the feedback handler stays silent.
+    assert trace.count("server_connection_failure_feedback") == 0
 
 
 @pytest.mark.parametrize(
@@ -792,6 +794,7 @@ def test_start_interrupting_preparation_keeps_the_gap_without_an_error(
     released = trace.times("secure_cancel_done")[0]
     assert start <= cancel <= start + EVENT_CHECK
     assert SERVER_CONNECTION_FAILURE not in trace.production_log
+    assert trace.count("server_connection_failure_feedback") == 0
     assert trace.times("sntp_request")[1] - released >= PREPARATION_RETRY
     assert "Server connection verified" in trace.production_log
 
@@ -801,8 +804,8 @@ def test_server_connection_failure_latches_once_per_episode(simulate, record_pro
         record_property,
         "two failed preparations, success, failed delivery reconnects, failed preparations",
         TRANSPORT + "failure-indication",
-        "one SERVER_CONNECTION_FAILURE per unavailable episode: none on later retries, "
-        "a new one only after a success",
+        "one SERVER_CONNECTION_FAILURE per unavailable episode, logged and reported to "
+        "L2_CONTROL: none on later retries, a new one only after a success",
         vt_id="VT-08",
         area="transport",
     )
@@ -816,6 +819,7 @@ def test_server_connection_failure_latches_once_per_episode(simulate, record_pro
     ]
     assert len(verified) == 1 and len(latches) == 2
     assert latches[0] < verified[0] < latches[1]
+    assert trace.times("server_connection_failure_feedback") == latches
     assert len([time for time in failures if time < verified[0]]) == 2
     assert [time for time in failures if time > latches[1]]
 

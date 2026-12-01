@@ -61,10 +61,11 @@ enum communication_delivery_outcome
 };
 
 /**
- * @brief Receives Wi-Fi workflow feedback on the communication thread.
+ * @brief Receives Wi-Fi workflow and server feedback on the communication thread.
  *
  * Statuses and errors use catalogue codes; FEEDBACK_NONE means the Wi-Fi
- * workflow has no status to show anymore.
+ * workflow has no status to show anymore. SERVER_CONNECTION_FAILURE and
+ * DEVICE_REGISTRATION_FAILURE are reported once per failure episode.
  *
  * @param[in] code Catalogue code of the Wi-Fi workflow.
  */
