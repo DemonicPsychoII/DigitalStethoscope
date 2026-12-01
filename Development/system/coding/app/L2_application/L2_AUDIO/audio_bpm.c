@@ -222,7 +222,14 @@ void audio_runBpmWorkerStep(struct audio_bpm_worker *worker, const struct bpm_en
         worker->state = nextState;
     }
 
-    audio_handleUpdate(worker, store, signals, reports);
+    const bool isEndPending = ((pendingSignals & AUDIO_BPM_PENDING_END) != 0U);
+    const bool isEndBelowMinimum = (isEndPending && (atomic_load_explicit(&signals->endSessionLengthSamples, memory_order_relaxed) < AUDIO_MINIMUM_SESSION_SAMPLES));
+
+    /* A session that ends below the minimum length is cancelled; the cancel takes over its pending update unanalysed. */
+    if(!isEndBelowMinimum)
+    {
+        audio_handleUpdate(worker, store, signals, reports);
+    }
 
     if((pendingSignals & AUDIO_BPM_PENDING_MINIMUM_REACHED) != 0U)
     {
@@ -237,7 +244,7 @@ void audio_runBpmWorkerStep(struct audio_bpm_worker *worker, const struct bpm_en
         worker->state = nextState;
     }
 
-    if((pendingSignals & AUDIO_BPM_PENDING_END) != 0U)
+    if(isEndPending)
     {
         audio_handleEnd(worker, signals, reports);
     }
