@@ -387,6 +387,7 @@ static int communication_mapMeasurementEndTime(uint64_t measurementEndMonotonicM
  *         -ETIMEDOUT if a join or scan gave no result in time,
  *         -EAGAIN if Wi-Fi has not stopped in time, or a Wi-Fi error code.
  */
+static int communication_waitUntil(enum communication_wait_target target, k_timepoint_t deadline);
 static int communication_waitForCondition(enum communication_wait_target target, k_timeout_t timeout);
 
 /**
@@ -1763,7 +1764,9 @@ static int communication_retryDelivery(k_timepoint_t deadline, int *attempts)
 
                 if(isRunning)
                 {
-                    isRunning = (communication_waitForCondition(COMMUNICATION_WAIT_DELAY, gap) == 0);
+                    const k_timepoint_t waitDeadline = communication_limitDeadline(deadline, gap);
+
+                    isRunning = (communication_waitUntil(COMMUNICATION_WAIT_DELAY, waitDeadline) == 0);
                 }
             }
         }
@@ -2238,9 +2241,8 @@ static int communication_mapMeasurementEndTime(uint64_t measurementEndMonotonicM
     return 0;
 }
 
-static int communication_waitForCondition(enum communication_wait_target target, k_timeout_t timeout)
+static int communication_waitUntil(enum communication_wait_target target, k_timepoint_t deadline)
 {
-    k_timepoint_t deadline = sys_timepoint_calc(timeout);
     int result = 0;
     bool isWaiting = true;
 
@@ -2262,6 +2264,11 @@ static int communication_waitForCondition(enum communication_wait_target target,
     }
 
     return result;
+}
+
+static int communication_waitForCondition(enum communication_wait_target target, k_timeout_t timeout)
+{
+    return communication_waitUntil(target, sys_timepoint_calc(timeout));
 }
 
 static int communication_checkWaitTarget(enum communication_wait_target target, k_timepoint_t deadline)
