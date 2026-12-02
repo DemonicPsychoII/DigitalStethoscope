@@ -3,7 +3,7 @@
 | Area | Contracts |
 | --- | --- |
 | [Cross-module design](cross-module.md) | Data contracts between modules, queues between modules, state entry and exit, failure contract, pin assignment, design constraints and the parameters P10, P11 and P15. |
-| [AUDIO](AUDIO/README.md) | I2S service boundary, block loop, Start/Stop order, sizing, stream faults, filter signal flow, listening filters, BPM analysis input, BPM coverage and audio parameters. |
+| [AUDIO](AUDIO/README.md) | I2S service boundary, block loop, Start/Stop order, sizing, stream faults, filter signal flow, listening filters, listening volume and peak limiting, BPM analysis input, BPM coverage and audio parameters. |
 | [WIFI](WIFI/README.md) | Radio and address operations. |
 | [STORAGE](STORAGE/README.md) | Named complete-record persistence. |
 | [COMMUNICATION](COMMUNICATION/README.md) | Setup orchestration, retry, recovery and listening priority; delivery identity, clock mapping, registration and secure transport. |

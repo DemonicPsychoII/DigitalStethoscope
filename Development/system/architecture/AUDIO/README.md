@@ -19,8 +19,8 @@ analysis paths ([puml/signal-paths.puml](puml/signal-paths.puml)) and the BPM es
 | `L2_AUDIO` audio thread | The block loop: take the left slot, run the processing step, write the result into both TX slots; return every block it borrowed before the next block; report started, stopped and faults | Mode, session decisions or volume state; driver calls other than through `L1_I2S` |
 | `L2_CONTROL` | Start and Stop commands and the session begin and end to `L2_AUDIO`; the error indication for reported faults | Audio data |
 
-The processing step applies the selected listening filter (`L1_FILTER`) and the volume, and reduces
-the analysis input to its envelope for the BPM worker shown in the
+The processing step applies the selected listening filter (`L1_FILTER`), the volume and the peak
+limiting of the listening output, and reduces the analysis input to its envelope for the BPM worker shown in the
 [threads view](../system/firmware-structure.md#threads-and-hand-offs). Listening filter, volume
 control and the analysis input leave the transport boundary unchanged. The [listening filter and BPM analysis architecture](audio-processing.md)
 defines both signal paths.
@@ -62,7 +62,7 @@ defines both signal paths.
 | Microphone or DAC link fails to start | VT-01 | Silent output and the error indication for the failed link |
 | Audio thread delayed beyond the pool reserve | VT-02 | Stream stops, fault reported, output silent; no silent hang |
 | Listening for at least 10 minutes | VT-02 | No stream fault; TX queue level stays constant, so the two links do not drift |
-| Processing step with a known input block, Raw selected and 80 % volume | VT-03 | Both TX slots carry the delayed sample of the received left slot for inputs within the playback ceiling |
+| Processing step with a known input block, Raw selected and unity volume | VT-03 | Both TX slots carry the delayed sample of the received left slot for inputs within the playback ceiling |
 
 ## Sources
 

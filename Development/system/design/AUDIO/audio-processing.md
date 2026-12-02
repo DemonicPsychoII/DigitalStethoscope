@@ -3,7 +3,7 @@
 The [listening filter and BPM analysis architecture](../../architecture/AUDIO/audio-processing.md)
 assigns the filters to `L1_FILTER`, the listening path to the `L2_AUDIO` audio thread and the
 analysis path to the `L2_AUDIO` BPM worker and `L1_BPM`. The filter characteristics, the switching
-between listening filters, the reduction of the analysis input to the envelope, the window estimate,
+between listening filters, the listening volume and peak limiting, the reduction of the analysis input to the envelope, the window estimate,
 the session result and the BPM worker use the parameters [P07, P08, P09 and P29](parameters.md).
 
 ## Terms
@@ -403,6 +403,7 @@ Source: [puml/bpm-worker-signals.puml](puml/bpm-worker-signals.puml)
 | Stack | 2,048 B in internal RAM | Stages C to E keep their buffers outside the stack. The deepest call chain is the worker loop, `bpm_decideWindow`, one stage and one helper: 4 frames of at most 256 B each, 1,024 B, which leaves half of the stack as reserve for the saved thread context. Thread stacks stay in internal RAM ([queues and memory](../cross-module.md#queues-and-memory)) |
 | Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 732 B and stage E 6,852 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
 | Processor time per update | At most 4 ms | About 128,000 multiply-adds at about 4 cycles each, with two loads per product, and 800 logarithms at about 150 cycles each: about 630,000 cycles, 2.6 ms at 240 MHz |
+| Compilation of `L1_BPM` | Optimized for speed (`-O2`) with fused multiply-add contraction (`-ffp-contract=fast`) | The correlation sum stays in a floating-point register and each product with its addition is one fused instruction; the size-optimized firmware default stores the sum to the stack in every step and exceeds the cycle estimate above. Fused rounding stays within the host-to-target tolerance of the [expected verification](#expected-verification) |
 | Time from signal to decision | At most 100 ms | The audio thread may use 3 of every 4 ms ([P02](parameters.md#p02)), which leaves the worker at least a quarter of the processor: 4 ms of work end within 16 ms. 100 ms keeps a margin for `L2_CONTROL` and stays a tenth of the 1 s that the 100 values of slack cover |
 
 ### Signals from the audio thread

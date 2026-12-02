@@ -26,7 +26,8 @@ highlight 29.8 to 30.2 #f08a7c : P03 target 30 ms
 legend bottom
   Block period = frames ÷ 16,000 Hz. Processing budget = 3/4 of the block period (P02).
   Primed TX blocks n: smallest n with (n − 1) × block period − processing budget ≥ 9 ms, the lateness the chosen 64-frame design allows.
-  Transport delay = n × block period. Converter filter delays (about 2.3 ms) come on top and are equal for all three.
-  32 frames: 2 ms less delay, but 1.5 ms per block for processing and twice the thread wake-ups. 128 frames: 8 ms more delay.
+  Transport delay = n × block period. The converter filter delays (about 2.3 ms) and the one-block listening lookahead come on top.
+  Raw listening latency: 32 frames about 18 ms, 64 frames about 22 ms, 128 frames about 34 ms.
+  32 frames: 4 ms less latency, but 1.5 ms per block for processing and twice the thread wake-ups. 128 frames: above the 30 ms target.
 endlegend
 @enduml
