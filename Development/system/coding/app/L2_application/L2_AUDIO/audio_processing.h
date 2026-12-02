@@ -16,6 +16,7 @@
 /* INCLUDES                                                            */
 /***********************************************************************/
 
+#include <stdbool.h>
 #include <stdint.h>
 
 #include "audio.h"
@@ -51,6 +52,12 @@ struct audio_listening_paths
     uint32_t crossfadeSampleCount;                    /**< Samples of the crossfade so far; AUDIO_CROSSFADE_SAMPLES when none runs. */
     float rawSamples[AUDIO_PROCESSING_CHUNK_SIZE];    /**< Raw path of the current chunk, in 24-bit units. */
     float murmurSamples[AUDIO_PROCESSING_CHUNK_SIZE]; /**< Murmur path of the current chunk. */
+    float limiterDelaySamples[AUDIO_PROCESSING_CHUNK_SIZE];
+    float limiterDelayPeak;
+    float limiterEnvelope;
+    float limiterGain;
+    float appliedListeningGain;
+    bool hasAppliedListeningGain;
 };
 
 /***********************************************************************/
@@ -66,7 +73,7 @@ struct audio_listening_paths
 /***********************************************************************/
 
 /**
- * @brief Clear the filter states and play a path without a crossfade.
+ * @brief Reset filter, volume and limiter state and select the initial path.
  *
  * @param[out] paths Listening paths.
  * @param[in] selectedPath Path to play.
@@ -74,13 +81,13 @@ struct audio_listening_paths
 void audio_beginListeningPaths(struct audio_listening_paths *paths, enum audio_listening_path selectedPath);
 
 /**
- * @brief Run every listening path over a block and write the selected one, with volume, as output.
+ * @brief Run every listening path and write the delayed, volume-adjusted, limited playback.
  *
  * A requested path that differs from the selected one starts a crossfade of AUDIO_CROSSFADE_SAMPLES.
  *
  * @param[in,out] paths Listening paths.
  * @param[in] monoSamples Mono working samples: 24-bit values left-aligned in 32 bits.
- * @param[out] bpmFilteredSamples Output of the BPM filter, the analysis input.
+ * @param[out] bpmFilteredSamples Current output of the BPM filter, the analysis input.
  * @param[out] outputSamples Output samples in the format of monoSamples; may be the same array.
  * @param[in] sampleCount Number of samples.
  * @param[in] requestedPath Path of the switch position.

@@ -22,7 +22,7 @@ as procedures and tests are added in the generated test stage.
 |---|---|---|---|
 | VT-01 | Startup | Host fault injection + target | Power-on with missing microphone/DAC; silent initialization and a restart-required muted Error per current catalogue. Physical tests only with owner authorization. |
 | VT-02 | Audio timing and resources | Target instrumented load/soak | Critical CPU time and block waits per audio block, queue/memory watermarks, drift. Latency is judged by ear (REQ-05); no two-channel measurement setup is available. |
-| VT-03 | Listening DSP | Host production core + target listening | Raw identity before gain, impulse/sweep response, extremes and saturation, transition artifacts. |
+| VT-03 | Listening DSP | Host production core + target listening | Delayed Raw identity below the ceiling, filter response, volume and limiter ramps, peak headroom, harmonic distortion and switch transitions. |
 | VT-04 | Control and input | Host model/adapter injection + target | Every allowed/rejected transition; bounce, queue saturation, Busy, LED patterns and snapshot consistency. |
 | VT-06 | BPM sessions | Host recordings/reference + target | Supported range, S1/S2 and harmonics, silence/noise/clipping/gaps, aggregation, cancel/finalize races. Recordings, reference and resampling decided during the Wi-Fi/FHIR phase. |
 | VT-07 | FHIR delivery | Host serializer / mock server + authorized local HAPI | Profile/code/unit/`effectiveDateTime`, `device` reference, `subject` equals the reference supplied with a synthetic server-requested examination, otherwise omitted; the device never selects or adds a patient ID. Server-request protocol and its integration fixture remain open; conditional create; first write committed but receipt lost, then retry: exactly one Observation and identical conditional-create identity in every captured attempt; up to 3 retries within 10 s; `201`/`200` receipt confirms delivery without readback; invalid BPM sends only the error report. |
@@ -84,18 +84,20 @@ The [documentation check](ci/validate_docs.py) requires each VT ID to occur in a
 - VT-10: Not yet covered — filter comparison procedure needs to be added.
 - VT-12: Not yet covered — electrical inspection procedure needs to be added.
 
-VT-03 host cases cover only L1_FILTER: the static check of the generated coefficients against P08,
-the sine gain of the Murmur and BPM filters against the double-precision design, block-size and
-in-place processing, clearing and the envelope low-pass, in [the filter batch](../coding/app/tests/host/l1_filter/test_filter.py).
-The L2_AUDIO listening path (Raw identity, saturation, switch transitions) and all target checks remain uncovered.
+VT-03 covers the generated P08 coefficients, band-filter response, block sizes, in-place
+processing and state clearing in the [filter batch](../coding/app/tests/host/l1_filter/test_filter.py).
+The [L2_AUDIO batch](../coding/app/tests/host/l2_audio/test_audio.py) covers the playback delay,
+unity and mute, boost, limiting and recovery, harmonic distortion, and volume and switch
+transitions. Target listening checks remain outstanding.
 Before final REQ-03 acceptance, the filter study (TICKET-189 / design decision D06) must freeze the listening coefficients, tone frequencies and expected pass/attenuated classifications in the run configuration. No approved study result or quantitative attenuation threshold exists in this baseline; that filter demonstration remains blocked. REQ-03 is an audible selector/filter demonstration, not a filter-superiority claim.
 
-VT-06 host cases cover only L1_BPM with synthetic envelopes and signals: stage A, the window estimate
+VT-06 host cases cover L1_BPM with synthetic envelopes and signals: stage A, the window estimate
 with its checks, hold rule and refinement, white microphone noise in single windows and in whole
 15 s sessions, the envelope store copy and the session result, in
 [the BPM batch](../coding/app/tests/host/l1_bpm/test_bpm.py). The
-L2_AUDIO BPM worker, the session policy, recorded sessions against a reference and all target checks
-remain uncovered. Freeze signal-validity criteria and reference selection before recording or excluding sessions; REQ-06 acceptance is blocked until then (TICKET-208).
+[L2_AUDIO batch](../coding/app/tests/host/l2_audio/test_audio.py) covers session policy, the host
+worker step and the BPM filter feed during limited playback. Recorded sessions against a
+reference and target checks remain outstanding. Freeze signal-validity criteria and reference selection before recording or excluding sessions; REQ-06 acceptance is blocked until then (TICKET-208).
 
 VT-04 host cases cover only the input decoding of L1_PHYSICALINTERFACE: switch decoding and debounce,
 volume clamping and reporting, and failed or absent inputs, in [the physical interface batch](../coding/app/tests/host/l1_physicalinterface/test_physicalinterface.py).

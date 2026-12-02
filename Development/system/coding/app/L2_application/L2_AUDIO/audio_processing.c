@@ -15,7 +15,8 @@
 
 #include "audio_processing.h"
 
-#include <stdbool.h>
+#include <math.h>
+#include <string.h>
 
 #include "volume.h"
 
@@ -29,7 +30,11 @@
 #define AUDIO_SAMPLE_MAXIMUM (8388607)  /**< Largest 24-bit value. */
 #define AUDIO_SAMPLE_MINIMUM (-8388608) /**< Smallest 24-bit value. */
 
-#define AUDIO_ROUNDING_OFFSET (0.5f) /**< Added away from zero before the conversion truncates toward zero. */
+#define AUDIO_LIMITER_CEILING        (7130316.8f)
+#define AUDIO_LIMITER_RELEASE_FACTOR (0.973686f)
+
+/** Largest integer magnitude within 85 % of full scale. */
+#define AUDIO_OUTPUT_CEILING (7130316)
 
 #define AUDIO_UNITY_GAIN_PERCENT (80U)
 
@@ -110,7 +115,7 @@ static void audio_processChunk(struct audio_listening_paths *paths, const int32_
 static float audio_getPathSample(const struct audio_listening_paths *paths, enum audio_listening_path path, const float *bpmFilteredSamples, uint32_t index);
 
 /**
- * @brief Round to the nearest 24-bit value, saturate and left-align it in 32 bits.
+ * @brief Round and left-align the output, respecting the integer limiter ceiling.
  *
  * @param[in] value Sample in 24-bit units.
  *
@@ -134,6 +139,12 @@ void audio_beginListeningPaths(struct audio_listening_paths *paths, enum audio_l
     paths->selectedPath = selectedPath;
     paths->fadingOutPath = selectedPath;
     paths->crossfadeSampleCount = AUDIO_CROSSFADE_SAMPLES;
+    memset(paths->limiterDelaySamples, 0, sizeof(paths->limiterDelaySamples));
+    paths->limiterDelayPeak = 0.0f;
+    paths->limiterEnvelope = 0.0f;
+    paths->limiterGain = 1.0f;
+    paths->appliedListeningGain = 0.0f;
+    paths->hasAppliedListeningGain = false;
 }
 
 void audio_processListeningBlock(struct audio_listening_paths *paths,
@@ -213,7 +224,21 @@ static float audio_getListeningGain(uint32_t volumePercent)
 
 static void audio_processChunk(struct audio_listening_paths *paths, const int32_t *monoSamples, float *bpmFilteredSamples, int32_t *outputSamples, uint32_t sampleCount, float gain)
 {
-    const bool isBoosted = (gain > 1.0f);
+    if(sampleCount == 0U)
+    {
+        return;
+    }
+
+    if(!paths->hasAppliedListeningGain)
+    {
+        paths->appliedListeningGain = gain;
+        paths->hasAppliedListeningGain = true;
+    }
+
+    const float inverseSampleCount = (1.0f / (float)sampleCount);
+    const float listeningGainChange = (gain - paths->appliedListeningGain);
+    float currentSamples[AUDIO_PROCESSING_CHUNK_SIZE];
+    float currentBlockPeak = 0.0f;
 
     for(uint32_t index = 0U; index < sampleCount; index++)
     {
@@ -238,15 +263,46 @@ static void audio_processChunk(struct audio_listening_paths *paths, const int32_
             value = ((value * newPathGain) + (oldPathValue * (1.0f - newPathGain)));
         }
 
-        value *= gain;
+        const float rampPosition = ((float)(index + 1U) * inverseSampleCount);
+        const float sampleGain = (paths->appliedListeningGain + (listeningGainChange * rampPosition));
 
-        if(isBoosted)
-        {
-            value = filter_limitPeak(value);
-        }
-
-        outputSamples[index] = audio_convertToOutputSample(value);
+        currentSamples[index] = (value * sampleGain);
+        currentBlockPeak = fmaxf(currentBlockPeak, fabsf(currentSamples[index]));
     }
+
+    /* Hold the previous peak while its samples play, and anticipate the next peak. */
+    const float upcomingPeak = fmaxf(currentBlockPeak, paths->limiterDelayPeak);
+    paths->limiterEnvelope = fmaxf(upcomingPeak, paths->limiterEnvelope * AUDIO_LIMITER_RELEASE_FACTOR);
+
+    const float targetLimiterGain = ((paths->limiterEnvelope > AUDIO_LIMITER_CEILING)
+                                         ? (AUDIO_LIMITER_CEILING / paths->limiterEnvelope)
+                                         : 1.0f);
+    const float limiterGainChange = (targetLimiterGain - paths->limiterGain);
+
+    for(uint32_t index = 0U; index < sampleCount; index++)
+    {
+        const float rampPosition = ((float)(index + 1U) * inverseSampleCount);
+        const float sampleLimiterGain = (paths->limiterGain + (limiterGainChange * rampPosition));
+
+        outputSamples[index] = audio_convertToOutputSample(paths->limiterDelaySamples[index] * sampleLimiterGain);
+    }
+
+    const uint32_t retainedSampleCount = (AUDIO_PROCESSING_CHUNK_SIZE - sampleCount);
+
+    if(retainedSampleCount > 0U)
+    {
+        memmove(paths->limiterDelaySamples, &paths->limiterDelaySamples[sampleCount], retainedSampleCount * sizeof(float));
+
+        for(uint32_t index = 0U; index < retainedSampleCount; index++)
+        {
+            currentBlockPeak = fmaxf(currentBlockPeak, fabsf(paths->limiterDelaySamples[index]));
+        }
+    }
+
+    memcpy(&paths->limiterDelaySamples[retainedSampleCount], currentSamples, sampleCount * sizeof(float));
+    paths->appliedListeningGain = gain;
+    paths->limiterDelayPeak = currentBlockPeak;
+    paths->limiterGain = targetLimiterGain;
 }
 
 static float audio_getPathSample(const struct audio_listening_paths *paths, enum audio_listening_path path, const float *bpmFilteredSamples, uint32_t index)
@@ -271,21 +327,9 @@ static float audio_getPathSample(const struct audio_listening_paths *paths, enum
 
 static int32_t audio_convertToOutputSample(float value)
 {
-    const float rounded = ((value >= 0.0f) ? (value + AUDIO_ROUNDING_OFFSET) : (value - AUDIO_ROUNDING_OFFSET));
-    int32_t sample = 0;
-
-    if(rounded >= (float)AUDIO_SAMPLE_MAXIMUM)
-    {
-        sample = AUDIO_SAMPLE_MAXIMUM;
-    }
-    else if(rounded <= (float)AUDIO_SAMPLE_MINIMUM)
-    {
-        sample = AUDIO_SAMPLE_MINIMUM;
-    }
-    else
-    {
-        sample = (int32_t)rounded;
-    }
+    const int32_t rounded = (int32_t)roundf(value);
+    const int32_t limited = ((rounded > AUDIO_OUTPUT_CEILING) ? AUDIO_OUTPUT_CEILING : rounded);
+    const int32_t sample = ((limited < -AUDIO_OUTPUT_CEILING) ? -AUDIO_OUTPUT_CEILING : limited);
 
     return (sample * AUDIO_SAMPLE_STEP);
 }

@@ -62,7 +62,7 @@ defines both signal paths.
 | Microphone or DAC link fails to start | VT-01 | Silent output and the error indication for the failed link |
 | Audio thread delayed beyond the pool reserve | VT-02 | Stream stops, fault reported, output silent; no silent hang |
 | Listening for at least 10 minutes | VT-02 | No stream fault; TX queue level stays constant, so the two links do not drift |
-| Processing step with a known input block, Raw selected and full volume | VT-03 | Both TX slots carry the sample of the received left slot |
+| Processing step with a known input block, Raw selected and 80 % volume | VT-03 | Both TX slots carry the delayed sample of the received left slot for inputs within the playback ceiling |
 
 ## Sources
 

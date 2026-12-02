@@ -15,7 +15,7 @@ step applies the selected listening filter and the volume.
 | Priming and playback | [puml/priming-timing.puml](puml/priming-timing.puml) | Where do the 16 ms of transport delay come from? |
 | Sample rate | [puml/sample-rate-range.puml](puml/sample-rate-range.puml) | Which sample rates do all three parts accept? |
 | Block size | [puml/block-size-delay.puml](puml/block-size-delay.puml) | What does the block size cost in delay? |
-| Filter signal flow | [puml/shared-filter-signal-flow.puml](puml/shared-filter-signal-flow.puml) | Which filter does each path apply, and where do volume and saturation sit? |
+| Filter signal flow | [puml/shared-filter-signal-flow.puml](puml/shared-filter-signal-flow.puml) | Which filter does each path apply, and where do volume and peak limiting sit? |
 | Analysis coverage | [puml/shared-analysis-coverage.puml](puml/shared-analysis-coverage.puml) | Which part of the session counts as coverage? |
 
 ## Stream configuration
@@ -218,7 +218,9 @@ For a normal Stop, `i2s_stop` [1]:
 | RX reserve | 3 waiting blocks × 4 ms | 12 ms for processing and lateness together before RX overruns |
 | TX reserve | 3 queued blocks behind the one in DMA × 4 ms | 12 ms for processing and lateness together before TX runs empty; with the 3 ms budget the thread may start a block up to 9 ms late |
 | Transport delay | 4 primed TX blocks × 4 ms. The first RX block fills and is processed while the primed blocks play, so neither adds delay; processing time uses up reserve instead | 16 ms, constant |
-| Converter delay | Digital filters at 16 kHz: INMP441 17.2 ÷ fS [2]; PCM5102A normal-latency filter 20 ÷ fS, selected because FLT is tied to ground on the carrier [3] | 1.08 ms + 1.25 ms; about 18 ms from sound to line output, below the [P03](parameters.md#p03) target of 30 ms |
+| Converter delay | Digital filters at 16 kHz: INMP441 17.2 ÷ fS [2]; PCM5102A normal-latency filter 20 ÷ fS, selected because FLT is tied to ground on the carrier [3] | 1.08 ms + 1.25 ms |
+| Listening lookahead | One block of 64 samples at 16 kHz ([P09](parameters.md#p09)) | 4 ms |
+| Raw listening latency | 16 ms transport + 1.08 ms and 1.25 ms converter delays + 4 ms lookahead | About 22 ms from sound to line output, below the [P03](parameters.md#p03) target of 30 ms |
 | Processing budget | Three quarters of the block period (P02) | At most 3 ms per block |
 | Block waits | 5 block periods ([P11](../cross-module.md#p11)) | 20 ms; a normal block arrives within 4 ms |
 | Internal RAM | 2,560 + 2,560 + 256 bytes | 5,376 bytes, plus thread stack and driver descriptors |
@@ -236,9 +238,11 @@ descriptors, alignment and driver overhead. The BPM analysis memory is part of t
 
 ![Signal flow from the original-rate branch point to the analysis and listening paths](rendered/shared_filter_signal_flow.svg)
 
-*Which filter does each path apply, and where do volume and saturation sit?*
+*Which filter does each path apply, and where do volume and peak limiting sit?*
 
-`L2_AUDIO` preserves filter state across continuously evaluated listening paths and clears filter histories on source reset. Signed microphone samples are converted once to floating point in 24-bit units ([sample format](audio-processing.md#sample-format)) and saturated only at output conversion, with clipping counters.
+`L2_AUDIO` preserves filter state across continuously evaluated listening paths and clears filter histories on source reset. Signed microphone samples are converted once to floating point in 24-bit units ([sample format](audio-processing.md#sample-format)). The playback path applies the volume ramp and the
+[lookahead limiter](audio-processing.md#listening-peak-limiting) before output conversion.
+Clipping and silence counts use the unfiltered microphone samples.
 
 The [listening filter and BPM analysis design](audio-processing.md) defines the filter
 characteristics, the switching between listening filters and the analysis input.

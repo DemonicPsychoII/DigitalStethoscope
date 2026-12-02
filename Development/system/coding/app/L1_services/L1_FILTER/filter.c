@@ -23,10 +23,6 @@
 /* DEFINES                                                             */
 /***********************************************************************/
 
-#define FILTER_SAMPLE_FULL_SCALE (8388608.0f)
-#define FILTER_LIMITER_KNEE      (0.75f * FILTER_SAMPLE_FULL_SCALE)
-#define FILTER_LIMITER_RANGE     ((0.9375f * FILTER_SAMPLE_FULL_SCALE) - FILTER_LIMITER_KNEE)
-
 /***********************************************************************/
 /* TYPES                                                               */
 /***********************************************************************/
@@ -72,24 +68,6 @@ void filter_clear(struct filter_instance *instance)
     }
 }
 
-float filter_limitPeak(float value)
-{
-    const bool isNegative = (value < 0.0f);
-    const float magnitude = (isNegative ? -value : value);
-    float limitedValue = value;
-
-    if(magnitude > FILTER_LIMITER_KNEE)
-    {
-        const float excess = (magnitude - FILTER_LIMITER_KNEE);
-        const float compressedExcess = ((excess * FILTER_LIMITER_RANGE) / (FILTER_LIMITER_RANGE + excess));
-        const float limitedMagnitude = (FILTER_LIMITER_KNEE + compressedExcess);
-
-        limitedValue = (isNegative ? -limitedMagnitude : limitedMagnitude);
-    }
-
-    return limitedValue;
-}
-
 void filter_processBlock(struct filter_instance *instance, const float *input, float *output, size_t sampleCount)
 {
     const bool isMurmur = (instance->kind == FILTER_KIND_MURMUR);
@@ -111,7 +89,7 @@ void filter_processBlock(struct filter_instance *instance, const float *input, f
             value = sectionOutput;
         }
 
-        output[sample] = (isMurmur ? filter_limitPeak(value) : value);
+        output[sample] = value;
     }
 }
 

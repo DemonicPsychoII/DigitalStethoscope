@@ -100,7 +100,7 @@ int main(int argumentCount, char **arguments)
 {
     int status = 2;
 
-    if((argumentCount >= 4) && (strcmp(arguments[1], "listen") == 0))
+    if((argumentCount >= 4) && ((strcmp(arguments[1], "listen") == 0) || (strcmp(arguments[1], "volume") == 0)))
     {
         status = harness_listen(argumentCount, arguments);
     }
@@ -145,10 +145,11 @@ static size_t harness_readSamples(void)
 static int harness_listen(int argumentCount, char **arguments)
 {
     const size_t count = harness_readSamples();
-    const uint32_t volume = (uint32_t)strtoul(arguments[2], NULL, 10);
+    const bool changesVolume = (strcmp(arguments[1], "volume") == 0);
+    uint32_t volume = (uint32_t)strtoul(arguments[2], NULL, 10);
     enum audio_listening_path path = (enum audio_listening_path)atoi(arguments[3]);
     uint32_t switchBlocks[HARNESS_MAXIMUM_SWITCHES];
-    enum audio_listening_path switchPaths[HARNESS_MAXIMUM_SWITCHES];
+    uint32_t switchValues[HARNESS_MAXIMUM_SWITCHES];
     uint32_t switchCount = 0U;
     struct filter_instance murmurReference;
     struct filter_instance bpmReference;
@@ -156,7 +157,7 @@ static int harness_listen(int argumentCount, char **arguments)
     for(int index = 4; (index + 1) < argumentCount && switchCount < HARNESS_MAXIMUM_SWITCHES; index += 2)
     {
         switchBlocks[switchCount] = (uint32_t)strtoul(arguments[index], NULL, 10);
-        switchPaths[switchCount] = (enum audio_listening_path)atoi(arguments[index + 1]);
+        switchValues[switchCount] = (uint32_t)strtoul(arguments[index + 1], NULL, 10);
         switchCount++;
     }
 
@@ -178,7 +179,14 @@ static int harness_listen(int argumentCount, char **arguments)
         {
             if(switchBlocks[index] == block)
             {
-                path = switchPaths[index];
+                if(changesVolume)
+                {
+                    volume = switchValues[index];
+                }
+                else
+                {
+                    path = (enum audio_listening_path)switchValues[index];
+                }
             }
         }
 

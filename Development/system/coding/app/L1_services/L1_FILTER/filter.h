@@ -34,7 +34,7 @@
 /** Band filters of P08. */
 enum filter_kind
 {
-    FILTER_KIND_MURMUR, /**< 62 Hz to 1 kHz listening band with equalization and peak limiting. */
+    FILTER_KIND_MURMUR, /**< 62 Hz to 1 kHz listening band with equalization. */
     FILTER_KIND_BPM     /**< High-pass 40 Hz, then low-pass 150 Hz. */
 };
 
@@ -80,16 +80,7 @@ void filter_initialize(struct filter_instance *instance, enum filter_kind kind);
 void filter_clear(struct filter_instance *instance);
 
 /**
- * @brief Compress peak magnitudes above 75 % of full scale.
- *
- * @param[in] value Sample in 24-bit units.
- *
- * @return Sample within 93.75 % of full scale.
- */
-float filter_limitPeak(float value);
-
-/**
- * @brief Run the sections of the kind and limit Murmur output peaks.
+ * @brief Run the filter sections of the selected kind in order.
  *
  * @param[in,out] instance Filter instance.
  * @param[in] input Samples in 24-bit units.
