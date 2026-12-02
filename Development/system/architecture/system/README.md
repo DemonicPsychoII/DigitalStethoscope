@@ -53,7 +53,7 @@ document their scope, hardware naming and runtime assumptions.
 
 ## Listening
 
-![Listening: filter selection or Raw bypass, volume and playback](rendered/listening_workflow.svg)
+![Listening: filter selection or Raw bypass, volume, peak limiting and playback](rendered/listening_workflow.svg)
 
 *What happens to the microphone signal before the operator hears it?* Source: [puml/listening-workflow.puml](puml/listening-workflow.puml).
 
