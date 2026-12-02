@@ -114,9 +114,9 @@ maximum amplification when its reading stops short of 100 %.
 ## Listening peak limiting
 
 After volume gain, `L2_AUDIO` measures the absolute peak of the current block and retains its
-samples for the next block. Playback starts with one silent block and has 64 samples (4 ms) of
-lookahead in every listening position. The BPM filter output goes directly to analysis in the
-current block.
+samples for the next block. Playback starts with one silent block and has one block of lookahead
+(64 samples, 4 ms at the P01 block size) in every listening position. The BPM filter output goes
+directly to analysis in the current block.
 
 For each block, the limiter envelope is the maximum of the current peak, the delayed peak and
 the previous envelope multiplied by `exp(−4 ms / 150 ms)` (0.973686). The target gain is the
