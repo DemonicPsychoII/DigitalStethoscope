@@ -243,7 +243,8 @@ static void audio_processChunk(struct audio_listening_paths *paths, const int32_
     for(uint32_t index = 0U; index < sampleCount; index++)
     {
         /* The low 8 bits are clear, so the division is exact and keeps the sign. */
-        paths->rawSamples[index] = (float)(monoSamples[index] / AUDIO_SAMPLE_STEP);
+        const int32_t sample = (monoSamples[index] / AUDIO_SAMPLE_STEP);
+        paths->rawSamples[index] = (float)sample;
     }
 
     filter_processBlock(&paths->murmurFilter, paths->rawSamples, paths->murmurSamples, sampleCount);

@@ -260,7 +260,7 @@ void k_spin_unlock(struct k_spinlock *lock, k_spinlock_key_t key)
     ARG_UNUSED(key);
 
     /* Plays the switch handler preempting the control thread right after it read the switch. */
-    if((lock == &control_inputLock) && harness_isSwitchChangeArmed)
+    if((lock == &control_InputLock) && harness_isSwitchChangeArmed)
     {
         harness_isSwitchChangeArmed = false;
         harness_setSwitch(harness_armedSwitchFilter);
@@ -286,19 +286,17 @@ uint64_t k_ticks_to_us_floor64(uint64_t ticks)
 
 k_timepoint_t sys_timepoint_calc(k_timeout_t timeout)
 {
-    return harness_uptimeMilliseconds + timeout.ticks;
+    return simulation_calculateTimepoint(timeout, (uint64_t)harness_uptimeMilliseconds);
 }
 
-bool sys_timepoint_expired(k_timepoint_t timepoint)
+bool sys_timepoint_expired(k_timepoint_t deadline)
 {
-    return (timepoint <= harness_uptimeMilliseconds);
+    return ((uint64_t)harness_uptimeMilliseconds >= deadline.tick);
 }
 
-k_timeout_t sys_timepoint_timeout(k_timepoint_t timepoint)
+k_timeout_t sys_timepoint_timeout(k_timepoint_t deadline)
 {
-    ARG_UNUSED(timepoint);
-
-    return K_NO_WAIT;
+    return simulation_remainingTimeout(deadline, (uint64_t)harness_uptimeMilliseconds);
 }
 
 int k_mutex_lock(struct k_mutex *mutex, k_timeout_t timeout)
@@ -547,21 +545,21 @@ static const char *harness_getFeedbackName(enum feedback_code code)
 
 static void harness_printState(const char *step)
 {
-    printf("state %s %s %s\n", step, harness_stateNames[control_currentState], harness_getFeedbackName(control_shownFeedback));
+    printf("state %s %s %s\n", step, harness_stateNames[control_CurrentState], harness_getFeedbackName(control_ShownFeedback));
 }
 
 static void harness_printQueued(void)
 {
-    printf("queued %u\n", control_events.usedMessages);
+    printf("queued %u\n", control_Events.usedMessages);
 }
 
 static void harness_printLatched(void)
 {
     printf("latched");
 
-    for(uint32_t index = 0U; index < control_errorLatch.errorCount; index++)
+    for(uint32_t index = 0U; index < control_ErrorLatch.errorCount; index++)
     {
-        printf(" %s", harness_getFeedbackName(control_errorLatch.errors[index]));
+        printf(" %s", harness_getFeedbackName(control_ErrorLatch.errors[index]));
     }
 
     printf("\n");
@@ -671,7 +669,7 @@ static void harness_listenUntilAnalysing(void)
 {
     harness_pressButton("start");
     harness_reportAudio(AUDIO_EVENT_STARTED, "started");
-    harness_publishMinimumLength(control_sessionIdentity);
+    harness_publishMinimumLength(control_SessionIdentity);
     harness_wakeControl("minimum");
     harness_pressButton("stop");
     harness_reportAudio(AUDIO_EVENT_STOPPED, "stopped");
@@ -680,7 +678,7 @@ static void harness_listenUntilAnalysing(void)
 static void harness_runOutcomeAfterStopped(void)
 {
     harness_listenUntilAnalysing();
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
     harness_wakeControl("outcome");
 }
 
@@ -688,10 +686,10 @@ static void harness_runOutcomeBeforeStopped(void)
 {
     harness_pressButton("start");
     harness_reportAudio(AUDIO_EVENT_STARTED, "started");
-    harness_publishMinimumLength(control_sessionIdentity);
+    harness_publishMinimumLength(control_SessionIdentity);
     harness_wakeControl("minimum");
     harness_pressButton("stop");
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
     harness_wakeControl("outcome");
     harness_reportAudio(AUDIO_EVENT_STOPPED, "stopped");
 }
@@ -700,7 +698,7 @@ static void harness_runStartWhileAnalysing(void)
 {
     harness_listenUntilAnalysing();
     harness_pressButton("press");
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
     harness_wakeControl("outcome");
 }
 
@@ -710,14 +708,14 @@ static void harness_runFullQueue(void)
 
     for(uint32_t repeat = 0U; repeat < HARNESS_VALIDITY_UPDATE_REPEATS; repeat++)
     {
-        harness_postValidityUpdate(control_sessionIdentity);
+        harness_postValidityUpdate(control_SessionIdentity);
     }
 
     harness_printQueued();
     control_handleAudioEvent(AUDIO_EVENT_STARTED, FEEDBACK_NONE);
     control_handleAudioEvent(AUDIO_EVENT_STARTED, FEEDBACK_NONE);
     harness_printQueued();
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
     harness_wakeControl("outcome");
 }
 
@@ -737,7 +735,7 @@ static void harness_runValidityUpdateWhileLocked(void)
 
     harness_pressButton("start");
     harness_reportAudio(AUDIO_EVENT_STARTED, "started");
-    harness_heldMutex = &control_inputEventLock;
+    harness_heldMutex = &control_InputEventLock;
     audio_publishBpmReports(&reports);
     harness_heldMutex = NULL;
     harness_printQueued();
@@ -751,7 +749,7 @@ static void harness_runHaltingFaultDuringAnalysing(void)
     harness_wakeControl("wifi_error");
     harness_setVolume(PHYSICALINTERFACE_INPUT_FAILED);
     harness_wakeControl("volume_failure");
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_INVALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_INVALID);
     harness_wakeControl("outcome");
     printf("outcome slot %d\n", audio_HasSessionOutcome ? 1 : 0);
     harness_printLatched();
@@ -761,7 +759,7 @@ static void harness_runHaltingFaultWithOutcome(void)
 {
     harness_listenUntilAnalysing();
     harness_setVolume(PHYSICALINTERFACE_INPUT_FAILED);
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_INVALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_INVALID);
     harness_wakeControl("outcome");
     harness_printLatched();
 }
@@ -769,10 +767,10 @@ static void harness_runHaltingFaultWithOutcome(void)
 static void harness_runSecondStartIgnoresStaleReports(void)
 {
     harness_listenUntilAnalysing();
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
     harness_wakeControl("first_outcome");
 
-    const uint32_t firstSessionIdentity = control_sessionIdentity;
+    const uint32_t firstSessionIdentity = control_SessionIdentity;
 
     harness_pressButton("second_start");
     harness_reportAudio(AUDIO_EVENT_STARTED, "second_started");
@@ -781,7 +779,7 @@ static void harness_runSecondStartIgnoresStaleReports(void)
     harness_wakeControl("stale_reports");
     harness_pressButton("second_stop");
     harness_reportAudio(AUDIO_EVENT_STOPPED, "second_stopped");
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_CANCELLED);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_CANCELLED);
     harness_wakeControl("second_outcome");
 }
 
@@ -797,7 +795,7 @@ static void harness_sendUntilSending(void)
 {
     harness_submissionResult = 0;
     harness_listenUntilAnalysing();
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
     harness_wakeControl("sending");
 }
 
@@ -825,11 +823,11 @@ static void harness_runStartWhileSending(void)
     harness_deliveryOutcome = COMMUNICATION_DELIVERY_FAILED;
     harness_wakeControl("cancelled");
     harness_printLatched();
-    harness_publishMinimumLength(control_sessionIdentity);
+    harness_publishMinimumLength(control_SessionIdentity);
     harness_wakeControl("second_minimum");
     harness_pressButton("second_stop");
     harness_reportAudio(AUDIO_EVENT_STOPPED, "second_stopped");
-    harness_publishOutcome(control_sessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
+    harness_publishOutcome(control_SessionIdentity, AUDIO_SESSION_OUTCOME_VALID);
     harness_wakeControl("second_outcome");
 }
 

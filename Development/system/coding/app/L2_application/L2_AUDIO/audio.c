@@ -384,7 +384,7 @@ static enum i2s_result audio_processBlock(uint32_t *processingCycles)
 {
     int32_t *receivedFrames = NULL;
     int32_t *transmitFrames = NULL;
-    uint32_t frame = 0U;
+    size_t frame = 0U;
     uint32_t startCycle = 0U;
     enum i2s_result result = i2s_receiveBlock(&receivedFrames);
 

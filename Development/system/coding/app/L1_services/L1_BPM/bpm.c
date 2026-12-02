@@ -327,7 +327,7 @@ struct bpm_window_decision bpm_decideWindow(struct bpm_estimator *estimator, con
         .strength = 0.0f,
         .reason = BPM_REASON_NONE,
         .firstSample = firstSample,
-        .lastSample = ((firstSample + BPM_MICROPHONE_SAMPLES_PER_WINDOW) - 1U),
+        .lastSample = ((firstSample + (uint64_t)BPM_MICROPHONE_SAMPLES_PER_WINDOW) - 1U),
     };
 
     if(clippingAndSilenceCounts->clippedSamples > sampleLimit)

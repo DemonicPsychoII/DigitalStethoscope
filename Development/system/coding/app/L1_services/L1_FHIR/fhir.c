@@ -633,11 +633,11 @@ int fhir_encodeRegistrationRecord(const char *baseUrl, const char *physicalIdent
 
     if((record != NULL) && (capacity >= FHIR_REGISTRATION_RECORD_SIZE) && (baseUrlLength > 0U) && (baseUrlLength <= FHIR_BASE_URL_MAX_LENGTH) && identifierIsValid && serverDeviceIdIsValid)
     {
-        /* The zero fill above supplies every terminator and the padding behind it. */
+        /* The zero fill supplies the base URL terminator and the field padding. */
         record[FHIR_RECORD_VERSION_OFFSET] = FHIR_REGISTRATION_RECORD_VERSION;
         (void)memcpy(&record[FHIR_RECORD_BASE_URL_OFFSET], baseUrl, baseUrlLength);
-        (void)memcpy(&record[FHIR_RECORD_PHYSICAL_IDENTIFIER_OFFSET], physicalIdentifier, strlen(physicalIdentifier));
-        (void)memcpy(&record[FHIR_RECORD_SERVER_DEVICE_ID_OFFSET], serverDeviceId, strlen(serverDeviceId));
+        (void)memcpy(&record[FHIR_RECORD_PHYSICAL_IDENTIFIER_OFFSET], physicalIdentifier, strlen(physicalIdentifier) + 1U);
+        (void)memcpy(&record[FHIR_RECORD_SERVER_DEVICE_ID_OFFSET], serverDeviceId, strlen(serverDeviceId) + 1U);
 
         result = 0;
     }
@@ -757,7 +757,11 @@ static void fhir_beginWriter(struct fhir_writer *writer, char *buffer, size_t ca
 
 static void fhir_appendText(struct fhir_writer *writer, const char *text)
 {
-    if(!writer->hasOverflowed)
+    if(text == NULL)
+    {
+        writer->hasOverflowed = true;
+    }
+    else if(!writer->hasOverflowed)
     {
         size_t textLength = strlen(text);
         const size_t remainingCapacity = (writer->capacity - writer->length);
@@ -774,6 +778,10 @@ static void fhir_appendText(struct fhir_writer *writer, const char *text)
         {
             writer->hasOverflowed = true;
         }
+    }
+    else
+    {
+        /* The writer already rejected an append. */
     }
 }
 
@@ -1133,23 +1141,27 @@ static bool fhir_parseDeviceRepresentation(const char *body, size_t bodyLength, 
         const bool memberIsId = ((nameResult == 0) && (strcmp(name, "id") == 0));
         const bool memberIsIdentifier = ((nameResult == 0) && (strcmp(name, "identifier") == 0));
 
-        if(nameResult == -EBADMSG)
+        const bool memberIsRepeated = ((memberIsResourceType && hasResourceType) ||
+                                       (memberIsId && hasId) ||
+                                       (memberIsIdentifier && hasIdentifiers));
+
+        if((nameResult == -EBADMSG) || memberIsRepeated)
         {
             result = -EBADMSG;
         }
         else if(memberIsResourceType)
         {
-            result = (hasResourceType ? -EBADMSG : fhir_readJsonString(&scanner, resourceType, sizeof(resourceType)));
+            result = fhir_readJsonString(&scanner, resourceType, sizeof(resourceType));
             hasResourceType = true;
         }
         else if(memberIsId)
         {
-            result = (hasId ? -EBADMSG : fhir_readJsonString(&scanner, serverDeviceId, FHIR_SERVER_DEVICE_ID_SIZE));
+            result = fhir_readJsonString(&scanner, serverDeviceId, FHIR_SERVER_DEVICE_ID_SIZE);
             hasId = true;
         }
         else if(memberIsIdentifier)
         {
-            result = (hasIdentifiers ? -EBADMSG : fhir_parseJsonIdentifiers(&scanner, physicalIdentifier, &containsPhysicalIdentifier));
+            result = fhir_parseJsonIdentifiers(&scanner, physicalIdentifier, &containsPhysicalIdentifier);
             hasIdentifiers = true;
         }
         else
@@ -1364,10 +1376,10 @@ static int fhir_skipJsonEscape(struct fhir_json_scanner *scanner)
 
             for(size_t digit = 0U; (result == 0) && (digit < FHIR_JSON_UNICODE_ESCAPE_DIGITS); digit++)
             {
-                const char hex = ((scanner->position < scanner->length) ? scanner->text[scanner->position] : '\0');
-                const bool isHexDigit = (((hex >= '0') && (hex <= '9')) || ((hex >= 'a') && (hex <= 'f')) || ((hex >= 'A') && (hex <= 'F')));
+                const int characterCode = ((scanner->position < scanner->length) ? scanner->text[scanner->position] : '\0');
+                const bool isHexadecimalDigit = (((characterCode >= '0') && (characterCode <= '9')) || ((characterCode >= 'a') && (characterCode <= 'f')) || ((characterCode >= 'A') && (characterCode <= 'F')));
 
-                if(isHexDigit)
+                if(isHexadecimalDigit)
                 {
                     scanner->position++;
                 }
@@ -1422,87 +1434,91 @@ static int fhir_readJsonSeparator(struct fhir_json_scanner *scanner, char closin
     return result;
 }
 
+static int fhir_continueJsonContainer(struct fhir_json_scanner *scanner, char closing, bool *isClosed)
+{
+    int result = fhir_readJsonSeparator(scanner, closing, isClosed);
+
+    if((result == 0) && !*isClosed && (closing == '}'))
+    {
+        result = fhir_readJsonMemberName(scanner, NULL, 0U);
+    }
+
+    return result;
+}
+
+static int fhir_skipJsonValueOrOpenContainer(struct fhir_json_scanner *scanner, char *closings, size_t *depth, bool *expectsValue)
+{
+    int result = -EBADMSG;
+
+    fhir_skipJsonWhitespace(scanner);
+
+    if(scanner->position < scanner->length)
+    {
+        const char opening = scanner->text[scanner->position];
+        const bool isContainer = ((opening == '{') || (opening == '['));
+
+        if(!isContainer)
+        {
+            result = fhir_skipJsonScalar(scanner);
+            *expectsValue = false;
+        }
+        else if(*depth < FHIR_JSON_DEPTH_MAX)
+        {
+            const char closing = (char)((opening == '{') ? '}' : ']');
+
+            scanner->position++;
+            const bool isEmpty = fhir_consumeJsonCharacter(scanner, closing);
+
+            result = 0;
+            if(isEmpty)
+            {
+                *expectsValue = false;
+            }
+            else
+            {
+                closings[*depth] = closing;
+                (*depth)++;
+
+                if(opening == '{')
+                {
+                    result = fhir_readJsonMemberName(scanner, NULL, 0U);
+                }
+            }
+        }
+        else
+        {
+            /* The closing bracket stack is full. */
+        }
+    }
+
+    return result;
+}
+
 static int fhir_skipJsonValue(struct fhir_json_scanner *scanner)
 {
     char closings[FHIR_JSON_DEPTH_MAX]; /* Expected closing bracket of every open container. */
     size_t depth = 0U;
     bool expectsValue = true;
-    bool isComplete = false;
     int result = 0;
 
-    while((result == 0) && !isComplete)
+    while((result == 0) && (expectsValue || (depth > 0U)))
     {
         if(expectsValue)
         {
-            fhir_skipJsonWhitespace(scanner);
-
-            if(scanner->position >= scanner->length)
-            {
-                result = -EBADMSG;
-            }
-            else if((scanner->text[scanner->position] == '{') || (scanner->text[scanner->position] == '['))
-            {
-                if(depth < FHIR_JSON_DEPTH_MAX)
-                {
-                    closings[depth] = ((scanner->text[scanner->position] == '{') ? '}' : ']');
-                    depth++;
-                    scanner->position++;
-
-                    const char expectedClosing = closings[depth - 1U];
-                    const bool containerIsEmpty = fhir_consumeJsonCharacter(scanner, expectedClosing);
-
-                    if(containerIsEmpty)
-                    {
-                        depth--;
-                        expectsValue = false;
-                    }
-                    else if(expectedClosing == '}')
-                    {
-                        result = fhir_readJsonMemberName(scanner, NULL, 0U);
-                    }
-                    else
-                    {
-                        /* The first array element follows. */
-                    }
-                }
-                else
-                {
-                    result = -EBADMSG;
-                }
-            }
-            else
-            {
-                result = fhir_skipJsonScalar(scanner);
-                expectsValue = false;
-            }
-        }
-        else if(depth == 0U)
-        {
-            isComplete = true;
+            result = fhir_skipJsonValueOrOpenContainer(scanner, closings, &depth, &expectsValue);
         }
         else
         {
-            const char expectedClosing = closings[depth - 1U];
             bool isClosed = false;
 
-            result = fhir_readJsonSeparator(scanner, expectedClosing, &isClosed);
-
+            result = fhir_continueJsonContainer(scanner, closings[depth - 1U], &isClosed);
             if(isClosed)
             {
                 depth--;
             }
-            else if(result == 0)
-            {
-                expectsValue = true;
-
-                if(expectedClosing == '}')
-                {
-                    result = fhir_readJsonMemberName(scanner, NULL, 0U);
-                }
-            }
             else
             {
-                /* Malformed: neither a comma nor the closing bracket. */
+                expectsValue = true;
             }
         }
     }

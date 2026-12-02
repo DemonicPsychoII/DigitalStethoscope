@@ -1156,7 +1156,7 @@ static int wifi_exchangeTimeSample(uint32_t generation, k_timepoint_t deadline, 
     /* Bounds the single send, which otherwise waits for a network buffer without limit. */
     const struct zsock_timeval sendTimeout = {
         .tv_sec = 0,
-        .tv_usec = (WIFI_TIME_SYNCHRONIZATION_POLL_INTERVAL_MS * USEC_PER_MSEC),
+        .tv_usec = (long)((uint64_t)WIFI_TIME_SYNCHRONIZATION_POLL_INTERVAL_MS * USEC_PER_MSEC),
     };
     const int sendTimeoutResult = zsock_setsockopt(wifi_TimeSynchronizationContext.sock.fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_SNDTIMEO, &sendTimeout, sizeof(sendTimeout));
 

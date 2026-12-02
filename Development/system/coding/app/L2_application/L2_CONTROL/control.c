@@ -112,44 +112,44 @@ struct control_event
 /* LOCAL VARIABLES                                                     */
 /***********************************************************************/
 
-static k_timepoint_t control_lampTestEnd;
-static enum feedback_code control_initialAudioFault = FEEDBACK_NONE; /**< Set before the control thread starts; afterwards only read by it. */
+static k_timepoint_t control_LampTestEnd;
+static enum feedback_code control_InitialAudioFault = FEEDBACK_NONE; /**< Set before the control thread starts; afterwards only read by it. */
 
 /* Only the control thread uses these after control_init(). */
-static enum control_state control_currentState;
-static struct control_error_latch control_errorLatch;
-static enum feedback_code control_wifiIndication = FEEDBACK_NONE;     /**< Wi-Fi status shown in Idle; NONE shows IDLE. */
-static enum feedback_code control_quickFlashFeedback = FEEDBACK_NONE; /**< Shown with three quick flashes in Idle until control_quickFlashesEnd; NONE when none run. */
-static k_timepoint_t control_quickFlashesEnd;
-static k_timepoint_t control_acknowledgementFlashEnd;            /**< Until then the next error is not shown yet, so a press must not acknowledge it. */
-static enum feedback_code control_shownFeedback = FEEDBACK_NONE; /**< Last row passed to L1_PHYSICALINTERFACE, overlays excluded. */
+static enum control_state control_CurrentState;
+static struct control_error_latch control_ErrorLatch;
+static enum feedback_code control_WiFiIndication = FEEDBACK_NONE;     /**< Wi-Fi status shown in Idle; NONE shows IDLE. */
+static enum feedback_code control_QuickFlashFeedback = FEEDBACK_NONE; /**< Shown with three quick flashes in Idle until control_QuickFlashesEnd; NONE when none run. */
+static k_timepoint_t control_QuickFlashesEnd;
+static k_timepoint_t control_AcknowledgementFlashEnd;            /**< Until then the next error is not shown yet, so a press must not acknowledge it. */
+static enum feedback_code control_ShownFeedback = FEEDBACK_NONE; /**< Last row passed to L1_PHYSICALINTERFACE, overlays excluded. */
 
-static struct k_spinlock control_inputLock; /**< Protects the readings that the input handlers store on the system work queue. */
-static struct physicalinterface_listening_filter_reading control_switchReading = {
+static struct k_spinlock control_InputLock; /**< Protects the readings that the input handlers store on the system work queue. */
+static struct physicalinterface_listening_filter_reading control_SwitchReading = {
     .filter = PHYSICALINTERFACE_SAFE_LISTENING_FILTER,
     .status = PHYSICALINTERFACE_INPUT_FAILED,
     .timestampMilliseconds = 0,
 };
-static bool control_isVolumeFailed;
+static bool control_IsVolumeFailed;
 
 /* Only the control thread uses these after control_init(). */
-static uint32_t control_sessionIdentity;    /**< Identity of the current or last session; a new Start counts it up. */
-static bool control_isMinimumLengthReached; /**< The current session reached the minimum length (P05). */
-static bool control_hasSessionOutcome;      /**< control_sessionOutcome holds the outcome of the current session. */
-static struct audio_session_outcome control_sessionOutcome;
-static uint64_t control_sessionEndMonotonicMicroseconds; /**< Kernel timestamp of the accepted Stop: the measurement end of the result. */
-static k_timepoint_t control_deliveryDeadline;           /**< P13 deadline of the result of the current session, counted from Stop. */
-static bool control_isDeliveryAwaited;                   /**< A delivery job was admitted and its outcome is not taken yet. */
+static uint32_t control_SessionIdentity;    /**< Identity of the current or last session; a new Start counts it up. */
+static bool control_IsMinimumLengthReached; /**< The current session reached the minimum length (P05). */
+static bool control_HasSessionOutcome;      /**< control_SessionOutcome holds the outcome of the current session. */
+static struct audio_session_outcome control_SessionOutcome;
+static uint64_t control_SessionEndMonotonicMicroseconds; /**< Kernel timestamp of the accepted Stop: the measurement end of the result. */
+static k_timepoint_t control_DeliveryDeadline;           /**< P13 deadline of the result of the current session, counted from Stop. */
+static bool control_IsDeliveryAwaited;                   /**< A delivery job was admitted and its outcome is not taken yet. */
 
 /** Raised by the BPM worker when a minimum-length report or an outcome waits in its slot. */
-static struct k_poll_signal control_reportSignal = K_POLL_SIGNAL_INITIALIZER(control_reportSignal);
+static struct k_poll_signal control_ReportSignal = K_POLL_SIGNAL_INITIALIZER(control_ReportSignal);
 
-K_MUTEX_DEFINE(control_inputEventLock); /**< Makes the free-slot check and the put of an input event one step. */
+K_MUTEX_DEFINE(control_InputEventLock); /**< Makes the free-slot check and the put of an input event one step. */
 
-K_THREAD_STACK_DEFINE(control_stack, CONTROL_THREAD_STACK_SIZE);
-K_MSGQ_DEFINE(control_events, sizeof(struct control_event), CONTROL_EVENT_QUEUE_LENGTH, 4);
+K_THREAD_STACK_DEFINE(control_Stack, CONTROL_THREAD_STACK_SIZE);
+K_MSGQ_DEFINE(control_Events, sizeof(struct control_event), CONTROL_EVENT_QUEUE_LENGTH, 4);
 
-static struct k_thread control_threadData;
+static struct k_thread control_ThreadData;
 
 /***********************************************************************/
 /* LOCAL FUNCTION PROTOTYPES                                           */
@@ -398,8 +398,8 @@ LOG_MODULE_REGISTER(control, LOG_LEVEL_INF);
 
 void control_init(void)
 {
-    control_lampTestEnd = sys_timepoint_calc(K_MSEC(CONTROL_LAMP_TEST_MINIMUM_MILLISECONDS));
-    control_resetErrorLatch(&control_errorLatch);
+    control_LampTestEnd = sys_timepoint_calc(K_MSEC(CONTROL_LAMP_TEST_MINIMUM_MILLISECONDS));
+    control_resetErrorLatch(&control_ErrorLatch);
 
     const struct physicalinterface_input_handlers inputHandlers = {
         .button = control_handleButton,
@@ -422,11 +422,11 @@ void control_init(void)
         .reportSignal = control_raiseReportSignal,
     };
 
-    control_initialAudioFault = audio_init(&audioHandlers);
+    control_InitialAudioFault = audio_init(&audioHandlers);
 
-    (void)k_thread_create(&control_threadData,
-                          control_stack,
-                          K_THREAD_STACK_SIZEOF(control_stack),
+    (void)k_thread_create(&control_ThreadData,
+                          control_Stack,
+                          K_THREAD_STACK_SIZEOF(control_Stack),
                           control_thread,
                           NULL,
                           NULL,
@@ -435,8 +435,8 @@ void control_init(void)
                           0,
                           K_FOREVER);
 
-    (void)k_thread_name_set(&control_threadData, "control");
-    k_thread_start(&control_threadData);
+    (void)k_thread_name_set(&control_ThreadData, "control");
+    k_thread_start(&control_ThreadData);
 }
 
 void control_completeStartup(void)
@@ -446,7 +446,7 @@ void control_completeStartup(void)
         .code = FEEDBACK_NONE,
     };
 
-    (void)k_sleep(sys_timepoint_timeout(control_lampTestEnd));
+    (void)k_sleep(sys_timepoint_timeout(control_LampTestEnd));
 
     bool isPosted = control_postInputEvent(&event, K_FOREVER);
 
@@ -487,9 +487,9 @@ static void control_handleListeningFilter(const struct physicalinterface_listeni
         [PHYSICALINTERFACE_LISTENING_FILTER_BPM] = "BPM",
     };
 
-    k_spinlock_key_t key = k_spin_lock(&control_inputLock);
-    control_switchReading = *reading;
-    k_spin_unlock(&control_inputLock, key);
+    k_spinlock_key_t key = k_spin_lock(&control_InputLock);
+    control_SwitchReading = *reading;
+    k_spin_unlock(&control_InputLock, key);
 
     if(reading->status == PHYSICALINTERFACE_INPUT_VALID)
     {
@@ -508,9 +508,9 @@ static void control_handleVolume(const struct physicalinterface_volume_reading *
 
     audio_setVolume(volumePercent);
 
-    k_spinlock_key_t key = k_spin_lock(&control_inputLock);
-    control_isVolumeFailed = (control_isVolumeFailed || (reading->status == PHYSICALINTERFACE_INPUT_FAILED));
-    k_spin_unlock(&control_inputLock, key);
+    k_spinlock_key_t key = k_spin_lock(&control_InputLock);
+    control_IsVolumeFailed = (control_IsVolumeFailed || (reading->status == PHYSICALINTERFACE_INPUT_FAILED));
+    k_spin_unlock(&control_InputLock, key);
 
     if(reading->status == PHYSICALINTERFACE_INPUT_VALID)
     {
@@ -580,24 +580,24 @@ static void control_handleValidityUpdate(const struct audio_validity_update *upd
 
 static void control_raiseReportSignal(void)
 {
-    (void)k_poll_signal_raise(&control_reportSignal, 0);
+    (void)k_poll_signal_raise(&control_ReportSignal, 0);
 }
 
 static bool control_postInputEvent(const struct control_event *event, k_timeout_t lockTimeout)
 {
     bool isPosted = false;
-    const bool isLocked = (k_mutex_lock(&control_inputEventLock, lockTimeout) == 0);
+    const bool isLocked = (k_mutex_lock(&control_InputEventLock, lockTimeout) == 0);
 
     if(isLocked)
     {
-        const uint32_t freeSlotCount = k_msgq_num_free_get(&control_events);
+        const uint32_t freeSlotCount = k_msgq_num_free_get(&control_Events);
 
         if(freeSlotCount > CONTROL_AUDIO_EVENT_RESERVE)
         {
-            isPosted = (k_msgq_put(&control_events, event, K_NO_WAIT) == 0);
+            isPosted = (k_msgq_put(&control_Events, event, K_NO_WAIT) == 0);
         }
 
-        (void)k_mutex_unlock(&control_inputEventLock);
+        (void)k_mutex_unlock(&control_InputEventLock);
     }
 
     return isPosted;
@@ -605,7 +605,7 @@ static bool control_postInputEvent(const struct control_event *event, k_timeout_
 
 static void control_postEvent(const struct control_event *event)
 {
-    const bool isQueued = (k_msgq_put(&control_events, event, K_NO_WAIT) == 0);
+    const bool isQueued = (k_msgq_put(&control_Events, event, K_NO_WAIT) == 0);
 
     if(!isQueued)
     {
@@ -620,8 +620,8 @@ static void control_thread(void *first, void *second, void *third)
     ARG_UNUSED(third);
 
     struct k_poll_event pollEvents[] = {
-        K_POLL_EVENT_STATIC_INITIALIZER(K_POLL_TYPE_MSGQ_DATA_AVAILABLE, K_POLL_MODE_NOTIFY_ONLY, &control_events, 0),
-        K_POLL_EVENT_STATIC_INITIALIZER(K_POLL_TYPE_SIGNAL, K_POLL_MODE_NOTIFY_ONLY, &control_reportSignal, 0),
+        K_POLL_EVENT_STATIC_INITIALIZER(K_POLL_TYPE_MSGQ_DATA_AVAILABLE, K_POLL_MODE_NOTIFY_ONLY, &control_Events, 0),
+        K_POLL_EVENT_STATIC_INITIALIZER(K_POLL_TYPE_SIGNAL, K_POLL_MODE_NOTIFY_ONLY, &control_ReportSignal, 0),
     };
 
     for(;;)
@@ -639,7 +639,7 @@ static void control_handleWakeUp(void)
     struct control_event event;
     unsigned int isReportSignalled = 0U;
     int reportSignalResult = 0;
-    const bool isEventReceived = (k_msgq_get(&control_events, &event, K_NO_WAIT) == 0);
+    const bool isEventReceived = (k_msgq_get(&control_Events, &event, K_NO_WAIT) == 0);
 
     if(isEventReceived)
     {
@@ -647,12 +647,12 @@ static void control_handleWakeUp(void)
     }
 
     control_checkInputs();
-    k_poll_signal_check(&control_reportSignal, &isReportSignalled, &reportSignalResult);
+    k_poll_signal_check(&control_ReportSignal, &isReportSignalled, &reportSignalResult);
 
     if(isReportSignalled != 0U)
     {
         /* Reset before the slots are read, so a report that arrives meanwhile raises the signal again. */
-        k_poll_signal_reset(&control_reportSignal);
+        k_poll_signal_reset(&control_ReportSignal);
         control_takeBpmReports();
     }
 
@@ -673,17 +673,17 @@ static void control_dispatch(const struct control_event *event)
         break;
 
     case CONTROL_EVENT_AUDIO_STARTED:
-        if(control_currentState == CONTROL_STATE_STARTING)
+        if(control_CurrentState == CONTROL_STATE_STARTING)
         {
             LOG_INF("Listening");
-            control_currentState = CONTROL_STATE_LISTENING;
+            control_CurrentState = CONTROL_STATE_LISTENING;
             control_updateIndication();
         }
 
         break;
 
     case CONTROL_EVENT_AUDIO_STOPPED:
-        if(control_currentState == CONTROL_STATE_STOPPING)
+        if(control_CurrentState == CONTROL_STATE_STOPPING)
         {
             control_enterAnalysing();
         }
@@ -691,7 +691,7 @@ static void control_dispatch(const struct control_event *event)
         break;
 
     case CONTROL_EVENT_VALIDITY_UPDATE:
-        if(event->validityUpdate.sessionIdentity == control_sessionIdentity)
+        if(event->validityUpdate.sessionIdentity == control_SessionIdentity)
         {
             LOG_DBG("Window %s: %d tenths of a BPM, reason %d",
                     (event->validityUpdate.accepted ? "accepted" : "rejected"),
@@ -720,24 +720,24 @@ static void control_dispatch(const struct control_event *event)
 
 static void control_handleShortPress(void)
 {
-    enum feedback_code shownError = control_getShownError(&control_errorLatch);
-    const enum control_press_action pressAction = control_decideShortPress(&control_errorLatch, control_isIndicationDeferred());
+    enum feedback_code shownError = control_getShownError(&control_ErrorLatch);
+    const enum control_press_action pressAction = control_decideShortPress(&control_ErrorLatch, control_isIndicationDeferred());
     bool isAcknowledgementFlashEnded = false;
 
     switch(pressAction)
     {
     case CONTROL_PRESS_ACKNOWLEDGE:
-        isAcknowledgementFlashEnded = sys_timepoint_expired(control_acknowledgementFlashEnd);
+        isAcknowledgementFlashEnded = sys_timepoint_expired(control_AcknowledgementFlashEnd);
 
         if(isAcknowledgementFlashEnded)
         {
-            (void)control_acknowledgeShownError(&control_errorLatch);
+            (void)control_acknowledgeShownError(&control_ErrorLatch);
             LOG_INF("Error %d acknowledged", shownError);
             control_logLatchedErrors();
 
             physicalinterface_showFeedback(FEEDBACK_ERROR_ACKNOWLEDGED);
-            control_shownFeedback = FEEDBACK_ERROR_ACKNOWLEDGED;
-            control_acknowledgementFlashEnd = sys_timepoint_calc(K_MSEC(CONTROL_ACKNOWLEDGEMENT_FLASH_MILLISECONDS));
+            control_ShownFeedback = FEEDBACK_ERROR_ACKNOWLEDGED;
+            control_AcknowledgementFlashEnd = sys_timepoint_calc(K_MSEC(CONTROL_ACKNOWLEDGEMENT_FLASH_MILLISECONDS));
             control_updateIndication();
         }
         else
@@ -766,20 +766,20 @@ static void control_handleWorkflowShortPress(void)
 {
     bool isStopAccepted = false;
 
-    switch(control_currentState)
+    switch(control_CurrentState)
     {
     case CONTROL_STATE_IDLE:
         control_startListening();
         break;
 
     case CONTROL_STATE_LISTENING:
-        isStopAccepted = (audio_postCommand(AUDIO_COMMAND_STOP, control_sessionIdentity) == 0);
+        isStopAccepted = (audio_postCommand(AUDIO_COMMAND_STOP, control_SessionIdentity) == 0);
 
         if(isStopAccepted)
         {
-            control_sessionEndMonotonicMicroseconds = k_ticks_to_us_floor64((uint64_t)k_uptime_ticks());
-            control_deliveryDeadline = sys_timepoint_calc(K_MSEC(CONTROL_DELIVERY_DEADLINE_MILLISECONDS));
-            control_currentState = CONTROL_STATE_STOPPING;
+            control_SessionEndMonotonicMicroseconds = k_ticks_to_us_floor64((uint64_t)k_uptime_ticks());
+            control_DeliveryDeadline = sys_timepoint_calc(K_MSEC(CONTROL_DELIVERY_DEADLINE_MILLISECONDS));
+            control_CurrentState = CONTROL_STATE_STOPPING;
             control_updateIndication();
         }
         else
@@ -793,7 +793,7 @@ static void control_handleWorkflowShortPress(void)
         /* An outcome published before this press ends the job with its receipt or error, not as a cancellation. */
         control_checkDelivery();
 
-        if(control_currentState == CONTROL_STATE_SENDING)
+        if(control_CurrentState == CONTROL_STATE_SENDING)
         {
             LOG_DBG("Start during sending: cancelling the delivery");
         }
@@ -802,7 +802,7 @@ static void control_handleWorkflowShortPress(void)
         break;
 
     default:
-        LOG_DBG("Button press in state %d rejected; busy", control_currentState);
+        LOG_DBG("Button press in state %d rejected; busy", control_CurrentState);
         physicalinterface_showFeedback(FEEDBACK_INPUT_REJECTED);
         break;
     }
@@ -810,13 +810,13 @@ static void control_handleWorkflowShortPress(void)
 
 static void control_handleLongPress(void)
 {
-    const enum control_press_action pressAction = control_decideLongPress(&control_errorLatch, control_isIndicationDeferred());
+    const enum control_press_action pressAction = control_decideLongPress(&control_ErrorLatch, control_isIndicationDeferred());
 
     if(pressAction == CONTROL_PRESS_IGNORE)
     {
         LOG_DBG("Button hold dropped: halted until restart");
     }
-    else if(control_currentState != CONTROL_STATE_IDLE)
+    else if(control_CurrentState != CONTROL_STATE_IDLE)
     {
         LOG_DBG("Button hold outside Idle rejected");
         physicalinterface_showFeedback(FEEDBACK_INPUT_REJECTED);
@@ -848,11 +848,11 @@ static void control_startListening(void)
     }
     else
     {
-        control_sessionIdentity++;
-        control_isMinimumLengthReached = false;
-        control_hasSessionOutcome = false;
-        control_currentState = CONTROL_STATE_STARTING;
-        control_quickFlashFeedback = FEEDBACK_NONE;
+        control_SessionIdentity++;
+        control_IsMinimumLengthReached = false;
+        control_HasSessionOutcome = false;
+        control_CurrentState = CONTROL_STATE_STARTING;
+        control_QuickFlashFeedback = FEEDBACK_NONE;
         (void)communication_postEvent(COMMUNICATION_EVENT_LISTENING_STARTED);
 
         const bool isWiFiStopped = (communication_waitForWiFiStop(K_MSEC(CONTROL_WIFI_STOP_WAIT_MILLISECONDS)) == 0);
@@ -860,7 +860,7 @@ static void control_startListening(void)
 
         if(isWiFiStopped)
         {
-            isStartAccepted = (audio_postCommand(AUDIO_COMMAND_START, control_sessionIdentity) == 0);
+            isStartAccepted = (audio_postCommand(AUDIO_COMMAND_START, control_SessionIdentity) == 0);
         }
 
         if(!isWiFiStopped)
@@ -890,20 +890,20 @@ static void control_returnToIdle(void)
 
 static void control_enterIdle(void)
 {
-    const bool isHalted = control_isHalted(&control_errorLatch);
+    const bool isHalted = control_isHalted(&control_ErrorLatch);
 
     if(isHalted)
     {
-        if(control_currentState != CONTROL_STATE_HALTED)
+        if(control_CurrentState != CONTROL_STATE_HALTED)
         {
             LOG_ERR("Halted: every input is blocked until restart");
         }
 
-        control_currentState = CONTROL_STATE_HALTED;
+        control_CurrentState = CONTROL_STATE_HALTED;
     }
     else
     {
-        control_currentState = CONTROL_STATE_IDLE;
+        control_CurrentState = CONTROL_STATE_IDLE;
     }
 
     control_updateIndication();
@@ -911,9 +911,9 @@ static void control_enterIdle(void)
 
 static void control_finishStartup(void)
 {
-    if(control_initialAudioFault != FEEDBACK_NONE)
+    if(control_InitialAudioFault != FEEDBACK_NONE)
     {
-        control_raiseError(control_initialAudioFault, "Audio initialization failed; restart required");
+        control_raiseError(control_InitialAudioFault, "Audio initialization failed; restart required");
     }
 
     control_enterIdle();
@@ -921,7 +921,7 @@ static void control_finishStartup(void)
 
 static void control_raiseError(enum feedback_code code, const char *cause)
 {
-    const bool isNewlyLatched = control_latchError(&control_errorLatch, code);
+    const bool isNewlyLatched = control_latchError(&control_ErrorLatch, code);
 
     if(isNewlyLatched)
     {
@@ -941,39 +941,31 @@ static void control_raiseError(enum feedback_code code, const char *cause)
 
 static void control_applyErrorEffects(void)
 {
-    bool isAudioStarted = ((control_currentState == CONTROL_STATE_STARTING) || (control_currentState == CONTROL_STATE_LISTENING) || (control_currentState == CONTROL_STATE_STOPPING));
-    const bool isHaltedAtOnce = control_hasAdmission(&control_errorLatch, CONTROL_ADMISSION_HALTED_AT_ONCE);
-    const bool isHalted = control_isHalted(&control_errorLatch);
+    bool isAudioStarted = ((control_CurrentState == CONTROL_STATE_STARTING) || (control_CurrentState == CONTROL_STATE_LISTENING) || (control_CurrentState == CONTROL_STATE_STOPPING));
+    const bool isHaltedAtOnce = control_hasAdmission(&control_ErrorLatch, CONTROL_ADMISSION_HALTED_AT_ONCE);
+    const bool isHalted = control_isHalted(&control_ErrorLatch);
     const bool isIndicationDeferred = control_isIndicationDeferred();
 
-    if(isHalted && (control_currentState == CONTROL_STATE_ANALYSING))
+    if(isHalted && (control_CurrentState == CONTROL_STATE_ANALYSING))
     {
         LOG_DBG("Analysis discarded for the latched error");
-        control_hasSessionOutcome = false;
+        control_HasSessionOutcome = false;
         control_returnToIdle();
     }
-    else if(isHaltedAtOnce && (control_currentState != CONTROL_STATE_HALTED))
+    else if(isHaltedAtOnce && (control_CurrentState != CONTROL_STATE_HALTED))
     {
         if(isAudioStarted)
         {
             /* L2_AUDIO stops itself on its own faults; this also mutes it for an audio error that another component detected. */
-            (void)audio_postCommand(AUDIO_COMMAND_STOP, control_sessionIdentity);
+            (void)audio_postCommand(AUDIO_COMMAND_STOP, control_SessionIdentity);
         }
 
         LOG_ERR("Halted: every input is blocked until restart");
-        control_currentState = CONTROL_STATE_HALTED;
+        control_CurrentState = CONTROL_STATE_HALTED;
     }
-    else if(control_currentState == CONTROL_STATE_SENDING)
-    {
-        /* The error is shown at once and takes effect when the delivery job has ended. */
-    }
-    else if(!isIndicationDeferred)
+    else if((control_CurrentState != CONTROL_STATE_SENDING) && !isIndicationDeferred)
     {
         control_enterIdle();
-    }
-    else
-    {
-        /* The error takes effect when audio has stopped. */
     }
 
     control_updateIndication();
@@ -981,12 +973,12 @@ static void control_applyErrorEffects(void)
 
 static void control_logLatchedErrors(void)
 {
-    for(uint32_t index = 0U; index < control_errorLatch.errorCount; index++)
+    for(uint32_t index = 0U; index < control_ErrorLatch.errorCount; index++)
     {
-        LOG_DBG("Latched error %u of %u: %d", index + 1U, control_errorLatch.errorCount, control_errorLatch.errors[index]);
+        LOG_DBG("Latched error %u of %u: %d", index + 1U, control_ErrorLatch.errorCount, control_ErrorLatch.errors[index]);
     }
 
-    LOG_DBG("Error to show: %d", control_getShownError(&control_errorLatch));
+    LOG_DBG("Error to show: %d", control_getShownError(&control_ErrorLatch));
 }
 
 static void control_applyWiFiFeedback(enum feedback_code code)
@@ -1000,31 +992,31 @@ static void control_applyWiFiFeedback(enum feedback_code code)
             LOG_ERR("WIFI_CLEANUP_FAILURE reported; Wi-Fi disabled until restart");
         }
 
-        control_wifiIndication = FEEDBACK_NONE;
-        control_quickFlashFeedback = FEEDBACK_NONE;
+        control_WiFiIndication = FEEDBACK_NONE;
+        control_QuickFlashFeedback = FEEDBACK_NONE;
         control_raiseError(code, "Communication error");
     }
     else if(code == FEEDBACK_WIFI_CONNECTED)
     {
-        control_wifiIndication = FEEDBACK_NONE;
+        control_WiFiIndication = FEEDBACK_NONE;
         control_startQuickFlashes(FEEDBACK_WIFI_CONNECTED);
     }
     else
     {
-        control_wifiIndication = (((code == FEEDBACK_WIFI_CONNECTING) || (code == FEEDBACK_PORTAL_OPEN)) ? code : FEEDBACK_NONE);
-        control_quickFlashFeedback = FEEDBACK_NONE;
+        control_WiFiIndication = (((code == FEEDBACK_WIFI_CONNECTING) || (code == FEEDBACK_PORTAL_OPEN)) ? code : FEEDBACK_NONE);
+        control_QuickFlashFeedback = FEEDBACK_NONE;
         control_updateIndication();
     }
 }
 
 static void control_checkInputs(void)
 {
-    k_spinlock_key_t key = k_spin_lock(&control_inputLock);
-    struct physicalinterface_listening_filter_reading switchReading = control_switchReading;
-    bool isVolumeFailed = control_isVolumeFailed;
-    k_spin_unlock(&control_inputLock, key);
+    k_spinlock_key_t key = k_spin_lock(&control_InputLock);
+    struct physicalinterface_listening_filter_reading switchReading = control_SwitchReading;
+    bool isVolumeFailed = control_IsVolumeFailed;
+    k_spin_unlock(&control_InputLock, key);
 
-    bool isListening = ((control_currentState == CONTROL_STATE_STARTING) || (control_currentState == CONTROL_STATE_LISTENING));
+    bool isListening = ((control_CurrentState == CONTROL_STATE_STARTING) || (control_CurrentState == CONTROL_STATE_LISTENING));
     bool isSwitchFailureLong = ((switchReading.status != PHYSICALINTERFACE_INPUT_VALID) && ((k_uptime_get() - switchReading.timestampMilliseconds) >= CONTROL_SWITCH_FAILURE_MILLISECONDS));
 
     if(isVolumeFailed)
@@ -1040,8 +1032,8 @@ static void control_checkInputs(void)
 
 static void control_startQuickFlashes(enum feedback_code status)
 {
-    control_quickFlashFeedback = status;
-    control_quickFlashesEnd = sys_timepoint_calc(K_MSEC(CONTROL_QUICK_FLASHES_MILLISECONDS));
+    control_QuickFlashFeedback = status;
+    control_QuickFlashesEnd = sys_timepoint_calc(K_MSEC(CONTROL_QUICK_FLASHES_MILLISECONDS));
     control_updateIndication();
 }
 
@@ -1049,44 +1041,44 @@ static void control_checkQuickFlashes(void)
 {
     bool isQuickFlashTimeOver = false;
 
-    if(control_quickFlashFeedback != FEEDBACK_NONE)
+    if(control_QuickFlashFeedback != FEEDBACK_NONE)
     {
-        isQuickFlashTimeOver = sys_timepoint_expired(control_quickFlashesEnd);
+        isQuickFlashTimeOver = sys_timepoint_expired(control_QuickFlashesEnd);
     }
 
     if(isQuickFlashTimeOver)
     {
-        control_quickFlashFeedback = FEEDBACK_NONE;
+        control_QuickFlashFeedback = FEEDBACK_NONE;
         control_updateIndication();
     }
 }
 
 static struct physicalinterface_listening_filter_reading control_getSwitchReading(void)
 {
-    k_spinlock_key_t key = k_spin_lock(&control_inputLock);
-    struct physicalinterface_listening_filter_reading reading = control_switchReading;
-    k_spin_unlock(&control_inputLock, key);
+    k_spinlock_key_t key = k_spin_lock(&control_InputLock);
+    struct physicalinterface_listening_filter_reading reading = control_SwitchReading;
+    k_spin_unlock(&control_InputLock, key);
 
     return reading;
 }
 
 static bool control_isIndicationDeferred(void)
 {
-    return ((control_currentState == CONTROL_STATE_STARTUP) || (control_currentState == CONTROL_STATE_STARTING) || (control_currentState == CONTROL_STATE_LISTENING) || (control_currentState == CONTROL_STATE_STOPPING) || (control_currentState == CONTROL_STATE_ANALYSING));
+    return ((control_CurrentState == CONTROL_STATE_STARTUP) || (control_CurrentState == CONTROL_STATE_STARTING) || (control_CurrentState == CONTROL_STATE_LISTENING) || (control_CurrentState == CONTROL_STATE_STOPPING) || (control_CurrentState == CONTROL_STATE_ANALYSING));
 }
 
 static enum feedback_code control_getStatusFeedback(void)
 {
     enum feedback_code status = FEEDBACK_IDLE;
 
-    switch(control_currentState)
+    switch(control_CurrentState)
     {
     case CONTROL_STATE_STARTUP:
         status = FEEDBACK_STARTUP_RUNNING;
         break;
 
     case CONTROL_STATE_LISTENING:
-        status = (control_isMinimumLengthReached ? FEEDBACK_MEASUREMENT_MINIMUM_REACHED : FEEDBACK_MEASUREMENT_RUNNING);
+        status = (control_IsMinimumLengthReached ? FEEDBACK_MEASUREMENT_MINIMUM_REACHED : FEEDBACK_MEASUREMENT_RUNNING);
         break;
 
     case CONTROL_STATE_STOPPING:
@@ -1102,13 +1094,13 @@ static enum feedback_code control_getStatusFeedback(void)
     case CONTROL_STATE_STARTING:
     case CONTROL_STATE_HALTED:
     default:
-        if(control_quickFlashFeedback != FEEDBACK_NONE)
+        if(control_QuickFlashFeedback != FEEDBACK_NONE)
         {
-            status = control_quickFlashFeedback;
+            status = control_QuickFlashFeedback;
         }
-        else if(control_wifiIndication != FEEDBACK_NONE)
+        else if(control_WiFiIndication != FEEDBACK_NONE)
         {
-            status = control_wifiIndication;
+            status = control_WiFiIndication;
         }
         else
         {
@@ -1127,22 +1119,22 @@ static void control_takeBpmReports(void)
     struct audio_session_outcome outcome;
     const bool hasMinimumLengthReport = audio_takeMinimumLengthReport(&minimumLengthSessionIdentity);
     const bool hasOutcome = audio_takeSessionOutcome(&outcome);
-    const bool isSessionRunning = ((control_currentState == CONTROL_STATE_LISTENING) || (control_currentState == CONTROL_STATE_STOPPING));
-    const bool isOutcomeAwaited = (isSessionRunning || (control_currentState == CONTROL_STATE_ANALYSING));
+    const bool isSessionRunning = ((control_CurrentState == CONTROL_STATE_LISTENING) || (control_CurrentState == CONTROL_STATE_STOPPING));
+    const bool isOutcomeAwaited = (isSessionRunning || (control_CurrentState == CONTROL_STATE_ANALYSING));
 
-    if(hasMinimumLengthReport && (minimumLengthSessionIdentity == control_sessionIdentity) && isSessionRunning)
+    if(hasMinimumLengthReport && (minimumLengthSessionIdentity == control_SessionIdentity) && isSessionRunning)
     {
         LOG_DBG("Session reached the minimum length");
-        control_isMinimumLengthReached = true;
+        control_IsMinimumLengthReached = true;
         control_updateIndication();
     }
 
-    if(hasOutcome && (outcome.sessionIdentity == control_sessionIdentity) && isOutcomeAwaited)
+    if(hasOutcome && (outcome.sessionIdentity == control_SessionIdentity) && isOutcomeAwaited)
     {
-        control_sessionOutcome = outcome;
-        control_hasSessionOutcome = true;
+        control_SessionOutcome = outcome;
+        control_HasSessionOutcome = true;
 
-        if(control_currentState == CONTROL_STATE_ANALYSING)
+        if(control_CurrentState == CONTROL_STATE_ANALYSING)
         {
             control_finishSession();
         }
@@ -1151,7 +1143,7 @@ static void control_takeBpmReports(void)
 
 static void control_enterAnalysing(void)
 {
-    const bool isHalted = control_isHalted(&control_errorLatch);
+    const bool isHalted = control_isHalted(&control_ErrorLatch);
 
     if(isHalted)
     {
@@ -1161,10 +1153,10 @@ static void control_enterAnalysing(void)
     else
     {
         LOG_INF("Listening stopped; analysing");
-        control_currentState = CONTROL_STATE_ANALYSING;
+        control_CurrentState = CONTROL_STATE_ANALYSING;
         control_updateIndication();
 
-        if(control_hasSessionOutcome)
+        if(control_HasSessionOutcome)
         {
             control_finishSession();
         }
@@ -1173,18 +1165,18 @@ static void control_enterAnalysing(void)
 
 static void control_finishSession(void)
 {
-    const struct audio_session_outcome outcome = control_sessionOutcome;
+    const struct audio_session_outcome outcome = control_SessionOutcome;
     const int beatsPerMinuteTenths = (int)((outcome.beatsPerMinute * 10.0f) + 0.5f);
     struct communication_delivery delivery;
     int submissionResult = -ENOENT;
 
-    control_hasSessionOutcome = false;
+    control_HasSessionOutcome = false;
 
-    const bool hasDelivery = control_buildDelivery(&outcome, control_sessionEndMonotonicMicroseconds, &delivery);
+    const bool hasDelivery = control_buildDelivery(&outcome, control_SessionEndMonotonicMicroseconds, &delivery);
 
     if(hasDelivery)
     {
-        submissionResult = communication_submitDelivery(&delivery, control_deliveryDeadline);
+        submissionResult = communication_submitDelivery(&delivery, control_DeliveryDeadline);
     }
 
     /* After the submission, so an admitted job already holds the lease when L2_COMMUNICATION returns to Idle. */
@@ -1192,12 +1184,12 @@ static void control_finishSession(void)
 
     const enum feedback_code submissionError = control_getSubmissionError(submissionResult);
 
-    control_isDeliveryAwaited = (hasDelivery && (submissionResult == 0));
+    control_IsDeliveryAwaited = (hasDelivery && (submissionResult == 0));
 
-    if(control_isDeliveryAwaited)
+    if(control_IsDeliveryAwaited)
     {
         LOG_DBG("%s handed to COMMUNICATION", ((delivery.kind == COMMUNICATION_DELIVERY_HEART_RATE) ? "Heart rate" : "Error report"));
-        control_currentState = CONTROL_STATE_SENDING;
+        control_CurrentState = CONTROL_STATE_SENDING;
         control_updateIndication();
     }
     else
@@ -1249,16 +1241,16 @@ static void control_checkDelivery(void)
 {
     enum feedback_code feedback = FEEDBACK_NONE;
 
-    if(control_isDeliveryAwaited)
+    if(control_IsDeliveryAwaited)
     {
         feedback = control_getDeliveryOutcomeFeedback(communication_getDeliveryOutcome());
     }
 
     if(feedback != FEEDBACK_NONE)
     {
-        const bool isSending = (control_currentState == CONTROL_STATE_SENDING);
+        const bool isSending = (control_CurrentState == CONTROL_STATE_SENDING);
 
-        control_isDeliveryAwaited = false;
+        control_IsDeliveryAwaited = false;
 
         if(isSending)
         {
@@ -1303,12 +1295,12 @@ static enum audio_listening_path control_getListeningPath(enum physicalinterface
 
 static void control_updateIndication(void)
 {
-    enum feedback_code feedback = control_selectFeedback(&control_errorLatch, control_isIndicationDeferred(), control_getStatusFeedback());
+    enum feedback_code feedback = control_selectFeedback(&control_ErrorLatch, control_isIndicationDeferred(), control_getStatusFeedback());
 
-    if(feedback != control_shownFeedback)
+    if(feedback != control_ShownFeedback)
     {
         physicalinterface_showFeedback(feedback);
-        control_shownFeedback = feedback;
+        control_ShownFeedback = feedback;
     }
 }
 
