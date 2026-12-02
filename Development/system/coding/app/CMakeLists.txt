@@ -48,6 +48,12 @@ target_sources(app PRIVATE
     MONITOR/monitor.c
 )
 
+# Compile the BPM autocorrelation and log-envelope math with -O2 and FMA contraction so the inner
+# correlation loop keeps its accumulator in an FPU register instead of spilling to the stack under -Os.
+set_source_files_properties(L1_services/L1_BPM/bpm.c PROPERTIES
+    COMPILE_OPTIONS "-O2;-ffp-contract=fast"
+)
+
 generate_inc_file_for_target(app
     ${CMAKE_CURRENT_SOURCE_DIR}/L1_services/L1_PORTAL/portal.html
     ${ZEPHYR_BINARY_DIR}/include/generated/portal.html.inc
