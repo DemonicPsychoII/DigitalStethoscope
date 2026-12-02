@@ -23,9 +23,9 @@
 /* DEFINES                                                             */
 /***********************************************************************/
 
-#define FILTER_SAMPLE_FULL_SCALE    (8388608.0f)
-#define FILTER_MURMUR_LIMITER_KNEE  (0.75f * FILTER_SAMPLE_FULL_SCALE)
-#define FILTER_MURMUR_LIMITER_RANGE ((0.9375f * FILTER_SAMPLE_FULL_SCALE) - FILTER_MURMUR_LIMITER_KNEE)
+#define FILTER_SAMPLE_FULL_SCALE (8388608.0f)
+#define FILTER_LIMITER_KNEE      (0.75f * FILTER_SAMPLE_FULL_SCALE)
+#define FILTER_LIMITER_RANGE     ((0.9375f * FILTER_SAMPLE_FULL_SCALE) - FILTER_LIMITER_KNEE)
 
 /***********************************************************************/
 /* TYPES                                                               */
@@ -51,15 +51,6 @@
 /* LOCAL FUNCTION PROTOTYPES                                           */
 /***********************************************************************/
 
-/**
- * @brief Compress peaks above the Murmur limiter knee.
- *
- * @param[in] value Equalized sample in 24-bit units.
- *
- * @return Sample within the Murmur output ceiling.
- */
-static float filter_limitMurmurPeak(float value);
-
 /***********************************************************************/
 /* GLOBAL FUNCTIONS                                                    */
 /***********************************************************************/
@@ -79,6 +70,24 @@ void filter_clear(struct filter_instance *instance)
             instance->sectionState[section][value] = 0.0f;
         }
     }
+}
+
+float filter_limitPeak(float value)
+{
+    const bool isNegative = (value < 0.0f);
+    const float magnitude = (isNegative ? -value : value);
+    float limitedValue = value;
+
+    if(magnitude > FILTER_LIMITER_KNEE)
+    {
+        const float excess = (magnitude - FILTER_LIMITER_KNEE);
+        const float compressedExcess = ((excess * FILTER_LIMITER_RANGE) / (FILTER_LIMITER_RANGE + excess));
+        const float limitedMagnitude = (FILTER_LIMITER_KNEE + compressedExcess);
+
+        limitedValue = (isNegative ? -limitedMagnitude : limitedMagnitude);
+    }
+
+    return limitedValue;
 }
 
 void filter_processBlock(struct filter_instance *instance, const float *input, float *output, size_t sampleCount)
@@ -102,7 +111,7 @@ void filter_processBlock(struct filter_instance *instance, const float *input, f
             value = sectionOutput;
         }
 
-        output[sample] = (isMurmur ? filter_limitMurmurPeak(value) : value);
+        output[sample] = (isMurmur ? filter_limitPeak(value) : value);
     }
 }
 
@@ -131,23 +140,5 @@ void filter_smoothEnvelope(struct filter_envelope *envelope, const float *rectif
 /***********************************************************************/
 /* LOCAL FUNCTIONS                                                     */
 /***********************************************************************/
-
-static float filter_limitMurmurPeak(float value)
-{
-    const bool isNegative = (value < 0.0f);
-    const float magnitude = (isNegative ? -value : value);
-    float limitedValue = value;
-
-    if(magnitude > FILTER_MURMUR_LIMITER_KNEE)
-    {
-        const float excess = (magnitude - FILTER_MURMUR_LIMITER_KNEE);
-        const float compressedExcess = ((excess * FILTER_MURMUR_LIMITER_RANGE) / (FILTER_MURMUR_LIMITER_RANGE + excess));
-        const float limitedMagnitude = (FILTER_MURMUR_LIMITER_KNEE + compressedExcess);
-
-        limitedValue = (isNegative ? -limitedMagnitude : limitedMagnitude);
-    }
-
-    return limitedValue;
-}
 
 /** @} */

@@ -80,6 +80,15 @@ void filter_initialize(struct filter_instance *instance, enum filter_kind kind);
 void filter_clear(struct filter_instance *instance);
 
 /**
+ * @brief Compress peak magnitudes above 75 % of full scale.
+ *
+ * @param[in] value Sample in 24-bit units.
+ *
+ * @return Sample within 93.75 % of full scale.
+ */
+float filter_limitPeak(float value);
+
+/**
  * @brief Run the sections of the kind and limit Murmur output peaks.
  *
  * @param[in,out] instance Filter instance.

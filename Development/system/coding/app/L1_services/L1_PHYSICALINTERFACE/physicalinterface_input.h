@@ -130,10 +130,8 @@ void physicalinterface_resetVolumeTracker(struct physicalinterface_volume_tracke
 /**
  * @brief Feed one volume reading and tell whether it must be reported.
  *
- * A reading is reported when the status changes, when the volume moves by at
- * least PHYSICALINTERFACE_VOLUME_HYSTERESIS_PERCENT, or when it reaches 0 % or
- * 100 %, so that both ends of the range are always reached. Readings that are
- * not valid carry PHYSICALINTERFACE_SAFE_VOLUME_PERCENT.
+ * Status changes, steps of at least PHYSICALINTERFACE_VOLUME_HYSTERESIS_PERCENT,
+ * endpoints and maximum gain threshold crossings trigger reports.
  *
  * @param[in,out] tracker Volume tracker; holds the reading to report when true is returned.
  * @param[in] status Status of the reading.
