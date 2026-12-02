@@ -41,7 +41,7 @@ Every filter is causal: it processes each value as it arrives, without looking a
 | Filter | Used by | Purpose |
 | --- | --- | --- |
 | Murmur | `L2_AUDIO` audio thread, Murmur position | keeps the band of the heart sounds and murmurs for listening and compensates the loss through the vent of the microphone adapter |
-| BPM | `L2_AUDIO` audio thread, BPM position and analysis input | keeps the band of the heart sounds and removes slow pressure changes and noise; one instance feeds both, so the operator hears exactly what the analysis receives |
+| BPM | `L2_AUDIO` audio thread, BPM position and analysis input | keeps the band of the heart sounds and removes slow pressure changes and noise; one instance feeds both the BPM listening path (before volume and peak limiting) and the analysis input |
 | Envelope low-pass | `L1_BPM` | smooths the rectified signal into a loudness curve in which each heartbeat is one shape; it also removes the content that a lower envelope rate cannot represent |
 
 ## Signal paths
