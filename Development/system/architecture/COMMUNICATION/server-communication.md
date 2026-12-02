@@ -28,7 +28,7 @@ While Idle, L2_COMMUNICATION prepares verified transport automatically after joi
 
 L2_COMMUNICATION reuses an available verified connection under the [connection policy](secure-transport.md#connection-policy). A lost connection is restored within the delivery budget once L2_CONTROL submits the finalized job after listening stops.
 
-Standalone listening and measurement work without a server-requested examination. A deliverable valid result references this Device and omits the patient reference when none was supplied. External request authenticity and authorization sit at L2_COMMUNICATION's secure intake boundary, and L2_CONTROL owns context admission. When L2_CONTROL accepts a local measurement Start, it consumes any pending examination context and freezes it for the session without replacement. Server context never authorizes remote measurement start.
+Standalone listening and measurement work without a server-requested examination. A deliverable valid result references this Device and omits the patient reference when none was supplied. External request authenticity and authorization sit at L2_COMMUNICATION's secure intake boundary, and L2_CONTROL owns context admission. The device cannot choose between examination requests, so a newer request replaces a pending one; a request that arrives while a session context is frozen stays pending for the next examination. When L2_CONTROL accepts a local measurement Start, it consumes any pending examination context and freezes it for the session without replacement. Server context never authorizes remote measurement start.
 
 ## Registration and message ownership
 

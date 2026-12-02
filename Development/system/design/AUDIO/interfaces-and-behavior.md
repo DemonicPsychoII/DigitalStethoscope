@@ -3,7 +3,7 @@
 `L1_I2S` owns both I2S links and their block pools. `L2_AUDIO` owns the block loop and reports to
 `L2_CONTROL`. The [AUDIO architecture](../../architecture/AUDIO/README.md) defines these
 responsibilities. The audio path carries samples from the microphone to the DAC. Its processing
-step applies the selected listening filter and the volume.
+step applies the selected listening filter, the volume and the listening peak limiter.
 
 | View | Source | Answers |
 | --- | --- | --- |
@@ -71,11 +71,13 @@ The sample rate must lie inside the range of the microphone, the DAC and the I2S
 
 | Block | Period | Processing budget ([P02](parameters.md#p02) share) | Primed TX blocks n | Transport delay |
 | --- | --- | --- | --- | --- |
-| 32 frames | 2 ms | 1.5 ms | (n − 1) × 2 ms − 1.5 ms ≥ 9 ms → 7 | 14 ms; 2 ms less, but twice as many thread wake-ups |
-| 64 frames (chosen) | 4 ms | 3 ms | 4 | 16 ms |
-| 128 frames | 8 ms | 6 ms | (n − 1) × 8 ms − 6 ms ≥ 9 ms → 3 | 24 ms; below 30 ms, but 8 ms more |
+| 32 frames | 2 ms | 1.5 ms | (n − 1) × 2 ms − 1.5 ms ≥ 9 ms → 7 | 14 ms; about 18 ms Raw latency, but twice as many thread wake-ups |
+| 64 frames (chosen) | 4 ms | 3 ms | 4 | 16 ms; about 22 ms Raw latency |
+| 128 frames | 8 ms | 6 ms | (n − 1) × 8 ms − 6 ms ≥ 9 ms → 3 | 24 ms; about 34 ms Raw latency, above the 30 ms of [P03](parameters.md#p03) |
 
-Transport delay and reserve follow from the Zephyr ESP32 I2S driver queue behavior [1].
+Transport delay and reserve follow from the Zephyr ESP32 I2S driver queue behavior [1]. Raw latency
+adds the one-block listening lookahead and the converter delays of the
+[timing and sizing](#timing-and-sizing) table to the transport delay.
 
 ## Service boundary
 
@@ -107,8 +109,9 @@ and does not retry.
 - The audio thread has the highest priority of all application threads.
 - Processing budget (P02): from the received block to the queued TX block at most 3 ms; the wait
   for the next block is not part of it. No lock is held across a block wait.
-- The processing step applies the selected listening filter and the volume. The Raw position
-  applies no band filter ([P08](parameters.md#p08)).
+- The processing step applies the selected listening filter, the volume and the
+  [listening peak limiter](audio-processing.md#listening-peak-limiting), which delays playback by
+  one block. The Raw position applies no band filter ([P08](parameters.md#p08)).
 - The volume from `L2_CONTROL` is the potentiometer setting from 0 to 100 %. It starts at 0 %
   and is 0 % for a failed or absent reading. It passes as an atomic value, so the audio thread
   never waits for it.
@@ -277,7 +280,7 @@ and the TX driver queue 4 in normal operation [1].
 | Stop while a link is in the driver's ERROR state, injected on the host at the driver boundary | VT-01 | No `stopped` event; both links dropped; restart-required fault reported |
 | Start, then Stop, 10 times in a row | [REQ-01](../../requirements/system-requirements.md#req-01), [REQ-02](../../requirements/system-requirements.md#req-02), VT-04 | `started` after priming and RX before TX; `stopped`, output silent; after every Stop all 5 blocks of each pool are free |
 | Heart sounds after Start | [REQ-02](../../requirements/system-requirements.md#req-02) | Audible on both channels within 2 s |
-| Processing step with a known RX block, Raw position and 80 % volume | VT-03 | Both TX slots of every frame equal the left RX slot with its low 8 bits cleared; the right RX slot is ignored |
+| Processing step with a reset limiter, stabilized 80 % volume, and a known RX block and following block both within the playback ceiling, Raw position | VT-03 | After the one-block lookahead, both TX slots of every frame equal the left slot of the preceding RX block with its low 8 bits cleared; the right RX slot is ignored |
 | Receive wait expires | VT-01 | Microphone failure; stream stopped; catalogue error |
 | Thread more than 12 ms behind, processing included | VT-02 | Driver stops the stream; fault reported; no hang and no repeated stale audio |
 | 10 min of listening under load | VT-02 | No fault; longest iteration time ≤ 3 ms; RX pool use below 5; constant TX level (no drift) |

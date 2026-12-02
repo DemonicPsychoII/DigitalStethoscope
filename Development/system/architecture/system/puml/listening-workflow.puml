@@ -20,7 +20,7 @@ repeat
  else (no)
   :Apply selected filter;
  endif
- :Apply volume;
+ :Apply volume and limit peaks;
  :Play audio;
  :Update listening filter / volume;
  :Reject session identity changes;

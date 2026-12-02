@@ -3,7 +3,7 @@
 The [listening filter and BPM analysis architecture](../../architecture/AUDIO/audio-processing.md)
 assigns the filters to `L1_FILTER`, the listening path to the `L2_AUDIO` audio thread and the
 analysis path to the `L2_AUDIO` BPM worker and `L1_BPM`. The filter characteristics, the switching
-between listening filters, the reduction of the analysis input to the envelope, the window estimate,
+between listening filters, the listening volume and peak limiting, the reduction of the analysis input to the envelope, the window estimate,
 the session result and the BPM worker use the parameters [P07, P08, P09 and P29](parameters.md).
 
 ## Terms
@@ -114,9 +114,9 @@ maximum amplification when its reading stops short of 100 %.
 ## Listening peak limiting
 
 After volume gain, `L2_AUDIO` measures the absolute peak of the current block and retains its
-samples for the next block. Playback starts with one silent block and has 64 samples (4 ms) of
-lookahead in every listening position. The BPM filter output goes directly to analysis in the
-current block.
+samples for the next block. Playback starts with one silent block and has one block of lookahead
+(64 samples, 4 ms at the P01 block size) in every listening position. The BPM filter output goes
+directly to analysis in the current block.
 
 For each block, the limiter envelope is the maximum of the current peak, the delayed peak and
 the previous envelope multiplied by `exp(−4 ms / 150 ms)` (0.973686). The target gain is the
@@ -403,6 +403,7 @@ Source: [puml/bpm-worker-signals.puml](puml/bpm-worker-signals.puml)
 | Stack | 2,048 B in internal RAM | Stages C to E keep their buffers outside the stack. The deepest call chain is the worker loop, `bpm_decideWindow`, one stage and one helper: 4 frames of at most 256 B each, 1,024 B, which leaves half of the stack as reserve for the saved thread context. Thread stacks stay in internal RAM ([queues and memory](../cross-module.md#queues-and-memory)) |
 | Buffers | Envelope store 3,604 B, written by the audio thread; scratch window 3,200 B, correlation 732 B and stage E 6,852 B, owned by the worker; all static in internal RAM | No heap use; fixed sizes for any session length |
 | Processor time per update | At most 4 ms | About 128,000 multiply-adds at about 4 cycles each, with two loads per product, and 800 logarithms at about 150 cycles each: about 630,000 cycles, 2.6 ms at 240 MHz |
+| Compilation of `L1_BPM` | Optimized for speed (`-O2`) with fused multiply-add contraction (`-ffp-contract=fast`) | Keeps the correlation sum in a floating-point register and contracts each product-add into one fused instruction so the correlation loop stays within the 4 ms processor-time budget. Fused rounding stays within the host-to-target tolerance of the [expected verification](#expected-verification) |
 | Time from signal to decision | At most 100 ms | The audio thread may use 3 of every 4 ms ([P02](parameters.md#p02)), which leaves the worker at least a quarter of the processor: 4 ms of work end within 16 ms. 100 ms keeps a margin for `L2_CONTROL` and stays a tenth of the 1 s that the 100 values of slack cover |
 
 ### Signals from the audio thread
@@ -543,7 +544,7 @@ that runs the scenario.
 | Generated coefficient file changed by hand, or a value in P08 changed without regenerating | VT-03 | The static check fails |
 | Sine tones from 10 Hz to 4 kHz through the Murmur and the BPM filter on the host | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | The gain of the single-precision routine differs from the double-precision design by at most 0.1 dB wherever the design is above −40 dB |
 | Murmur equalization at low signal levels | VT-03 | Gain relative to the 40 Hz–1 kHz unity-gain band response is below 0 dB below 40 Hz, 6–8 dB at 100–200 Hz and 8–9 dB at 300 Hz |
-| Raw position, 80 % volume, known RX block within the ceiling | VT-03 | After one silent block, both TX slots equal the preceding left RX slot with bits 7 to 0 cleared |
+| Raw position, reset limiter, stabilized 80 % volume, known RX block and following block both within the ceiling | VT-03 | After one silent block, both TX slots equal the preceding left RX slot with bits 7 to 0 cleared |
 | Raw position, quiet and large inputs at settings above 80 % | VT-03 | Quiet samples follow the volume curve after one block. Loud peaks stay within ±85 % of full scale and gain recovers gradually. |
 | BPM listening position, mute and maximum boost | VT-06 | The analysis input equals the BPM filter output at both settings. |
 | Full-scale microphone tone or square wave in the Murmur position | VT-03 | Listening output stays within ±85 % of full scale. |
