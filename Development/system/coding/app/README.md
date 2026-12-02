@@ -46,7 +46,7 @@ system work queue ([input contract](../../design/cross-module.md#design-constrai
 |---|---|---|---|
 | Start/Stop button J6 | GPIO16 | Edge interrupt starts a 30 ms debounce ([P10](../../design/cross-module.md#parameters)) | Short press; long press after 2 s |
 | Raw/Murmur/BPM switch J8 | GPIO18/21/38 | Polled every 10 ms, 30 ms debounce (P10) | First stable position, then one per stable transition |
-| Volume potentiometer J7 | GPIO1, ADC1 channel 0 | Polled every 50 ms | First reading, then each change of status, of at least 2 %, or to 0 % or 100 % |
+| Volume potentiometer J7 | GPIO1, ADC1 channel 0 | Polled every 50 ms | First reading, then changes of status, steps of at least two percentage points, arrival at 0 % or 100 %, and crossings of the 95 % maximum gain threshold |
 
 The switch is polled because Murmur and BPM leave all three pins high at rest. On the
 fitted J8 switch, the common contact connects to the GPIO18 pad, so `L1_PHYSICALINTERFACE`
@@ -62,8 +62,10 @@ position at Start and while listening. J7 is fitted, so
 `CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED` is on by default and the ADC is read; with
 the option off, the ADC is not read and the volume is reported ABSENT once.
 
-`L2_CONTROL` passes the volume to `L2_AUDIO`, which applies it as a linear gain of 0–100 % with
-saturation to every block; a failed or absent reading gives 0 %.
+`L2_CONTROL` passes the volume to `L2_AUDIO`, which applies the listening gain once per block.
+The potentiometer reaches unity at 80 % and maximum gain of 16× at 95 %. Above unity, the
+listening output passes through a soft peak limiter before saturation. A failed or absent
+reading gives 0 %.
 `L2_CONTROL` passes each valid switch position to `L2_AUDIO`, which plays Raw, Murmur or BPM and
 fades linearly over 20 ms on a change ([P09](../../design/AUDIO/parameters.md#p09)).
 `L2_CONTROL` keeps the last stable switch reading and latches CONTROL_INPUT_FAILURE when there is no valid position at

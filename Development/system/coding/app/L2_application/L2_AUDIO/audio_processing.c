@@ -15,6 +15,10 @@
 
 #include "audio_processing.h"
 
+#include <stdbool.h>
+
+#include "volume.h"
+
 /***********************************************************************/
 /* DEFINES                                                             */
 /***********************************************************************/
@@ -27,6 +31,8 @@
 
 #define AUDIO_ROUNDING_OFFSET (0.5f) /**< Added away from zero before the conversion truncates toward zero. */
 
+#define AUDIO_UNITY_GAIN_PERCENT (80U)
+
 /***********************************************************************/
 /* TYPES                                                               */
 /***********************************************************************/
@@ -38,6 +44,25 @@
 /***********************************************************************/
 /* LOCAL CONSTANTS                                                     */
 /***********************************************************************/
+
+/** Gain for 81–95 % in equal steps in decibels: 16^((percent - 80) / 15). */
+static const float audio_BoostGains[] = {
+    1.203025036f,
+    1.447269237f,
+    1.741101127f,
+    2.094588246f,
+    2.519842100f,
+    3.031433133f,
+    3.646889954f,
+    4.387299919f,
+    5.278031643f,
+    6.349604208f,
+    7.638732831f,
+    9.189586840f,
+    11.055303040f,
+    13.299806338f,
+    16.0f,
+};
 
 /***********************************************************************/
 /* GLOBAL VARIABLES                                                    */
@@ -52,6 +77,15 @@
 /***********************************************************************/
 
 /**
+ * @brief Map the potentiometer percentage to a listening gain.
+ *
+ * @param[in] volumePercent Potentiometer position in percent.
+ *
+ * @return Linear gain from 0 to 16.
+ */
+static float audio_getListeningGain(uint32_t volumePercent);
+
+/**
  * @brief Run every listening path over one chunk and write the selected one as output.
  *
  * @param[in,out] paths Listening paths.
@@ -59,7 +93,7 @@
  * @param[out] bpmFilteredSamples Output of the BPM filter for the chunk.
  * @param[out] outputSamples Output samples of the chunk.
  * @param[in] sampleCount Number of samples, at most AUDIO_PROCESSING_CHUNK_SIZE.
- * @param[in] gain Volume as a linear factor from 0 to 1.
+ * @param[in] gain Listening gain as a linear factor from 0 to 16.
  */
 static void audio_processChunk(struct audio_listening_paths *paths, const int32_t *monoSamples, float *bpmFilteredSamples, int32_t *outputSamples, uint32_t sampleCount, float gain);
 
@@ -110,8 +144,7 @@ void audio_processListeningBlock(struct audio_listening_paths *paths,
                                  enum audio_listening_path requestedPath,
                                  uint32_t volumePercent)
 {
-    const uint32_t clampedPercent = ((volumePercent > AUDIO_FULL_VOLUME_PERCENT) ? AUDIO_FULL_VOLUME_PERCENT : volumePercent);
-    const float gain = ((float)clampedPercent / (float)AUDIO_FULL_VOLUME_PERCENT);
+    const float gain = audio_getListeningGain(volumePercent);
     uint32_t first = 0U;
 
     if(requestedPath != paths->selectedPath)
@@ -160,8 +193,28 @@ void audio_countClippedAndSilentSamples(const int32_t *monoSamples, uint32_t sam
 /* LOCAL FUNCTIONS                                                     */
 /***********************************************************************/
 
+static float audio_getListeningGain(uint32_t volumePercent)
+{
+    float gain;
+
+    if(volumePercent <= AUDIO_UNITY_GAIN_PERCENT)
+    {
+        gain = ((float)volumePercent / (float)AUDIO_UNITY_GAIN_PERCENT);
+    }
+    else
+    {
+        const uint32_t boostPercent = ((volumePercent < VOLUME_MAXIMUM_GAIN_PERCENT) ? volumePercent : VOLUME_MAXIMUM_GAIN_PERCENT);
+
+        gain = audio_BoostGains[boostPercent - AUDIO_UNITY_GAIN_PERCENT - 1U];
+    }
+
+    return gain;
+}
+
 static void audio_processChunk(struct audio_listening_paths *paths, const int32_t *monoSamples, float *bpmFilteredSamples, int32_t *outputSamples, uint32_t sampleCount, float gain)
 {
+    const bool isBoosted = (gain > 1.0f);
+
     for(uint32_t index = 0U; index < sampleCount; index++)
     {
         /* The low 8 bits are clear, so the division is exact and keeps the sign. */
@@ -185,7 +238,14 @@ static void audio_processChunk(struct audio_listening_paths *paths, const int32_
             value = ((value * newPathGain) + (oldPathValue * (1.0f - newPathGain)));
         }
 
-        outputSamples[index] = audio_convertToOutputSample(value * gain);
+        value *= gain;
+
+        if(isBoosted)
+        {
+            value = filter_limitPeak(value);
+        }
+
+        outputSamples[index] = audio_convertToOutputSample(value);
     }
 }
 

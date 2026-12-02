@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 APPLICATION = HERE.parents[2]
 DESIGN = "Development/system/design/AUDIO/audio-processing.md"
 LISTENING_BASIS = (
-    f"{DESIGN} (Listening paths and switching; Sample format); "
+    f"{DESIGN} (Listening paths and switching; Listening volume; Sample format); "
     "design/AUDIO/parameters.md (P08, P09)"
 )
 WORKER_BASIS = f"{DESIGN} (BPM worker); design/AUDIO/parameters.md (P05, P29-WORKER)"
@@ -98,11 +98,11 @@ def tone(count, frequency_hz, amplitude):
     return numpy.round(amplitude * numpy.sin(2 * numpy.pi * frequency_hz * time))
 
 
-def test_raw_at_full_volume_passes_every_sample_unchanged(harness, record_property):
+def test_raw_at_unity_gain_passes_every_sample_unchanged(harness, record_property):
     evidence(
         record_property,
         harness,
-        "Raw position, 100 % volume, known block including both 24-bit limits",
+        "Raw position, 80 % volume, known block including both 24-bit limits",
         LISTENING_BASIS,
         "output equals input",
         "VT-03",
@@ -114,7 +114,7 @@ def test_raw_at_full_volume_passes_every_sample_unchanged(harness, record_proper
             generator.integers(SAMPLE_MINIMUM, SAMPLE_MAXIMUM, 1019),
         ]
     )
-    output, _, _, _ = listen(harness, samples, 100, RAW)
+    output, _, _, _ = listen(harness, samples, 80, RAW)
     assert numpy.array_equal(output, samples)
 
 
@@ -122,7 +122,7 @@ def test_volume_scales_linearly_and_rounds_to_nearest(harness, record_property):
     evidence(
         record_property,
         harness,
-        "Raw position at 50 % and 0 % volume",
+        "Raw position at 40 % and 0 % volume",
         LISTENING_BASIS,
         "half of each sample rounded half away from zero; silence at 0 %",
         "VT-03",
@@ -130,10 +130,89 @@ def test_volume_scales_linearly_and_rounds_to_nearest(harness, record_property):
     samples = numpy.array(
         [3, -3, 5, -5, 1001, -1001, SAMPLE_MAXIMUM, SAMPLE_MINIMUM] * 8
     )
-    half, _, _, _ = listen(harness, samples, 50, RAW)
+    half, _, _, _ = listen(harness, samples, 40, RAW)
     assert numpy.array_equal(half, to_output(samples * 0.5))
     silent, _, _, _ = listen(harness, samples, 0, RAW)
     assert not silent.any()
+
+
+@pytest.mark.parametrize("volume", [81, 85, 90, 94, 95, 96, 100])
+def test_raw_boost_increases_in_equal_decibel_steps_to_the_plateau(
+    harness, record_property, volume
+):
+    evidence(
+        record_property,
+        harness,
+        f"Raw position, {volume} % volume, quiet signal below the limiter knee",
+        LISTENING_BASIS,
+        "gain rises exponentially from unity to 16 times at 95 % and stays there",
+        "VT-03",
+    )
+    samples = numpy.array([-330_000, -1001, 0, 1001, 330_000])
+    output, _, _, _ = listen(harness, samples, volume, RAW)
+    if volume >= 95:
+        numpy.testing.assert_array_equal(output, samples * 16)
+    else:
+        gain = 16 ** ((volume - 80) / 15)
+        numpy.testing.assert_allclose(output, to_output(samples * gain), rtol=0, atol=1)
+
+
+def test_boosted_raw_soft_limits_both_polarities(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "Raw position, maximum boost, peaks around the knee and up to both 24-bit limits",
+        LISTENING_BASIS,
+        "peaks within the knee stay linear; compression preserves sign and stays within the ceiling",
+        "VT-03",
+    )
+    full_scale = -SAMPLE_MINIMUM
+    knee = full_scale * 0.75
+    ceiling = full_scale * 0.9375
+    limiter_range = ceiling - knee
+    knee_input = int(knee // 16)
+    peaks = numpy.array(
+        [
+            1000,
+            knee_input - 1,
+            knee_input,
+            knee_input + 1,
+            500_000,
+            1_000_000,
+            SAMPLE_MAXIMUM,
+        ]
+    )
+    samples = numpy.concatenate((peaks, -peaks, [SAMPLE_MINIMUM]))
+    output, _, _, _ = listen(harness, samples, 100, RAW)
+
+    boosted = samples * 16
+    excess = numpy.maximum(numpy.abs(boosted) - knee, 0)
+    compressed = knee + excess * limiter_range / (limiter_range + excess)
+    expected = numpy.sign(boosted) * numpy.minimum(numpy.abs(boosted), compressed)
+    numpy.testing.assert_allclose(output, to_output(expected), rtol=0, atol=1)
+    below_knee = numpy.abs(boosted) <= knee
+    numpy.testing.assert_array_equal(output[below_knee], boosted[below_knee])
+    assert numpy.all(numpy.diff(output[: len(peaks)]) > 0)
+    assert numpy.all(numpy.sign(output) == numpy.sign(samples))
+    assert numpy.abs(output).max() < ceiling
+
+
+def test_maximum_boost_leaves_bpm_analysis_input_unchanged(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "BPM listening position at 0 % and 100 % volume",
+        LISTENING_BASIS,
+        "only playback changes; the analysis samples equal the independent BPM filter output at both settings",
+        "VT-06",
+    )
+    samples = tone(2048, 90.0, 250_000)
+    muted, _, _, _ = listen(harness, samples, 0, BPM)
+    boosted, _, _, bpm_reference = listen(harness, samples, 100, BPM)
+    assert not muted.any()
+    numpy.testing.assert_allclose(
+        boosted, to_output(bpm_reference * 16), rtol=0, atol=1
+    )
 
 
 def test_bpm_output_beyond_the_limit_saturates(harness, record_property):
@@ -148,7 +227,7 @@ def test_bpm_output_beyond_the_limit_saturates(harness, record_property):
     square = numpy.where(
         (numpy.arange(3200) // 80) % 2 == 0, SAMPLE_MAXIMUM, SAMPLE_MINIMUM
     )
-    output, _, _, bpm = listen(harness, square, 100, BPM)
+    output, _, _, bpm = listen(harness, square, 80, BPM)
     assert bpm.max() > SAMPLE_MAXIMUM
     assert output.max() == SAMPLE_MAXIMUM
     assert output.min() == SAMPLE_MINIMUM
@@ -167,7 +246,7 @@ def test_murmur_output_soft_limits_below_ceiling(harness, record_property):
     square = numpy.where(
         (numpy.arange(3200) // 80) % 2 == 0, SAMPLE_MAXIMUM, SAMPLE_MINIMUM
     )
-    output, _, murmur, _ = listen(harness, square, 100, MURMUR)
+    output, _, murmur, _ = listen(harness, square, 80, MURMUR)
     knee = SAMPLE_MAXIMUM * 0.75
     ceiling = SAMPLE_MAXIMUM * 0.9375
     assert murmur.max() > knee
@@ -187,7 +266,7 @@ def test_each_band_path_plays_its_filter(harness, record_property, path, column)
         "VT-03",
     )
     samples = tone(2048, 90.0, 2_000_000) + tone(2048, 2500.0, 1_000_000)
-    columns = listen(harness, samples, 100, path)
+    columns = listen(harness, samples, 80, path)
     output, reference = columns[0], columns[column]
     assert numpy.abs(output - to_output(reference)).max() <= 1
 
@@ -211,7 +290,7 @@ def test_switch_fades_linearly_over_320_samples(harness, record_property):
     )
     samples = tone(2048, 300.0, 3_000_000) + tone(2048, 3000.0, 1_000_000)
     start = 10 * BLOCK_SIZE
-    output, raw, murmur, _ = listen(harness, samples, 100, RAW, 10, MURMUR)
+    output, raw, murmur, _ = listen(harness, samples, 80, RAW, 10, MURMUR)
     assert numpy.array_equal(output[:start], to_output(raw[:start]))
     fade = output[start : start + CROSSFADE_SAMPLES]
     assert numpy.abs(fade - crossfade_expectation(start, raw, murmur)).max() <= 1
@@ -230,7 +309,7 @@ def test_switch_during_a_fade_starts_from_the_path_fading_in(harness, record_pro
     )
     samples = tone(2048, 120.0, 3_000_000)
     second = 12 * BLOCK_SIZE
-    output, _, murmur, bpm = listen(harness, samples, 100, RAW, 10, MURMUR, 12, BPM)
+    output, _, murmur, bpm = listen(harness, samples, 80, RAW, 10, MURMUR, 12, BPM)
     fade = output[second : second + CROSSFADE_SAMPLES]
     assert numpy.abs(fade - crossfade_expectation(second, murmur, bpm)).max() <= 1
     after = second + CROSSFADE_SAMPLES
