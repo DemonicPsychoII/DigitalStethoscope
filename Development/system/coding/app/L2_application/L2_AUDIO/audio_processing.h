@@ -45,19 +45,19 @@
 /** Listening paths of the audio thread with their filters and the crossfade between them. */
 struct audio_listening_paths
 {
-    struct filter_instance murmurFilter;              /**< Murmur listening path. */
-    struct filter_instance bpmFilter;                 /**< BPM listening path and analysis input. */
-    enum audio_listening_path selectedPath;           /**< Path that plays, or fades in during a crossfade. */
-    enum audio_listening_path fadingOutPath;          /**< Path that fades out during a crossfade. */
-    uint32_t crossfadeSampleCount;                    /**< Samples of the crossfade so far; AUDIO_CROSSFADE_SAMPLES when none runs. */
-    float rawSamples[AUDIO_PROCESSING_CHUNK_SIZE];    /**< Raw path of the current chunk, in 24-bit units. */
-    float murmurSamples[AUDIO_PROCESSING_CHUNK_SIZE]; /**< Murmur path of the current chunk. */
-    float limiterDelaySamples[AUDIO_PROCESSING_CHUNK_SIZE];
-    float limiterDelayPeak;
-    float limiterEnvelope;
-    float limiterGain;
-    float appliedListeningGain;
-    bool hasAppliedListeningGain;
+    struct filter_instance murmurFilter;                    /**< Murmur listening path. */
+    struct filter_instance bpmFilter;                       /**< BPM listening path and analysis input. */
+    enum audio_listening_path selectedPath;                 /**< Path that plays, or fades in during a crossfade. */
+    enum audio_listening_path fadingOutPath;                /**< Path that fades out during a crossfade. */
+    uint32_t crossfadeSampleCount;                          /**< Samples of the crossfade so far; AUDIO_CROSSFADE_SAMPLES when none runs. */
+    float rawSamples[AUDIO_PROCESSING_CHUNK_SIZE];          /**< Raw path of the current chunk, in 24-bit units. */
+    float murmurSamples[AUDIO_PROCESSING_CHUNK_SIZE];       /**< Murmur path of the current chunk. */
+    float limiterDelaySamples[AUDIO_PROCESSING_CHUNK_SIZE]; /**< Queued samples after listening gain, oldest first. */
+    float limiterDelayPeak;                                 /**< Highest absolute value of the queued samples. */
+    float limiterEnvelope;                                  /**< Peak envelope carried across chunks for limiter release. */
+    float limiterGain;                                      /**< Limiter gain at the end of the last chunk. */
+    float appliedListeningGain;                             /**< Listening gain at the end of the last chunk. */
+    bool hasAppliedListeningGain;                           /**< Whether the initial listening gain is set. */
 };
 
 /***********************************************************************/

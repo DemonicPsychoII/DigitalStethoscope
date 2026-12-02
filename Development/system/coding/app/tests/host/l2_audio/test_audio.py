@@ -125,6 +125,20 @@ def test_raw_at_unity_gain_passes_every_sample_unchanged(harness, record_propert
     assert numpy.array_equal(output, delayed(samples))
 
 
+def test_partial_block_preserves_limiter_delay(harness, record_property):
+    evidence(
+        record_property,
+        harness,
+        "Raw playback in successive 37-sample calls",
+        LISTENING_BASIS,
+        "output begins with 64 silent samples and then equals the input",
+        "VT-03",
+    )
+    samples = numpy.arange(1, 4 * 37 + 1) * -1000
+    output, _, _, _ = listen(harness, samples, 80, RAW, command="partial")
+    numpy.testing.assert_array_equal(output, delayed(samples))
+
+
 def test_volume_scales_linearly_and_rounds_to_nearest(harness, record_property):
     evidence(
         record_property,

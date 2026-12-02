@@ -9,6 +9,7 @@
  *                                                processes it in blocks of 64, switching to path at
  *                                                block; prints "output raw murmur bpm" per sample,
  *                                                with murmur and bpm from separate reference filters
+ *   partial <volume> <path>                    runs the same playback in blocks of 37
  *   counts                                       reads samples; prints "clipped silent"
  *   policy                                       prints "state signal reaches action next" for every case
  *   session <blocks> <workerEveryBlocks>         runs a synthetic 75 BPM heartbeat through the listening
@@ -38,13 +39,14 @@
 /* DEFINES                                                             */
 /***********************************************************************/
 
-#define HARNESS_BLOCK_SIZE       64U
-#define HARNESS_MAXIMUM_SAMPLES  64000U
-#define HARNESS_MAXIMUM_SWITCHES 8U
-#define HARNESS_SESSION_IDENTITY 7U
-#define HARNESS_SAMPLE_RATE_HZ   16000.0
-#define HARNESS_BEAT_PERIOD_S    0.8
-#define HARNESS_PI               3.14159265358979323846
+#define HARNESS_BLOCK_SIZE         64U
+#define HARNESS_PARTIAL_BLOCK_SIZE 37U
+#define HARNESS_MAXIMUM_SAMPLES    64000U
+#define HARNESS_MAXIMUM_SWITCHES   8U
+#define HARNESS_SESSION_IDENTITY   7U
+#define HARNESS_SAMPLE_RATE_HZ     16000.0
+#define HARNESS_BEAT_PERIOD_S      0.8
+#define HARNESS_PI                 3.14159265358979323846
 
 /***********************************************************************/
 /* TYPES                                                               */
@@ -100,7 +102,7 @@ int main(int argumentCount, char **arguments)
 {
     int status = 2;
 
-    if((argumentCount >= 4) && ((strcmp(arguments[1], "listen") == 0) || (strcmp(arguments[1], "volume") == 0)))
+    if((argumentCount >= 4) && ((strcmp(arguments[1], "listen") == 0) || (strcmp(arguments[1], "volume") == 0) || (strcmp(arguments[1], "partial") == 0)))
     {
         status = harness_listen(argumentCount, arguments);
     }
@@ -118,7 +120,7 @@ int main(int argumentCount, char **arguments)
     }
     else
     {
-        fprintf(stderr, "usage: listen|counts|policy|session\n");
+        fprintf(stderr, "usage: listen|volume|partial|counts|policy|session\n");
     }
 
     return status;
@@ -145,6 +147,7 @@ static size_t harness_readSamples(void)
 static int harness_listen(int argumentCount, char **arguments)
 {
     const size_t count = harness_readSamples();
+    const size_t blockSize = ((strcmp(arguments[1], "partial") == 0) ? HARNESS_PARTIAL_BLOCK_SIZE : HARNESS_BLOCK_SIZE);
     const bool changesVolume = (strcmp(arguments[1], "volume") == 0);
     uint32_t volume = (uint32_t)strtoul(arguments[2], NULL, 10);
     enum audio_listening_path path = (enum audio_listening_path)atoi(arguments[3]);
@@ -165,10 +168,10 @@ static int harness_listen(int argumentCount, char **arguments)
     filter_initialize(&murmurReference, FILTER_KIND_MURMUR);
     filter_initialize(&bpmReference, FILTER_KIND_BPM);
 
-    for(size_t first = 0U; first < count; first += HARNESS_BLOCK_SIZE)
+    for(size_t first = 0U; first < count; first += blockSize)
     {
-        const uint32_t block = (uint32_t)(first / HARNESS_BLOCK_SIZE);
-        const size_t size = ((count - first) < HARNESS_BLOCK_SIZE) ? (count - first) : HARNESS_BLOCK_SIZE;
+        const uint32_t block = (uint32_t)(first / blockSize);
+        const size_t size = ((count - first) < blockSize) ? (count - first) : blockSize;
         float raw[HARNESS_BLOCK_SIZE];
         float murmur[HARNESS_BLOCK_SIZE];
         float bpm[HARNESS_BLOCK_SIZE];

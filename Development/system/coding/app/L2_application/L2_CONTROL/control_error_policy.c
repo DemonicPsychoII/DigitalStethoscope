@@ -25,7 +25,7 @@
 
 /** L2_CONTROL columns of the status and error catalogue, indexed by code; rows not listed are statuses. */
 /* clang-format off */
-static const struct control_error_row control_errorRows[FEEDBACK_CODE_COUNT] = {
+static const struct control_error_row control_ErrorRows[FEEDBACK_CODE_COUNT] = {
     [FEEDBACK_DELIVERY_FAILURE]            = {CONTROL_PRIORITY_LOW,    CONTROL_CLEAR_RULE_SHORT_PRESS, CONTROL_ADMISSION_START_BLOCKED},
     [FEEDBACK_DELIVERY_NOT_POSSIBLE]       = {CONTROL_PRIORITY_LOW,    CONTROL_CLEAR_RULE_SHORT_PRESS, CONTROL_ADMISSION_START_BLOCKED},
     [FEEDBACK_SERVER_CONNECTION_FAILURE]   = {CONTROL_PRIORITY_LOW,    CONTROL_CLEAR_RULE_SHORT_PRESS, CONTROL_ADMISSION_START_PERMITTED},
@@ -69,7 +69,7 @@ static uint32_t control_getShownErrorIndex(const struct control_error_latch *lat
 
 const struct control_error_row *control_getErrorRow(enum feedback_code code)
 {
-    return &control_errorRows[code];
+    return &control_ErrorRows[code];
 }
 
 bool control_isError(enum feedback_code code)
@@ -81,7 +81,7 @@ bool control_isError(enum feedback_code code)
 
     if((codeNumber >= lowestCodeNumber) && (codeNumber < codeCount))
     {
-        isError = (control_errorRows[code].priority != CONTROL_PRIORITY_INFORMATION);
+        isError = (control_ErrorRows[code].priority != CONTROL_PRIORITY_INFORMATION);
     }
 
     return isError;
@@ -132,7 +132,7 @@ bool control_acknowledgeShownError(struct control_error_latch *latch)
     {
         uint32_t shownIndex = control_getShownErrorIndex(latch);
 
-        isAcknowledged = (control_errorRows[latch->errors[shownIndex]].clearRule == CONTROL_CLEAR_RULE_SHORT_PRESS);
+        isAcknowledged = (control_ErrorRows[latch->errors[shownIndex]].clearRule == CONTROL_CLEAR_RULE_SHORT_PRESS);
 
         if(isAcknowledged)
         {
@@ -156,7 +156,7 @@ bool control_hasAdmission(const struct control_error_latch *latch, enum control_
 
     for(uint32_t index = 0U; (index < latch->errorCount) && !hasAdmission; index++)
     {
-        hasAdmission = (control_errorRows[latch->errors[index]].admission == admission);
+        hasAdmission = (control_ErrorRows[latch->errors[index]].admission == admission);
     }
 
     return hasAdmission;
@@ -173,17 +173,9 @@ enum feedback_code control_selectFeedback(const struct control_error_latch *latc
     enum feedback_code feedback = status;
     const bool isHaltedAtOnce = control_hasAdmission(latch, CONTROL_ADMISSION_HALTED_AT_ONCE);
 
-    if(isHaltedAtOnce)
+    if(isHaltedAtOnce || (!isIndicationDeferred && (shownError != FEEDBACK_NONE)))
     {
         feedback = shownError;
-    }
-    else if(!isIndicationDeferred && (shownError != FEEDBACK_NONE))
-    {
-        feedback = shownError;
-    }
-    else
-    {
-        feedback = status;
     }
 
     return feedback;
@@ -196,31 +188,19 @@ enum control_press_action control_decideShortPress(const struct control_error_la
     const bool isHaltedAtOnce = control_hasAdmission(latch, CONTROL_ADMISSION_HALTED_AT_ONCE);
     const bool isHalted = control_isHalted(latch);
     const bool isStartBlocked = control_hasAdmission(latch, CONTROL_ADMISSION_START_BLOCKED);
-    const bool isShownErrorClearedByShortPress = ((shownError != FEEDBACK_NONE) && (control_errorRows[shownError].clearRule == CONTROL_CLEAR_RULE_SHORT_PRESS));
+    const bool isShownErrorClearedByShortPress = ((shownError != FEEDBACK_NONE) && (control_ErrorRows[shownError].clearRule == CONTROL_CLEAR_RULE_SHORT_PRESS));
 
-    if(isHaltedAtOnce)
+    if(isHaltedAtOnce || (!isIndicationDeferred && isHalted))
     {
         action = CONTROL_PRESS_IGNORE;
     }
-    else if(isIndicationDeferred)
-    {
-        action = CONTROL_PRESS_WORKFLOW;
-    }
-    else if(isHalted)
-    {
-        action = CONTROL_PRESS_IGNORE;
-    }
-    else if(isShownErrorClearedByShortPress)
+    else if(!isIndicationDeferred && isShownErrorClearedByShortPress)
     {
         action = CONTROL_PRESS_ACKNOWLEDGE;
     }
-    else if(isStartBlocked)
+    else if(!isIndicationDeferred && isStartBlocked)
     {
         action = CONTROL_PRESS_REJECT;
-    }
-    else
-    {
-        action = CONTROL_PRESS_WORKFLOW;
     }
 
     return action;
@@ -232,17 +212,9 @@ enum control_press_action control_decideLongPress(const struct control_error_lat
     const bool isHaltedAtOnce = control_hasAdmission(latch, CONTROL_ADMISSION_HALTED_AT_ONCE);
     const bool isHalted = control_isHalted(latch);
 
-    if(isHaltedAtOnce)
+    if(isHaltedAtOnce || (!isIndicationDeferred && isHalted))
     {
         action = CONTROL_PRESS_IGNORE;
-    }
-    else if(!isIndicationDeferred && isHalted)
-    {
-        action = CONTROL_PRESS_IGNORE;
-    }
-    else
-    {
-        action = CONTROL_PRESS_WORKFLOW;
     }
 
     return action;
@@ -258,8 +230,8 @@ static uint32_t control_getShownErrorIndex(const struct control_error_latch *lat
 
     for(uint32_t index = 1U; index < latch->errorCount; index++)
     {
-        const enum control_priority priority = control_errorRows[latch->errors[index]].priority;
-        const enum control_priority shownPriority = control_errorRows[latch->errors[shownIndex]].priority;
+        const enum control_priority priority = control_ErrorRows[latch->errors[index]].priority;
+        const enum control_priority shownPriority = control_ErrorRows[latch->errors[shownIndex]].priority;
 
         if(priority > shownPriority)
         {
