@@ -286,19 +286,17 @@ uint64_t k_ticks_to_us_floor64(uint64_t ticks)
 
 k_timepoint_t sys_timepoint_calc(k_timeout_t timeout)
 {
-    return harness_uptimeMilliseconds + timeout.ticks;
+    return simulation_calculateTimepoint(timeout, (uint64_t)harness_uptimeMilliseconds);
 }
 
-bool sys_timepoint_expired(k_timepoint_t timepoint)
+bool sys_timepoint_expired(k_timepoint_t deadline)
 {
-    return (timepoint <= harness_uptimeMilliseconds);
+    return ((uint64_t)harness_uptimeMilliseconds >= deadline.tick);
 }
 
-k_timeout_t sys_timepoint_timeout(k_timepoint_t timepoint)
+k_timeout_t sys_timepoint_timeout(k_timepoint_t deadline)
 {
-    ARG_UNUSED(timepoint);
-
-    return K_NO_WAIT;
+    return simulation_remainingTimeout(deadline, (uint64_t)harness_uptimeMilliseconds);
 }
 
 int k_mutex_lock(struct k_mutex *mutex, k_timeout_t timeout)

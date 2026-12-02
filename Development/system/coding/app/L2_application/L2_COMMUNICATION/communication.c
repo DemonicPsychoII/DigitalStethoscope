@@ -1786,21 +1786,13 @@ static void communication_runDelivery(void)
     if(isPending)
     {
         /* The attempts end one P23 stop bound before the global deadline, so cancellation and release still fit. */
-        k_timeout_t budget = sys_timepoint_timeout(deadline);
         const k_timeout_t reserve = K_MSEC(COMMUNICATION_DELIVERY_CLEANUP_RESERVE_MS);
+        const k_timepoint_t forever = sys_timepoint_calc(K_FOREVER);
+        const bool hasFiniteDeadline = (sys_timepoint_cmp(deadline, forever) < 0);
+        const uint64_t reserveTicks = (uint64_t)reserve.ticks;
+        const k_timepoint_t end = {.tick = ((hasFiniteDeadline && (deadline.tick > reserveTicks)) ? (deadline.tick - reserveTicks) : 0U)};
         enum communication_delivery_outcome outcome = COMMUNICATION_DELIVERY_FAILED;
         int attempts = 0;
-
-        if(budget.ticks > reserve.ticks)
-        {
-            budget.ticks -= reserve.ticks;
-        }
-        else
-        {
-            budget = K_NO_WAIT;
-        }
-
-        const k_timepoint_t end = sys_timepoint_calc(budget);
 
         communication_ObservationIsFrozen = false;
 
@@ -1964,14 +1956,9 @@ static int communication_freezeObservation(void)
 
 static k_timepoint_t communication_limitDeadline(k_timepoint_t deadline, k_timeout_t limit)
 {
-    k_timeout_t remaining = sys_timepoint_timeout(deadline);
+    const k_timepoint_t capped = sys_timepoint_calc(limit);
 
-    if(remaining.ticks > limit.ticks)
-    {
-        remaining = limit;
-    }
-
-    return sys_timepoint_calc(remaining);
+    return ((sys_timepoint_cmp(capped, deadline) < 0) ? capped : deadline);
 }
 
 static k_timeout_t communication_timeUntilTransportDuty(k_timeout_t limit)
@@ -2342,15 +2329,18 @@ static int communication_checkWaitTarget(enum communication_wait_target target, 
 
 static void communication_pauseBeforeNextCheck(enum communication_wait_target target, k_timepoint_t deadline)
 {
-    k_timeout_t remaining = sys_timepoint_timeout(deadline);
-
     if(target == COMMUNICATION_WAIT_DELAY)
     {
-        /* Every control event wakes the delay, so a Start is seen at once. */
-        (void)k_sem_take(&communication_ControlChanged, remaining);
+        const k_timepoint_t forever = sys_timepoint_calc(K_FOREVER);
+        const bool isUnlimited = (sys_timepoint_cmp(deadline, forever) == 0);
+        const k_timeout_t timeout = (isUnlimited ? K_FOREVER : K_TIMEOUT_ABS_TICKS(deadline.tick));
+
+        /* An absolute timeout keeps the deadline if Start or preemption intervenes. */
+        (void)k_sem_take(&communication_ControlChanged, timeout);
     }
     else if(target == COMMUNICATION_WAIT_WIFI_STOP)
     {
+        k_timeout_t remaining = sys_timepoint_timeout(deadline);
         const bool isUnlimited = K_TIMEOUT_EQ(remaining, K_FOREVER);
         const k_timeout_t eventCheckInterval = K_MSEC(COMMUNICATION_EVENT_CHECK_INTERVAL_MS);
 
