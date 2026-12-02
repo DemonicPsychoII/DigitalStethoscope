@@ -62,10 +62,10 @@ position at Start and while listening. J7 is fitted, so
 `CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED` is on by default and the ADC is read; with
 the option off, the ADC is not read and the volume is reported ABSENT once.
 
-`L2_CONTROL` passes the volume to `L2_AUDIO`, which applies the listening gain once per block.
-The potentiometer reaches unity at 80 % and maximum gain of 16× at 95 %. Above unity, the
-listening output passes through a soft peak limiter before saturation. A failed or absent
-reading gives 0 %.
+`L2_CONTROL` passes the volume to `L2_AUDIO`, which ramps the listening gain linearly over one
+block. The potentiometer reaches unity at 80 % and maximum gain of 16× at 95 %. The listening
+output passes through a one-block (4 ms) lookahead envelope peak limiter before integer conversion.
+A failed or absent reading gives 0 %.
 `L2_CONTROL` passes each valid switch position to `L2_AUDIO`, which plays Raw, Murmur or BPM and
 fades linearly over 20 ms on a change ([P09](../../design/AUDIO/parameters.md#p09)).
 `L2_CONTROL` keeps the last stable switch reading and latches CONTROL_INPUT_FAILURE when there is no valid position at

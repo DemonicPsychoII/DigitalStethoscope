@@ -19,8 +19,8 @@ package "Analysis path" {
 }
 package "Listening path, audio thread" {
  component "Switch position\nRaw: no filter\nMurmur: Murmur filter\nBPM: output of the BPM filter,\nwhat the analysis gets" as listeningFilter
- component "Volume\n(potentiometer)" as volume
- component "Saturation\nat output conversion" as saturation
+ component "Volume\n(block gain ramp)" as volume
+ component "Peak limiter\n(block lookahead)" as limiter
  component "PCM5102A TX\nline output" as sink
 }
 source --> branch
@@ -31,14 +31,14 @@ store --> estimator : copy once per update
 branch --> listeningFilter
 bpmFilter --> listeningFilter
 listeningFilter --> volume
-volume --> saturation
-saturation --> sink
+volume --> limiter
+limiter --> sink
 note bottom of envelope
  Independent of the switch: BPM
  is estimated while the listener
  uses Raw, Murmur or BPM.
 end note
 legend bottom
- Volume and saturation sit after the branch, so they never change the analysis input.
+ The volume ramp and limiter apply only to playback.
 endlegend
 @enduml

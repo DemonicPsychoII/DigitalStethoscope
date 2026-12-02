@@ -29,9 +29,9 @@ the session result and the BPM worker use the parameters [P07, P08, P09 and P29]
 - **Units:** the filters, the volume and the envelope work in these 24-bit units, without a scale
   factor. The filter sections are linear, so their coefficients do not depend on the unit, and the log step
   of stage C divides by the window mean, so the estimate does not depend on it either.
-- **Output:** at the output limit, the value is rounded to the nearest integer, saturated to
-  −8,388,608 to 8,388,607 and shifted left by 8 bits into the 32-bit slot. Raw at 80 % volume
-  therefore passes every sample unchanged.
+- **Output:** the value rounds to the nearest integer, stays within the integer ceiling of
+  ±7,130,316 in 24-bit units, and shifts left by 8 bits into the 32-bit slot. At 80 % volume,
+  Raw passes samples within the ceiling unchanged after one block when limiter gain is unity.
 - **Floating point rather than integers:** the poles of the 40 Hz high-pass lie at a radius of
   0.989 (a1 = −1.9778, a2 = 0.9780, computed with `scipy.signal.butter` [3]), so its output
   depends on small differences between large state values. In integer arithmetic, the state needs
@@ -41,7 +41,7 @@ the session result and the BPM worker use the parameters [P07, P08, P09 and P29]
 ## Filter characteristics
 
 Both band filters use 2nd-order Butterworth sections at 16 kHz, one section per edge.
-Murmur adds two second-order peaking sections and limits its output peaks.
+Murmur adds two second-order peaking sections. Both band filters in `L1_FILTER` are linear.
 
 | Filter | Sections | Used by |
 | --- | --- | --- |
@@ -79,17 +79,6 @@ Murmur adds two second-order peaking sections and limits its output peaks.
 - The one-pole coefficient of the envelope low-pass is `1 − e^(−2π · 5 Hz / 16,000 Hz)` = 0.001962.
   The same generator computes it.
 
-## Murmur output headroom
-
-The Murmur output uses soft peak limiting before the listening crossfade and volume. Full scale
-is 2²³ in 24-bit units. The limiter passes samples linearly through 75 % of full scale, leaving
-about 2.5 dB to full scale at the knee. Above it, the limiter preserves the sign and maps the
-magnitude to `knee + excess × range / (range + excess)`. The excess is the magnitude above the
-knee and the range is the ceiling minus the knee. The ceiling is 93.75 % of full scale, leaving
-about 0.56 dB of output headroom. The slope is continuous at the knee, and larger input peaks
-retain larger output peaks. Limiting has no look-ahead or state. The BPM filter output feeds
-the analysis directly.
-
 ## Listening paths and switching
 
 - All three listening paths run on every block: Raw, the Murmur instance and the BPM instance,
@@ -109,7 +98,8 @@ the analysis directly.
 ## Listening volume
 
 `L2_AUDIO` computes one gain per block from the potentiometer percentage `p` and applies it to
-the selected or crossfaded listening sample. A new gain takes effect at the next block boundary.
+the selected or crossfaded listening sample. A change ramps the applied gain linearly over
+one 64-sample block. The first block starts at the requested gain.
 
 | Potentiometer setting | Linear gain |
 | --- | --- |
@@ -121,11 +111,20 @@ Linear attenuation gives mute at the lower end and reserves the upper range to a
 sounds. The gain reaches its maximum before the end of travel so the potentiometer can reach
 maximum amplification when its reading stops short of 100 %.
 
-For gain above unity, `L2_AUDIO` applies the same soft peak limiting curve as the Murmur output
-after multiplication and before output conversion. The knee is at 75 % of full scale and the
-ceiling is at 93.75 %, so boosted peaks retain headroom. At unity or below, the scaled sample
-goes directly to output conversion. `L1_BPM` receives the BPM filter output before listening gain
-and peak limiting.
+## Listening peak limiting
+
+After volume gain, `L2_AUDIO` measures the absolute peak of the current block and retains its
+samples for the next block. Playback starts with one silent block and has 64 samples (4 ms) of
+lookahead in every listening position. The BPM filter output goes directly to analysis in the
+current block.
+
+For each block, the limiter envelope is the maximum of the current peak, the delayed peak and
+the previous envelope multiplied by `exp(−4 ms / 150 ms)` (0.973686). The target gain is the
+smaller of unity and the ceiling divided by the envelope when the envelope exceeds the ceiling.
+The ceiling is 85 % of 2²³ (7,130,316.8 in 24-bit units). The limiter ramps linearly from the
+previous gain to the target across the delayed block. The ramp anticipates peaks in the next
+block, while the 150 ms envelope release lets gain recover gradually. The delay and envelope
+start at zero and the limiter gain starts at unity.
 
 ## Analysis input reduction
 
@@ -492,8 +491,7 @@ the caller allocates and passes in; the libraries keep no global state.
 | `struct filter_instance` | – | The kind and two state values per second-order section |
 | `filter_initialize(instance, kind)` | instance, kind | Selects the generated coefficients of the kind and clears the state |
 | `filter_clear(instance)` | instance | Clears the state; the kind stays |
-| `filter_limitPeak(value)` | Sample in 24-bit units | Preserves magnitudes through the 75 % knee and compresses larger peaks toward the 93.75 % ceiling |
-| `filter_processBlock(instance, input, output, sampleCount)` | `const float *input`, `float *output`, which may be the same array | Runs the sections of the kind over the samples in order and limits Murmur output peaks |
+| `filter_processBlock(instance, input, output, sampleCount)` | `const float *input`, `float *output`, which may be the same array | Runs the sections of the kind over the samples in order |
 | `struct filter_envelope` | – | The states of the two one-pole low-passes |
 | `filter_clearEnvelope(envelope)` | envelope | Clears both states |
 | `filter_smoothEnvelope(envelope, rectified, smoothed, sampleCount)` | `const float *rectified`, `float *smoothed`, which may be the same array | Runs both one-pole low-passes over the samples in order |
@@ -545,11 +543,13 @@ that runs the scenario.
 | Generated coefficient file changed by hand, or a value in P08 changed without regenerating | VT-03 | The static check fails |
 | Sine tones from 10 Hz to 4 kHz through the Murmur and the BPM filter on the host | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | The gain of the single-precision routine differs from the double-precision design by at most 0.1 dB wherever the design is above −40 dB |
 | Murmur equalization at low signal levels | VT-03 | Gain relative to the 40 Hz–1 kHz unity-gain band response is below 0 dB below 40 Hz, 6–8 dB at 100–200 Hz and 8–9 dB at 300 Hz |
-| Raw position, 80 % volume, known RX block including the 24-bit limits | VT-03 | Both TX slots equal the left RX slot with bits 7 to 0 cleared |
-| Raw position, quiet and large inputs at settings above 80 % | VT-03 | Quiet samples follow the volume curve. Large positive and negative peaks follow the limiter curve before conversion. |
+| Raw position, 80 % volume, known RX block within the ceiling | VT-03 | After one silent block, both TX slots equal the preceding left RX slot with bits 7 to 0 cleared |
+| Raw position, quiet and large inputs at settings above 80 % | VT-03 | Quiet samples follow the volume curve after one block. Loud peaks stay within ±85 % of full scale and gain recovers gradually. |
 | BPM listening position, mute and maximum boost | VT-06 | The analysis input equals the BPM filter output at both settings. |
-| Full-scale microphone tone or square wave in the Murmur position | VT-03 | In Murmur alone, the output stays within ±93.75 % of full scale. Peaks above the knee are compressed and keep their order. |
-| Switch from Raw to Murmur while a tone plays | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | For 320 samples the output is `(1 − g)` · Raw + `g` · Murmur, with `g` rising by 1/320 per sample; afterwards Murmur alone |
+| Full-scale microphone tone or square wave in the Murmur position | VT-03 | Listening output stays within ±85 % of full scale. |
+| Volume changes during playback | VT-03 | The volume gain ramps linearly over one block and plays after the lookahead delay. |
+| Boosted 125 Hz sine | VT-03 | Relative harmonic energy from 1 to 4 kHz stays below that of hard clipping. |
+| Switch from Raw to Murmur while a tone plays | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | After the lookahead delay, for 320 samples the output is `(1 − g)` · Raw + `g` · Murmur, with `g` rising by 1/320 per sample; afterwards Murmur alone |
 | Switch held between two positions for 2 s while listening | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | The last filter stays; no mute and no error |
 | Tone bursts repeating at 75 BPM through stage A | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | 100 envelope values per second; the envelope repeats every 80 values |
 | Synthetic envelopes repeating at 35, 60, 120 and 190 BPM through stages B to D | [REQ-06](../../requirements/system-requirements.md#req-06), VT-06 | Each accepted within ±1 BPM; first estimate 8 s after the first block, then one per second |
@@ -584,7 +584,7 @@ that runs the scenario.
 | Update record rewritten while the worker reads it | VT-06 | The worker reads it again and uses the new record |
 | Control event queue full when the outcome is ready | VT-06 | `L2_CONTROL` reads the outcome from the slot; Busy ends |
 | Longest update on the target over a 10 min session | VT-06 | At most 4 ms of processor time and at most 100 ms from signal to decision |
-| Longest audio block on the target with Murmur peak limiting, maximum listening boost, stage A, and the clipping and silence counts | VT-02 | Within the 3 ms of [P02](parameters.md#p02) |
+| Longest audio block on the target with listening peak limiting, maximum listening boost, stage A, and the clipping and silence counts | VT-02 | Within the 3 ms of [P02](parameters.md#p02) |
 | BPM worker stack watermark after a 10 min session | VT-06 | At least 25 % of 2,048 B unused |
 | BPM worker blocked for 3 s after Stop, before it takes the end | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s of the pending end; Busy ends |
 | BPM worker blocked for 3 s after it took the end, before the outcome | VT-09 | `HEART_RATE_WORKER_STALL` within 2 s; Busy ends |
