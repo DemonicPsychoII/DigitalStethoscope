@@ -168,10 +168,30 @@ DISPLAY_FRONT_Z = INNER_Z_MAX
 # Cover lens flush with the top face: glass bonded into a pocket with a ring of transfer adhesive.
 LENS = (35.8, 0.7, 0.06)  # diameter, glass thickness, adhesive thickness
 LENS_POCKET = (LENS[0] + 0.2, LENS[1] + LENS[2])  # diameter, depth
-# Display connector J4 on the PCB top, side entry with its mating face towards +x.
-DISPLAY_CONNECTOR_ZONE = (32.0, 38.0, -6.0, 6.0, 3.0)  # x range, y range, height
-DISPLAY_FOOT_PAD_DIAMETER = 4.4  # part-free pads on the PCB top under the module posts
-DISPLAY_UNDER_HEIGHT = 5.0  # PCB top-side parts under the module footprint stay this low
+# Display connection J4: eight SMD pads at DISPLAY_PAD_PITCH on the PCB top inside DISPLAY_CONNECTOR,
+# with the harness wires soldered on directly. At its other end the harness is soldered to the former
+# connector pads of the module. Between the joints it runs up through DISPLAY_HARNESS_RISE, which stays
+# free of parts, over the cross bar of the printed guide DSPG on the two rear module posts and along
+# the module back. Its slack lies in folds above J4 and in the rise. The feet of the guide and the two
+# front feet DSPF are rigid stops: they end DISPLAY_STOP_GAP above the PCB, so the module rests against
+# the top wall without any load and cannot drop out of its locating arcs.
+DISPLAY_CONNECTOR = (31.7, 38.3, -6.0, 5.8, 1.5)  # pad zone: x range, y range, height of the joints with the wire ends
+DISPLAY_PAD_PITCH = 1.5
+DISPLAY_PAD_COUNT = 8
+DISPLAY_MODULE_PAD_PITCH = 2.0  # pads of the removed PH2.0 connector on the module back
+DISPLAY_MODULE_PADS_X = 43.5  # pad row of the removed connector, at the centre of its body in the vendor model
+DISPLAY_HARNESS_RISE = (DISPLAY_CONNECTOR[1], DISPLAY_CONNECTOR[1] + 3.6, -6.0, 6.0)  # x and y range from the PCB up to the module back
+DISPLAY_HARNESS = (39.5, 47.5, -10.0, 10.0)  # x and y range along the module back over the former connector pads
+DISPLAY_HARNESS_LENGTH = 55.0  # between the joints: J4 is soldered with the PCB turned open beside the top shell
+DISPLAY_RIBBON = (10.16, 0.89)  # 3M 3365/08, eight 28 AWG conductors at 1.27 pitch: width, thickness
+DISPLAY_GUIDE_BAR_X = (DISPLAY_HARNESS_RISE[1], DISPLAY_HARNESS_RISE[1] + 1.5)  # cross bar of the guide
+DISPLAY_GUIDE_DEPTH = 1.2  # below the post ends
+DISPLAY_UNDER_HEIGHT = 5.0  # PCB top-side parts under the module board stay this low
+DISPLAY_POST_PAD_DIAMETER = 5.0  # pads free of parts on the PCB top under the module posts and their feet
+DISPLAY_FOOT_DIAMETER = 3.4
+DISPLAY_STOP_GAP = 0.4  # nominal gap between the feet and the PCB top
+DISPLAY_GUIDE_PAD_HEIGHT = 1.5  # under the harness guide
+DISPLAY_GUIDE_LEG_WIDTH = 3.0  # leg in the middle of the cross bar, a stop like the feet; the PCB under it is free
 
 
 def display_post_centres() -> list[tuple[float, float]]:
@@ -245,7 +265,9 @@ USB_STAKE_PROTRUSION = 0.1  # the 0.95 ± 0.15 stakes end inside the 1.6 board; 
 CELL_CONNECTOR_BODY = (4.3, 8.8, -6.88, -0.98)  # x_min, x_max, y_min, y_max on the PCB bottom
 CELL_CONNECTOR_MATED_HEIGHT = 8.0
 CELL_CONNECTOR_PINS = ((6.0, -4.93), (6.0, -2.93))
-CELL_CONNECTOR_PIN_PROTRUSION = 1.8  # 0.5 square pins, 3.4 below the seating plane, above the 1.6 PCB top
+# 0.5 square pins, 3.4 below the seating plane on the PCB bottom: they end at the same height for every
+# board thickness and stand 1.64 to 1.96 beyond the PCB top of a 1.76 to 1.44 board.
+CELL_CONNECTOR_PIN_LENGTH = 3.4
 CELL_CONNECTOR_PIN_ENVELOPE = 1.6  # diameter of each pin with its pad and hand-soldered fillet on the PCB top
 
 # Antenna
@@ -299,9 +321,9 @@ ASSEMBLY_SEQUENCE = (
     AssemblyStep("cover lens bonded into its pocket from outside", ("LENS1",), (0.0, 0.0, 1.0), 5.0),
     AssemblyStep("Start/Stop cap laid into its hole from inside", ("CAP1",), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("filter knob extender laid into its slot from inside", ("KNOB1",), (0.0, 0.0, -1.0), 15.0),
-    AssemblyStep("display module laid face down into its locating ring, its feet on the posts", ("DSP1", "DSPF"), (0.0, 0.0, -1.0), 15.0),
+    AssemblyStep("display module laid face down into its locating arcs, harness guide on its rear posts, feet on its front posts", ("DSP1", "DSPG", "DSPF"), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("volume wheels put onto their bearing collars", ("W1", "W2"), (0.0, 0.0, -1.0), 15.0),
-    AssemblyStep("PCB laid in face down, encoder shafts onto the wheel hexes", ("PCB",) + PCB_MOUNTED_PARTS, (0.0, 0.0, -1.0), 20.0),
+    AssemblyStep("PCB soldered to the display harness face up beside the top shell, then turned over and laid in face down, encoder shafts onto the wheel hexes", ("PCB",) + PCB_MOUNTED_PARTS, (0.0, 0.0, -1.0), 20.0),
     AssemblyStep(
         "bottom shell laid on with its cover-screw and adapter inserts",
         ("HSG-B", "BOSS-BC", "INS-BC", "BOSS-AD1", "BOSS-AD2", "INS-AD1", "INS-AD2") + tuple(f"BOSS-B-{hole}" for hole in MOUNTING_HOLES),
@@ -642,12 +664,29 @@ def component_parts() -> list[Part]:
             metal=True,
         ),
         Part(
-            "DSPF",
-            "Display feet, four, between the module posts and the PCB",
+            "DSPG",
+            "Display harness guide on the two rear module posts",
             "component",
-            display_feet(),
-            orientation="vertical, pins in the post holes",
+            display_guide(),
+            orientation="cross bar under the harness, pins in the post holes",
             source="derived",
+        ),
+        Part(
+            "DSPF",
+            "Display feet on the two front module posts",
+            "component",
+            display_front_feet(),
+            orientation="pins in the post holes, standing towards the PCB",
+            source="derived",
+        ),
+        Part(
+            "HRN1",
+            "Display harness: eight wires soldered to J4 and to the module pads, with their joints",
+            "component",
+            display_harness(),
+            orientation="from J4 up through the rise, over the guide bar to the module back; slack folded above J4",
+            source="derived",
+            metal=True,
         ),
         Part(
             "LENS1",
@@ -659,11 +698,11 @@ def component_parts() -> list[Part]:
         ),
         Part(
             "J4",
-            "Display connector zone on the PCB top, side entry towards +x",
+            "Display connection: eight SMD pads with the harness wires soldered on",
             "component",
-            box(*DISPLAY_CONNECTOR_ZONE[:4], top, top + DISPLAY_CONNECTOR_ZONE[4]),
+            box(*DISPLAY_CONNECTOR[:4], top, top + DISPLAY_CONNECTOR[4]),
             side="top",
-            orientation="mating face towards +x",
+            orientation="wires leave towards +x",
             source="derived",
             metal=True,
         ),
@@ -953,14 +992,42 @@ def display_module() -> Solid:
     return module
 
 
-def display_feet() -> Solid:
-    """Feet from the PCB top up to the post ends, shown at their assembled, compressed height."""
+def display_guide() -> Solid:
+    """Two arms from the rear module posts to a cross bar beside the harness rise, under the harness, with two feet and a middle leg as stops."""
+    _, _, post_bottom = display_heights()
+    (rear_x, low_y), (_, high_y) = sorted(display_post_centres())[:2]
+    bar_x_min, bar_x_max = DISPLAY_GUIDE_BAR_X
+    bottom = post_bottom - DISPLAY_GUIDE_DEPTH
+    arm = DISPLAY_POSTS[2] / 2
+    guide = box(rear_x - arm, bar_x_max, low_y - arm, low_y + arm, bottom, post_bottom)
+    guide += box(rear_x - arm, bar_x_max, high_y - arm, high_y + arm, bottom, post_bottom)
+    guide += box(bar_x_min, bar_x_max, low_y, high_y, bottom, post_bottom)
+    for post_y in (low_y, high_y):
+        guide += box(rear_x - arm, rear_x + arm, post_y - arm, post_y + arm, PCB_TOP_Z + DISPLAY_STOP_GAP, bottom + 0.01)
+    middle = (low_y + high_y) / 2
+    guide += box(bar_x_min, bar_x_max, middle - DISPLAY_GUIDE_LEG_WIDTH / 2, middle + DISPLAY_GUIDE_LEG_WIDTH / 2, PCB_TOP_Z + DISPLAY_STOP_GAP, bottom + 0.01)
+    return guide
+
+
+def display_front_feet() -> Solid:
+    """Two rigid feet under the front module posts, ending DISPLAY_STOP_GAP above the PCB."""
     _, _, post_bottom = display_heights()
     feet = None
-    for post_x, post_y in display_post_centres():
-        foot = cylinder_z(post_x, post_y, DISPLAY_POSTS[2] - 0.1, PCB_TOP_Z, post_bottom)
+    for post_x, post_y in sorted(display_post_centres())[2:]:
+        foot = cylinder_z(post_x, post_y, DISPLAY_FOOT_DIAMETER, PCB_TOP_Z + DISPLAY_STOP_GAP, post_bottom)
         feet = foot if feet is None else feet + foot
     return feet
+
+
+def display_harness() -> Solid:
+    """The harness: from J4 up through the rise, over the guide bar, along the module back to its pads,
+    with its slack in folds above J4."""
+    _, board_bottom, post_bottom = display_heights()
+    rise_x_min, rise_x_max, rise_y_min, rise_y_max = DISPLAY_HARNESS_RISE
+    rise = box(rise_x_min, rise_x_max, rise_y_min, rise_y_max, PCB_TOP_Z, board_bottom)
+    slack = box(DISPLAY_CONNECTOR[0], rise_x_min + 0.01, rise_y_min, rise_y_max, PCB_TOP_Z + DISPLAY_CONNECTOR[4], board_bottom)
+    along = box(*DISPLAY_HARNESS, post_bottom, board_bottom)
+    return rise + slack + along
 
 
 def cell_connector() -> Solid:
@@ -968,7 +1035,7 @@ def cell_connector() -> Solid:
     x_min, x_max, y_min, y_max = CELL_CONNECTOR_BODY
     connector = box(x_min, x_max, y_min, y_max, PCB_BOTTOM_Z - CELL_CONNECTOR_MATED_HEIGHT, PCB_BOTTOM_Z)
     for pin_x, pin_y in CELL_CONNECTOR_PINS:
-        connector += cylinder_z(pin_x, pin_y, CELL_CONNECTOR_PIN_ENVELOPE, PCB_BOTTOM_Z - 0.01, PCB_TOP_Z + CELL_CONNECTOR_PIN_PROTRUSION)
+        connector += cylinder_z(pin_x, pin_y, CELL_CONNECTOR_PIN_ENVELOPE, PCB_BOTTOM_Z - 0.01, PCB_BOTTOM_Z + CELL_CONNECTOR_PIN_LENGTH)
     return connector
 
 

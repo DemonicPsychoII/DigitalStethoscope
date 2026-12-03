@@ -170,9 +170,31 @@
       ]
     },
     {
+      "reference": "DSPG",
+      "name": "Display harness guide with the two rear feet",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/DSPG_display-harness-guide.step",
+      "copies": 1,
+      "stl": "stl/DSPG_display-harness-guide.stl",
+      "3mf": "3mf/DSPG_display-harness-guide.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "standing on its two feet and the middle leg, the cross bar bridging between them, pins up",
+      "designed_supports": 0,
+      "print_size": [
+        3.5,
+        30.2,
+        4.05
+      ]
+    },
+    {
       "reference": "DSPF",
-      "name": "Display feet (four)",
-      "material": "TPU 95A",
+      "name": "Display feet, two",
+      "material": "PETG",
       "printed": true,
       "step": "step/DSPF_display-feet.step",
       "copies": 1,
@@ -183,12 +205,12 @@
         0.0,
         0.0
       ],
-      "print_note": "standing, pins up; the feet press the display against the top wall, compressed by DISPLAY_FOOT_PRELOAD",
+      "print_note": "standing on the foot end, pins up",
       "designed_supports": 0,
       "print_size": [
-        22.0,
+        3.4,
         30.1,
-        4.75
+        4.05
       ]
     },
     {
@@ -331,7 +353,9 @@
       "parts": [
         "W1 × 2",
         "KNOB1 × 1",
-        "AD1 × 1"
+        "AD1 × 1",
+        "DSPG × 1",
+        "DSPF × 1"
       ],
       "model": "plates/plate-2-small-parts.3mf"
     },
@@ -351,8 +375,7 @@
       "filament_profile": "Bambu TPU 95A HF @BBL P1S",
       "process_profile": "0.20mm Standard @BBL X1C",
       "parts": [
-        "PAD1 × 1",
-        "DSPF × 1"
+        "PAD1 × 1"
       ],
       "model": "plates/plate-4-support-pad.3mf"
     },

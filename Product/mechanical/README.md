@@ -23,9 +23,10 @@ and the print files are generated from it. Fusion opens the STEP files and the `
 | W1, W2 | Volume wheel (same part twice) | PETG | top face on the plate, hex shaft up | 2 |
 | KNOB1 | Filter knob extender | PETG | socket opening on the plate | 2 |
 | AD1 | Chestpiece adapter | PETG | standing on its rear face, stem bore vertical | 2 |
+| DSPG | Display harness guide with two feet | PETG | standing on its feet and leg, pins up | 2 |
+| DSPF | Display feet, two | PETG | standing on the foot ends, pins up | 2 |
 | CAP1 | Start/Stop cap | PETG translucent | touch face on the plate | 3 |
 | PAD1 | Chestpiece support pad | TPU 95A | bonded face on the plate, half ring up | 4 |
-| DSPF | Display feet, four | TPU 95A | standing, pins up | 4 |
 | GASKET1 | Acoustic seal ring Ø6.0 / Ø2.5 | silicone sheet 1.0, Shore 40A | cut, not printed | — |
 | FIX1 | Assembly nest (fixture, not part of the device) | PETG | outer floor on the plate, rim and pockets up | 5 |
 | TST1 | Rear plug fit test section: the rear wall with stand-ins for the jack nose and the USB-C receptacle | PETG | base plate on the plate | 6 |
@@ -36,7 +37,7 @@ Purchased parts: 1 × ISO 7045 M2.5 × 16 (A2) at H1, 4 × M2.5 × 16 pan head i
 H2 to H5, 1 × ISO 7045 M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 6 × ruthex
 RX-M2.5x5.7, 2 × ruthex RX-M2x4, Bivar PLP2-375 and PLP2-100-D light pipes, Loctite 406 instant
 adhesive with Loctite SF 770 primer, polyimide tape, the Waveshare 1.28inch LCD Module (SKU 19192)
-with an 8-wire cable, a Ø35.8 × 0.7 soda-lime glass lens and a ring of 3M 467MP for it, and the
+with 55 mm of 3M 3365/08 ribbon cable for its harness, a Ø35.8 × 0.7 soda-lime glass lens and a ring of 3M 467MP for it, and the
 leaded NTC Murata NXFT15XH103FEAB050. The
 [ordering list](../production/ordering-list.md) names the shops.
 
@@ -120,7 +121,10 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   from the housing (Figure 3-82 of the specification);
 - the display: the module against the top wall inside its locating arcs, clear of the bosses, the
   cap, the wheels and the knob in all three positions, the parts on the PCB under it at least 0.3
-  away, and its feet compressed 0.15 to 0.45 between the posts and the PCB;
+  away; its feet 0.10 to 0.70 above the PCB over the top boss and print tolerances, so nothing
+  presses on the module and the glass stays in its arcs; the harness and its guide clear of the parts
+  on the PCB and of the module, the harness long enough to solder J4 with the PCB open beside the top
+  shell, and its slack stored in flat folds;
 - the controls: the wheel rims 1.0 to 3.0 beyond the side wall and 0.2 inside their guard ribs,
   each wheel sagged 0.5 on its hex until the shaft end meets the PCB, the cap and knob heights,
   and the knob skirt covering the filter slot in all three positions;
@@ -161,9 +165,10 @@ cleared by a board change of the interface:
 |---|---|
 | Copper within Ø8.0 of H2 to H5 | no copper on any layer within Ø8.0 around H2 to H5 (interface, section 13) |
 | Display module to the parts on the PCB: SW2 | SW2 at x 24.0 |
-| Display feet against Q4, and the PCB step of the assembly order | the four foot pads Ø4.4 at x 41.7 and 60.3, y ±13.35 free of parts |
+| Display feet against C14, U11 and Q4, and the PCB step of the assembly order | the pads Ø5.0 under the four feet at x 41.7 and 60.3, y ±13.35 free of parts |
+| Harness against C9, D3, RT1, R23, R24, R40, FB1, Q2 and SW2; its rise blocked by eight of them | the rise x 38.3…41.9, y ±6.0 free of parts, parts under the harness at most 3.0 high, and SW2 at x 24.0 |
 | E1 and E2 shaft bores on the wheel axes, 1.0 off | E1 and E2 at y ±15.5 |
-| J4 missing from the assembly order | the display connector J4 in its zone |
+| J4 missing from the assembly order | the J4 pads at x 31.7…38.3 |
 
 - The footprint of the EC05E1220401 matches the land pattern of Alps drawing No. 3: the shaft
   axis runs through the centres of the two mounting-tab lands, 2.7 from the two Ø0.62 locating
@@ -257,15 +262,29 @@ behind it.
   face. Glass takes alcohol and disinfectant wipes without crazing. A printed ring carries the pocket
   floor while the top shell prints face down and breaks out before the lens goes in.
 - **Seat and retention:** two arcs on the underside of the top wall locate the glass with 0.2 radial
-  play; the front stays open for the glass tab and the rear for the filter knob skirt. Four TPU feet
-  on the module posts stand on the PCB and press the module against the top wall when the shells
-  close, 0.3 taller than the gap. No adhesive touches the module; opening the housing frees it.
-- **Cable:** the module's vertical PH2.0 connector ends 0.2 above the PCB, so no plug fits it. The
-  connector is removed and an 8-wire cable is soldered to its pads; the cable ends in a plug for the
-  display connector J4 on the PCB top, inside x 32…38, y ±6, at most 3.0 high, its mating face
-  towards +x.
-- **PCB under the module:** parts at most 5.0 high, and four Ø4.4 pads free of parts under the feet
-  at x 41.7 and 60.3, y ±13.35.
+  play; the front stays open for the glass tab and the rear for the filter knob skirt. Rigid PETG
+  feet under the four posts end 0.4 above the PCB, 0.10 to 0.70 over the top boss and print
+  tolerances. They are stops, not springs: the module rests against the top wall without load, and
+  dropped onto its feet the glass stays 0.3 deep in its arcs. Neither Waveshare nor the glass data
+  give an allowed load on the display or on the module board, so nothing presses on either. No
+  adhesive touches the module; opening the housing frees it.
+- **Harness:** the module's vertical PH2.0 connector ends 0.2 above the PCB, so no plug fits it. The
+  connector is removed, and a 55 mm length of 3M 3365/08 ribbon (eight 28 AWG conductors, 0.89
+  thick, 10.16 wide [8]) is soldered to its eight pads and, at its other end, to the eight SMD pads
+  of J4 at 1.5 pitch on the PCB top, x 31.7…38.3. From J4 the ribbon rises through x 38.3…41.9,
+  which stays free of parts, passes over the cross bar of the printed guide DSPG, which is pressed
+  onto the two rear posts, and runs along the module back to its pads. The installed path is 14 mm;
+  the length lets J4 be soldered while the PCB lies open beside the top shell with the module
+  already in its arcs, and the 41 mm of slack lie in flat folds above J4 and in the rise. Polyimide
+  tape holds the ribbon flat beside each row of joints, so the folds pull on the tape and not on the
+  joints when the shells close. The ribbon and its joints count as conductors in the
+  patient-protection distances and as metal in the antenna clearance.
+- **PCB under the module:** parts at most 5.0 high; under the harness at most 3.0 and under the guide
+  cross bar at most 1.5; pads free of parts under the four feet (Ø5.0 at x 41.7 and 60.3,
+  y ±13.35) and under the guide leg (x 41.9…43.4, y ±1.5).
+- **Model:** the fit check places Waveshare's model of the module [6], kept in
+  [vendor/waveshare-1.28inch-lcd-module](vendor/waveshare-1.28inch-lcd-module), with its connector
+  removed.
 
 [6] Waveshare, *1.28inch LCD Module*, wiki and 3D drawing 0508.stp.
 https://www.waveshare.com/wiki/1.28inch_LCD_Module and
@@ -273,6 +292,8 @@ https://files.waveshare.com/upload/4/49/1.28inch_LCD_Module_3D_Drawing.zip, acce
 [7] 3M, *467MP Adhesive Transfer Tape*, technical data sheet, June 2024.
 https://www.customfabricate.com/media/asset/s/p/spec_sheet_-_3m467mp_adhesive_transfer_tape.pdf,
 accessed 2026-12-03.
+[8] 3M, *.050" 28 AWG Stranded, PVC, 3365 Series*, technical data sheet TS-0080-15, December 2006.
+https://datasheet.octopart.com/3365-16-INCHES-3M-datasheet-155274.pdf, accessed 2026-12-03.
 
 ## Assembly
 
@@ -296,13 +317,16 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    printed support ring out of the lens pocket, put a ring of 3M 467MP on the pocket floor around the
    window and press the glass lens in flush. Then lay the top shell face down into the nest.
 4. Put the Start/Stop cap and the knob extender, in its middle position, into their openings from
-   inside. Lay the display module face down into its locating arcs, its tab towards the front, and
-   put a TPU foot onto each of its four posts, pin into the post hole. Plug the display cable into J4
-   on the PCB before the PCB goes in.
+   inside. On the bench, solder the 55 mm harness ribbon to the eight former connector pads of the
+   display module, red edge to pin 1, and tape it flat beside the joints with polyimide tape. Press
+   the harness guide onto the two rear posts with the ribbon over its cross bar and a foot onto
+   each front post. Lay the module face down into its locating arcs, its tab towards the front.
 5. Lay the wheels, hex shaft up, onto their bearing collars; the rims drop into the slots from
    the open split side.
-6. Set the filter slide to its middle position and lay the PCB in face down; turn each wheel until
-   its hex enters the encoder.
+6. Lay the PCB face up beside the top shell, one long edge against it, and solder the ribbon to the
+   eight J4 pads; tape it flat beside the joints. Set the filter slide to its middle position, turn
+   the PCB over about that edge and lay it in face down, the ribbon folding flat above J4 and in the
+   rise; turn each wheel until its hex enters the encoder.
 7. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
    M2.5 × 16 screws from the underside: steel at H1, polyamide 66 at H2 to H5.
 8. USB check: connect a USB-C cable. The device runs, and Start/Stop, the filter knob in its three
@@ -339,9 +363,9 @@ their designed supports. Elephant-foot compensation 0.15; thick bridges on. The 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
 | [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 48 min | 44.0 g |
-| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 38 min | 4.5 g |
+| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1, DSPG, DSPF | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 39 min | 4.8 g |
 | [plate-3-start-stop-cap](exports/rev-B/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 8 min | 0.5 g |
-| [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1, DSPF | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 6 min | 1.8 g |
+| [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.6 g |
 | [plate-5-assembly-nest](exports/rev-B/print/plate-5-assembly-nest.gcode.3mf) | FIX1 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 31 min | 20.0 g |
 | [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 20 min | 6.3 g |
 

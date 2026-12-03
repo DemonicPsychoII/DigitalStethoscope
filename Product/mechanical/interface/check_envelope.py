@@ -208,13 +208,14 @@ def check_cell_bay(parts: list[model.Part]) -> list[Result]:
     under_pcb = model.box(pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max, model.CELL[5], model.PCB_BOTTOM_Z)
     tail_floor = model.PCB_BOTTOM_Z - model.CELL_BAY_PART_PROTRUSION_MAXIMUM
     candidates = [part for part in parts if part.category in ("component", "pcb") and part.reference != "BT1"]
+    allowed_zones = {"U14": model.CELL_SENSOR_ZONE}
     intruding = []
     for part in candidates:
         inside = volume(part.solid & under_pcb)
         if inside <= INTERFERENCE_TOLERANCE:
             continue
-        if part.reference == "U14":
-            allowed = volume(part.solid & under_pcb & model.box(*model.CELL_SENSOR_ZONE, tail_floor, model.PCB_BOTTOM_Z))
+        if part.reference in allowed_zones:
+            allowed = volume(part.solid & under_pcb & model.box(*allowed_zones[part.reference], tail_floor, model.PCB_BOTTOM_Z))
         else:
             allowed = 0.0
         if inside - allowed > INTERFERENCE_TOLERANCE:
@@ -312,7 +313,17 @@ def check_removal_paths(parts: list[model.Part]) -> list[Result]:
         and part.reference not in ("J3", "BC1", "SCR-BC")
         and volume(part.solid & path) > INTERFERENCE_TOLERANCE
     ]
-    return [(not blockers, "cell plug out downwards", "free" if not blockers else "blocked by " + ", ".join(blockers))]
+    results = [(not blockers, "cell plug out downwards", "free" if not blockers else "blocked by " + ", ".join(blockers))]
+    # The display harness rises from J4 to the module back through a zone free of PCB parts.
+    _, board_bottom, _ = model.display_heights()
+    rise = model.box(*model.DISPLAY_HARNESS_RISE, model.PCB_TOP_Z + 0.01, board_bottom)
+    blockers = [
+        part.reference
+        for part in parts
+        if part.reference in model.PCB_MOUNTED_PARTS and part.reference != "J4" and volume(part.solid & rise) > INTERFERENCE_TOLERANCE
+    ]
+    results.append((not blockers, "display harness rise free of PCB parts", "free" if not blockers else "blocked by " + ", ".join(blockers)))
+    return results
 
 
 def check_acoustic_hole(by_reference: dict[str, model.Part]) -> list[Result]:

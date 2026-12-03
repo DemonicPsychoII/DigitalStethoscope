@@ -184,15 +184,15 @@ FILTER_LABEL_OFFSET_Y = 5.0
 FILTER_TICK = (1.2, 0.6, 3.2)  # across the slot, along it, centre distance from the slot axis
 VOLUME_MARK_HEIGHT = 4.0
 
-# Display seat: a ring on the underside of the top wall locates the glass; four TPU feet on the module
-# posts stand on the PCB and hold the module against the top wall when the shells close.
+# Display seat: two arcs on the underside of the top wall locate the glass. Rigid printed feet under
+# the module posts stop the module contract.DISPLAY_STOP_GAP above the PCB, so nothing presses on the
+# display or the PCB.
 DISPLAY_RING_CLEARANCE = 0.2
 DISPLAY_RING_WALL = 1.2
 DISPLAY_RING_HEIGHT = 1.0
+DISPLAY_RING_FRONT_OPENING = 11.0  # half width; the glass reaches |y| 10.45 at its tab shoulders in the vendor model
 DISPLAY_RING_REAR_OPENING = 14.0  # the arcs end this far behind the display centre, clear of the knob skirt
-DISPLAY_FOOT_DIAMETER = 3.4
-DISPLAY_FOOT_PIN = (1.5, 1.2)  # diameter and length of the pin in the Ø1.7 post hole
-DISPLAY_FOOT_PRELOAD = 0.3  # the feet are this much taller than the gap
+DISPLAY_POST_PIN = (1.8, 1.2)  # diameter and length of the pins, a press fit in the Ø1.7 post holes
 
 # Support pad under the chestpiece bell rim
 PAD_DIAMETER = 39.0
@@ -1108,33 +1108,46 @@ def display_locating_ring() -> Solid:
     inner = contract.DISPLAY_GLASS[0] + 2 * DISPLAY_RING_CLEARANCE
     ring = cylinder_z(centre_x, centre_y, inner + 2 * DISPLAY_RING_WALL, contract.INNER_Z_MAX - DISPLAY_RING_HEIGHT, contract.INNER_Z_MAX + 0.1)
     ring -= cylinder_z(centre_x, centre_y, inner, contract.INNER_Z_MAX - DISPLAY_RING_HEIGHT - 1, contract.INNER_Z_MAX + 1)
-    half_width = contract.DISPLAY_BOARD_TAB[1] + 0.5
+    half_width = DISPLAY_RING_FRONT_OPENING
     ring -= box(centre_x, centre_x + 30, centre_y - half_width, centre_y + half_width, 0, 40)
     ring -= box(centre_x - 30, centre_x - DISPLAY_RING_REAR_OPENING, centre_y - 30, centre_y + 30, 0, 40)
     return ring
 
 
-def display_feet() -> Part:
-    """Four TPU feet: each stands on the PCB and carries a post of the display module with a pin in its hole."""
+def display_guide() -> Part:
+    """Harness guide: pinned into the two rear module posts, it holds the harness against the module back."""
     _, _, post_bottom = contract.display_heights()
-    free_height = post_bottom - contract.PCB_TOP_Z + DISPLAY_FOOT_PRELOAD
-    feet = None
-    for post_x, post_y in contract.display_post_centres():
-        foot = cylinder_z(post_x, post_y, DISPLAY_FOOT_DIAMETER, post_bottom - free_height, post_bottom)
-        foot += cylinder_z(post_x, post_y, DISPLAY_FOOT_PIN[0], post_bottom - 0.1, post_bottom + DISPLAY_FOOT_PIN[1])
-        feet = foot if feet is None else feet + foot
+    guide = contract.display_guide()
+    for post_x, post_y in sorted(contract.display_post_centres())[:2]:
+        guide += cylinder_z(post_x, post_y, DISPLAY_POST_PIN[0], post_bottom - 0.1, post_bottom + DISPLAY_POST_PIN[1])
+    return Part(
+        "DSPG",
+        "Display harness guide with the two rear feet",
+        guide,
+        material="PETG",
+        print_note="standing on its two feet and the middle leg, the cross bar bridging between them, pins up",
+        tags={"display"},
+    )
+
+
+def display_feet() -> Part:
+    """Two rigid feet pinned into the front module posts."""
+    _, _, post_bottom = contract.display_heights()
+    feet = contract.display_front_feet()
+    for post_x, post_y in sorted(contract.display_post_centres())[2:]:
+        feet += cylinder_z(post_x, post_y, DISPLAY_POST_PIN[0], post_bottom - 0.1, post_bottom + DISPLAY_POST_PIN[1])
     return Part(
         "DSPF",
-        "Display feet (four)",
+        "Display feet, two",
         feet,
-        material="TPU 95A",
-        print_note="standing, pins up; the feet press the display against the top wall, compressed by DISPLAY_FOOT_PRELOAD",
+        material="PETG",
+        print_note="standing on the foot end, pins up",
         tags={"display"},
     )
 
 
 def housing_parts() -> list[Part]:
-    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_feet()]
+    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_guide(), display_feet()]
 
 
 def adapter_parts(parameters: dict[str, float] | None = None) -> list[Part]:

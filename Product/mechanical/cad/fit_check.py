@@ -36,7 +36,7 @@ import manifold3d
 import numpy as np
 import shapely
 import trimesh
-from build123d import Axis, Compound, Pos, Rot, Solid, Vector
+from build123d import Axis, Compound, Pos, Rot, Shape, Solid, Vector
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
@@ -59,8 +59,8 @@ ALLOWED_OVERLAPS = {
     frozenset({"W2", "E2"}),
     frozenset({"AD1", "CP1-STEM"}),  # press fit: the bore equals the stem diameter
     frozenset({"BC1", "SCR-BC"}),  # the screw threads once through the captive ring of the cover
-    frozenset({"DSPF", "PCB"}),  # the display feet stand compressed on the PCB
-    frozenset({"DSPF", "DSP1"}),  # their pins sit in the post holes, which the module envelope fills
+    frozenset({"DSPG", "DSP1"}),  # the pins of the guide and the feet are pressed into the post holes
+    frozenset({"DSPF", "DSP1"}),
 }
 
 
@@ -205,7 +205,16 @@ CLEARANCES = [
 ]
 
 
-def derived_solids(by_reference: dict[str, Part], pcb_from_step: bool) -> dict[str, Solid]:
+def solid_or_none(shape) -> Shape | None:
+    """The shape when it holds a solid; None for the empty result of an intersection."""
+    if shape is None or not shape.solids():
+        return None
+    return shape
+
+
+def derived_solids(by_reference: dict[str, Part], pcb_from_step: bool) -> dict[str, Shape | None]:
+    """Shells and parts cut to the region a check needs. A region that a board leaves empty, such as
+    J3 below the PCB when J3 sits elsewhere, is None: there is nothing in it to clear."""
     """Parts with their intended contact surfaces removed, for the clearance checks."""
     boss_positions = list(contract.MOUNTING_HOLES.values()) + [contract.COVER_SCREW]
     bosses = None
@@ -227,13 +236,19 @@ def derived_solids(by_reference: dict[str, Part], pcb_from_step: bool) -> dict[s
     }
     if pcb_from_step:
         # The board STEP has the header of J3 but not the PHR-2 plug, which the contract envelope adds.
-        derived["J3~body"] = Compound([by_reference["J3"].solid & below_bay_parts, contract.cell_connector() & below_bay_parts])
+        pieces = [solid_or_none(contract.cell_connector() & below_bay_parts)]
+        if "J3" in by_reference:
+            pieces.append(solid_or_none(by_reference["J3"].solid & below_bay_parts))
+        pieces = [piece for piece in pieces if piece is not None]
+        derived["J3~body"] = Compound(pieces) if pieces else None
         # The jack nose is the part of J1 in front of the body; the contract envelope models it separately.
-        derived["J1-NOSE"] = by_reference["J1"].solid & parts.box(-1, contract_part("J1").solid.bounding_box().min.X, -30, 30, -1, 40)
+        if "J1" in by_reference:
+            derived["J1-NOSE"] = solid_or_none(by_reference["J1"].solid & parts.box(-1, contract_part("J1").solid.bounding_box().min.X, -30, 30, -1, 40))
         # The slide switch body without its actuator, which the knob socket rides on.
-        derived["SW2"] = by_reference["SW2"].solid & parts.box(-1, 130, -30, 30, -1, contract.PCB_TOP_Z + contract.FILTER_SWITCH_BODY[2])
+        if "SW2" in by_reference:
+            derived["SW2"] = solid_or_none(by_reference["SW2"].solid & parts.box(-1, 130, -30, 30, -1, contract.PCB_TOP_Z + contract.FILTER_SWITCH_BODY[2]))
     elif "J3" in by_reference:
-        derived["J3~body"] = by_reference["J3"].solid & below_bay_parts
+        derived["J3~body"] = solid_or_none(by_reference["J3"].solid & below_bay_parts)
     return derived
 
 
@@ -245,12 +260,23 @@ def contract_part(reference: str) -> contract.Part:
     return next(part for part in contract.component_parts() if part.reference == reference)
 
 
+OPTIONAL_PARTS = {"U14"}  # a board may place the overheat switch elsewhere than under the PCB over the cell
+
+
 def check_clearances(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
     solids = {reference: part.solid for reference, part in by_reference.items()}
     solids.update(derived_solids(by_reference, pcb_from_step))
     for first, second, minimum, label in CLEARANCES:
-        if first not in solids or second not in solids:
-            report.record(False, "clearance", label, f"{first} or {second} missing from the assembly")
+        absent = [reference for reference in (first, second) if reference not in solids]
+        if absent and set(absent) <= OPTIONAL_PARTS:
+            report.record(True, "clearance", label, f"{', '.join(absent)} not on this board: nothing to clear")
+            continue
+        if absent:
+            report.record(False, "clearance", label, f"{', '.join(absent)} missing from the assembly")
+            continue
+        empty = [reference for reference in (first, second) if solids[reference] is None]
+        if empty:
+            report.record(True, "clearance", label, f"{', '.join(empty)}: no part in the region of this check, nothing to clear")
             continue
         distance = solids[first].distance_to(solids[second])
         report.record(distance >= minimum - 1e-3, "clearance", label, f"{first}–{second} {distance:.2f} mm (≥ {minimum})")
@@ -293,7 +319,7 @@ def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: 
     report.record(distance >= DISPLAY_CLEARANCE - 1e-3, "display", "display module to the top shell, its seat apart (bosses, ribs, collars)", f"{distance:.2f} mm (≥ {DISPLAY_CLEARANCE})")
     ring = parts.display_locating_ring()
     radial = display.distance_to(ring)
-    report.record(0.1 <= radial <= 0.5, "display", "display glass in its locating ring", f"{radial:.2f} mm radial play")
+    report.record(0.1 <= radial <= 0.5, "display", "display module (vendor model) in its locating arcs", f"{radial:.2f} mm play")
     for reference in ("CAP1", "W1", "W2", "LP1"):
         if reference in by_reference:
             gap = display.distance_to(by_reference[reference].solid)
@@ -311,12 +337,80 @@ def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: 
         if gap < DISPLAY_CLEARANCE:
             offenders.append(f"{part.reference} {gap:.2f}")
     report.record(not offenders, "display", f"display module to the parts on the PCB (≥ {DISPLAY_CLEARANCE})", "clear" if not offenders else "; ".join(offenders))
+    # Retention: the module lies against the top wall; the feet under its posts stop it above the PCB.
+    # The gap shrinks by the top boss (the top shell rests on the PCB top) and the printed foot length,
+    # and must stay open so nothing presses on the module or the PCB; at its widest the glass stays in
+    # its locating arcs.
+    pcb = by_reference["PCB"].solid
+    feet = [by_reference[reference].solid for reference in ("DSPG", "DSPF") if reference in by_reference]
+    gap = min(foot.distance_to(pcb) for foot in feet) if feet else 0.0
+    tolerance = 2 * contract.PRINTED_HEIGHT_TOLERANCE
+    report.record(len(feet) == 2 and gap - tolerance >= 0.05, "display", "display feet stop above the PCB, no preload at the worst case",
+                  f"{gap:.2f} mm nominal, {gap - tolerance:.2f} mm with the top boss and the foot length {contract.PRINTED_HEIGHT_TOLERANCE} off each")
+    pin_diameter, pin_length = parts.DISPLAY_POST_PIN
+    press_fit = 2 * math.pi / 4 * (pin_diameter**2 - contract.DISPLAY_POSTS[4] ** 2) * pin_length
+    for reference in ("DSPG", "DSPF"):
+        if reference in by_reference:
+            overlap = (display & by_reference[reference].solid).volume
+            report.record(overlap <= 1.1 * press_fit, "display", f"{reference} meets the module only with its two pins in the post holes",
+                          f"{overlap:.3f} mm³ overlap with the vendor model, two press fits {press_fit:.3f} mm³")
+    engagement = parts.DISPLAY_RING_HEIGHT - (gap + tolerance)
+    report.record(engagement >= 0.2, "display", "display glass in its locating arcs with the module down on its feet",
+                  f"{engagement:.2f} mm of the arcs still around the glass at the widest gap {gap + tolerance:.2f} mm")
+    for reference in ("DSPG", "DSPF", "HRN1"):
+        part = by_reference.get(reference)
+        if part is None:
+            report.record(False, "display", f"{reference} in the assembly", "missing")
+            continue
+        others = [other for other in board_parts if other.reference != "J4"]
+        if reference == "HRN1":
+            others = [other for other in others if other.reference != "PCB"]
+        offenders = [f"{other.reference} {gap:.2f}" for other in others if (gap := part.solid.distance_to(other.solid)) < 0.2]
+        report.record(not offenders, "display", f"{reference} to the parts on the PCB (≥ 0.2)", "clear" if not offenders else "; ".join(offenders))
+    harness = by_reference.get("HRN1")
+    if harness is not None:
+        overlaps = [f"{reference} {volume:.3f} mm³" for reference in ("DSP1", "DSPG") if reference in by_reference
+                    and (volume := (harness.solid & by_reference[reference].solid).volume) > 1e-3]
+        report.record(not overlaps, "display", "harness routed through the rise, over the guide bar and along the module back, clear of the module and the guide",
+                      "clear" if not overlaps else "; ".join(overlaps))
+        check_harness_length(report, harness)
+    _, board_bottom, _ = contract.display_heights()
+    rise = parts.box(*contract.DISPLAY_HARNESS_RISE, contract.PCB_TOP_Z + 0.01, board_bottom)
+    blockers = [part.reference for part in board_parts if part.reference not in ("PCB", "J4") and (rise & part.solid).volume > 1e-3]
+    report.record(not blockers, "display", "display harness rise free of PCB parts", "free" if not blockers else "blocked by " + ", ".join(blockers))
+
+
+def check_harness_length(report: Report, harness: Part) -> None:
+    """The harness reaches J4 while the PCB lies face up beside the top shell, turned open about its long
+    edge at y = -PCB_Y_HALF, and its slack fits as loose folds in the harness envelope once the PCB is in."""
+    _, board_bottom, _ = contract.display_heights()
+    pad_x = (contract.DISPLAY_CONNECTOR[0] + contract.DISPLAY_CONNECTOR[1]) / 2
+    pad_centre_y = (contract.DISPLAY_CONNECTOR[2] + contract.DISPLAY_CONNECTOR[3]) / 2
+    reach = 0.0
+    for index in range(contract.DISPLAY_PAD_COUNT):
+        offset = index - (contract.DISPLAY_PAD_COUNT - 1) / 2
+        module_pad = (contract.DISPLAY_MODULE_PADS_X, offset * contract.DISPLAY_MODULE_PAD_PITCH, board_bottom)
+        open_pad = (pad_x, -2 * contract.PCB_Y_HALF - (pad_centre_y + offset * contract.DISPLAY_PAD_PITCH), contract.PCB_TOP_Z)
+        reach = max(reach, math.dist(module_pad, open_pad))
+    report.record(contract.DISPLAY_HARNESS_LENGTH >= 1.1 * reach, "display", "display harness reaches J4 with the PCB turned open beside the top shell",
+                  f"{contract.DISPLAY_HARNESS_LENGTH:.0f} mm between the joints, longest straight span {reach:.1f} mm + 10 %")
+    # Installed path: along the PCB from the pads to the rise, up to the module back, along it to the
+    # module pads. The slack lies as flat folds of the ribbon: each extra layer that fits across a
+    # region stores one more length of that region.
+    rise_x_min, rise_x_max, rise_y_min, rise_y_max = contract.DISPLAY_HARNESS_RISE
     _, _, post_bottom = contract.display_heights()
-    gap = post_bottom - contract.PCB_TOP_Z
-    preload = parts.DISPLAY_FOOT_PRELOAD
-    worst = (preload - contract.PRINTED_HEIGHT_TOLERANCE, preload + contract.PRINTED_HEIGHT_TOLERANCE)
-    report.record(worst[0] > 0 and worst[1] <= 0.25 * (gap + preload), "display", "display feet compressed between the posts and the PCB",
-                  f"gap {gap:.2f}, feet {gap + preload:.2f} free, compressed {worst[0]:.2f}…{worst[1]:.2f} with the top boss ±{contract.PRINTED_HEIGHT_TOLERANCE}")
+    width, thickness = contract.DISPLAY_RIBBON
+    path = (rise_x_min - pad_x) + (board_bottom - contract.PCB_TOP_Z) + (contract.DISPLAY_MODULE_PADS_X - rise_x_min)
+    regions = (
+        ("above J4", board_bottom - contract.PCB_TOP_Z - contract.DISPLAY_CONNECTOR[4], rise_x_min - contract.DISPLAY_CONNECTOR[0]),
+        ("rise", rise_x_max - rise_x_min, board_bottom - contract.PCB_TOP_Z),
+        ("along the module back", board_bottom - post_bottom, contract.DISPLAY_HARNESS[1] - contract.DISPLAY_HARNESS[0]),
+    )
+    capacity = sum((int(depth // thickness) - 1) * length for _, depth, length in regions)
+    slack = contract.DISPLAY_HARNESS_LENGTH - path
+    report.record(slack <= capacity and width <= rise_y_max - rise_y_min, "display", "display harness slack fits as flat ribbon folds in the harness envelope",
+                  f"path {path:.1f} mm, slack {slack:.1f} mm; folds of the {thickness} ribbon store {capacity:.1f} mm "
+                  + ", ".join(f"{label} {int(depth // thickness)} layers" for label, depth, _ in regions))
 
 
 def check_board_stack(report: Report, bodies_by_reference: dict[str, "Body"], derived: dict[str, Solid], pcb_from_step: bool) -> None:
@@ -405,7 +499,7 @@ INSULATING_SCREWS = ("SCR-H2", "SCR-H3", "SCR-H4", "SCR-H5")  # PA66; H1 stays s
 # a printed boss or hole lies off by the print tolerance, and an insert sits off-centre in its hole.
 INSERT_SEATING_TOLERANCE = 0.1
 GAP_TOLERANCE = contract.PCB_HOLE_PLAY + contract.PRINTED_HEIGHT_TOLERANCE + INSERT_SEATING_TOLERANCE
-NON_CONDUCTORS = ("LP1", "LP2", "GASKET1", "LENS1", "DSPF")
+NON_CONDUCTORS = ("LP1", "LP2", "GASKET1", "LENS1")
 
 
 def nearest(first: Solid, second: Solid, limit: float = CREEPAGE_TWO_MOPP + 2.0) -> float:
@@ -506,6 +600,8 @@ def check_patient_insulation(report: Report, by_reference: dict[str, Part], copp
         ("adapter screws and inserts to the electronics", fixings, list(circuit)),
         ("any part of the chestpiece side to any conductor of the electronics", list(applied), list(circuit)),
     ]
+    display_conductors = [reference for reference in ("DSP1", "HRN1", "J4", "SW2") if reference in circuit]
+    groups.append((f"any part of the chestpiece side to {', '.join(display_conductors)}", list(applied), display_conductors))
     for label, sources, targets in groups:
         distance, route = shortest(sources, targets)
         report.record(distance >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"{label}, target 2 × MOPP ≥ {CREEPAGE_TWO_MOPP} at the worst case",
@@ -529,6 +625,29 @@ def check_patient_insulation(report: Report, by_reference: dict[str, Part], copp
         f"shell seam, outside to the split and inside to the electronics, dry, target ≥ {CREEPAGE_TWO_MOPP}",
         f"{to_seam:.1f} mm from the chestpiece side to the seam + {seam_to_circuit:.1f} mm from the seam to the electronics, nominal",
     )
+
+
+# Through-hole leads, length below the seating plane from the manufacturer drawings: JST PH catalogue
+# (B2B-PH-K-S pins 3.4), E-Switch P010361 (TL1240RQ switch terminals 3.5, LED leads 4.0 and 5.0),
+# GCT USB4105 (shell stakes 0.95 ± 0.15). A lead must reach through the board so that its end shows in
+# the solder (IPC-A-610E, Table 7-3); a stake that ends inside the board does not reach the bottom side.
+THROUGH_HOLE_LEADS = (
+    ("J3 pins", 3.4, 3.4),
+    ("SW1 switch terminals", 3.5, 3.5),
+    ("SW1 LED leads", 4.0, 5.0),
+)
+USB_SHELL_STAKES = (0.95 - 0.15, 0.95 + 0.15)
+
+
+def check_through_hole(report: Report) -> None:
+    """Lead protrusion of every through-hole part over the board thickness range."""
+    thinnest = contract.PCB_THICKNESS - contract.PCB_THICKNESS_TOLERANCE
+    thickest = contract.PCB_THICKNESS + contract.PCB_THICKNESS_TOLERANCE
+    for label, shortest, longest in THROUGH_HOLE_LEADS:
+        report.record(shortest - thickest > 0, "through hole", f"{label} reach through a {thinnest:.2f} to {thickest:.2f} board",
+                      f"{shortest - thickest:.2f} to {longest - thinnest:.2f} mm beyond the board")
+    report.record(USB_SHELL_STAKES[1] < thinnest, "through hole", f"J2 shell stakes end inside a {thinnest:.2f} to {thickest:.2f} board",
+                  f"{USB_SHELL_STAKES[0]:.2f} to {USB_SHELL_STAKES[1]:.2f} mm long")
 
 
 def check_board_tolerance(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
@@ -1192,6 +1311,7 @@ def main() -> int:
     check_interference(report, bodies)
     check_clearances(report, by_reference, arguments.pcb_step is not None)
     check_board_tolerance(report, by_reference, arguments.pcb_step is not None)
+    check_through_hole(report)
     check_split_gap(report, by_reference)
     check_board_stack(report, bodies_by_reference, derived_solids(by_reference, arguments.pcb_step is not None), arguments.pcb_step is not None)
     check_support_pad(report, by_reference["PAD1"])
