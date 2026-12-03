@@ -1,6 +1,6 @@
 # Fit check, revision B
 
-PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `chestpiece-adapter/chestpiece-parameters.json`.
+PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of `chestpiece-adapter/chestpiece-parameters.json`.
 
 | Result | Group | Check | Detail |
 |---|---|---|---|
@@ -9,8 +9,8 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | clearance | right wheel to the top shell and its slot | W2–HSG-T~pins 0.41 mm (≥ 0.3) |
 | pass | clearance | left wheel on its bearing collar | W1–HSG-T 0.15 mm (≥ 0.1) |
 | pass | clearance | right wheel on its bearing collar | W2–HSG-T 0.15 mm (≥ 0.1) |
-| pass | clearance | left wheel to the bottom-shell tongue | W1–HSG-B 0.50 mm (≥ 0.3) |
-| pass | clearance | right wheel to the bottom-shell tongue | W2–HSG-B 0.50 mm (≥ 0.3) |
+| pass | clearance | left wheel to the bottom-shell tongue | W1–HSG-B 0.80 mm (≥ 0.3) |
+| pass | clearance | right wheel to the bottom-shell tongue | W2–HSG-B 0.80 mm (≥ 0.3) |
 | pass | clearance | left wheel to the H4 insert | W1–INS-H4 1.84 mm (≥ 0.5) |
 | pass | clearance | right wheel to the H5 insert | W2–INS-H5 1.84 mm (≥ 0.5) |
 | pass | clearance | left wheel to the module | W1–U1 4.99 mm (≥ 0.5) |
@@ -24,22 +24,31 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | clearance | jack nose to the rear opening | J1-NOSE–HSG-T 0.20 mm (≥ 0.15) |
 | pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.20 mm (≥ 0.15) |
 | pass | clearance | USB-C receptacle to the rear wall | J2–HSG-T 0.35 mm (≥ 0.3) |
-| pass | clearance | PCB outline to the bottom shell, bosses apart | PCB–HSG-B~bosses 0.20 mm (≥ 0.2) |
-| pass | clearance | PCB outline to the top shell, bosses apart | PCB–HSG-T~bosses 0.20 mm (≥ 0.2) |
+| pass | clearance | PCB outline to the bottom shell, bosses apart | PCB–HSG-B~bosses 0.36 mm (≥ 0.2) |
+| pass | clearance | PCB outline to the top shell, bosses apart | PCB–HSG-T~bosses 0.36 mm (≥ 0.2) |
 | pass | clearance | cell to bulkhead, ribs and stops | BT1–HSG-B 0.50 mm (≥ 0.4) |
 | pass | clearance | cell resting on the battery cover | BT1–BC1 0.00 mm (≥ 0.0) |
-| pass | clearance | cell after cycling to the PCB | BT1~cycled–PCB 1.00 mm (≥ 1.0) |
-| pass | clearance | cell after cycling to the J3 contact tails | BT1~cycled–J3 0.44 mm (≥ 0.4) |
+| pass | clearance | cell after cycling to the PCB, 1.0 with both printed heights at their worst | BT1~cycled–PCB 1.40 mm (≥ 1.3) |
+| pass | clearance | cell after cycling to the J3 contact tails, 0.4 with both printed heights at their worst | BT1~cycled–J3 0.83 mm (≥ 0.7) |
 | pass | clearance | cell connector and plug to the rear bosses and ribs | J3~body–HSG-B 0.47 mm (≥ 0.4) |
 | pass | clearance | cell connector pads to the cover-screw boss | J3–HSG-B 0.54 mm (≥ 0.2) |
 | pass | clearance | battery cover plate and tabs to the bottom-shell opening | BC1~plate–HSG-B 0.15 mm (≥ 0.1) |
 | pass | clearance | adapter column in the bottom-wall opening | AD1~column–HSG-B 0.20 mm (≥ 0.15) |
 | pass | clearance | adapter to the battery cover | AD1–BC1 0.50 mm (≥ 0.3) |
 | pass | clearance | adapter to the chestpiece head | AD1–CP1 0.50 mm (≥ 0.3) |
-| pass | clearance | adapter flange to the support pad | AD1–PAD1 2.00 mm (≥ 0.5) |
+| pass | clearance | adapter flange to the support pad | AD1–PAD1 0.50 mm (≥ 0.5) |
 | pass | clearance | gasket inside the seal rim on the column | GASKET1–AD1 0.00 mm (≥ 0.0) |
 | pass | clearance | chestpiece below the housing | CP1–HSG-B 1.00 mm (≥ 0.8) |
 | pass | clearance | chestpiece bell rim on the support pad | CP1–PAD1 0.00 mm (≥ 0.0) |
+| pass | clearance | PCB outline +0.2 and shifted 0.1 to the rear, to the shells | 0.10 mm (≥ 0.05) |
+| pass | clearance | PCB outline +0.2 and shifted 0.1 to the front, to the shells | 0.30 mm (≥ 0.05) |
+| pass | clearance | PCB outline +0.2 and shifted 0.1 to the left, to the shells | 0.17 mm (≥ 0.05) |
+| pass | clearance | PCB outline +0.2 and shifted 0.1 to the right, to the shells | 0.17 mm (≥ 0.05) |
+| pass | clearance | shell split with the thinnest board, 1.44 | split open 0.04 mm, shell overlap 0.000 mm³ |
+| pass | clearance | shell split with the thickest board, 1.76 | split open 0.36 mm, shell overlap 0.000 mm³ |
+| pass | cell temperature | gap pad under RT1: 12 × 12 × 3.2 at x 41.7, y -2.0 | sensor 1.0 or more inside the pad: yes; compression 24% on the cell as delivered, 56% after cycling, 65% at the worst printed heights; 36 kPa on the cell there from the pad modulus, 5.2 N (≤ 40 kPa) |
+| pass | cell temperature | gap pad under U14: 12 × 12 × 3.2 at x 55.5, y -8.4 | sensor 1.0 or more inside the pad: yes; compression 24% on the cell as delivered, 56% after cycling, 65% at the worst printed heights; 36 kPa on the cell there from the pad modulus, 5.2 N (≤ 40 kPa) |
+| pass | cell temperature | wire channel for a leaded cell NTC, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |
 | pass | clearance | filter knob at x 50 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | knob skirt covers the filter slot at x 50 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
 | pass | clearance | filter knob at x 52 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
@@ -49,10 +58,12 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | controls | W1 rim beyond the side wall | 1.89 mm |
 | pass | controls | W1 rim inside its guard ribs | ribs 2.10 (top shell) and 2.10 (bottom shell) beyond the side wall, rim 1.89 |
 | pass | controls | W1 disc above its encoder | 0.59 mm |
+| pass | controls | W1 sagged 0.5 on its hex until the shaft end meets the PCB | 0.30 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
 | pass | controls | E1 shaft bore on the W1 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
 | pass | controls | W2 rim beyond the side wall | 1.89 mm |
 | pass | controls | W2 rim inside its guard ribs | ribs 2.10 (top shell) and 2.10 (bottom shell) beyond the side wall, rim 1.89 |
 | pass | controls | W2 disc above its encoder | 0.59 mm |
+| pass | controls | W2 sagged 0.5 on its hex until the shaft end meets the PCB | 0.30 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
 | pass | controls | E2 shaft bore on the W2 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 2.00 mm |
@@ -85,13 +96,21 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | assembly path | battery cover out: rear swung down 6° about the hook edge, then slid 3 mm back | largest overlap 0.000 mm³ |
 | pass | acoustic | open channel from the stem tip to the acoustic hole | Ø2.0 nominal, 25.5 mm long |
 | pass | plugs | USB-C plug fully mated: 12.85 × 7.0 overmould 1.85 in front of the receptacle face | receptacle face at x 1.85, overmould front at x -0.00, 0.17 mm to the housing (≥ 0.05) |
-| pass | plugs | 3.5 mm plug fully inserted: Ø9.5 body on the jack nose | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05) |
+| pass | plugs | 3.5 mm plug fully inserted: Ø6.0 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 7.07 mm to the USB-C overmould |
+| pass | plugs | 3.5 mm plug fully inserted: Ø8.0 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 6.07 mm to the USB-C overmould |
+| pass | plugs | 3.5 mm plug fully inserted: Ø9.5 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 5.32 mm to the USB-C overmould |
+| pass | patient protection | chestpiece metal to the PCB copper, 2 × MOPP ≥ 8.0 (IEC 60601-1 Table 12, 250 V) | 15.00 mm, CP1–PCB |
+| pass | patient protection | chestpiece metal to the microphone, 2 × MOPP ≥ 8.0 (IEC 60601-1 Table 12, 250 V) | 16.58 mm, CP1–U10 |
+| pass | patient protection | adapter screws and inserts to the electronics, 2 × MOPP ≥ 8.0 (IEC 60601-1 Table 12, 250 V) | 8.20 mm, INS-AD1–SW1 |
+| pass | patient protection | any part of the chestpiece side to any conductor of the electronics, 2 × MOPP ≥ 8.0 (IEC 60601-1 Table 12, 250 V) | 8.20 mm, INS-AD1–SW1 |
+| pass | patient protection | acoustic bore from the stem tip to the PCB, dry, 2 × MOPP ≥ 8.0 | 25.5 mm along the channel |
+| pass | patient protection | shell seam, outside to the split and inside to the electronics, 2 × MOPP ≥ 8.0 | 12.8 mm from the chestpiece side to the seam + 0.9 mm from the seam to the electronics |
 | pass | print | HSG-T fits the P1S build volume | 125.0 × 48.2 × 15.0 mm |
 | pass | print | HSG-T walls ≥ 1.2 mm | none |
-| pass | print | HSG-T overhangs ≤ 45° or bridged | 265.5 mm² at print (40.5, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate); 90.7 mm² at print (0.0, -0.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 14.5 mm² at print (17.5, -0.0, 0.4), 90°, width 0.4 mm (designed support below); 9.0 mm² at print (-61.5, -5.5, 11.1), 76°, width 1.0 mm (narrow ceiling carried on both sides); 5.3 mm² at print (-62.3, -5.5, 13.4), 90°, width 0.4 mm (ledge of one extrusion width); 3.6 mm² at print (-61.7, 3.0, 12.5), 64°, width 0.9 mm (narrow ceiling carried on both sides); 3.0 mm² at print (1.5, -0.0, 0.8), 90°, width 0.3 mm (narrow ceiling carried on both sides); 1.7 mm² at print (-10.5, 4.6, 0.4), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2 more accepted |
-| pass | print | HSG-B fits the P1S build volume | 125.0 × 48.2 × 18.2 mm |
+| pass | print | HSG-T overhangs ≤ 45° or bridged | 265.5 mm² at print (40.5, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate); 90.7 mm² at print (0.0, -0.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 14.5 mm² at print (17.5, -0.0, 0.4), 90°, width 0.4 mm (designed support below); 7.6 mm² at print (-61.6, -5.5, 11.1), 75°, width 0.8 mm (narrow ceiling carried on both sides); 5.3 mm² at print (-62.3, -5.5, 13.4), 90°, width 0.4 mm (ledge of one extrusion width); 4.5 mm² at print (-61.1, -2.8, 13.3), 90°, width 0.2 mm (ledge of one extrusion width); 3.6 mm² at print (-10.5, -5.0, 0.6), 90°, width 0.4 mm (narrow ceiling carried on both sides); 3.1 mm² at print (-61.9, 3.0, 12.5), 64°, width 0.8 mm (narrow ceiling carried on both sides); 5 more accepted |
+| pass | print | HSG-B fits the P1S build volume | 125.0 × 48.2 × 17.9 mm |
 | pass | print | HSG-B walls ≥ 1.2 mm | none |
-| pass | print | HSG-B overhangs ≤ 45° or bridged | 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 15.7 mm² at print (-18.5, -19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 15.6 mm² at print (-18.3, 19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 14 more accepted |
+| pass | print | HSG-B overhangs ≤ 45° or bridged | 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 15.7 mm² at print (-18.5, -19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 15.6 mm² at print (-18.3, 19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 16 more accepted |
 | pass | print | BC1 fits the P1S build volume | 65.2 × 38.0 × 3.5 mm |
 | pass | print | BC1 walls ≥ 1.2 mm | none |
 | pass | print | BC1 overhangs ≤ 45° or bridged | 858.0 mm² at print (5.2, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate); 18.4 mm² at print (-27.3, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling carried on both sides); 6.7 mm² at print (-31.4, 5.0, 0.8), 90°, width 0.8 mm (narrow ceiling carried on both sides); 5.8 mm² at print (-30.2, -0.7, 0.0), 81°, width 0.3 mm (ledge of one extrusion width); 2.4 mm² at print (-27.3, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2.0 mm² at print (-29.9, 14.6, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 1.8 mm² at print (-30.7, -11.6, 0.1), 73°, width 0.3 mm (starts above the plate between plate contacts 6.3 mm apart) |
@@ -107,8 +126,8 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | print | KNOB1 fits the P1S build volume | 13.0 × 6.0 × 9.4 mm |
 | pass | print | KNOB1 walls ≥ 1.2 mm | none |
 | pass | print | KNOB1 overhangs ≤ 45° or bridged | 2.7 mm² at print (0.0, 0.0, 1.5), 90°, width 0.8 mm (narrow ceiling carried on both sides) |
-| pass | print | PAD1 fits the P1S build volume | 39.0 × 39.0 × 1.0 mm |
-| pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (103.3, -0.0, -0.5), 1125.54 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
+| pass | print | PAD1 fits the P1S build volume | 40.5 × 42.0 × 1.8 mm |
+| pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (104.0, -0.0, -0.5), 1067.00 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
 | pass | print | PAD1 overhangs ≤ 45° or bridged | none |
 | pass | print | AD1 fits the P1S build volume | 28.1 × 25.0 × 17.0 mm |
 | pass | print | AD1 walls ≥ 1.2 mm | none |
@@ -116,5 +135,14 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | print | FIX1 fits the P1S build volume | 130.8 × 49.8 × 8.5 mm |
 | pass | print | FIX1 walls ≥ 1.2 mm | none |
 | pass | print | FIX1 overhangs ≤ 45° or bridged | none |
+| pass | print | TST1 fits the P1S build volume | 17.5 × 30.0 × 11.5 mm |
+| pass | print | TST1 walls ≥ 1.2 mm | 0.70 mm at (2.4, -11.0, 17.3), 11.05 mm³ (jack nose stand-in, Ø5.0 around the Ø3.6 plug opening like the SJ-3524-SMT nose) |
+| pass | print | TST1 overhangs ≤ 45° or bridged | 54.1 mm² at print (-5.2, -7.5, 8.2), 84°, width 3.1 mm (bridge); 7.5 mm² at print (-7.3, 9.0, 7.6), 64°, width 1.4 mm (narrow ceiling carried on both sides); 6.2 mm² at print (-7.6, 9.0, 8.3), 64°, width 1.1 mm (designed support below); 5.3 mm² at print (-8.5, -7.5, 10.4), 90°, width 0.4 mm (ledge of one extrusion width); 5.1 mm² at print (-7.4, 9.0, 3.8), 57°, width 0.6 mm (narrow ceiling carried on both sides); 4.5 mm² at print (-7.8, 1.0, 9.5), 64°, width 1.0 mm (narrow ceiling carried on both sides) |
+| pass | print | TST2 fits the P1S build volume | 26.0 × 26.0 × 2.0 mm |
+| pass | print | TST2 walls ≥ 1.2 mm | none |
+| pass | print | TST2 overhangs ≤ 45° or bridged | 265.5 mm² at print (-0.0, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate) |
+| pass | print | TST3 fits the P1S build volume | 45.0 × 28.0 × 1.6 mm |
+| pass | print | TST3 walls ≥ 1.2 mm | none |
+| pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-112 of 112 checks passed.
+140 of 140 checks passed.

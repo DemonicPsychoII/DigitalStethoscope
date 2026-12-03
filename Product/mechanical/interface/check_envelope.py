@@ -234,10 +234,10 @@ def check_cell_bay(parts: list[model.Part]) -> list[Result]:
     worst_gap = nominal_gap - 2 * model.PRINTED_HEIGHT_TOLERANCE
     results.append(
         (
-            worst_gap > 0.0,
+            worst_gap >= model.CELL_TO_TAILS_WORST_MINIMUM - 1e-3,
             "cell after cycling to the parts above its pocket",
             f"top z {model.CELL_SWOLLEN_TOP_Z:.1f}, nearest {nearest_reference} {nominal_gap:.2f} mm nominal, "
-            f"{worst_gap:.2f} mm with ±{model.PRINTED_HEIGHT_TOLERANCE} on the boss height and on the cover",
+            f"{worst_gap:.2f} mm with ±{model.PRINTED_HEIGHT_TOLERANCE} on the boss height and on the cover (≥ {model.CELL_TO_TAILS_WORST_MINIMUM})",
         )
     )
     return results

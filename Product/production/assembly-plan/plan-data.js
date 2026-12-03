@@ -282,7 +282,7 @@ const STEPS = [
   {
     id: "M8", kind: "assembly", interface: "8", sweep: 7, sequence: 6, title: "Drive the five M2.5 × 16 screws",
     show: ["placed"], orientation: "upside",
-    parts: ["5 × ISO 7045 M2.5 × 16 A2, from the underside"],
+    parts: ["3 × ISO 7045 M2.5 × 16 A2 at H1 to H3 and 2 × M2.5 × 16 polyamide 66 at H4 and H5, from the underside"],
     tools: [
       "Phillips PH1 screwdriver (ISO 7045 M2.5 has recess no. 1) [iso7045]",
       "Torque hint, not from a datasheet: hand-tight, stop when the head seats; the screw clamps the PCB and pulls into a brass insert in PETG",
