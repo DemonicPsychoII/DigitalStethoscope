@@ -1,10 +1,14 @@
-"""Build the revision A review dossier page (index.html) from the product sources.
+"""Build the review dossier page (index.html) from the product sources.
 
 The figures and tables come from the files of the source branches; the text around them
-names the file and section each one comes from.
+names the file and section each one comes from. Each source is read from its rev-B folder
+when the branch has one, otherwise from rev-A.
 
     python build_page.py --pcb <pcb-rev-a checkout> --mechanics <mechanics-rev-a checkout> \
-        --interface <electromechanical-interface checkout> --output ..
+        --interface <electromechanical-interface checkout> \
+        [--firmware-report <checkout>/Product/production/review-dossier/answers/firmware-power-audio.md] --output ..
+
+tools/rebuild.py fetches the branches, checks them out and runs this script.
 """
 
 import argparse
@@ -13,11 +17,18 @@ import html
 import json
 import pathlib
 import re
+import subprocess
+
+import component_functions
+import device_mass
+import prototype_cost
 
 REPOSITORY = "https://github.com/DemonicPsychoII/DigitalStethoscope"
 ASSEMBLY_PLAN = "https://homelab-server.tail15fafc.ts.net:8092/p/stethoscope-assembly-plan-rev-a/"
 PART_DATABASE_PROJECT = "https://homelab-server.tail15fafc.ts.net:8094/en/project/7/info"
 WATERMARK = "Created by Claude-Opus-5.5 on behalf of Nico running in T3 Code through Claude Code."
+REVISION = "B"
+REVISION_FOLDERS = ("rev-B", "rev-A")
 
 BRANCH_PCB = "product/pcb-rev-a"
 BRANCH_MECHANICS = "product/mechanics-rev-a"
@@ -82,39 +93,25 @@ def source_note(*links):
     return '<p class="source">Source: ' + "; ".join(links) + "</p>"
 
 
-# Direct purchases for three prototypes in euro, as the ordering list prices them on 2026-12-01.
-# (item, quantity, unit price in euro, basis of the price)
-DIRECT_PURCHASE_COSTS = [
-    ("Riester duplex 2.0, stainless steel (MBS)", 3, 56.27, "net"),
-    ("JST PHR-2 (Mouser, from 10)", 10, 0.048, "incl. VAT"),
-    ("JST SPH-002T-P0.5S (Mouser, from 10)", 20, 0.037, "incl. VAT"),
-    ("Bivar PLP2-125", 3, 0.613, "incl. VAT"),
-    ("Bivar PLP2-250", 3, 0.639, "incl. VAT"),
-    ("Bivar PLP2-375", 3, 0.613, "incl. VAT"),
-    ("Bivar PLP2-100-D", 5, 0.702, "incl. VAT"),
-    ("ISO 7045 M2.5 × 6 A2, pack of 200", 1, 4.81, "gross"),
-    ("ISO 7045 M2.5 × 16 A2, pack of 1000", 1, 12.35, "gross"),
-    ("ISO 7045 M2 × 6 A2, pack of 200", 1, 4.72, "gross"),
-    ("ruthex RX-M2.5x5.7, pack of 70", 1, 8.99, "gross"),
-    ("ruthex RX-M2x4, pack of 70", 1, 8.99, "gross"),
-    ("Silicone sheet 1.0 mm, 1 m²", 1, 46.30, "net"),
-    ("Loctite 406, 20 g", 1, 29.99, "gross"),
-    ("Loctite SF 770, 10 g", 1, 82.93, "gross"),
-    ("Polyimide tape 18 mm × 33 m", 1, 28.90, "gross"),
-    ("Bambu PETG Basic Gray, 1 kg", 1, 18.99, "gross"),
-    ("Bambu PETG Translucent, 1 kg", 1, 16.99, "list price"),
-    ("Bambu TPU 95A HF, 1 kg", 1, 20.99, "sale price"),
-    ("StarTech USB2CC1M C-to-C cable (Reichelt)", 1, 16.00, "gross"),
-    ("Delock 83600 A-to-C cable (Reichelt)", 1, 4.49, "gross"),
-    ("Sennheiser HD 200 PRO", 1, 65.00, "gross"),
-    ("E-Switch TL1240RQ (Mouser)", 5, 1.82, "incl. VAT"),
-]
+def revision_folder(parent):
+    """First existing folder of REVISION_FOLDERS under parent, and its name."""
+    for name in REVISION_FOLDERS:
+        if (parent / name).is_dir():
+            return parent / name, name
+    raise SystemExit(f"no {' or '.join(REVISION_FOLDERS)} under {parent}")
 
 
-def build_bill_of_materials(pcb_product, mechanics_product):
-    bom_path = pcb_product / "hardware/releases/rev-A/DigitalStethoscope-revA-BOM-JLCPCB.csv"
+def release_file(release, suffix):
+    matches = sorted(release.glob(f"*{suffix}"))
+    if not matches:
+        raise SystemExit(f"no *{suffix} in {release}")
+    return matches[0]
+
+
+def build_bill_of_materials(pcb_product, mechanics_product, bom_path, manifest, prices, order):
     rows = []
     placed_lines = placed_parts = 0
+    ordered = {row[0]: row for row in order["parts"]}
     with bom_path.open(encoding="utf-8") as handle:
         for line in csv.DictReader(handle):
             designators = [item for item in line["Designator"].split(",") if item]
@@ -125,15 +122,16 @@ def build_bill_of_materials(pcb_product, mechanics_product):
             placed_parts += len(designators)
             library = line["JLCPCB Part Type"].strip()
             library_cell = f'<span class="tag warn">{library}</span>' if library == "unverified" else library
+            order_row = ordered.get(lcsc)
             rows.append([
                 "PCBA (JLCPCB)",
                 html.escape(line["Comment"]),
                 html.escape(", ".join(designators)),
                 f'<a href="https://www.lcsc.com/product-detail/{lcsc}.html">{lcsc}</a> · {library_cell}',
                 str(len(designators)),
-                str(3 * len(designators)),
+                f"{order_row[7]} for {prototype_cost.ASSEMBLED_BOARDS} boards" if order_row else "",
                 "JLCPCB buys from LCSC",
-                "quoted at order",
+                f"US$ {order_row[8]}" if order_row else "",
             ])
 
     ordering = (pcb_product / "production/ordering-list.md").read_text(encoding="utf-8")
@@ -155,12 +153,11 @@ def build_bill_of_materials(pcb_product, mechanics_product):
                 "",
                 inline_markdown(row["MPN"]),
                 inline_markdown(row["Per device"]),
-                inline_markdown(row["3 prototypes"]),
+                inline_markdown(row["Per device"]) if row["Per device"] not in ("–", "-") else "–",
                 inline_markdown(row["Shop links (verified)"]),
                 inline_markdown(row["Price"]),
             ])
 
-    manifest = json.loads((mechanics_product / "mechanical/exports/rev-A/manifest.json").read_text(encoding="utf-8"))
     for part in manifest["parts"]:
         printed = part.get("printed")
         rows.append([
@@ -169,22 +166,12 @@ def build_bill_of_materials(pcb_product, mechanics_product):
             html.escape(part["reference"]),
             html.escape(part["material"]),
             str(part.get("copies", 1)) if part["reference"] != "FIX1" else "fixture",
-            str(3 * part.get("copies", 1)) if part["reference"] != "FIX1" else "1",
+            str(part.get("copies", 1)) if part["reference"] != "FIX1" else "1",
             "printed on the P1S" if printed else "cut from the silicone sheet",
             "filament or sheet above",
         ])
-    header = ["Group", "Item", "Reference", "MPN / LCSC", "Per device", "3 prototypes", "Supplier", "Unit price"]
-    total = sum(quantity * price for _, quantity, price, _ in DIRECT_PURCHASE_COSTS)
-    cost_rows = [[html.escape(name), str(quantity), f"{price:.3f}", f"{quantity * price:.2f}", basis]
-                 for name, quantity, price, basis in DIRECT_PURCHASE_COSTS]
-    cost_rows.append(["<b>Sum</b>", "", "", f"<b>{total:.2f}</b>", "mixed net and gross as listed"])
-    return {
-        "table": table(header, rows, "bom filterable"),
-        "placed_lines": placed_lines,
-        "placed_parts": placed_parts,
-        "cost_table": table(["Item", "Quantity", "Unit €", "Line €", "Price basis"], cost_rows),
-        "direct_total": total,
-    }
+    header = ["Group", "Item", "Reference", "MPN / LCSC", "Per device", "Order for 1 prototype", "Supplier", "Unit price"]
+    return {"table": table(header, rows, "bom filterable"), "placed_lines": placed_lines, "placed_parts": placed_parts}
 
 
 def pin_map(design_notes):
@@ -292,24 +279,159 @@ def parts_gallery(manifest, plates_by_part):
     return '<div class="gallery">' + "".join(cards) + "</div>"
 
 
+# Colour of each filament as the ordering list names it.
+FILAMENT_COLOURS = {"Bambu PETG Basic": "Gray (30107)", "Bambu PETG Translucent": "translucent (colourless)",
+                    "Bambu TPU 95A HF": "not named in the ordering list"}
+
+
+def materials_table(manifest, print_directory, printed_mass):
+    profiles = print_directory / "profiles"
+    rows = []
+    for plate in manifest["plates"]:
+        process = json.loads((profiles / f"process_{plate['name']}.json").read_text(encoding="utf-8"))
+        filament = json.loads((profiles / f"filament_{plate['name']}.json").read_text(encoding="utf-8"))
+        product = filament.get("inherits", plate["filament_profile"]).split(" @")[0]
+        for entry in plate["parts"]:
+            reference, _, copies = entry.partition(" × ")
+            part = next(item for item in manifest["parts"] if item["reference"] == reference)
+            mass = printed_mass.get(reference)
+            designed = part.get("designed_supports", 0)
+            supports = f"slicer off; {designed} designed" if designed else "slicer off; none designed"
+            grams = f"{mass['grams']:.2f}" if mass else "fixture, not in the device"
+            if mass and "support_grams" in mass:
+                grams += f" (+ {mass['support_grams']:.2f} support, removed)"
+            rows.append([
+                f"<b>{html.escape(reference)}</b> {html.escape(part['name'])}" + (f" × {copies}" if copies and copies != "1" else ""),
+                html.escape(product), html.escape(FILAMENT_COLOURS.get(product, "not named")), html.escape(plate["name"]),
+                f"{process['layer_height']} mm (first {process['initial_layer_print_height']})",
+                f"{process['sparse_infill_density']} {process['sparse_infill_pattern']}, {process['wall_loops']} walls, "
+                f"{process['top_shell_layers']}/{process['bottom_shell_layers']} top/bottom layers",
+                supports + ("; brim" if process.get("brim_type", "no_brim") != "no_brim" else ""),
+                f"{filament['filament_density'][0]} g/cm³",
+                grams,
+            ])
+    return table(["Part", "Filament", "Colour", "Plate", "Layer height", "Infill and shells", "Supports", "Density", "Filament g"],
+                 rows, "compact stack materials")
+
+
+def markdown_to_html(text):
+    """Headings, paragraphs, lists, tables and code blocks of a Markdown report."""
+    fence = "`" * 3
+    lines = text.splitlines()
+    output, paragraph, index = [], [], 0
+
+    def flush():
+        if paragraph:
+            output.append("<p>" + inline_markdown(" ".join(paragraph)) + "</p>")
+            paragraph.clear()
+
+    list_item = re.compile(r"^\s*([-*]|\d+\.) ")
+    while index < len(lines):
+        line = lines[index]
+        stripped = line.strip()
+        if stripped.startswith(fence):
+            flush()
+            block = []
+            index += 1
+            while index < len(lines) and not lines[index].strip().startswith(fence):
+                block.append(html.escape(lines[index]))
+                index += 1
+            output.append('<pre class="code">' + "\n".join(block) + "</pre>")
+        elif re.match(r"^#{1,6} ", stripped):
+            flush()
+            level = min(len(stripped) - len(stripped.lstrip("#")) + 2, 5)
+            output.append(f"<h{level}>{inline_markdown(stripped.lstrip('#').strip())}</h{level}>")
+        elif stripped.startswith("|") and index + 1 < len(lines) and re.match(r"^\|[\s:|-]+\|$", lines[index + 1].strip()):
+            flush()
+            header = [inline_markdown(cell) for cell in split_row(stripped)]
+            index += 2
+            rows = []
+            while index < len(lines) and lines[index].strip().startswith("|"):
+                rows.append([inline_markdown(cell) for cell in split_row(lines[index])])
+                index += 1
+            output.append(table(header, rows, "compact"))
+            continue
+        elif list_item.match(stripped):
+            flush()
+            ordered = stripped[0].isdigit()
+            items = []
+            while index < len(lines) and list_item.match(lines[index]):
+                item = list_item.sub("", lines[index])
+                index += 1
+                while index < len(lines) and lines[index].startswith("  ") and not list_item.match(lines[index]):
+                    item += " " + lines[index].strip()
+                    index += 1
+                items.append("<li>" + inline_markdown(item) + "</li>")
+            tag_name = "ol" if ordered else "ul"
+            output.append(f"<{tag_name}>" + "".join(items) + f"</{tag_name}>")
+            continue
+        elif stripped in ("", "---"):
+            flush()
+        else:
+            paragraph.append(stripped)
+        index += 1
+    flush()
+    return "\n".join(output)
+
+
+def firmware_section(report_path):
+    if not report_path or not report_path.is_file():
+        return ""
+    body = markdown_to_html(report_path.read_text(encoding="utf-8"))
+    link = source_link("product/firmware-rev-a-build", "Product/production/review-dossier/answers/firmware-power-audio.md",
+                       "answers/firmware-power-audio.md")
+    return ('<section id="firmware"><h2><span class="number">9</span>Firmware, power and audio</h2>'
+            f'<div class="report">{body}</div>{source_note(link + " (branch product/firmware-rev-a-build)")}</section>')
+
+
+def open_links_in_new_tab(page):
+    """The page runs inside a sandboxed iframe, and the sites it links to refuse to be framed,
+    so every link to another page opens a new tab."""
+    return re.sub(r'<a (?![^>]*\btarget=)([^>]*href="(?:https?://|img/)[^"]*")', r'<a target="_blank" rel="noopener" \1', page)
+
+
+def checkout_head(checkout):
+    try:
+        return subprocess.run(["git", "-C", str(checkout), "rev-parse", "--short=8", "HEAD"], capture_output=True,
+                              text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--pcb", required=True, type=pathlib.Path, help="checkout of product/pcb-rev-a")
     parser.add_argument("--mechanics", required=True, type=pathlib.Path, help="checkout of product/mechanics-rev-a")
     parser.add_argument("--interface", required=True, type=pathlib.Path, help="checkout of product/electromechanical-interface")
+    parser.add_argument("--firmware-report", type=pathlib.Path, help="answers/firmware-power-audio.md of product/firmware-rev-a-build")
+    parser.add_argument("--prices", type=pathlib.Path, default=pathlib.Path(__file__).parent / "prototype-prices.json")
     parser.add_argument("--output", required=True, type=pathlib.Path)
     arguments = parser.parse_args()
 
     pcb_product = arguments.pcb / "Product"
     mechanics_product = arguments.mechanics / "Product"
+    interface_product = arguments.interface / "Product"
+    release, release_revision = revision_folder(pcb_product / "hardware/releases")
+    exports, exports_revision = revision_folder(mechanics_product / "mechanical/exports")
+    release_path = f"Product/hardware/releases/{release_revision}"
+    exports_path = f"Product/mechanical/exports/{exports_revision}"
+    bom_path = release_file(release, "-BOM-JLCPCB.csv")
+    cpl_path = release_file(release, "-CPL-JLCPCB.csv")
+
     design_notes = (pcb_product / "hardware/design-notes.md").read_text(encoding="utf-8")
     mechanical_readme = (mechanics_product / "mechanical/README.md").read_text(encoding="utf-8")
-    fit_check_text = (mechanics_product / "mechanical/exports/rev-A/fit-check.md").read_text(encoding="utf-8")
-    fit_check_board_text = (mechanics_product / "mechanical/exports/rev-A/fit-check-board.md").read_text(encoding="utf-8")
-    manifest = json.loads((mechanics_product / "mechanical/exports/rev-A/manifest.json").read_text(encoding="utf-8"))
-    placement_count = sum(1 for _ in open(pcb_product / "hardware/releases/rev-A/DigitalStethoscope-revA-CPL-JLCPCB.csv", encoding="utf-8")) - 1
+    fit_check_text = (exports / "fit-check.md").read_text(encoding="utf-8")
+    fit_check_board_text = (exports / "fit-check-board.md").read_text(encoding="utf-8")
+    manifest = json.loads((exports / "manifest.json").read_text(encoding="utf-8"))
+    kicad_pcb_text = (pcb_product / "hardware/kicad/DigitalStethoscope.kicad_pcb").read_text(encoding="utf-8")
+    placement_count = sum(1 for _ in cpl_path.open(encoding="utf-8")) - 1
+    prices = json.loads(arguments.prices.read_text(encoding="utf-8"))
 
-    bill = build_bill_of_materials(pcb_product, mechanics_product)
+    cost = prototype_cost.build(bom_path, kicad_pcb_text, prices, table)
+    hand_weights = sum(prices["parts"][code]["lcsc"]["weight_grams"] * count for code, count in (("C6881018", 1), ("C116648", 2)))
+    mass = device_mass.build(exports / "print", manifest, prices, list(prototype_cost.bom_lines(bom_path)), hand_weights, table)
+    components_table, design_part_count = component_functions.build(pcb_product, table)
+    bill = build_bill_of_materials(interface_product, mechanics_product, bom_path, manifest, prices, cost["order"])
     plates_table, printed_grams = print_plates(mechanical_readme)
     fit_groups, fit_summary = fit_check_table(fit_check_text)
     fit_board_groups, fit_board_summary = fit_check_table(fit_check_board_text)
@@ -320,41 +442,55 @@ def main():
     board_tools, housing_tools = tooling_tables(design_notes, mechanical_readme)
     template = (pathlib.Path(__file__).parent / "page_template.html").read_text(encoding="utf-8")
 
+    def release_link(suffix, label):
+        return source_link(BRANCH_PCB, f"{release_path}/{release_file(release, suffix).name}", label)
+
     links = {
         "DESIGN_NOTES": source_link(BRANCH_PCB, "Product/hardware/design-notes.md", "hardware/design-notes.md"),
-        "RELEASE_README": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/README.md", "hardware/releases/rev-A/README.md"),
+        "DESIGN_PY": source_link(BRANCH_PCB, "Product/hardware/kicad/generator/design.py", "kicad/generator/design.py"),
+        "RELEASE_README": source_link(BRANCH_PCB, f"{release_path}/README.md", f"hardware/releases/{release_revision}/README.md"),
         "INTERFACE": source_link(BRANCH_INTERFACE, "Product/mechanical/electromechanical-interface.md", "mechanical/electromechanical-interface.md"),
         "MECHANICAL_README": source_link(BRANCH_MECHANICS, "Product/mechanical/README.md", "mechanical/README.md"),
-        "FIT_CHECK": source_link(BRANCH_MECHANICS, "Product/mechanical/exports/rev-A/fit-check.md", "mechanical/exports/rev-A/fit-check.md"),
-        "FIT_CHECK_BOARD": source_link(BRANCH_MECHANICS, "Product/mechanical/exports/rev-A/fit-check-board.md", "mechanical/exports/rev-A/fit-check-board.md"),
-        "MANIFEST": source_link(BRANCH_MECHANICS, "Product/mechanical/exports/rev-A/manifest.json", "manifest.json"),
-        "ORDERING_LIST": source_link(BRANCH_PCB, "Product/production/ordering-list.md", "production/ordering-list.md"),
-        "BOM_CSV": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-BOM-JLCPCB.csv", "DigitalStethoscope-revA-BOM-JLCPCB.csv"),
-        "CPL_CSV": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-CPL-JLCPCB.csv", "DigitalStethoscope-revA-CPL-JLCPCB.csv"),
-        "GERBER_ZIP": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-gerber.zip", "Gerber + drill ZIP"),
-        "ODB_ZIP": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-ODB++.zip", "ODB++ ZIP"),
-        "SCHEMATIC_PDF": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-schematic.pdf", "schematic PDF"),
-        "ASSEMBLY_TOP_PDF": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-assembly-top.pdf", "assembly drawing top"),
-        "ASSEMBLY_BOTTOM_PDF": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-assembly-bottom.pdf", "assembly drawing bottom"),
-        "BOARD_STEP": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-board.step.zip", "board STEP ZIP"),
+        "FIT_CHECK": source_link(BRANCH_MECHANICS, f"{exports_path}/fit-check.md", f"mechanical/exports/{exports_revision}/fit-check.md"),
+        "FIT_CHECK_BOARD": source_link(BRANCH_MECHANICS, f"{exports_path}/fit-check-board.md", f"mechanical/exports/{exports_revision}/fit-check-board.md"),
+        "MANIFEST": source_link(BRANCH_MECHANICS, f"{exports_path}/manifest.json", "manifest.json"),
+        "ORDERING_LIST": source_link(BRANCH_INTERFACE, "Product/production/ordering-list.md", "production/ordering-list.md"),
+        "BOM_CSV": source_link(BRANCH_PCB, f"{release_path}/{bom_path.name}", bom_path.name),
+        "CPL_CSV": source_link(BRANCH_PCB, f"{release_path}/{cpl_path.name}", cpl_path.name),
+        "GERBER_ZIP": release_link("-gerber.zip", "Gerber + drill ZIP"),
+        "ODB_ZIP": release_link("-ODB++.zip", "ODB++ ZIP"),
+        "SCHEMATIC_PDF": release_link("-schematic.pdf", "schematic PDF"),
+        "ASSEMBLY_TOP_PDF": release_link("-assembly-top.pdf", "assembly drawing top"),
+        "ASSEMBLY_BOTTOM_PDF": release_link("-assembly-bottom.pdf", "assembly drawing bottom"),
+        "BOARD_STEP": release_link("-board.step.zip", "board STEP ZIP"),
         "JLCPCB_PARTS": source_link(BRANCH_PCB, "Product/hardware/kicad/jlcpcb-parts.json", "kicad/jlcpcb-parts.json"),
         "OVERLAY": source_link(BRANCH_PCB, "Product/firmware/boards/digital_stethoscope_rev_a.overlay", "firmware/boards/digital_stethoscope_rev_a.overlay"),
         "KICAD_PCB": source_link(BRANCH_PCB, "Product/hardware/kicad/DigitalStethoscope.kicad_pcb", "kicad/DigitalStethoscope.kicad_pcb"),
-        "GERBER_JOB": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/gerber/DigitalStethoscope-job.gbrjob", "gerber/DigitalStethoscope-job.gbrjob"),
+        "GERBER_JOB": source_link(BRANCH_PCB, f"{release_path}/gerber/DigitalStethoscope-job.gbrjob", "gerber/DigitalStethoscope-job.gbrjob"),
         "CHESTPIECE_JSON": source_link(BRANCH_MECHANICS, "Product/mechanical/chestpiece-adapter/chestpiece-parameters.json", "chestpiece-parameters.json"),
         "PARTS_REQUIREMENTS": source_link(BRANCH_INTERFACE, "Product/requirements/chestpiece-and-mechanical-parts.md", "requirements/chestpiece-and-mechanical-parts.md"),
         "REQUIREMENTS_README": source_link(BRANCH_PCB, "Product/requirements/README.md", "requirements/README.md"),
         "MVP_REQUIREMENTS": source_link(BRANCH_PCB, "Development/system/requirements/system-requirements.md", "MVP system-requirements.md"),
-        "PRINT_FILES": f'<a href="{REPOSITORY}/tree/{BRANCH_MECHANICS}/Product/mechanical/exports/rev-A/print">exports/rev-A/print</a>',
-        "STEP_FILES": f'<a href="{REPOSITORY}/tree/{BRANCH_MECHANICS}/Product/mechanical/exports/rev-A/step">exports/rev-A/step</a>',
+        "PRINT_FILES": f'<a href="{REPOSITORY}/tree/{BRANCH_MECHANICS}/{exports_path}/print">exports/{exports_revision}/print</a>',
+        "PRINT_PROFILES": f'<a href="{REPOSITORY}/tree/{BRANCH_MECHANICS}/{exports_path}/print/profiles">print/profiles</a>',
+        "EXPORTS_URL": f"{REPOSITORY}/tree/{BRANCH_MECHANICS}/{exports_path}",
         "ASSEMBLY_PLAN_URL": ASSEMBLY_PLAN,
         "PART_DATABASE_URL": PART_DATABASE_PROJECT,
         "REPOSITORY": REPOSITORY,
     }
-    release_readme = (pcb_product / "hardware/releases/rev-A/README.md").read_text(encoding="utf-8")
+    release_readme = (release / "README.md").read_text(encoding="utf-8")
     order_options = markdown_table_after(release_readme, r"^## Order options")
     not_placed = markdown_table_after(release_readme, r"^## Parts JLCPCB does not place")
+    order = cost["order"]
+    contributors = ", ".join(f"{name} € {value:.2f}" for name, value in cost["contributors"][:4])
+    firmware_present = bool(arguments.firmware_report and arguments.firmware_report.is_file())
     values = {
+        "REVISION": REVISION,
+        "RELEASE_REVISION": release_revision,
+        "EXPORTS_REVISION": exports_revision,
+        "HEAD_PCB": checkout_head(arguments.pcb),
+        "HEAD_MECHANICS": checkout_head(arguments.mechanics),
+        "HEAD_INTERFACE": checkout_head(arguments.interface),
         "ORDER_OPTIONS": table(["Option", "Value"], [[inline_markdown(row["Option"]), inline_markdown(row["Value"])] for row in order_options], "compact"),
         "NOT_PLACED": table(["Designator", "Part", "Supply", "Assembly"],
                             [[inline_markdown(row[key]) for key in ("Designator", "Part", "Supply", "Assembly")] for row in not_placed], "compact"),
@@ -373,12 +509,44 @@ def main():
         "FIT_COUNT": fit_check_count(fit_check_text),
         "FIT_ADAPTER": selected_fit_check_rows(fit_check_board_text, ["adapter", "gasket", "chestpiece", "acoustic", "support pad"]),
         "PARTS_GALLERY": parts_gallery(manifest, plates_by_part),
+        "MATERIALS_TABLE": materials_table(manifest, exports / "print", mass["printed"]),
+        "MASS_TABLE": mass["table"],
+        "MASS_HANDLE": f"{mass['handle']:.0f}",
+        "MASS_HANDLE_BAND": f"{mass['handle_band']:.0f}",
+        "MASS_TOTAL": f"{mass['total']:.0f}",
+        "MASS_BAND": f"{mass['band']:.0f}",
+        "MASS_PRINTED": f"{mass['printed_total']:.1f}",
+        "MASS_PCB": f"{mass['pcb']['laminate'] + mass['pcb']['copper'] + mass['pcb']['components'] + hand_weights + 0.3:.1f}",
+        "COMPONENTS_TABLE": components_table,
+        "DESIGN_PART_COUNT": str(design_part_count),
         "BOM_TABLE": bill["table"],
         "BOM_LINES": str(bill["placed_lines"]),
         "BOM_PARTS": str(bill["placed_parts"]),
         "PLACEMENTS": str(placement_count),
-        "COST_TABLE": bill["cost_table"],
-        "DIRECT_TOTAL": f"{bill['direct_total']:.2f}",
+        "COST_SUMMARY": cost["summary"],
+        "COST_JLCPCB": cost["jlcpcb"],
+        "COST_PARTS": cost["parts"],
+        "COST_HAND": cost["hand"],
+        "COST_PURCHASES": cost["purchases"],
+        "COST_SHIPPING": cost["shipping"],
+        "PROTOTYPE_TOTAL": f"{cost['total']:.2f}",
+        "PROTOTYPE_ESTIMATE_SHARE": f"{cost['estimate_share']:.2f}",
+        "PROTOTYPE_CONTRIBUTORS": contributors,
+        "JLCPCB_GROSS": f"{cost['jlcpcb_gross']:.2f}",
+        "ECONOMIC_GROSS": f"{cost['economic_gross']:.2f}",
+        "PCB_WIDE_DELTA": f"{cost['pcb_wide_delta']:.2f}",
+        "EXCHANGE_RATE": f"{cost['rate']:.4f}",
+        "EXCHANGE_RATE_DATE": cost["rate_date"],
+        "PRICES_READ": prices["read"],
+        "JOINTS": str(order["joints"]),
+        "UNIQUE_LINES": str(order["unique_lines"]),
+        "EXTENDED_LINES": str(order["extended_lines"]),
+        "LEADLESS": str(order["leadless"]),
+        "ASSEMBLED_BOARDS": str(prototype_cost.ASSEMBLED_BOARDS),
+        "FEE_SCHEDULE": html.escape(prototype_cost.FEE_SCHEDULE),
+        "CAPABILITIES_SOURCE": html.escape(prototype_cost.CAPABILITIES),
+        "FIRMWARE_SECTION": firmware_section(arguments.firmware_report),
+        "FIRMWARE_NAV": '<a href="#firmware">9 Firmware</a>' if firmware_present else "",
         "WATERMARK": WATERMARK,
     }
     values.update(links)
@@ -388,8 +556,11 @@ def main():
     leftover = re.findall(r"\{\{[A-Z_]+\}\}", page)
     if leftover:
         raise SystemExit(f"unfilled placeholders: {sorted(set(leftover))}")
+    page = open_links_in_new_tab(page)
     (arguments.output / "index.html").write_text(page, encoding="utf-8", newline="\n")
-    print("wrote", arguments.output / "index.html")
+    print("wrote", arguments.output / "index.html", f"(release {release_revision}, exports {exports_revision})")
+    print(f"one prototype EUR {cost['total']:.2f}; mass {mass['handle']:.1f} +- {mass['handle_band']:.1f} g without, "
+          f"{mass['total']:.1f} +- {mass['band']:.1f} g with chestpiece")
 
 
 if __name__ == "__main__":

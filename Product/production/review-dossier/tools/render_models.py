@@ -193,11 +193,12 @@ def main():
     render(coloured(assembly, inside), output / "device-inside.webp", elevation=40, azimuth=-130, width_inches=12)
 
     # Printed parts, one image each, from the STL exports in print orientation.
-    manifest = json.loads((arguments.mechanical / "exports/rev-A/manifest.json").read_text())
+    exports = next(path for path in (arguments.mechanical / "exports/rev-B", arguments.mechanical / "exports/rev-A") if path.is_dir())
+    manifest = json.loads((exports / "manifest.json").read_text())
     for part in manifest["parts"]:
         if not part.get("stl"):
             continue
-        mesh = trimesh.load(arguments.mechanical / "exports/rev-A" / part["stl"])
+        mesh = trimesh.load(exports / part["stl"])
         reference = part["reference"]
         render([(mesh, COLOURS.get(reference, PETG_GRAY))], output / f"part-{reference}.webp",
                elevation=35, azimuth=-60, width_inches=5)

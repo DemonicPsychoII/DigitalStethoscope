@@ -1,7 +1,9 @@
-# Review dossier, revision A
+# Review dossier, revision B
 
-One page that shows the whole revision A for review: overview, PCB, casing, controls, workflows,
-bill of materials, open risks and decisions, and the tooling.
+One page that shows the whole device for review: overview, PCB, casing with materials and mass,
+controls, workflows, bill of materials with what each component does, the itemised cost of one
+prototype, open risks and decisions, the tooling and, once its branch has it, the firmware, power
+and audio report.
 
 | File | Content |
 |---|---|
@@ -11,35 +13,39 @@ bill of materials, open risks and decisions, and the tooling.
 | `img/render/` | Renders of the assembled device, the controls and every printed part (`tools/render_models.py`) |
 | [diagrams/](diagrams/) | Mermaid sources and their SVG: block diagram, operating flow, build workflow |
 | [tools/page_template.html](tools/page_template.html) | Page text and layout; `build_page.py` fills in the tables from the source files |
+| [tools/prototype_cost.py](tools/prototype_cost.py) | JLCPCB fee schedule, quote and direct purchases of one prototype |
+| [tools/device_mass.py](tools/device_mass.py) | Mass of the device from the sliced plates, the board and the bought parts |
+| [tools/component_functions.py](tools/component_functions.py) | Function of every board part, grouped by block |
+| [tools/prototype-prices.json](tools/prototype-prices.json) | Snapshot of the JLCPCB part prices, LCSC weights and the ECB rate (`tools/fetch_prices.py`) |
+| [tools/rebuild.py](tools/rebuild.py) | Fetches the source branches and rebuilds the page |
 
 ## Sources
 
-The page reads the branches of the open revision A pull requests: `product/pcb-rev-a` (board,
-release, ordering list, firmware overlay), `product/mechanics-rev-a` (housing CAD exports, fit
-check, print settings), `product/electromechanical-interface` (interface) and
-`feat/assembly-plan-rev-a` (assembly GLB). Each checkout below is a detached worktree of one of them.
+| Branch | Files |
+|---|---|
+| `product/pcb-rev-a` | board release (BOM, CPL, Gerber, README), KiCad board, `design.py`, design notes, firmware overlay |
+| `product/mechanics-rev-a` | housing exports: manifest, fit checks, sliced plates and slicer profiles |
+| `product/electromechanical-interface` | interface, ordering list, chestpiece and mechanical-part requirements |
+| `epic/product` | assembly-plan GLB for the housing renders |
+| `product/firmware-rev-a-build` | `answers/firmware-power-audio.md`, shown as section 9 when the branch has it |
 
-## Regenerate
+The board release and the housing exports are read from `releases/rev-B` and `exports/rev-B`
+when the branch has them, otherwise from `rev-A`; the page names the folder it used.
+
+## Rebuild
 
 ```sh
-KICAD_CLI=~/AppData/Local/Programs/KiCad/9.0/bin/kicad-cli.exe
-PCB=<pcb-rev-a checkout>/Product/hardware/kicad
-$KICAD_CLI sch export svg -o img/schematic $PCB/DigitalStethoscope.kicad_sch
-$KICAD_CLI pcb render --side top --width 2400 --height 820 --quality high --background transparent --zoom 3.0 -o img/pcb/pcb-top.png $PCB/DigitalStethoscope.kicad_pcb
-$KICAD_CLI pcb render --side bottom --width 2400 --height 820 --quality high --background transparent --zoom 3.0 -o img/pcb/pcb-bottom.png $PCB/DigitalStethoscope.kicad_pcb
-$KICAD_CLI pcb render --side top --rotate "-45,0,25" --perspective --zoom 1.5 --width 2400 --height 1300 --quality high --background transparent -o img/pcb/pcb-3d.png $PCB/DigitalStethoscope.kicad_pcb
-# convert the three PNG to WebP (Pillow, quality 88)
-
-~/venvs/build123d/Scripts/python tools/render_models.py \
-  --mechanical <mechanics-rev-a checkout>/Product/mechanical \
-  --assembly-glb <assembly-plan checkout>/Product/production/assembly-plan/models/assembly-rev-A.glb \
-  --output img/render
-
-~/GlobalAgentContext/bin/render-diagram diagrams/<name>.mmd   # for each diagram
-
-python tools/build_page.py --pcb <pcb-rev-a checkout> --mechanics <mechanics-rev-a checkout> \
-  --interface <electromechanical-interface checkout> --output .
+python tools/rebuild.py              # current branch heads, page only
+python tools/rebuild.py --prices     # also refresh the JLCPCB, LCSC and ECB snapshot
+python tools/rebuild.py --images     # also regenerate board, schematic and housing images
 ```
+
+`rebuild.py` fetches `origin`, checks each branch out as a detached worktree under the temporary
+directory (`--sources` changes it) and runs `build_page.py`. Run `--prices` after the BOM
+changes: `build_page.py` stops when a BOM line has no price in the snapshot. `--images` needs
+KiCad 9 (`KICAD_CLI`) and the build123d environment (`RENDER_PYTHON`, default
+`~/venvs/build123d/Scripts/python.exe`). Diagrams render with
+`~/GlobalAgentContext/bin/render-diagram diagrams/<name>.mmd`.
 
 ---
 
