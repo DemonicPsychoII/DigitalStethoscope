@@ -13,14 +13,14 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | clearance | right wheel to the bottom-shell tongue | W2–HSG-B 0.50 mm (≥ 0.3) |
 | pass | clearance | left wheel to the H4 insert | W1–INS-H4 2.24 mm (≥ 0.5) |
 | pass | clearance | right wheel to the H5 insert | W2–INS-H5 2.24 mm (≥ 0.5) |
-| pass | clearance | left wheel to the module | W1–U1 5.34 mm (≥ 0.5) |
+| pass | clearance | left wheel to the module | W1–U1 5.33 mm (≥ 0.5) |
 | pass | clearance | button cap to top shell | CAP1–HSG-T 0.23 mm (≥ 0.2) |
 | pass | clearance | button cap seated on the plunger | CAP1–SW1 0.00 mm (≥ 0.0) |
 | pass | clearance | knob extender to top shell | KNOB1–HSG-T 0.20 mm (≥ 0.2) |
 | pass | clearance | knob extender to slide-switch body | KNOB1–SW2 0.50 mm (≥ 0.3) |
 | pass | clearance | status light pipe in its hole | LP1–HSG-T 0.00 mm (≥ 0.0) |
 | pass | clearance | jack nose to the rear opening | J1-NOSE–HSG-T 0.20 mm (≥ 0.15) |
-| pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.19 mm (≥ 0.15) |
+| pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.20 mm (≥ 0.15) |
 | pass | clearance | USB-C receptacle to the rear wall | J2–HSG-T 0.35 mm (≥ 0.3) |
 | pass | clearance | PCB outline to the bottom shell, bosses apart | PCB–HSG-B~bosses 0.20 mm (≥ 0.2) |
 | pass | clearance | PCB outline to the top shell, bosses apart | PCB–HSG-T~bosses 0.20 mm (≥ 0.2) |
@@ -42,11 +42,11 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | clearance | filter knob at x 52 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | clearance | filter knob at x 54 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | W1 rim beyond the side wall | 1.49 mm |
-| pass | controls | W1 disc above its encoder | 0.60 mm |
-| **fail** | controls | E1 shaft bore on the W1 axis | Ø2.20 bore, centre 0.60 mm from the axis (≤ 0.025) |
+| pass | controls | W1 disc above its encoder | 0.59 mm |
+| pass | controls | E1 shaft bore on the W1 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
 | pass | controls | W2 rim beyond the side wall | 1.49 mm |
-| pass | controls | W2 disc above its encoder | 0.60 mm |
-| **fail** | controls | E2 shaft bore on the W2 axis | Ø2.20 bore, centre 0.60 mm from the axis (≤ 0.025) |
+| pass | controls | W2 disc above its encoder | 0.59 mm |
+| pass | controls | E2 shaft bore on the W2 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 0.80 mm |
 | pass | controls | knob socket over the slide-switch actuator | 1.50 mm (≥ 1.0) |
@@ -108,4 +108,4 @@ PCB: board STEP `DigitalStethoscope-revA-board.step`. Chestpiece: values of `che
 | pass | print | FIX1 walls ≥ 1.2 mm | none |
 | pass | print | FIX1 overhangs ≤ 45° or bridged | none |
 
-101 of 103 checks passed.
+103 of 103 checks passed.

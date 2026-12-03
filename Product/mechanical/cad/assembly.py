@@ -9,6 +9,7 @@ A board STEP of the PCB design can replace the envelope PCB and its parts.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from build123d import Compound, Cone, Pos, Shape, Solid
@@ -140,7 +141,17 @@ def assembly(pcb_step: Path | None = None, parameters: dict[str, float] | None =
     """Returns the designed parts and the purchased parts (with the chestpiece) in assembly position."""
     parameters = parameters or parts.load_chestpiece_parameters()
     designed = parts.housing_parts() + parts.adapter_parts(parameters)
-    return designed, purchased_parts(pcb_step) + chestpiece_model(parameters)
+    purchased = purchased_parts(pcb_step)
+    if pcb_step is not None:
+        designed = seat_cap_on_plunger(designed, purchased)
+    return designed, purchased + chestpiece_model(parameters)
+
+
+def seat_cap_on_plunger(designed: list[Part], purchased: list[Part]) -> list[Part]:
+    """The cap lies loose on the plunger, so it follows the plunger height of the board STEP."""
+    switch = next(part for part in purchased if part.reference == "SW1")
+    lift = switch.solid.bounding_box().max.Z - parts.CAP_SEAT_Z
+    return [replace(part, solid=Pos(0, 0, lift) * part.solid) if part.reference == "CAP1" else part for part in designed]
 
 
 def solid_of(part: Part) -> Solid:

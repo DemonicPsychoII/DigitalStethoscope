@@ -122,20 +122,20 @@ With a board STEP, every footprint instance becomes a part of its reference desi
 unnamed instance becomes the PCB. Each clearance then measures against the board part it names:
 the jack nose is the part of J1 in front of its body, the slide-switch body is SW2 below its
 actuator, and the cell connector is the J3 header with the PHR-2 plug of the envelope, which the
-board STEP does not contain. The microphone is U10 on the board. A board STEP also models the
-encoder bore, so the check measures that the bore of E1 and E2 lies on the wheel axis.
+board STEP does not contain. The microphone is U10 on the board. The Start/Stop cap lies loose
+on the plunger, so it is seated on the plunger top of SW1 in the STEP. A board STEP also models
+the encoder bore, so the check measures that the bore of E1 and E2 lies on the wheel axis.
 
 Results against the revision A board STEP:
-[exports/rev-A/fit-check-board.md](exports/rev-A/fit-check-board.md). Two 3D models of that STEP
-differ from the parts they stand for; the bore checks of E1 and E2 fail on the first:
+[exports/rev-A/fit-check-board.md](exports/rev-A/fit-check-board.md).
 
-- The EC05E1220401 model puts its Ø2.2 bore 0.60 outward of the footprint's shaft axis. The
-  footprint matches the land pattern of Alps drawing No. 3: the shaft axis runs through the
-  centres of the two mounting-tab lands, 2.7 from the two Ø0.62 locating holes [1]. On the board
-  that axis lies at x 84.0, y ±14.5, the wheel axis. The wheel hex, 1.65 across flats, fits the
-  bore hex of 1.72 +0.03/−0.02 across flats [1].
-- The board body of the STEP is 1.51 thick, while its components stand on a 1.6 board. The PCB
-  is 1.6 thick, so it rests on the top-shell bosses; in the STEP a 0.09 gap remains there.
+- The footprint of the EC05E1220401 matches the land pattern of Alps drawing No. 3: the shaft
+  axis runs through the centres of the two mounting-tab lands, 2.7 from the two Ø0.62 locating
+  holes [1]. On the board that axis lies at x 84.0, y ±14.5, the wheel axis. The wheel hex, 1.65
+  across flats, fits the bore hex of 1.72 +0.03/−0.02 across flats [1].
+- KiCad exports only the laminate of the board, 1.52 thick; the copper and mask layers make up
+  the rest of the 1.6 board, on which the components stand. The PCB rests on the top-shell
+  bosses, so in the STEP a gap of under 0.1 remains there.
 
 [1] Alps Alpine, *Encoders, 5mm Size Hollow Shaft Type EC05E Series*, catalogue, update 2510,
 drawing No. 3, dimensions and mounting hole and land dimensions.
