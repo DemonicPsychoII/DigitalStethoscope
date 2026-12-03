@@ -35,8 +35,10 @@ $KICAD/bin/python.exe route.py import board.ses
 $KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 01…05 in turn
 $KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer; writes repairs/06
 $KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 06… in turn
+$KICAD/bin/python.exe octilinear.py                  # bends every track piece onto 0, 45 or 90 degrees
 $KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper, stack-up
 $KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
+$KICAD/bin/python.exe board_checks.py                # track angles, silkscreen direction and clearances
 $KICAD/bin/kicad-cli.exe pcb drc --schematic-parity ../DigitalStethoscope.kicad_pcb
 python jlcpcb_parts.py                               # LCSC numbers against the JLCPCB library
 uv run --python 3.12 --with build123d python slide_switch_model.py   # SW2 3D model from the C&K catalogue
@@ -50,6 +52,9 @@ python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, 
 
 `library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad
 output) and KiCad's library; the library is committed, so they run only when a part changes.
+`board_checks.py` fails on any track piece that is not at a multiple of 45 degrees, on silkscreen text
+that does not read from the bottom or the right edge, and on silkscreen text that overlaps another text,
+a solder-mask opening, a via, a part body or the edge zone; `release.py` runs it first.
 `check_interface.py` compares the board STEP with the positions, heights and keep-outs of the
 housing interface. When a part changes its footprint or position in `design.py`,
 `replace_parts.py <reference> …` updates the routed board (`--refresh` after a library footprint changed) and

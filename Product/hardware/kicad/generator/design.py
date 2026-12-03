@@ -322,6 +322,25 @@ CELL_BAY_RULE_START = 10.0  # the J3 contact tails reach u 9.9, see design-notes
 WHEEL_CENTRES = [(82.3, 32.5), (82.3, 3.5)]
 WHEEL_KEEPOUT_RADIUS = 9.5
 
+# Board-level silkscreen texts: (text, u, v, height in mm, bold, parts it labels, side). silkscreen.py moves
+# a text to the free place nearest to the parts it labels, or to its anchor (u, v); texts read from the
+# bottom edge or from the right edge.
+TOP_SIDE, BOTTOM_SIDE = "top", "bottom"
+SILKSCREEN_LABELS = [
+    (f"DigitalStethoscope  rev {REVISION}", 52.0, 4.6, 1.0, True, (), TOP_SIDE),
+    ("S/N", 44.0, 1.9, 1.0, False, (), TOP_SIDE),
+    ("USB-C", 3.0, 29.5, 1.0, False, ("J2",), TOP_SIDE),
+    ("USB-C: charge, flash, debug", 19.0, 32.2, 1.0, False, ("J2",), BOTTOM_SIDE),
+    ("BOOT", 26.3, 1.4, 1.0, False, ("S3",), TOP_SIDE),
+    ("RESET", 34.3, 1.4, 1.0, False, ("S4",), TOP_SIDE),
+    ("UART0", 104.1, 1.3, 1.0, False, ("J4",), TOP_SIDE),
+    ("EN", 47.5, 29.5, 1.0, False, ("TP22",), TOP_SIDE),
+    ("IO0", 50.0, 29.5, 1.0, False, ("TP23",), TOP_SIDE),
+    ("TX", 52.5, 29.5, 1.0, False, ("TP24",), TOP_SIDE),
+    ("RX", 55.0, 29.5, 1.0, False, ("TP25",), TOP_SIDE),
+]
+SERIAL_NUMBER_BOX = (45.5, 1.0, 58.0, 2.8)  # (u0, v0, u1, v1) of the field the serial number is written into
+
 SHEETS = {
     "power": "Power: USB-C, charger, cell, fuel gauge, 3.3 V and 1.8 V",
     "mcu": "ESP32-S3 module, boot and reset, USB, programming pads",

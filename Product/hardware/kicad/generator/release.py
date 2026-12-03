@@ -2,8 +2,8 @@
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" release.py
 Uses kicad-cli for Gerber, drill, ODB++, STEP and PDF, and pcbnew for the BOM, the placement file and
-the assembly drawings. The BOM takes the JLCPCB library type from ../jlcpcb-parts.json
-(jlcpcb_parts.py). At the end the script reads the Gerber files back and prints the outline size and
+the assembly drawings. It writes nothing while board_checks.py reports a violation. The BOM takes the
+JLCPCB library type from ../jlcpcb-parts.json (jlcpcb_parts.py). At the end the script reads the Gerber files back and prints the outline size and
 whether every copper layer and every drill hit lies inside the outline.
 """
 
@@ -22,6 +22,7 @@ import zipfile
 import pcbnew
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import board_checks  # noqa: E402
 import design  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -169,6 +170,12 @@ def check_gerbers(gerber: pathlib.Path):
 
 
 def main():
+    violations = board_checks.track_angle_violations(pcbnew.LoadBoard(str(BOARD)))
+    violations += board_checks.silkscreen_violations(pcbnew.LoadBoard(str(BOARD)))
+    if violations:
+        raise SystemExit("board checks failed:
+" + "
+".join(violations))
     if RELEASE.exists():
         for path in RELEASE.iterdir():
             if path.name in ("README.md", "altium-outputs"):

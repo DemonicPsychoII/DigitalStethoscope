@@ -229,13 +229,11 @@ def silkscreen_text(board, text, u, v, size=1.0, layer=pcbnew.F_SilkS, rotation=
 
 
 def silkscreen(board):
-    silkscreen_text(board, f"DigitalStethoscope  Rev {design.REVISION}", 52.0, 4.6, 1.0, bold=True)
-    silkscreen_text(board, "S/N", 44.0, 1.9, 0.8)
-    for start, end in (((45.5, 1.0), (58.0, 1.0)), ((58.0, 1.0), (58.0, 2.8)), ((58.0, 2.8), (45.5, 2.8)), ((45.5, 2.8), (45.5, 1.0))):
+    for text, u, v, size, bold, _near, side in design.SILKSCREEN_LABELS:
+        silkscreen_text(board, text, u, v, size, pcbnew.B_SilkS if side == design.BOTTOM_SIDE else pcbnew.F_SilkS, bold=bold)
+    u0, v0, u1, v1 = design.SERIAL_NUMBER_BOX
+    for start, end in (((u0, v0), (u1, v0)), ((u1, v0), (u1, v1)), ((u1, v1), (u0, v1)), ((u0, v1), (u0, v0))):
         add_line(board, start, end, pcbnew.F_SilkS, 0.12)
-    silkscreen_text(board, "USB", 9.2, 34.6, 0.8)
-    silkscreen_text(board, "BOOT", 26.3, 8.4, 0.7)
-    silkscreen_text(board, "RESET", 34.3, 8.4, 0.7)
     silkscreen_text(board, "1:3V3 2:EN 3:GND", 106.0, 1.0, 0.6)
     silkscreen_text(board, "4:IO0 5:TX 6:RX", 106.0, 6.8, 0.6)
     silkscreen_text(board, "CELL + 1  2 -", 4.2, 14.1, 0.7, layer=pcbnew.B_SilkS, rotation=90)

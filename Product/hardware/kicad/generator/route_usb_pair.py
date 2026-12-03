@@ -5,7 +5,7 @@ Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" route_usb_pair.py
 Track width 0.26 mm and gap 0.15 mm give 90 ohm differential on the JLC04161H-7628 stack (0.2104 mm
 7628 prepreg, er 4.4, 35 um copper) by the edge-coupled microstrip formulas of IPC-2141. The router
 finds one centre line on F.Cu for a band as wide as both tracks and the gap, straightened to the fewest
-pieces in line of sight; D+ and D- are its two offsets, so they stay coupled along the whole run and need no
+pieces along 0, 45 and 90 degrees in line of sight; D+ and D- are its two offsets, so they stay coupled along the whole run and need no
 via. Short fan-outs join the band to the U2 pins and to the resistor pads. The existing copper of both nets
 between U2 and the resistors is removed first; the junction from the connector to U2 stays.
 """
@@ -33,10 +33,11 @@ BAND_ENTRY = (12.6, 23.5)  # centre of the band where the 45-degree fan-in from 
 START = (14.0, 23.5)       # the band runs straight from BAND_ENTRY to START, then the router takes over
 END = (88.0, 26.9)         # the router ends here; the band runs straight on to BAND_EXIT
 BAND_EXIT = (89.3, 26.9)   # centre of the band where the 45-degree fan-out to the resistor pads begins
-JUNCTION_END_U = 10.4      # U2's centre: copper of the pair left of it belongs to the connector junction
+JUNCTION_END_U = 11.6      # just past the module-side pins of U2: copper of the pair left of it belongs to the connector junction
 # Areas the band keeps clear, (u0, v0, u1, v1): room for the via below the VBAT pin of the charger U3,
 # whose neighbours VSYS and CHARGE_LED_CATHODE leave its pin no other way out.
 KEEP_OUT = [(15.3, 25.5, 17.0, 26.3)]
+SEARCH_AHEAD = 400         # raster cells the straightening looks past its last clear reach
 
 
 def uv_to_xy(point):
@@ -75,17 +76,38 @@ def clear_line(a, b, blocked):
     return True
 
 
-def string_pull(cells, blocked):
-    """Replaces the stair-stepped raster path by the fewest straight pieces in clear line of sight."""
+def octilinear_corner(a, b, diagonal_first):
+    """Corner of the two-piece path from cell a to cell b that runs only along 0, 45 and 90 degrees."""
+    dj, di = b[0] - a[0], b[1] - a[1]
+    diagonal = min(abs(dj), abs(di))
+    sign_j, sign_i = (dj > 0) - (dj < 0), (di > 0) - (di < 0)
+    if diagonal_first:
+        return a[0] + sign_j * diagonal, a[1] + sign_i * diagonal
+    return b[0] - sign_j * diagonal, b[1] - sign_i * diagonal
+
+
+def octilinear_pull(cells, blocked):
+    """Replaces the stair-stepped raster path by the fewest pieces along 0, 45 and 90 degrees in clear line
+    of sight: each step reaches as far along the path as a straight piece or a two-piece bend allows."""
     result = [cells[0]]
     index = 0
     while index < len(cells) - 1:
-        reach = index + 1
-        while reach + 1 < len(cells) and clear_line(cells[index], cells[reach + 1], blocked):
-            reach += 1
+        best = (index + 1, None)
+        for reach in range(index + 1, len(cells)):
+            if reach - best[0] > SEARCH_AHEAD:
+                break
+            a, b = cells[index], cells[reach]
+            for diagonal_first in (True, False):
+                corner = octilinear_corner(a, b, diagonal_first)
+                if clear_line(a, corner, blocked) and clear_line(corner, b, blocked):
+                    best = (reach, corner)
+                    break
+        reach, corner = best
+        if corner is not None and corner != cells[index] and corner != cells[reach]:
+            result.append(corner)
         result.append(cells[reach])
         index = reach
-    return result
+    return repair_routes.simplify(result)
 
 
 def main():
@@ -122,7 +144,7 @@ def main():
     path = repair_routes.astar(window, blocked, via_blocked, sources, targets)
     if not path:
         raise SystemExit("no path for the pair on F.Cu")
-    cells = string_pull([(state[1], state[2]) for state in path], blocked[0])
+    cells = octilinear_pull([(state[1], state[2]) for state in path], blocked[0])
     centre = [window.centre(j, i) for j, i in cells]
     centre_uv = [(x - board_builder.ORIGIN_X, board_builder.ORIGIN_Y - y) for x, y in centre]
     centre_uv[0], centre_uv[-1] = START, END
