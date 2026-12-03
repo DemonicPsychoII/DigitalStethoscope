@@ -107,8 +107,8 @@ came up in the searches.
 | (not recommended) | SHOU HAN **PJ-313D** | LCSC C668608, $0.08 @ 50 | **Its drawing shows only 3 terminals (A, B, C) and no detect switch.** | [37] |
 | **USB-C 16-position receptacle** | GCT **USB4105-GF-A** | Mouser 640-USB4105-GF-A. LCSC C3020560 (stock 0) | USB 2.0, SMT top mount, 5 A VBUS, 20,000 cycles | [38] |
 | USB-C alternative | HRO **TYPE-C-31-M-12** | LCSC C165948, $0.149 @ 50, stock 356440 | 16 contacts, SMD, 5 A, 20 V, 10,000 cycles | [39] |
-| **SP3T slide switch, top actuated** | C&K **OS103011MS8QP1** | LCSC C221831, $1.50 @ 10, stock 554. Mouser 611-OS103011MS8QP1 | SP3T on-on-on, 0.1 A 12 V DC, 10,000 cycles, vertical PC pins | [40][41] |
-| (edge-operated variant) | C&K OS103011MA7QP1 | LCSC C221830, Mouser 611-OS103011MA7QP1 | Right-angle: the actuator moves parallel to the PCB at the board edge | [40] |
+| **DP3T slide switch, top actuated** | C&K **JS203011SCQN** | LCSC C2799350 | DP3T, three positions with a positive detent, travel 2.0 per position, SMT gull-wing terminals, no part below the PCB | [53] |
+| (not recommended) | C&K OS103011MS8QP1 | LCSC C221831, Mouser 611-OS103011MS8QP1 | SP3T on-on-on, 0.1 A 12 V DC, 10,000 cycles. Its vertical PC pins reach through the PCB into the cell bay below the switch | [40][41] |
 | **Start/Stop, illuminated tactile** | E-Switch **TL1240RQ** (red LED; cap options 1J/2J) | Mouser 612-TL1240RQ. LCSC C6881018 (stock 0) | 160 ± 50 gf, travel 0.25 mm, 100,000 cycles, separate LED leads | [42][43] |
 | Light pipes (status, charge) | Bivar **PLP2-xxx** (3 mm, e.g. PLP2-125; -xxx = length in thousandths of an inch) | Mouser 749-PLP2-125 and other lengths | Clear polycarbonate, press-fit panel mount | [44][45] |
 | **BOOT / RESET** | XKB **TS-1187A-B-A-B** | LCSC C318884, $0.015 @ 200, stock 269180 | SMD, 1.6 N, 100,000 cycles | [46] |
@@ -128,8 +128,9 @@ came up in the searches.
 - **USB-C: USB4105-GF-A** for the EU/Mouser supply chain and its full drawing. TYPE-C-31-M-12
   is an LCSC alternative with the same 8.94 × 7.35 mm outline and large stock. Its footprint
   is not checked against the USB4105's.
-- **Slide switch: OS103011MS8QP1.** It is the vertical SP3T of the OS family, so the knob
-  comes through the top of the housing. Its 10,000-cycle life is fine for a mode switch.
+- **Slide switch: JS203011SCQN.** Its actuator stands on top of the body, so the knob comes
+  through the top of the housing, and each of its three positions has a detent. It is
+  reflow-soldered and has no part below the PCB, which lies over the cell bay there.
 - **Start/Stop: TL1240RQ** under a housing button. A *ring* LED around the button is not
   available as a purchased part. Every ring light guide found is a custom housing part, e.g. a
   clear PC or PMMA ring fed by the PCB LED. Concern for the usability file: the thumb presses
@@ -151,21 +152,21 @@ came up in the searches.
 | Part | L × W × H or Ø × H (mm) | Mounting, actuator, keep-outs | Source |
 |---|---|---|---|
 | ESP32-S3-WROOM-1-N16R8 | 25.5 × 18.0 × 3.1 [src] | SMD castellated. PCB antenna past the board edge with ≥15 mm clearance (component assessment) | [50] |
-| Alps EC10E1220501 encoder (×2) | Body 9.8 wide × 6.1 deep [drw]. Shaft axis 9.0 mm above the mounting surface [src] | THT horizontal, hollow shaft for an insert shaft (hole Ø2.98 hex form [drw]). 24 detents, 12 pulses | [51][52] |
+| Alps EC05E1220401 encoder (×2) | Body 5.7 × 6.2 × 2.7, plus a 0.1 step beyond the top face [src] | SMD, vertical hollow shaft (hex 1.72 to 1.73 across flats, 2.7 deep [drw]). 12 detents, 12 pulses | [51] |
 | TDK T5848 microphone | 3.5 × 2.65 × 0.98 [src] | Bottom port 0.375 mm. PCB sound hole Ø0.5–1 mm | [26] |
 | TDK ICS-43434 microphone | 3.5 × 2.65 × 0.98 [unv] | Bottom port | datasheet not retrieved |
 | Lite-On LTST-C19HE1WT RGB LED | 1.6 × 1.6 (height [unv]) | SMD | component assessment (LCSC) |
 | Chestpiece Riester 13231 | Diaphragm Ø44 [src] (46 per [2]), bell Ø34 [src], rim Ø52 [src]. Height, stem [unv] | Press-fit stem [unv]. **Measure sample** | [1][2] |
 | Chestpiece ADC 603-01 | Diaphragm Ø44.5 [src] (47.6 per [7]), bell Ø34.9 [src]. Height, stem [unv] | Press-fit stem [unv]. **Measure sample** | [5][7] |
 | Typical stem (reference only) | Ø4.8 OD | Tube or coupler over the stem | [9] |
-| Jauch LP103450JH+PCM pack | 52.0 × 34.5 × 10.8 [dist]. Lead length 70 mm (name) | Pouch: leave swelling allowance per Jauch drawing [unv] | [27][29] |
+| Jauch LP103450JH+PCM pack | 52.0 max × 34.5 max × 10.0 max as delivered, 11.0 max after cycling [src]. Lead length 70 mm (name) | Pouch: the housing leaves room for the 11.0 thickness after cycling | [27] |
 | Molicel INR-18650-P28A | Ø18.6 max × 65.2 max [src]. Nominal Ø18.30 ± 0.30 × 65.05 ± 0.15 | — | [30][31] |
 | Keystone 1042 holder (18650) | 86 × 20.65 × 14.86 [dist] (1043 THT: 77 × 20.65 × 14.86) | SMD tabs; height 14.86 above board | [32][33] |
 | JST S2B-PH-K-S | Board-edge width 5.9 [dist]. Height, depth [unv] | THT right angle, 2 mm pitch | [34] |
 | SJ-3524-SMT-TR jack | 14.5 body + 2.5 nose (17.0 total) × 6.0 × 5.0 [src]. Plug opening Ø3.6, nose Ø5.0 [src] | SMT, plug axis parallel to the PCB at the board edge | [35] |
 | GCT USB4105-GF-A | 8.94 × 7.35 × 3.31 [src]. Opening 8.34 × 2.56 [src] | SMT top mount. Mating plug overmould up to 6.5 high, needs 1.85 min insertion [src] | [38] |
 | HRO TYPE-C-31-M-12 | 8.94 × 7.35 × 3.26 [src] | SMD; check offset to PCB in drawing | [39] |
-| C&K OS103011MS8QP1 slide | 12.6 × 4.3 body [src]. Actuator top 8.0 above PCB [src] (4.0 body + 4.0 knob [drw]). Knob 2.0 wide [drw]. Travel 2.0 per position (4.0 total) [src] | THT vertical | [40][41] |
+| C&K JS203011SCQN slide | 13.0 × 3.6 × 3.5 body [src]. Actuator 1.5 × 1.5, top 5.5 above PCB (3.5 body + 2.0 actuator) [src]. Travel 2.0 per position (4.0 total) [src] | SMT gull wing, nothing below the PCB | [53] |
 | E-Switch TL1240RQ | 6.0 × 6.0 × 4.8 body [dist]. Plunger 7.2 above PCB (no cap), 8.2 with 1J cap [dist] | THT. Travel 0.25 | [42][43] |
 | XKB TS-1187A-B-A-B | 5.1 × 5.1 × 1.5 [src] | SMD | [46] |
 | Bivar PLP2-125 light pipe | Pipe Ø2.8, flange Ø3.3, length 3.2 (other lengths -250, -375 …) [src] | Panel hole Ø2.92 (0.115 +0.003/−0.002 in) in a 1.19–2.36 mm wall [src] | [44][45] |
@@ -181,7 +182,7 @@ came up in the searches.
    stem OD, stem length, bore Ø and depth, valve rotation, mass. Without these the adapter collar
    cannot be drawn.
 2. Decide between the protected pouch pack and the 18650 + holder. The housing thickness
-   follows: 10.8 mm pouch vs 14.86 mm holder + PCB.
+   follows: 11.0 mm pouch after cycling vs 14.86 mm holder + PCB.
 3. Ask ADC (and Spirit) for an OEM quote, a drawing or STEP model, and ISO 10993 / material
    declarations.
 
@@ -215,7 +216,7 @@ came up in the searches.
 24. Bound Tree, "3M Littmann Stethoscope Spare Parts Kit" (40016). https://www.boundtree.com/monitoring-diagnostics/stethoscope-accessories/3m-littmann-stethoscope-spare-parts-kit/p/2622-40016, accessed 2026-11-30 (search snippet).
 25. Amazon.com, "MDF Instruments MD One … MDF777BO" (Free-Parts-for-Life text). https://www.amazon.com/MDF-Instruments-MDF777-32-Stethoscope-Free-Parts/dp/B00EVDGJVQ. INFINITE MedStyle, "MDF spare parts". https://www.infinitemedstyle.com/en/cases-accessories/mdf-spare-parts/. Both accessed 2026-11-30 (search snippets).
 26. TDK InvenSense, *T5848 Bottom Port I2S Digital Output Multi-Mode Microphone*, DS-000479 Rev 1.0, LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/d238399e4bf2efa674db85db7a27f06b.pdf?productCode=C20344623, accessed 2026-11-30.
-27. Jauch Quartz GmbH, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520. https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-11-30 (search snippet).
+27. Jauch Quartz GmbH, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520 Rev. 1.1, 2024-08 (thickness 10.0 max as delivered, 11.0 max after cycling). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-12-01.
 28. DigiKey, "LP103450JH+PCM+PTC+2 WIRES 70MM". https://www.digikey.com/en/products/detail/jauch-quartz/LP103450JH-PCM-WIRES-70MM/9560994, accessed 2026-11-30 (search snippet).
 29. Endrich Bauelemente, "LP103450JH". https://www.endrich.com/en/product-categories/accus-batteries/lithium-ion-cells/lithium-polymer-batteries/lp103450jh, accessed 2026-11-30 (search snippet).
 30. NKON, "Molicel INR18650-P28A 2800mAh - 35A" (datasheet, MSDS, UL 1642, UN 38.3 downloads). https://www.nkon.nl/novat/rechargeable/li-ion/18650-size/molicel-inr18650-p28a-2800mah-35a.html, accessed 2026-11-30 (search snippet).
@@ -239,8 +240,8 @@ came up in the searches.
 48. ruthex, "ruthex M2.5 threaded insert RX-M2.5x5.7". https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-5-70-stuck-rx-m2-5x5-7-messing-gewindebuchsen. 3DJake, "ruthex Threaded Insert M2.5" (spec table). https://www.3djake.com/ruthex/threaded-insert-m25-70-pieces. Both accessed 2026-11-30 (search snippets).
 49. 3dprintgeek, "Best Heat Set Inserts for 3D Printing (2026)" (reproduces the ruthex RX-series sheet of 2022-08-15). https://3dprintgeek.com/blog/best-heat-set-inserts, accessed 2026-11-30 (search snippet; secondary source, confirm with ruthex CAD).
 50. Espressif Systems, *ESP32-S3-WROOM-1 & WROOM-1U Datasheet*, v1.8, section 10.1. https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf, accessed 2026-11-30.
-51. Alps Alpine, *EC10E series* datasheet (Chinese catalogue p. 301), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/71f9ec2580d34b0fb945e182408ca223.pdf?productCode=C160889, accessed 2026-11-30.
-52. Alps Alpine, "EC10E1220501", product page (3D CAD download). https://tech.alpsalpine.com/e/products/detail/EC10E1220501/, accessed 2026-11-30.
+51. Alps Alpine, *EC05E series, EC05E1220401* product sheet (vertical, 12 detents / 12 pulses, body 5.7 × 6.2 × 2.7 with a 0.1 step beyond the top face, shaft hole hex 1.72/1.73 × 2.7), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/407056d724234e6f9f4337d685380e91.pdf?productCode=C116648, accessed 2026-12-01.
+53. C&K, *JS Series Sub-Miniature Slide Switches*, catalogue pp. I-49 to I-60, 2019-11-11, p. I-51 (JS203011SCQN: DP3T, body 13 × 3.6 × 3.5, actuator 1.5 × 1.5 × 2.0 above the body, travel 2 per position, positive detent, SMT), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/6b3e64be1d585daee883fec39a25dec7.pdf?productCode=C2799350; LCSC C2799350, https://www.lcsc.com/product-detail/C2799350.html; both accessed 2026-12-01.
 
 ---
 
