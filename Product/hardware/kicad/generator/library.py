@@ -56,6 +56,7 @@ SYMBOLS = {
     "MountingHole": ("Mechanical", "MountingHole"),
     "Conn_02x03": ("Connector_Generic", "Conn_02x03_Odd_Even"),
     "Crystal": ("Device", "Crystal"),
+    "TMP390": ("easyeda", "TMP390A2DRLR"),
 }
 
 # Project footprint name: (source, footprint name in source, STEP model file or None)
@@ -93,6 +94,7 @@ FOOTPRINTS = {
     "Fiducial_1.0": ("kicad", "Fiducial.pretty/Fiducial_1mm_Mask2mm", None),
     "MountingHole_2.7": ("kicad", "MountingHole.pretty/MountingHole_2.7mm", None),
     "FC-135_3215": ("easyeda", "FC-135R_L3.2-W1.5", "FC-135R_L3.2-W1.5"),
+    "TMP390_SOT-563": ("easyeda", "SOT-563_L1.6-W1.2-P0.50-LS1.6-BR", "SOT-563-6P_L1.6-W1.2-H0.6-LS1.6-P0.50"),
 }
 
 

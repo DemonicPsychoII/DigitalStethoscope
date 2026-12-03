@@ -49,6 +49,7 @@ REFERENCE_REACH = 1.5  # largest gap between a designator and its part body
 TEST_POINT_REACH = 2.5  # test-point names may also take the place of ground stitching vias
 MARK_REACH = 3.0
 LABEL_REACH = 6.0
+BOARD_LABEL_REACH = 60.0  # a label that names no part, such as the board name, may go anywhere on its side
 CELL_LABEL = "CELL + 1  2 -"  # board.py label at J3; the silkscreen keeps the "+" at pin 1
 PIN_LEGENDS = {"1:3V3 2:EN 3:GND", "4:IO0 5:TX 6:RX"}  # Tag-Connect pin-out; the silkscreen keeps the pin-1 mark
 
@@ -87,11 +88,16 @@ class Silkscreen:
                      if item.Type() == pcbnew.PCB_VIA_T]
         self.stitching = stitching_vias(board)
         self.removed_vias = []
+        self.update_bodies()
+        self.placed = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
+        self.spaces = {}
+
+    def update_bodies(self):
+        """Part bodies from the fabrication layer; again after footprint silkscreen moved there."""
         self.bodies = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
-        for footprint in board.GetFootprints():
+        for footprint in self.board.GetFootprints():
             silk = pcbnew.B_SilkS if footprint.IsFlipped() else pcbnew.F_SilkS
             self.bodies[silk].append((footprint.GetReference(), body_box(footprint)))
-        self.placed = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
         self.spaces = {}
 
     def near_edge(self, box):
@@ -444,7 +450,8 @@ def board_texts(silk, board):
             if not place_text(silk, drawing, layer, target, MARK_REACH):
                 unplaced.append(drawing.GetText())
         elif not (place_text(silk, drawing, layer, target, LABEL_REACH)
-                  or place_text(silk, drawing, layer, target, LABEL_REACH, over_stitching=True)):
+                  or place_text(silk, drawing, layer, target, LABEL_REACH, over_stitching=True)
+                  or not near and place_text(silk, drawing, layer, target, BOARD_LABEL_REACH)):
             unplaced.append(drawing.GetText())
     return unplaced
 
@@ -510,10 +517,11 @@ def main():
     board = pcbnew.LoadBoard(str(board_builder.BOARD_FILE))
     silk = Silkscreen(board)
     moved = sum(footprint_graphics(silk, footprint) for footprint in board.GetFootprints())
+    silk.update_bodies()
+    unplaced = board_texts(silk, board)
     unmarked = pin_one_marks(silk, board)
     if unmarked:
         print("no free place for a pin-1 mark at " + " ".join(sorted(unmarked)))
-    unplaced = board_texts(silk, board)
     def priority(footprint):
         body = box_mm(footprint.GetBoundingBox(False, False))
         width = max(body[2] - body[0], body[3] - body[1])

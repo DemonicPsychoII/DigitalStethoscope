@@ -122,7 +122,8 @@ everything else.
 ### Check of the other PCB parts
 
 The main PCB parts of [component-assessment.md](../requirements/component-assessment.md) below are
-in JLCPCB's part library with stock for the PCBA order (JLCPCB parts API, 2026-12-01), except the
+in JLCPCB's part library with stock for the PCBA order (JLCPCB parts API, 2026-12-01; TMP390A2DRLR
+2026-12-03), except the
 encoders, listed above. All of them are surface-mount parts.
 
 | MPN | JLCPCB part | Library | JLCPCB stock | Assembly |
@@ -138,6 +139,7 @@ encoders, listed above. All of them are surface-mount parts.
 | EC05E1220401 (×2) | C116648 | extended | 0 | consigned or hand-soldered |
 | JS203011SCQN | C2799350 | extended | 1,704 | SMT |
 | B2B-PH-SM4-TB(LF)(SN) | C160352 | extended | 88,640 | SMT, bottom side |
+| TMP390A2DRLR | C5219772 | extended | 33,850 | SMT |
 
 LCSC shows stock 0 for USB4105-GF-A, while JLCPCB's own stock of 2,095 covers the PCBA order.
 

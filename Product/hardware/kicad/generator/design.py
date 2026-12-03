@@ -63,6 +63,9 @@ R_100 = ("R", "R_0402", "100", "C25076", "0402WGF1000TCE", "UNI-ROYAL")
 R_511K = ("R", "R_0402", "511k", "C64042", "0402WGF5113TCE", "UNI-ROYAL")
 R_91K = ("R", "R_0402", "91k", "C4147", "0402WGF9102TCE", "UNI-ROYAL")
 R_680 = ("R", "R_0402", "680", "C25130", "0402WGF6800TCE", "UNI-ROYAL")
+R_1K37 = ("R", "R_0402", "1.37k", "C159124", "RTT021371FTH", "RALEC")
+R_1K87 = ("R", "R_0402", "1.87k", "C270633", "0402WGF1871TCE", "UNI-ROYAL")
+R_90K9 = ("R", "R_0402", "90.9k", "C26989", "0402WGF9092TCE", "UNI-ROYAL")
 C_100N = ("C", "C_0402", "100nF", "C1525", "CL05B104KO5NNNC", "Samsung")
 C_10N = ("C", "C_0402", "10nF", "C15195", "CL05B103KB5NNNC", "Samsung")
 C_1U_25V = ("C", "C_0402", "1uF 25V", "C52923", "CL05A105KA5NQNC", "Samsung")
@@ -102,7 +105,7 @@ part("U2", "USBLC6-2SC6", "USBLC6_SOT-23-6", "USBLC6-2SC6",
 part("D4", "SMF12A", "SMF12A_SOD-123F", "SMF12A", {"1": "VBUS", "2": GND},
      "power", "C123800", "SMF12A", "MDD", place=(10.3, 30.0, 0))
 part("U3", "BQ25185", "BQ25185_WSON-10", "BQ25185DLHR",
-     {"10": "VBUS", "1": "VSYS", "2": "VBAT", "3": "CHARGE_LED_CATHODE", "4": GND, "5": GND,
+     {"10": "VBUS", "1": "VSYS", "2": "VBAT", "3": "CHARGE_LED_CATHODE", "4": "CHARGE_ENABLE", "5": GND,
       "6": "BATTERY_TEMPERATURE", "7": "CHARGER_INPUT_LIMIT", "8": "CHARGER_CURRENT_SET", "9": "CHARGER_FAULT", "11": GND},
      "power", "C19725033", "BQ25185DLHR", "Texas Instruments", place=(16.5, 27.6, 0))
 passive("C1", C_1U_25V, "VBUS", GND, "power", (12.9, 27.6, 90))
@@ -112,8 +115,28 @@ passive("R3", R_18K, "CHARGER_INPUT_LIMIT", GND, "power", (15.0, 23.4, 90))
 passive("R4", R_680, "CHARGER_CURRENT_SET", GND, "power", (16.4, 23.4, 90))
 passive("R5", R_10K, "CHARGER_FAULT", "3V3", "power", (17.8, 23.4, 90))
 part("RT1", "Thermistor_NTC", "R_0402", "10k B3435",
-     {"1": "BATTERY_TEMPERATURE", "2": GND}, "power", "C77131", "NCP15XH103F03RC", "Murata",
+     {"1": "BATTERY_TEMPERATURE_NTC", "2": GND}, "power", "C77131", "NCP15XH103F03RC", "Murata",
      place=(40.0, 16.0, 0), description="Board temperature over the cell bay for the charger TS input")
+passive("R40", R_1K37, "BATTERY_TEMPERATURE", "BATTERY_TEMPERATURE_NTC", "power", (39.0, 13.6, 0),
+        description="Raises the TS network so that the cold cutoff stays at or above 0 degrees C")
+part("U14", "TMP390", "TMP390_SOT-563", "TMP390A2DRLR",
+     {"1": "CHARGE_HOT_SET", "2": "CHARGE_COLD_SET", "3": GND, "4": None, "5": "3V3", "6": "CHARGE_TEMPERATURE_OK"},
+     "power", "C5219772", "TMP390A2DRLR", "Texas Instruments", place=(57.6, 9.6, 180),
+     description="Temperature switch over the cell bay: stops charging above 38 degrees C through CE")
+passive("R41", R_1K87, "CHARGE_HOT_SET", GND, "power", (55.4, 10.1, 180),
+        description="TMP390 channel A trip at 38 degrees C")
+passive("R42", R_90K9, "CHARGE_COLD_SET", GND, "power", (55.4, 9.0, 180),
+        description="TMP390 hysteresis 5 degrees C; channel B at -50 degrees C, unused")
+passive("C35", C_100N, "3V3", GND, "power", (60.0, 9.6, 0))
+passive("R43", R_10K, "3V3", "CHARGE_TEMPERATURE_OK", "power", (60.4, 8.4, 0))
+passive("R44", R_100K, "CHARGE_TEMPERATURE_OK", GND, "power", (60.4, 7.0, 0),
+        description="Holds Q4 off, and charging off, when R43 is open")
+part("Q4", "AO3400A", "AO3400A_SOT-23", "AO3400A",
+     {"3": "CHARGE_ENABLE", "2": GND, "1": "CHARGE_TEMPERATURE_OK"},
+     "power", "C20917", "AO3400A", "Alpha & Omega", place=(57.7, 6.9, 0),
+     description="Enables charging only while U14 reports the cell bay below its trip temperature")
+passive("R45", R_100K, "VSYS", "CHARGE_ENABLE", "power", (55.0, 6.2, 0),
+        description="Disables charging unless Q4 pulls CE low")
 passive("R6", R_1K, "VBUS", "CHARGE_LED_ANODE", "power", (4.8, 17.2, 90))
 part("D2", "LTST-S270KGKT", "LTST-S270KGKT", "LTST-S270KGKT", {"2": "CHARGE_LED_ANODE", "1": "CHARGE_LED_CATHODE"},
      "power", "C125113", "LTST-S270KGKT", "Lite-On", place=(2.12, 15.0, 90))
@@ -313,7 +336,7 @@ for reference, net, place in [
     ("TP28", "HEADPHONE_RIGHT", (43.5, 7.5)), ("TP29", GND, (100.5, 2.0)),
     ("TP30", "BUCK_ENABLE", (45.0, 10.5)), ("TP31", "POWER_BUTTON_GATE", (47.5, 10.5)),
     ("TP32", "POWER_HOLD", (50.0, 10.5)), ("TP33", "CHARGER_FAULT", (52.5, 10.5)),
-    ("TP34", "CHARGE_LED_CATHODE", (53.5, 8.0)),
+    ("TP34", "CHARGE_LED_CATHODE", (52.6, 7.6)), ("TP35", "CHARGE_HOT_SET", (62.6, 9.4)),
 ]:
     test_point(reference, net, place)
 
@@ -335,7 +358,7 @@ WHEEL_KEEPOUT_RADIUS = 9.5
 # bottom edge or from the right edge.
 TOP_SIDE, BOTTOM_SIDE = "top", "bottom"
 SILKSCREEN_LABELS = [
-    (f"DigitalStethoscope  rev {REVISION}", 52.0, 4.6, 1.0, True, (), TOP_SIDE),
+    (f"DigitalStethoscope rev {REVISION}", 34.0, 18.0, 1.0, False, (), BOTTOM_SIDE),
     ("S/N", 44.0, 1.9, 1.0, False, (), TOP_SIDE),
     ("USB-C", 3.0, 29.5, 1.0, False, ("J2",), TOP_SIDE),
     ("USB-C: charge, flash, debug", 19.0, 32.2, 1.0, False, ("J2",), BOTTOM_SIDE),

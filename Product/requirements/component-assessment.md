@@ -58,6 +58,8 @@ Not chosen: MCP73831/TP4056 (in Part-DB), because they have no power path. The I
 
 **Recommendation:** BQ25185. It is the smallest and cheapest true power-path charger, its SYS rail of ≤4.5 V suits the buck-boost below, and it has the lowest battery drain when off. Set ILIM to 500 mA so a plain USB-C port without PD is not overloaded (USB-C current advertisement not checked here). Its STAT1/2 pins drive the charge LED.
 
+**Charge temperature window.** The cell takes charge only between 0 °C and 45 °C [33]. The BQ25185's fixed TS thresholds give about 1.7 °C to 59.5 °C with the 10 kΩ, B 3435 K NTC it is set up for [6, §5.5, §6.3.9]; no resistor network around one NTC holds both limits inside 0 to 45 °C over the thresholds' tolerances. The NTC with a 1.37 kΩ series resistor keeps the cold limit (0.0 °C to 5.1 °C), and a TMP390A2DRLR temperature switch (±1.5 °C from 0 °C to 70 °C, resistor-set trip, 0.5 µA, SOT-563; LCSC C5219772) disables charging through CE above 38 °C [34]. Factory-set switches with a push-pull output and a trip at or below 45 °C (MCP9502, TC6502) have no JLCPCB stock [30].
+
 ## 4. Fuel gauge (I2C)
 
 | MPN | Key facts | Part-DB | Price @10 |
@@ -189,6 +191,8 @@ stock of the recommended parts (799 at LCSC); order it with the first PCB batch.
 
 31. Alps Alpine, "EC10E1220501, 10mm Size Hollow Shaft Type EC10E Series", product page, https://tech.alpsalpine.com/e/products/detail/EC10E1220501/, accessed 2026-11-30.
 32. Alps Alpine, "EC05E1220401, 5mm Size Hollow Shaft Type EC05E Series", product page, https://tech.alpsalpine.com/e/products/detail/EC05E1220401/, accessed 2026-11-30.
+33. Jauch Quartz, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520 Rev 1.1, August 2024 (charging temperature 0 °C to +45 °C). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-12-03.
+34. Texas Instruments, *TMP390 Ultra-Small, Dual-Channel (Hot and Cold Trip), 0.5-µA, Resistor-Programmable Temperature Switch*, SBOS904A, revised August 2020. https://www.ti.com/lit/ds/symlink/tmp390.pdf, accessed 2026-12-03.
 
 ---
 

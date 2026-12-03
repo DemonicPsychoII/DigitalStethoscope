@@ -33,7 +33,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | PCBA type | Standard |
 | Assembly side | both sides: top (all parts) and bottom (J3 only) |
 | Tooling holes | added by JLCPCB on the rails |
-| Confirm parts placement | yes, check J3 (bottom), D2 (side-view LED, lens towards the rear edge), U10 (microphone), SW2 (terminal 1 towards the rear edge) and the SOT-23 parts in the placement preview |
+| Confirm parts placement | yes, check J3 (bottom), D2 (side-view LED, lens towards the rear edge), U10 (microphone), SW2 (terminal 1 towards the rear edge), U14 (SOT-563 temperature switch) and the SOT-23 parts in the placement preview |
 | Mark on PCB | Remove Mark: no order number, date code or barcode; the silkscreen has no field for them |
 
 ## Parts JLCPCB does not place
@@ -48,6 +48,8 @@ In the JLCPCB BOM step these three lines show no LCSC part; set them to "do not 
 ## After assembly
 
 - Cut the leads of SW1 after hand soldering to ≤ 1.5 mm.
+- Check the charge temperature switch: with USB connected and the cell charging (green charge light
+  on), 3.3 V on TP35 must stop charging: the charge light goes off and TP34 goes high.
 - Crimp the cell plug (JST PHR-2 with two SPH-002T-P0.5S) so that the red wire lands on pin 1,
   marked "+" on the bottom silkscreen next to J3.
 
