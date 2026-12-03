@@ -152,7 +152,7 @@ came up in the searches.
 | Part | L × W × H or Ø × H (mm) | Mounting, actuator, keep-outs | Source |
 |---|---|---|---|
 | ESP32-S3-WROOM-1-N16R8 | 25.5 × 18.0 × 3.1 [src] | SMD castellated. PCB antenna past the board edge with ≥15 mm clearance (component assessment) | [50] |
-| Alps EC10E1220501 encoder (×2) | Body 9.8 wide × 6.1 deep [drw]. Shaft axis 9.0 mm above the mounting surface [src] | THT horizontal, hollow shaft for an insert shaft (hole Ø2.98 hex form [drw]). 24 detents, 12 pulses | [51][52] |
+| Alps EC05E1220401 encoder (×2) | Body 5.7 × 6.2 × 2.7, plus a 0.1 step beyond the top face [src] | SMD, vertical hollow shaft (hex 1.72 to 1.73 across flats, 2.7 deep [drw]). 12 detents, 12 pulses | [51] |
 | TDK T5848 microphone | 3.5 × 2.65 × 0.98 [src] | Bottom port 0.375 mm. PCB sound hole Ø0.5–1 mm | [26] |
 | TDK ICS-43434 microphone | 3.5 × 2.65 × 0.98 [unv] | Bottom port | datasheet not retrieved |
 | Lite-On LTST-C19HE1WT RGB LED | 1.6 × 1.6 (height [unv]) | SMD | component assessment (LCSC) |
@@ -240,8 +240,7 @@ came up in the searches.
 48. ruthex, "ruthex M2.5 threaded insert RX-M2.5x5.7". https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-5-70-stuck-rx-m2-5x5-7-messing-gewindebuchsen. 3DJake, "ruthex Threaded Insert M2.5" (spec table). https://www.3djake.com/ruthex/threaded-insert-m25-70-pieces. Both accessed 2026-11-30 (search snippets).
 49. 3dprintgeek, "Best Heat Set Inserts for 3D Printing (2026)" (reproduces the ruthex RX-series sheet of 2022-08-15). https://3dprintgeek.com/blog/best-heat-set-inserts, accessed 2026-11-30 (search snippet; secondary source, confirm with ruthex CAD).
 50. Espressif Systems, *ESP32-S3-WROOM-1 & WROOM-1U Datasheet*, v1.8, section 10.1. https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf, accessed 2026-11-30.
-51. Alps Alpine, *EC10E series* datasheet (Chinese catalogue p. 301), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/71f9ec2580d34b0fb945e182408ca223.pdf?productCode=C160889, accessed 2026-11-30.
-52. Alps Alpine, "EC10E1220501", product page (3D CAD download). https://tech.alpsalpine.com/e/products/detail/EC10E1220501/, accessed 2026-11-30.
+51. Alps Alpine, *EC05E series, EC05E1220401* product sheet (vertical, 12 detents / 12 pulses, body 5.7 × 6.2 × 2.7 with a 0.1 step beyond the top face, shaft hole hex 1.72/1.73 × 2.7), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/407056d724234e6f9f4337d685380e91.pdf?productCode=C116648, accessed 2026-12-01.
 53. C&K, *JS Series Sub-Miniature Slide Switches*, catalogue pp. I-49 to I-60, 2019-11-11, p. I-51 (JS203011SCQN: DP3T, body 13 × 3.6 × 3.5, actuator 1.5 × 1.5 × 2.0 above the body, travel 2 per position, positive detent, SMT), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/6b3e64be1d585daee883fec39a25dec7.pdf?productCode=C2799350; LCSC C2799350, https://www.lcsc.com/product-detail/C2799350.html; both accessed 2026-12-01.
 
 ---
