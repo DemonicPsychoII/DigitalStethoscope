@@ -65,12 +65,12 @@ def one_piece(first: str, second: str) -> bool:
 
 
 def overlap_allowed(first: model.Part, second: model.Part) -> bool:
-    """Pairs that overlap by design: one printed piece, a part in or on its mating part (shared tag), or a
-    heat-set insert, modelled at its knurl diameter, melted into the shell around its hole."""
+    """Pairs that overlap by design: one printed piece, a part in or on its mating part (shared tag), or an
+    adapter insert, modelled at its knurl diameter, melted into the bottom shell around its hole."""
     if first.category == "housing" and second.category == "housing":
         return one_piece(first.reference, second.reference)
     references = {first.reference, second.reference}
-    if references & {"HSG-T", "HSG-B"} and any(reference.startswith("INS-") for reference in references):
+    if references in ({"HSG-B", "INS-AD1"}, {"HSG-B", "INS-AD2"}):
         return True
     return bool(first.tags & second.tags)
 
