@@ -40,6 +40,8 @@ p { margin: 6px 0 10px; color: var(--text-secondary); max-width: 920px; }
 .muted { color: var(--muted); }
 .card { background: var(--card); border: 1px solid var(--card-border); border-radius: var(--radius); padding: 16px; }
 .grid { display: grid; gap: 14px; }
+.grid > * { min-width: 0; }
+.card, .source, p, li { overflow-wrap: anywhere; }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
 .grid.three { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 14px 0; }
@@ -99,6 +101,13 @@ footer { border-top: 1px solid var(--divider); margin-top: 40px; padding: 16px 2
   nav.top .inner { padding: 6px 12px; gap: 4px 12px; }
   nav.top b { display: none; }
   .filter input { min-width: 0; width: 100%; }
+  table.stack thead { display: none; }
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display: block; width: 100%; }
+  table.stack tr { border-bottom: 1px solid var(--card-border); padding: 6px 0; }
+  table.stack td { border: 0; padding: 3px 12px; white-space: normal !important; }
+  table.stack td::before { content: attr(data-label); display: block; font-size: 11.5px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.04em; }
+  table.stack td:first-child::before { content: none; }
+  table.stack td:first-child { font-weight: 600; color: var(--text); }
 }
 </style>
 </head>
@@ -300,11 +309,9 @@ RX-M2x4 inserts hold its flange; the thumb force goes shell → pad → head, so
 <!-- 4 Controls -->
 <section id="controls">
 <h2><span class="number">4</span>Controls and indicators</h2>
-<div class="grid two">
 <figure class="hero"><img src="img/render/controls-top.webp" alt="Top view with labelled controls"><figcaption>Top view, front to the right; left wheel at the top edge</figcaption></figure>
-<figure class="hero"><img src="img/render/controls-rear.webp" alt="Rear view with labelled connectors"><figcaption>Rear face, seen from behind</figcaption></figure>
-</div>
-<div class="table-wrap"><table>
+<figure class="hero" style="max-width:720px;margin:14px auto 0"><img src="img/render/controls-rear.webp" alt="Rear view with labelled connectors"><figcaption>Rear face, seen from behind</figcaption></figure>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th>Control / indicator</th><th>What it does</th><th>Signal</th><th>Location (housing x from the rear face)</th></tr></thead>
 <tbody>
 <tr><td><b>Start/Stop</b> SW1 TL1240RQ under the translucent cap CAP1</td><td>Off: switches the device on through the power latch. On: starts and stops a listening session (REQ-01, REQ-02); a 2 s hold in Idle opens the Wi-Fi portal (MVP REQ-12)</td><td>GPIO3 START_STOP_BUTTON, low = pressed, via D3; also pulls the latch gate</td><td>x 80.0 on the centre line; cap 0.6 proud with a Ø7 × 0.3 tactile dish</td></tr>
@@ -357,7 +364,7 @@ EC05E1220401 price was not read, and the ADC parts and the Riester membranes are
 <!-- 7 Risks -->
 <section id="risks">
 <h2><span class="number">7</span>Open risks and decisions for Nico</h2>
-<div class="table-wrap"><table class="risk">
+<div class="table-wrap"><table class="risk stack">
 <thead><tr><th>Item</th><th>State in the files</th><th>Why it matters</th><th>Decision</th></tr></thead>
 <tbody>
 <tr><td><span class="tag warn">margin</span> J3 contact tails</td><td>The two SMT tails of J3 reach 0.55 mm below the board with solder; interface §13 allows 0.6 mm over u 7.8…9.0. Fit check: cell after cycling to the J3 tails 0.40 mm against a 0.4 mm limit.</td><td>A taller solder fillet eats the last 0.05 mm; a swollen cell then presses on the tails.</td><td>Accept and measure the tail height on the first PCBA before closing the housing, or relieve the cover locally in rev A.1.</td></tr>
@@ -404,6 +411,12 @@ Diagrams: Mermaid rendered by the homelab Kroki. Tables: <code>tools/build_page.
 </main>
 <footer>Created by Claude-Opus-5.5 on behalf of Nico running in T3 Code through Claude Code.</footer>
 <script>
+document.querySelectorAll('table.stack').forEach(function (table) {
+  var labels = Array.prototype.map.call(table.tHead.rows[0].cells, function (cell) { return cell.textContent; });
+  Array.prototype.forEach.call(table.tBodies[0].rows, function (row) {
+    Array.prototype.forEach.call(row.cells, function (cell, index) { cell.setAttribute('data-label', labels[index] || ''); });
+  });
+});
 (function () {
   var input = document.getElementById('bom-filter');
   var table = document.querySelector('table.filterable');
