@@ -32,7 +32,7 @@ Calls go downward; worker completion and health notifications are events sent to
 | Physical input | `L1_PHYSICALINTERFACE` | debounce and contact state | ISR notices, GPIO and ADC samples | typed control events to `L2_CONTROL`, stable-state reconciliation |
 | Control | `L2_CONTROL` | settings, workflow state, generation counter for stale completions, measurement point | control, completion and health events | control dispatch, state snapshots, session-tagged commands, network lease |
 | Audio transport | `L2_AUDIO` over `L1_I2S` | `L1_I2S`: RX and TX block pools; `L2_AUDIO`: source generation, transport progress | microphone blocks, start and stop commands | mono audio blocks, envelope values and analysis signals, TX submission |
-| Listening and analysis input | `L2_AUDIO` audio thread with `L1_FILTER`, `L1_BPM` envelope part | filter instances, transition state, envelope store, session length | audio block, command snapshot, session begin and end | saturating mono output, levels and clipping, envelope values, analysis signals |
+| Listening and analysis input | `L2_AUDIO` audio thread with `L1_FILTER`, `L1_BPM` envelope part | filter instances, transition state, envelope store, session length | audio block, command snapshot, session begin and end | peak-limited, saturating mono output, levels and clipping, envelope values, analysis signals |
 | BPM analysis | `L2_AUDIO` BPM worker with `L1_BPM` estimate part | worker: session identity; `L1_BPM` state: estimates, coverage, aggregation | copy of the analysis window, analysis signals | validity updates, cancellation or immutable measurement result |
 | Indication | `L2_CONTROL`; LEDs via `L1_PHYSICALINTERFACE` | selected status or error; LED pattern state | workflow state and latched errors | feedback code to `L1_PHYSICALINTERFACE`, LED patterns |
 | Shell | `L2_SHELL` | shell state | state snapshot | shell output, control requests |
@@ -47,7 +47,7 @@ L2 owns orchestration and L1 provides hardware and library adapters. `L2_COMMUNI
 
 ## Threads and hand-offs
 
-The `L2_AUDIO` audio thread, `L2_CONTROL`, the `L2_AUDIO` BPM worker and `L2_COMMUNICATION` run on dedicated threads with decreasing priority in that order, and interrupt handlers signal deferred work rather than processing events in interrupt context. `L1_PHYSICALINTERFACE` handles input and lights as short, bounded work items on the Zephyr system work queue, which runs above the audio thread. The [threads view](puml/runtime-ownership.puml) ([SVG](rendered/runtime_ownership.svg)) shows the workers and their interactions.
+The `L2_AUDIO` audio thread, `L2_CONTROL`, the `L2_AUDIO` BPM worker and `L2_COMMUNICATION` run on dedicated threads with decreasing priority in that order, and interrupt handlers signal deferred work rather than processing events in interrupt context. `L1_PHYSICALINTERFACE` handles input and lights as short, bounded work items on the Zephyr system work queue, which runs above the audio thread. `L1_WIFI` runs its blocking time synchronization, secure connection and service-stop operations on its own work queues at the priority of `L2_COMMUNICATION`, so `L2_COMMUNICATION` waits on them in bounded intervals and can cancel them. The [threads view](puml/runtime-ownership.puml) ([SVG](rendered/runtime_ownership.svg)) shows the workers and their interactions.
 
 Every hand-off between workers is bounded and has its own rule for a receiver that falls behind. Values are copied; handles point into a bounded pool.
 

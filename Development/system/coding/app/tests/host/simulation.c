@@ -102,6 +102,10 @@ static void record_feedback(enum feedback_code code)
 {
     if(code == FEEDBACK_WIFI_CLEANUP_FAILURE)
         trace("cleanup_failure_feedback", 0);
+    else if(code == FEEDBACK_SERVER_CONNECTION_FAILURE)
+        trace("server_connection_failure_feedback", 0);
+    else if(code == FEEDBACK_DEVICE_REGISTRATION_FAILURE)
+        trace("registration_failure_feedback", 0);
 }
 
 static void snapshot(void)
@@ -222,42 +226,17 @@ static void advance(int64_t target)
 
 k_timepoint_t sys_timepoint_calc(k_timeout_t timeout)
 {
-    k_timepoint_t selectedValue;
-    if(timeout.ticks < 0)
-    {
-        selectedValue = INT64_MAX;
-    }
-    else
-    {
-        selectedValue = time_milliseconds + timeout.ticks;
-    }
-    return selectedValue;
+    return simulation_calculateTimepoint(timeout, (uint64_t)time_milliseconds);
 }
 
 bool sys_timepoint_expired(k_timepoint_t deadline)
 {
-    return time_milliseconds >= deadline;
+    return ((uint64_t)time_milliseconds >= deadline.tick);
 }
 
 k_timeout_t sys_timepoint_timeout(k_timepoint_t deadline)
 {
-    k_timeout_t selectedValue;
-    if(deadline == INT64_MAX)
-    {
-        selectedValue = K_FOREVER;
-    }
-    else
-    {
-        if(deadline > time_milliseconds)
-        {
-            selectedValue = K_MSEC(deadline - time_milliseconds);
-        }
-        else
-        {
-            selectedValue = K_MSEC(0);
-        }
-    }
-    return selectedValue;
+    return simulation_remainingTimeout(deadline, (uint64_t)time_milliseconds);
 }
 
 /* One tick is one simulated millisecond, as for the timeouts above. */
@@ -273,15 +252,9 @@ uint64_t k_ticks_to_us_floor64(uint64_t ticks)
 
 int k_sem_take(struct k_sem *semaphore, k_timeout_t timeout)
 {
-    int64_t deadline;
-    if(timeout.ticks < 0)
-    {
-        deadline = horizon_milliseconds;
-    }
-    else
-    {
-        deadline = time_milliseconds + timeout.ticks;
-    }
+    const k_timepoint_t timepoint = sys_timepoint_calc(timeout);
+    const int64_t deadline = ((timepoint.tick == UINT64_MAX) ? horizon_milliseconds : (int64_t)timepoint.tick);
+
     /* Radio events and observation checkpoints do not signal the control semaphore. */
     while(semaphore->count == 0 && time_milliseconds < deadline)
         advance(deadline);
@@ -300,15 +273,9 @@ void k_sem_give(struct k_sem *semaphore)
 
 int k_sleep(k_timeout_t timeout)
 {
-    int64_t deadline;
-    if(timeout.ticks < 0)
-    {
-        deadline = horizon_milliseconds;
-    }
-    else
-    {
-        deadline = time_milliseconds + timeout.ticks;
-    }
+    const k_timepoint_t timepoint = sys_timepoint_calc(timeout);
+    const int64_t deadline = ((timepoint.tick == UINT64_MAX) ? horizon_milliseconds : (int64_t)timepoint.tick);
+
     while(time_milliseconds < deadline)
         advance(deadline);
     return 0;

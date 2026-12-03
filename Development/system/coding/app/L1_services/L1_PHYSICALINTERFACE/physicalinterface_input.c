@@ -15,6 +15,8 @@
 
 #include "physicalinterface_input.h"
 
+#include "volume.h"
+
 /***********************************************************************/
 /* DEFINES                                                             */
 /***********************************************************************/
@@ -147,8 +149,10 @@ bool physicalinterface_trackVolume(struct physicalinterface_volume_tracker *trac
     {
         int32_t changePercent = (int32_t)percent - (int32_t)tracker->reportedPercent;
         bool isEndReached = (percent == 0U) || (percent == PHYSICALINTERFACE_FULL_VOLUME_PERCENT);
+        const bool hasMaximumGain = (percent >= VOLUME_MAXIMUM_GAIN_PERCENT);
+        const bool hadMaximumGain = (tracker->reportedPercent >= VOLUME_MAXIMUM_GAIN_PERCENT);
 
-        isReportNeeded = isEndReached || (changePercent >= PHYSICALINTERFACE_VOLUME_HYSTERESIS_PERCENT) || (changePercent <= -PHYSICALINTERFACE_VOLUME_HYSTERESIS_PERCENT);
+        isReportNeeded = isEndReached || (hasMaximumGain != hadMaximumGain) || (changePercent >= PHYSICALINTERFACE_VOLUME_HYSTERESIS_PERCENT) || (changePercent <= -PHYSICALINTERFACE_VOLUME_HYSTERESIS_PERCENT);
     }
 
     if(isReportNeeded)

@@ -274,6 +274,8 @@ def test_no_clock_anchor_reports_server_connection_failure(simulate, record_prop
     assert trace.values("exchange_observation") == []
     assert "no clock for the measurement end, result not sent" in trace.production_log
     assert "DELIVERY_FAILURE" not in trace.production_log
+    # L2_CONTROL takes this error from the delivery outcome, so the feedback handler stays silent.
+    assert trace.count("server_connection_failure_feedback") == 0
 
 
 @pytest.mark.parametrize(
@@ -307,6 +309,63 @@ def test_second_submission_is_busy_while_a_job_runs(simulate, record_property):
     trace = simulate(script)
     assert trace.values("deliver_result") == [0, EBUSY]
     assert trace.last("delivery_outcome") == DELIVERED
+
+
+def test_start_before_the_first_attempt_retires_the_job_before_the_release(
+    simulate, record_property
+):
+    evidence(
+        record_property,
+        "Start reaches L2_COMMUNICATION after admission and before the first attempt; "
+        "the next result arrives after the first deadline",
+        DELIVERY,
+        "nothing sent, the cancelled job ends with DELIVERY_FAILURE before Start's release "
+        "is confirmed, and the next result is admitted and delivered",
+    )
+    second = SUBMIT + GLOBAL + 10_000
+    script = (
+        plan("exchange", [201])
+        + "event 500 start 0\n"
+        + f"event {SUBMIT} deliver 0\n"
+        + f"event {SUBMIT} start 0\n"
+        + f"event {SUBMIT + EVENT_CHECK} outcome 0\n"
+        + f"event {SUBMIT + EVENT_CHECK} snapshot 0\n"
+        + f"event {second} deliver 0\n"
+        + f"event {second} stop 0\n"
+        + f"event {second + GLOBAL} outcome 0\n"
+    )
+    trace = simulate(script, until=second + GLOBAL + 1_000, submit=None)
+    assert trace.values("deliver_result") == [0, 0]
+    assert trace.values("delivery_outcome") == [FAILED, DELIVERED]
+    assert trace.values("ack")[0] == 0
+    assert len(trace.times("exchange")) == 1 and trace.times("exchange")[0] >= second
+
+
+def test_finalized_job_runs_before_link_recovery_after_stop(simulate, record_property):
+    evidence(
+        record_property,
+        "the station loses its link during listening; reconnects fail and open setup",
+        P13,
+        "the job takes the lease first and ends by Stop + 10 s with DELIVERY_FAILURE; "
+        "reconnect and setup start only after its outcome",
+    )
+    submit = 5_000
+    script = plan("join", [0] + [EIO] * 4) + plan("exchange", [ECONNRESET] * 4)
+    script += "event 1000 start 0\nevent 2000 drop 0\n"
+    trace = simulate(
+        script,
+        until=submit + 60_000,
+        submit=submit,
+        after_submit=f"event {submit} stop 0\n",
+    )
+    assert trace.values("deliver_result") == [0]
+    assert trace.values("delivery_outcome") == [FAILED]
+    failure = log_times(trace, "DELIVERY_FAILURE")[0]
+    assert submit <= failure <= submit + GLOBAL
+    reconnects = [time for time in trace.times("join") if time >= submit]
+    assert reconnects and all(time >= failure for time in reconnects)
+    assert "RECONNECT_FAILURE" in trace.production_log
+    assert trace.count("exchange") == 1
 
 
 def test_no_request_after_the_deadline(simulate, record_property):
@@ -792,6 +851,7 @@ def test_start_interrupting_preparation_keeps_the_gap_without_an_error(
     released = trace.times("secure_cancel_done")[0]
     assert start <= cancel <= start + EVENT_CHECK
     assert SERVER_CONNECTION_FAILURE not in trace.production_log
+    assert trace.count("server_connection_failure_feedback") == 0
     assert trace.times("sntp_request")[1] - released >= PREPARATION_RETRY
     assert "Server connection verified" in trace.production_log
 
@@ -801,8 +861,8 @@ def test_server_connection_failure_latches_once_per_episode(simulate, record_pro
         record_property,
         "two failed preparations, success, failed delivery reconnects, failed preparations",
         TRANSPORT + "failure-indication",
-        "one SERVER_CONNECTION_FAILURE per unavailable episode: none on later retries, "
-        "a new one only after a success",
+        "one SERVER_CONNECTION_FAILURE per unavailable episode, logged and reported to "
+        "L2_CONTROL: none on later retries, a new one only after a success",
         vt_id="VT-08",
         area="transport",
     )
@@ -816,6 +876,7 @@ def test_server_connection_failure_latches_once_per_episode(simulate, record_pro
     ]
     assert len(verified) == 1 and len(latches) == 2
     assert latches[0] < verified[0] < latches[1]
+    assert trace.times("server_connection_failure_feedback") == latches
     assert len([time for time in failures if time < verified[0]]) == 2
     assert [time for time in failures if time > latches[1]]
 

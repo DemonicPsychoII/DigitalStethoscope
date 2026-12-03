@@ -23,7 +23,7 @@ analysis sees the session boundaries at the exact block boundary.
 | --- | --- | --- |
 | `L1_FILTER` | Band filters as caller-owned instances: fixed characteristics, filter state, processing a block of samples, clearing the state | Which filter a path selects; the switch position; threads; transitions between filters |
 | `L1_BPM` | Heart-rate estimation as caller-owned state, in two parts. The envelope part: the envelope and the envelope store that holds the analysis window. The estimate part: the period estimate, one estimate or one rejection reason per window, and the session aggregation with its coverage | The BPM filter in front of it; threads; session boundaries; indication |
-| `L2_AUDIO` audio thread | The listening path: the listening filter of the switch position, the transition between filters, the volume. The analysis input: the BPM filter on every block, the clipping and silence counts of each unfiltered block and the envelope part of `L1_BPM` for the blocks of a session. The session boundaries: the begin and end of `L2_CONTROL` at the next block boundary, and the session length in samples. Signalling the BPM worker | Session decisions; estimates; waiting for the BPM worker |
+| `L2_AUDIO` audio thread | The listening path: the listening filter of the switch position, the transition between filters, the volume and the peak limiting of the listening output. The analysis input: the BPM filter on every block, the clipping and silence counts of each unfiltered block and the envelope part of `L1_BPM` for the blocks of a session. The session boundaries: the begin and end of `L2_CONTROL` at the next block boundary, and the session length in samples. Signalling the BPM worker | Session decisions; estimates; waiting for the BPM worker |
 | `L2_AUDIO` BPM worker | The estimate part of `L1_BPM`: on each update, copying the analysis window and its clipping and silence counts and running the estimate; at the session end, finalizing or cancelling the session. Reporting the minimum length, the validity updates and the outcome to `L2_CONTROL` | Signal processing on audio blocks; starting or stopping a session; listening; delivery |
 | `L2_CONTROL` | The switch position and the session lifecycle: sending the session begin with its identity and frozen settings and the session end on Stop to the audio thread; the indication of the minimum length and of the outcome | Signal processing; measuring the session length |
 | `MONITOR` | Detecting a stalled BPM worker | Recovering the worker |
@@ -40,8 +40,8 @@ Every filter is causal: it processes each value as it arrives, without looking a
 
 | Filter | Used by | Purpose |
 | --- | --- | --- |
-| Murmur | `L2_AUDIO` audio thread, Murmur position | keeps the band of the heart sounds and murmurs for listening |
-| BPM | `L2_AUDIO` audio thread, BPM position and analysis input | keeps the band of the heart sounds and removes slow pressure changes and noise; one instance feeds both, so the operator hears exactly what the analysis receives |
+| Murmur | `L2_AUDIO` audio thread, Murmur position | keeps the band of the heart sounds and murmurs for listening and compensates the loss through the vent of the microphone adapter |
+| BPM | `L2_AUDIO` audio thread, BPM position and analysis input | keeps the band of the heart sounds and removes slow pressure changes and noise; one instance feeds both the BPM listening path (before volume and peak limiting) and the analysis input |
 | Envelope low-pass | `L1_BPM` | smooths the rectified signal into a loudness curve in which each heartbeat is one shape; it also removes the content that a lower envelope rate cannot represent |
 
 ## Signal paths
@@ -51,7 +51,8 @@ Every filter is causal: it processes each value as it arrives, without looking a
 *Listening and analysis paths.* Source: [puml/signal-paths.puml](puml/signal-paths.puml)
 
 - **Listening:** Raw applies no band filter, Murmur applies the Murmur filter, and BPM plays the
-  output of the BPM filter that also feeds the analysis.
+  output of the BPM filter that also feeds the analysis. After the volume, one peak limiter acts on
+  the listening output of every position; it never acts on the analysis input.
 - **Analysis input:** the BPM filter runs on every block, whatever the switch position. Its input is
   taken before the volume, so neither the switch nor the volume changes the result.
 - **Reduction on arrival:** the audio thread reduces each filtered block to envelope values as it
