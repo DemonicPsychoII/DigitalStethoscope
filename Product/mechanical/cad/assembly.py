@@ -11,7 +11,15 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from build123d import Compound, Cone, Pos, Solid, import_step
+from build123d import Compound, Cone, Pos, Shape, Solid
+from OCP.collections import Sequence_TDF_Label
+from OCP.IFSelect import IFSelect_RetDone
+from OCP.STEPCAFControl import STEPCAFControl_Reader
+from OCP.TCollection import TCollection_AsciiString, TCollection_ExtendedString
+from OCP.TDataStd import TDataStd_Name
+from OCP.TDF import TDF_Label
+from OCP.TDocStd import TDocStd_Document
+from OCP.XCAFDoc import XCAFDoc_DocumentTool
 
 import parts
 from parts import Part, box, contract, cylinder_x, cylinder_z
@@ -76,12 +84,47 @@ def envelope_purchased_parts() -> list[Part]:
     return purchased
 
 
-def pcb_from_step(path: Path, offset: tuple[float, float, float]) -> Part:
-    """Board STEP in PCB coordinates (u, v, board bottom at z 0) moved into housing coordinates."""
-    imported = import_step(str(path))
-    solids = imported.solids()
-    board = Compound(children=[Pos(*offset) * solid for solid in solids])
-    return Part("PCB-STEP", f"PCB assembly from {path.name}", board, printed=False)
+BOARD_STEP_TAG = "board-step"
+
+
+def label_name(label: TDF_Label) -> str:
+    name = TDataStd_Name()
+    if label.FindAttribute(TDataStd_Name.GetID_s(), name):
+        return TCollection_AsciiString(name.Get()).ToCString()
+    return ""
+
+
+def pcb_from_step(path: Path, offset: tuple[float, float, float]) -> list[Part]:
+    """Board STEP in PCB coordinates (u, v, board bottom at z 0) moved into housing coordinates.
+
+    KiCad names each footprint instance in the STEP with its reference designator, so every
+    component becomes a part of that reference. The one unnamed instance is the board itself,
+    which becomes the part PCB.
+    """
+    document = TDocStd_Document(TCollection_ExtendedString("XCAF"))
+    shape_tool = XCAFDoc_DocumentTool.ShapeTool_s(document.Main())
+    reader = STEPCAFControl_Reader()
+    reader.SetNameMode(True)
+    if reader.ReadFile(str(path)) != IFSelect_RetDone or not reader.Transfer(document):
+        raise ValueError(f"cannot read {path}")
+    free_shapes = Sequence_TDF_Label()
+    shape_tool.GetFreeShapes(free_shapes)
+    components = Sequence_TDF_Label()
+    shape_tool.GetComponents_s(free_shapes.Value(1), components)
+    board_parts = []
+    for index in range(1, components.Length() + 1):
+        component = components.Value(index)
+        reference = label_name(component)
+        referred = TDF_Label()
+        shape_tool.GetReferredShape_s(component, referred)
+        solid = Pos(*offset) * Compound(Shape.cast(shape_tool.GetShape_s(component)).solids())
+        if not reference or reference.startswith("=>"):
+            board_parts.append(Part("PCB", f"PCB from {path.name}", solid, printed=False, tags={BOARD_STEP_TAG}))
+        else:
+            board_parts.append(Part(reference, f"{label_name(referred)} from {path.name}", solid, printed=False, tags={BOARD_STEP_TAG}))
+    if sum(part.reference == "PCB" for part in board_parts) != 1:
+        raise ValueError(f"{path} does not hold exactly one unnamed board instance")
+    return board_parts
 
 
 def purchased_parts(pcb_step: Path | None = None, filter_offset: float = 0.0) -> list[Part]:
@@ -89,7 +132,7 @@ def purchased_parts(pcb_step: Path | None = None, filter_offset: float = 0.0) ->
     purchased += [start_stop_switch(), filter_actuator(filter_offset)]
     if pcb_step is not None:
         purchased = [part for part in purchased if part.reference not in PCB_MOUNTED_PARTS and part.reference != "PCB"]
-        purchased.append(pcb_from_step(pcb_step, (contract.PCB_X_MIN, -contract.PCB_Y_HALF, contract.PCB_BOTTOM_Z)))
+        purchased += pcb_from_step(pcb_step, (contract.PCB_X_MIN, -contract.PCB_Y_HALF, contract.PCB_BOTTOM_Z))
     return purchased
 
 

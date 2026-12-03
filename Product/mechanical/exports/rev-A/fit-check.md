@@ -1,6 +1,6 @@
 # Fit check, revision A
 
-PCB: contract envelope (no board STEP available). Chestpiece: values of `chestpiece-adapter/chestpiece-parameters.json`.
+PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-parameters.json`.
 
 | Result | Group | Check | Detail |
 |---|---|---|---|
