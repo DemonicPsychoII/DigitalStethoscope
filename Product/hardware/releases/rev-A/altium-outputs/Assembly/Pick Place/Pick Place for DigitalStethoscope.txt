@@ -4,8 +4,8 @@ Product\hardware\releases\rev-A\altium-outputs\Assembly\Pick Place\Pick Place fo
 ========================================================================================================================
 File Design Information:
 
-Date:       01.12.26
-Time:       16:19
+Date:       03.12.26
+Time:       02:05
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
@@ -40,7 +40,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1181.102      996.063       91k                    ""          R9         R_0402                TopLayer    0        
 4017.716      1275.591      "18pF C0G"             ""          C33        C_0402                TopLayer    90       
 1574.803      78.740        Fiducial               ""          FID3       Fiducial_1.0          TopLayer    0        
-779.528       429.134       47k                    ""          R38        R_0402                TopLayer    0        
+779.528       429.134       15k                    ""          R38        R_0402                TopLayer    0        
 582.677       78.740        TPD1E10B06DPYR         ""          U8         TPD1E10B06_X1SON-2    TopLayer    90       
 1007.874      771.654       100nF                  ""          C20        C_0402                TopLayer    0        
 2440.945      472.441       "1uF 25V"              ""          C28        C_0402                TopLayer    90       
@@ -51,7 +51,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 354.331       1090.551      5.1k                   ""          R1         R_0402                TopLayer    0        
 1614.173      1133.858      100k                   ""          R10        R_0402                TopLayer    0        
 1456.693      1283.465      3V3                    ""          TP5        TestPoint_D1.0        TopLayer    0        
-685.039       417.323       100k                   ""          R22        R_0402                TopLayer    0        
+685.039       417.323       10k                    ""          R22        R_0402                TopLayer    0        
 2165.354      1220.472      UART_RECEIVE           ""          TP25       TestPoint_D1.0        TopLayer    0        
 2362.205      1318.898      DAC_DATA               ""          TP18       TestPoint_D1.0        TopLayer    0        
 322.835       55.118        Fiducial               ""          FID1       Fiducial_1.0          TopLayer    0        
@@ -77,15 +77,16 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 201.575       925.197       USB4105-GF-A           ""          J2         USB4105-GF-A          TopLayer    270      
 2460.630      1318.898      DAC_MASTER_CLOCK       ""          TP19       TestPoint_D1.0        TopLayer    0        
 1440.945      637.795       120R@100MHz            ""          FB1        L_0603                TopLayer    0        
-1728.346      1118.110      "22uF 25V"             ""          C8         C_0805                TopLayer    0        
+1814.961      1118.110      "22uF 25V"             ""          C8         C_0805                TopLayer    0        
 3267.716      850.394       TPD1E10B06DPYR         ""          U13        TPD1E10B06_X1SON-2    TopLayer    0        
+1708.661      1118.110      100                    ""          R39        R_0402                TopLayer    0        
 3622.047      433.071       100k                   ""          R19        R_0402                TopLayer    0        
 649.606       1086.614      BQ25185DLHR            ""          U3         BQ25185_WSON-10       TopLayer    0        
 3956.693      78.740        GND                    ""          TP29       TestPoint_D1.0        TopLayer    0        
 818.898       334.646       BAT54C                 ""          D5         BAT54C_SOT-23         TopLayer    0        
 2137.795      905.512       10k                    ""          R33        R_0402                TopLayer    0        
 1440.945      716.535       4.7k                   ""          R23        R_0402                TopLayer    0        
-850.394       129.921       10k                    ""          R20        R_0402                TopLayer    90       
+850.394       129.921       1k                     ""          R20        R_0402                TopLayer    90       
 3157.480      417.323       10nF                   ""          C32        C_0402                TopLayer    90       
 2322.835      834.646       100                    ""          R29        R_0402                TopLayer    90       
 4066.929      1188.976      "32.768kHz 12.5pF"     ""          Y1         FC-135_3215           TopLayer    0        

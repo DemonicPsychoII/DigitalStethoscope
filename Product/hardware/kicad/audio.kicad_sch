@@ -5015,7 +5015,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "1k"
 			(at 184.15 53.34 0)
 			(effects
 				(font
@@ -5051,7 +5051,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25744"
+		(property "LCSC" "C11702"
 			(at 181.61 52.07 0)
 			(effects
 				(font
@@ -5060,7 +5060,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1002TCE"
+		(property "MPN" "0402WGF1001TCE"
 			(at 181.61 52.07 0)
 			(effects
 				(font
@@ -5924,7 +5924,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "10k"
 			(at 311.15 43.18 0)
 			(effects
 				(font
@@ -5960,7 +5960,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C25744"
 			(at 308.61 41.91 0)
 			(effects
 				(font
@@ -5969,7 +5969,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1003TCE"
+		(property "MPN" "0402WGF1002TCE"
 			(at 308.61 41.91 0)
 			(effects
 				(font
@@ -6093,7 +6093,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "47k"
+		(property "Value" "15k"
 			(at 317.5 55.88 0)
 			(effects
 				(font
@@ -6129,7 +6129,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25792"
+		(property "LCSC" "C25756"
 			(at 314.96 54.61 0)
 			(effects
 				(font
@@ -6138,7 +6138,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF4702TCE"
+		(property "MPN" "0402WGF1502TCE"
 			(at 314.96 54.61 0)
 			(effects
 				(font
@@ -6287,7 +6287,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Clamps GPIO11 above -0.3 V while the headphone signal swings below ground"
+		(property "Description" "Clamps GPIO11 above -0.3 V while the headphone signal swings below ground; diode 2 is not connected"
 			(at 335.28 33.02 0)
 			(effects
 				(font
@@ -6382,37 +6382,9 @@
 			)
 		)
 	)
-	(wire
-		(pts
-			(xy 328.93 35.56)
-			(xy 326.39 35.56)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8a76ab3b-7a7c-59b6-8e7b-23ecede9ad60")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 326.39 35.56 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "aa66b695-e952-570f-b477-f33d8124b3cc")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 326.39 35.56 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
+	(no_connect
+		(at 328.93 35.56)
+		(uuid "0652a48e-99da-54b4-8e43-3be152499202")
 	)
 	(wire
 		(pts

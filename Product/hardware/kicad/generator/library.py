@@ -102,10 +102,11 @@ FOOTPRINTS = {
 MODEL_PLACEMENT = {
     "ESP32-S3-WROOM-1": ((0.0, 3.64, 0.0), (0.0, 0.0, 0.0)),
     # The LCSC models of the JST header and the Alps encoder sit off their own pads: the header's
-    # tabs 1.41 mm from the tab pads, the encoder's shaft bore 2.07 mm from the line of its mounting
-    # tabs, on which the Alps land pattern puts the shaft.
+    # tabs 1.41 mm from the tab pads; the encoder's model origin lies 2.07 mm from the line of its
+    # mounting tabs, on which the Alps land pattern puts the shaft, and its shaft bore 0.6 mm from
+    # the model origin towards the tabs.
     "B2B-PH-SM4-TB": ((0.0, -1.41, 0.0), (0.0, 0.0, 0.0)),
-    "EC05E1220401": ((0.0, 2.07, 0.0), (0.0, 0.0, 0.0)),
+    "EC05E1220401": ((0.0, 1.47, 0.0), (0.0, 0.0, 0.0)),
 }
 
 # Courtyards that also cover the pads where the LCSC footprint draws the body only:

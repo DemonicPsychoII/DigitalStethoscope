@@ -72,6 +72,8 @@ def set_nets(board, footprint, item):
         net = item.pins.get(pad.GetNumber())
         if net:
             pad.SetNet(board_builder.net_item(board, net))
+        elif pad.GetNumber() in item.pins:
+            pad.SetNetCode(0)
 
 
 def main():

@@ -1,4 +1,4 @@
-"""Adds the copper pours and the ground stitching vias after routing, then fills all zones.
+"""Adds the copper pours and the ground stitching vias after routing, fills all zones and writes the stack-up.
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" finish.py
 GND pours on the top and bottom layers and a 3V3 pour on In2 fill the space the tracks leave.
@@ -344,9 +344,10 @@ def main():
     board = pcbnew.LoadBoard(str(BOARD_FILE))
     print(f"{name_unconnected_pads(board)} unused pads named as in the schematic")
     refresh_models(board)
-    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
-        board_builder.copper_zone(board, "GND", layer)
-    board_builder.copper_zone(board, "3V3", pcbnew.In2_Cu)
+    poured = {(zone.GetNetname(), zone.GetFirstLayer()) for zone in board.Zones() if not zone.GetIsRuleArea()}
+    for net, layer in (("GND", pcbnew.F_Cu), ("GND", pcbnew.B_Cu), ("3V3", pcbnew.In2_Cu)):
+        if (net, layer) not in poured:
+            board_builder.copper_zone(board, net, layer)
     gnd = board.FindNet("GND").GetNetCode()
     grid = complete_routes.build_grid(board, complete_routes.VIA_DIAMETER / 2 + 0.2)
     placed = 0
@@ -373,6 +374,8 @@ def main():
     board = pcbnew.LoadBoard(str(BOARD_FILE))
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(str(BOARD_FILE), board)
+    del board
+    board_builder.write_stackup(BOARD_FILE)
     print(f"{placed} stitching vias, {removed} dangling tracks and vias removed")
 
 

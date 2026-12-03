@@ -16,6 +16,7 @@ import sys
 import pcbnew
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import board as board_builder  # noqa: E402
 import design  # noqa: E402
 import library  # noqa: E402
 import schematic  # noqa: E402
@@ -277,8 +278,23 @@ def designator_record(footprint, absolute):
     return 1 if visible else 0, x, y, angle(text.GetTextAngleDegrees()), nm(text.GetTextSize().y)
 
 
+def export_stackup(writer):
+    """STACKCOPPER per copper layer, STACKDIELECTRIC under the copper layer above it, STACKMASK per side;
+    thicknesses in nm, relative permittivity times 1000."""
+    copper_above = None
+    for layer, kind, thickness, material, permittivity in board_builder.STACKUP:
+        if kind == "copper":
+            copper_above = LAYERS[getattr(pcbnew, layer.replace(".", "_"))]
+            writer.add("STACKCOPPER", copper_above, round(thickness * 1e6))
+        elif kind in ("prepreg", "core"):
+            writer.add("STACKDIELECTRIC", copper_above, kind.upper(), material, round(thickness * 1e6), round(permittivity * 1000))
+        elif kind.endswith("Solder Mask"):
+            writer.add("STACKMASK", "TOP" if layer.startswith("F.") else "BOTTOM", round(thickness * 1e6), round(permittivity * 1000))
+
+
 def export_board(writer):
     board = pcbnew.LoadBoard(str(BOARD_FILE))
+    export_stackup(writer)
 
     def absolute(point):
         return board_x(point.x), board_y(point.y)

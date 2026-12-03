@@ -486,6 +486,40 @@ Begin
   End;
 End;
 
+Procedure ApplyStackup(Board : IPCB_Board; Kind : String);
+{ Copper thickness, dielectric type, material, height and permittivity of the layer stack; F(1) names
+  the copper layer, or the side for the solder mask. Each value is read back into the log. }
+Var
+  Layer, Dielectric : Variant;
+Begin
+  If Kind = 'STACKMASK' Then
+  Begin
+    If F(1) = 'TOP' Then Dielectric := Board.LayerStack.DielectricTop
+    Else Dielectric := Board.LayerStack.DielectricBottom;
+    Dielectric.DielectricType := eSurfaceMaterial;
+    Dielectric.DielectricMaterial := 'Solder Resist';
+    Dielectric.DielectricHeight := CC(2);
+    Dielectric.DielectricConstant := NI(3) / 1000.0;
+    L('stack mask ' + F(1) + ' ' + FloatToStr(CoordToMMs(Dielectric.DielectricHeight)) + ' mm, er '
+      + FloatToStr(Dielectric.DielectricConstant));
+    Exit;
+  End;
+  Layer := Board.LayerStack_V7.LayerObject_V7[LayerOf(F(1))];
+  If Kind = 'STACKCOPPER' Then
+  Begin
+    Layer.CopperThickness := CC(2);
+    L('stack copper ' + F(1) + ' ' + FloatToStr(CoordToMMs(Layer.CopperThickness)) + ' mm');
+    Exit;
+  End;
+  Dielectric := Layer.Dielectric;
+  If F(2) = 'CORE' Then Dielectric.DielectricType := eCore Else Dielectric.DielectricType := ePrePreg;
+  Dielectric.DielectricMaterial := F(3);
+  Dielectric.DielectricHeight := CC(4);
+  Dielectric.DielectricConstant := NI(5) / 1000.0;
+  L('stack dielectric below ' + F(1) + ' ' + F(2) + ' ' + Dielectric.DielectricMaterial + ' '
+    + FloatToStr(CoordToMMs(Dielectric.DielectricHeight)) + ' mm, er ' + FloatToStr(Dielectric.DielectricConstant));
+End;
+
 Procedure BuildPcbLibrary(OutputFolder : String);
 Var
   Doc : IServerDocument;
@@ -655,6 +689,7 @@ Begin
     End;
     Try
       If Kind = 'NET' Then FindNet(Board, F(1))
+      Else If Pos('STACK', Kind) = 1 Then ApplyStackup(Board, Kind)
       Else If Kind = 'BOUTLINE' Then
       Begin
         If Not SetBoardOutline(Board, 1) Then L('board outline not set');

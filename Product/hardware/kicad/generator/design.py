@@ -56,6 +56,7 @@ R_5K1 = ("R", "R_0402", "5.1k", "C25905", "0402WGF5101TCE", "UNI-ROYAL")
 R_4K7 = ("R", "R_0402", "4.7k", "C25900", "0402WGF4701TCE", "UNI-ROYAL")
 R_1K = ("R", "R_0402", "1k", "C11702", "0402WGF1001TCE", "UNI-ROYAL")
 R_18K = ("R", "R_0402", "18k", "C25762", "0402WGF1802TCE", "UNI-ROYAL")
+R_15K = ("R", "R_0402", "15k", "C25756", "0402WGF1502TCE", "UNI-ROYAL")
 R_22 = ("R", "R_0402", "22", "C25092", "0402WGF220JTCE", "UNI-ROYAL")
 R_330 = ("R", "R_0402", "330", "C25104", "0402WGF3300TCE", "UNI-ROYAL")
 R_100 = ("R", "R_0402", "100", "C25076", "0402WGF1000TCE", "UNI-ROYAL")
@@ -68,7 +69,6 @@ C_10U_0603 = ("C", "C_0603", "10uF 10V", "C19702", "CL10A106KP8NNNC", "Samsung")
 C_22U_0603 = ("C", "C_0603", "22uF 6.3V", "C59461", "CL10A226MQ8NRNC", "Samsung")
 C_22U_25V = ("C", "C_0805", "22uF 25V", "C45783", "CL21A226MAQNNNE", "Samsung")
 C_18P = ("C", "C_0402", "18pF C0G", "C1549", "0402CG180J500NT", "FH")
-R_47K = ("R", "R_0402", "47k", "C25792", "0402WGF4702TCE", "UNI-ROYAL")
 C_10U_25V = ("C", "C_0805", "10uF 25V", "C15850", "CL21A106KAYNNNE", "Samsung")
 C_220U = ("C", "C_1206", "220uF 6.3V", "C412252", "GRM31CR60J227ME11L", "Murata")
 FERRITE = ("FerriteBead", "L_0603", "120R@100MHz", "C14709", "BLM18PG121SN1D", "Murata")
@@ -147,7 +147,9 @@ part("Q1", "AO3401A", "AO3401A_SOT-23", "AO3401A",
      description="Power switch-on: Start/Stop pulls the gate low and enables the buck-boost")
 passive("R10", R_100K, "VSYS", "POWER_BUTTON_GATE", "power", (41.0, 28.8, 0))
 passive("R11", R_100K, "BUCK_ENABLE", GND, "power", (44.0, 26.2, 90))
-passive("C8", C_22U_25V, "BUCK_ENABLE", GND, "power", (43.9, 28.4, 0))
+passive("R39", R_100, "BUCK_ENABLE", "BUCK_ENABLE_HOLD", "power", (43.4, 28.4, 0),
+        description="Limits the current that charges C8 from VSYS when Q1 switches on")
+passive("C8", C_22U_25V, "BUCK_ENABLE_HOLD", GND, "power", (46.1, 28.4, 0))
 part("Q2", "AO3400A", "AO3400A_SOT-23", "AO3400A",
      {"3": "POWER_BUTTON_GATE", "2": GND, "1": "POWER_HOLD"},
      "power", "C20917", "AO3400A", "Alpha & Omega", place=(41.0, 22.4, 0),
@@ -223,7 +225,7 @@ passive("C23", C_220U, "HEADPHONE_LEFT_DRIVER", "HEADPHONE_LEFT", "audio", (18.6
 passive("C24", C_220U, "HEADPHONE_LEFT_DRIVER", "HEADPHONE_LEFT", "audio", (18.6, 4.5, 0))
 passive("C25", C_220U, "HEADPHONE_RIGHT_DRIVER", "HEADPHONE_RIGHT", "audio", (19.3, 14.8, 90))
 passive("C26", C_220U, "HEADPHONE_RIGHT_DRIVER", "HEADPHONE_RIGHT", "audio", (16.9, 14.8, 90))
-passive("R20", R_10K, "HEADPHONE_LEFT", GND, "audio", (21.6, 3.3, 90))
+passive("R20", R_1K, "HEADPHONE_LEFT", GND, "audio", (21.6, 3.3, 90))
 passive("R21", R_10K, "HEADPHONE_RIGHT", GND, "audio", (10.0, 12.8, 0))
 part("U8", "TPD1E10B06", "TPD1E10B06_X1SON-2", "TPD1E10B06DPYR", {"1": "HEADPHONE_LEFT", "2": GND},
      "audio", "C48260", "TPD1E10B06DPYR", "Texas Instruments", place=(14.8, 2.0, 90))
@@ -232,12 +234,12 @@ part("U9", "TPD1E10B06", "TPD1E10B06_X1SON-2", "TPD1E10B06DPYR", {"1": "HEADPHON
 part("J1", "SJ-3524-SMT", "SJ-3524-SMT", "SJ-3524-SMT-TR",
      {"1": GND, "2": "HEADPHONE_LEFT", "3": "HEADPHONE_RIGHT", "4": "HEADPHONE_SWITCH"},
      "audio", "C20182907", "SJ-3524-SMT-TR", "Same Sky", place=(10.1, 7.0, 0))
-passive("R22", R_100K, "3V3", "HEADPHONE_SWITCH", "audio", (17.4, 10.6, 0))
-passive("R38", R_47K, "HEADPHONE_SWITCH", "HEADPHONE_DETECT", "audio", (19.8, 10.9, 0),
+passive("R22", R_10K, "3V3", "HEADPHONE_SWITCH", "audio", (17.4, 10.6, 0))
+passive("R38", R_15K, "HEADPHONE_SWITCH", "HEADPHONE_DETECT", "audio", (19.8, 10.9, 0),
         description="Limits the current of the headphone signal into GPIO11 while no plug is in")
-part("D5", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": GND, "3": "HEADPHONE_DETECT"},
+part("D5", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": None, "3": "HEADPHONE_DETECT"},
      "audio", "C37704", "BAT54C,215", "Nexperia", place=(20.8, 8.5, 0),
-     description="Clamps GPIO11 above -0.3 V while the headphone signal swings below ground")
+     description="Clamps GPIO11 above -0.3 V while the headphone signal swings below ground; diode 2 is not connected")
 passive("R23", R_4K7, "3V3", "I2C_DATA", "audio", (36.6, 18.2, 0))
 passive("R24", R_4K7, "3V3", "I2C_CLOCK", "audio", (36.6, 19.4, 0))
 part("U10", "ICS-43434", "ICS-43434", "ICS-43434",

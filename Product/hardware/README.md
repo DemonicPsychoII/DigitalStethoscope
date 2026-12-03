@@ -35,7 +35,7 @@ $KICAD/bin/python.exe route.py import board.ses
 $KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 01…05 in turn
 $KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer; writes repairs/06
 $KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 06… in turn
-$KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper
+$KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper, stack-up
 $KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
 $KICAD/bin/kicad-cli.exe pcb drc --schematic-parity ../DigitalStethoscope.kicad_pcb
 python jlcpcb_parts.py                               # LCSC numbers against the JLCPCB library

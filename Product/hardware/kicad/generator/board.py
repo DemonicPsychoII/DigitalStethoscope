@@ -260,6 +260,68 @@ def design_rules(board):
     settings.SetGridOrigin(point(0, 0))
 
 
+# JLCPCB JLC04161H-7628, 1.6 mm, 1 oz outer and 0.5 oz inner copper; thicknesses in mm and dielectric
+# constants from JLCPCB, "Controlled Impedance PCB Parameters and Stackup", https://jlcpcb.com/impedance.
+# The solder mask thickness is the coating above a trace, 0.6 mil.
+STACKUP = [
+    ("F.SilkS", "Top Silk Screen", None, None, None),
+    ("F.Paste", "Top Solder Paste", None, None, None),
+    ("F.Mask", "Top Solder Mask", 0.01524, None, 3.8),
+    ("F.Cu", "copper", 0.035, None, None),
+    ("dielectric 1", "prepreg", 0.2104, "7628", 4.4),
+    ("In1.Cu", "copper", 0.0152, None, None),
+    ("dielectric 2", "core", 1.065, "FR4", 4.6),
+    ("In2.Cu", "copper", 0.0152, None, None),
+    ("dielectric 3", "prepreg", 0.2104, "7628", 4.4),
+    ("B.Cu", "copper", 0.035, None, None),
+    ("B.Mask", "Bottom Solder Mask", 0.01524, None, 3.8),
+    ("B.Paste", "Bottom Solder Paste", None, None, None),
+    ("B.SilkS", "Bottom Silk Screen", None, None, None),
+]
+COPPER_FINISH = "ENIG"
+
+
+def stackup_text() -> str:
+    lines = ["\t\t(stackup"]
+    for layer, kind, thickness, material, permittivity in STACKUP:
+        lines.append(f'\t\t\t(layer "{layer}"')
+        lines.append(f'\t\t\t\t(type "{kind}")')
+        if thickness is not None:
+            lines.append(f"\t\t\t\t(thickness {thickness})")
+        if material is not None:
+            lines.append(f'\t\t\t\t(material "{material}")')
+        if permittivity is not None:
+            lines.append(f"\t\t\t\t(epsilon_r {permittivity})")
+        lines.append("\t\t\t)")
+    lines += [f'\t\t\t(copper_finish "{COPPER_FINISH}")', "\t\t\t(dielectric_constraints no)", "\t\t)"]
+    return "\n".join(lines) + "\n"
+
+
+def write_stackup(board_file=None):
+    """Writes the JLC04161H-7628 stack-up into the setup section of the board file, replacing any other.
+
+    pcbnew's Python binding does not expose the stack-up items, so the block is written as text."""
+    board_file = board_file or BOARD_FILE
+    text = board_file.read_text(encoding="utf-8")
+    start = text.find("\t\t(stackup\n")
+    if start >= 0:
+        depth = 0
+        index = start + 2
+        while True:
+            if text[index] == "(":
+                depth += 1
+            elif text[index] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            index += 1
+        text = text[:start] + stackup_text() + text[index + 2:]
+    else:
+        anchor = text.index("\t(setup\n") + len("\t(setup\n")
+        text = text[:anchor] + stackup_text() + text[anchor:]
+    board_file.write_text(text, encoding="utf-8")
+
+
 NET_CLASSES = {
     "Default": {"track_width": 0.15, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
     "Power": {"track_width": 0.25, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
@@ -318,6 +380,7 @@ def main():
     silkscreen(board)
     board.SetFileName(str(BOARD_FILE))
     pcbnew.SaveBoard(str(BOARD_FILE), board)
+    write_stackup()
     write_project()
     print("saved", BOARD_FILE)
 
