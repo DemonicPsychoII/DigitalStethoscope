@@ -1,5 +1,6 @@
 """VT-14 workflow expectations from the Wi-Fi and portal design."""
 
+import errno
 import subprocess
 
 import pytest
@@ -1204,6 +1205,34 @@ MEMORY_CASES = [
         id="invalid-record-erases-working-record",
     ),
 ]
+
+
+@pytest.mark.parametrize(
+    ("scenario", "expected_time", "expected_result"),
+    [
+        ("retry-gap-preempt-cap", 100, 0),
+        ("retry-gap-preempt-wait", 100, 0),
+        ("retry-gap-preempt-start", 90, -errno.ECANCELED),
+    ],
+)
+def test_retry_gap_preserves_absolute_deadline(
+    memory_executable, record_property, scenario, expected_time, expected_result
+):
+    memory_executable.record_identity(record_property)
+    record_property("scenario", scenario)
+    record_property("vt_id", "VT-07")
+    record_property("basis", "Development/system/design/COMMUNICATION/parameters.md#p13")
+    record_property("expected", "End at the original deadline or earlier when Start arrives")
+    completed = subprocess.run(
+        [str(memory_executable.path), scenario],
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert completed.returncode == 0, completed.stdout + completed.stderr
+    trace = Trace(completed.stdout)
+    assert trace.times("retry_gap_result") == [expected_time]
+    assert trace.last("retry_gap_result") == expected_result
 
 
 def test_coalesced_start_stop_resumes_boot(memory_executable, record_property):

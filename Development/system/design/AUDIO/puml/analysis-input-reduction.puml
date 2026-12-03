@@ -1,0 +1,36 @@
+@startuml analysis_input_reduction
+!theme cyborg
+!pragma layout smetana
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam backgroundColor #0b1018
+skinparam defaultFontColor #e6edf7
+skinparam ArrowColor #a9b8ca
+skinparam ArrowFontColor #e6edf7
+skinparam rectangle {
+ BackgroundColor #273241
+ BorderColor #61738a
+ FontColor #e6edf7
+}
+skinparam note {
+ BackgroundColor #1b2533
+ BorderColor #61738a
+ FontColor #e6edf7
+}
+title How is 16 kHz audio reduced to the envelope in the analysis window?
+left to right direction
+rectangle "**Microphone block**\n64 samples, 16,000 per second\nconverted to float\n\n8 s: 128,000 values, 512 KB" as block
+rectangle "**BPM filter**\n40 to 150 Hz\n2 second-order sections\n\nnot stored" as bandpass
+rectangle "**Rectify**\nabsolute value\n\nnot stored" as rectify
+rectangle "**Smooth**\ntwo one-pole low-passes\nat 5 Hz\n\nnot stored" as smooth
+rectangle "**Keep every 160th value**\n100 per second\none every 10 ms\n\n8 s: 800 values, 3.2 KB" as decimate
+rectangle "**Envelope store**\n900 values: the window\nof 800 and 100 of slack" as window
+block --> bandpass : audio thread
+bandpass --> rectify : L1_BPM stage A
+rectify --> smooth
+smooth --> decimate
+decimate --> window : stage B
+legend bottom
+ Sizes in single-precision floating point, 4 bytes per value.
+endlegend
+@enduml

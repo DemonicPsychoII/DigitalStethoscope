@@ -17,7 +17,7 @@ maps the logical components to the application folders.
 | `L2_application/L2_COMMUNICATION/` | Builds via `L1_FHIR`, sends via `L1_WIFI` under the lease; Device registration; hotspot Wi-Fi setup page | L1, `common` |
 | `L2_application/L2_SHELL/` | Application shell commands; contains no commands | `L2_CONTROL`, `common` |
 | `L1_services/` adapters | `L1_I2S` (microphone RX, DAC TX), `L1_WIFI`, `L1_PORTAL` (Wi-Fi setup page), `L1_STORAGE` (settings records in flash), `L1_PHYSICALINTERFACE` (button, switch, potentiometer, status light, button light) | Zephyr, `common`; `L1_WIFI` also the Espressif HAL and mbedTLS; `L1_PORTAL` also `L1_WIFI` |
-| `L1_services/` libraries | `L1_FHIR` (serialization); `L1_FILTER` and `L1_BPM`, which contain no logic; pure C | `common` |
+| `L1_services/` libraries | `L1_FHIR` (serialization), `L1_FILTER` (band filters, envelope low-pass), `L1_BPM` (heart-rate envelope and estimate); pure C | `common`; `L1_BPM` also `L1_FILTER` |
 | `L0_platform/` | Empty: Zephyr drivers and the board overlay | — |
 | `MONITOR/` | Runtime supervision; contains no checks | All layers, read-only |
 | `common/` | `main.c`, the catalogue codes (`feedback.h`) and `types.h`, which defines no type | Nothing |
@@ -26,12 +26,14 @@ maps the logical components to the application folders.
 
 This directory is a standalone Zephyr application. `common/main.c` initializes
 `L2_CONTROL` and `L2_COMMUNICATION`, completes startup and returns. `L1_I2S` and
-`L2_AUDIO` stream microphone audio to the DAC and apply the volume. `L1_PHYSICALINTERFACE`
+`L2_AUDIO` stream microphone audio through the selected listening filter and the volume to the
+DAC; the `L2_AUDIO` BPM worker estimates the heart rate of each session. `L1_PHYSICALINTERFACE`
 handles the button, filter switch, volume potentiometer, status light and button light.
 `L1_STORAGE` persists settings and reads the server profile. `L1_WIFI`, `L1_PORTAL`,
 `L1_FHIR` and `L2_COMMUNICATION` handle Wi-Fi, the setup portal, Device registration and
-FHIR delivery. `L1_FILTER`, `L1_BPM`, `L2_SHELL`, `MONITOR` and `common/types.h` contain
-no logic. The board overlay and `prj.conf` configure the N16R8 module
+FHIR delivery. `L1_FILTER` holds the Murmur and BPM band filters and the envelope
+low-pass; `L1_BPM` reduces the BPM filter output to an envelope and estimates the heart
+rate from it. `L2_SHELL`, `MONITOR` and `common/types.h` contain no logic. The board overlay and `prj.conf` configure the N16R8 module
 (16 MB flash, 8 MB octal PSRAM; GPIO33–37 reserved), the serial shell and deferred
 logging.
 
@@ -44,7 +46,7 @@ system work queue ([input contract](../../design/cross-module.md#design-constrai
 |---|---|---|---|
 | Start/Stop button J6 | GPIO16 | Edge interrupt starts a 30 ms debounce ([P10](../../design/cross-module.md#parameters)) | Short press; long press after 2 s |
 | Raw/Murmur/BPM switch J8 | GPIO18/21/38 | Polled every 10 ms, 30 ms debounce (P10) | First stable position, then one per stable transition |
-| Volume potentiometer J7 | GPIO1, ADC1 channel 0 | Polled every 50 ms | First reading, then each change of status, of at least 2 %, or to 0 % or 100 % |
+| Volume potentiometer J7 | GPIO1, ADC1 channel 0 | Polled every 50 ms | First reading, then changes of status, steps of at least two percentage points, arrival at 0 % or 100 %, and crossings of the 95 % maximum gain threshold |
 
 The switch is polled because Murmur and BPM leave all three pins high at rest. On the
 fitted J8 switch, the common contact connects to the GPIO18 pad, so `L1_PHYSICALINTERFACE`
@@ -60,13 +62,53 @@ position at Start and while listening. J7 is fitted, so
 `CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED` is on by default and the ADC is read; with
 the option off, the ADC is not read and the volume is reported ABSENT once.
 
-`L2_CONTROL` passes the volume to `L2_AUDIO`, which applies it as a linear gain of 0–100 % with
-saturation to every block; a failed or absent reading gives 0 %.
-The switch position selects no filter, and all three positions pass audio through unfiltered.
+`L2_CONTROL` passes the volume to `L2_AUDIO`, which ramps the listening gain linearly over one
+block. The potentiometer reaches unity at 80 % and maximum gain of 16× at 95 %. The listening
+output passes through a one-block (4 ms) lookahead envelope peak limiter before integer conversion.
+A failed or absent reading gives 0 %.
+`L2_CONTROL` passes each valid switch position to `L2_AUDIO`, which plays Raw, Murmur or BPM and
+fades linearly over 20 ms on a change ([P09](../../design/AUDIO/parameters.md#p09)).
 `L2_CONTROL` keeps the last stable switch reading and latches CONTROL_INPUT_FAILURE when there is no valid position at
 Start, or none for at least 1 s while listening; a failed reading outside these cases
 latches nothing, because slow slides report FAILED for a moment. A failed potentiometer
 reading also latches CONTROL_INPUT_FAILURE.
+
+### Filters and heart-rate estimate
+
+`L1_FILTER` and `L1_BPM` implement the
+[listening filter and BPM analysis design](../../design/AUDIO/audio-processing.md) in single
+precision, without Zephyr headers, heap or global state. The coefficient tables in
+`L1_FILTER/filter_coefficients.c` are generated from P08 and P29-ENVELOPE of the
+[audio parameters](../../design/AUDIO/parameters.md):
+
+```sh
+python Development/system/coding/tools/generate_filter_coefficients.py
+```
+
+The static CI stage runs the generator with `--check` and fails when the committed file
+differs from the parameters. Both libraries have host tests in `tests/host/l1_filter/` and
+`tests/host/l1_bpm/`.
+
+Each Start begins a heart session. The audio thread runs all three listening paths on every
+block, feeds the BPM filter output to the envelope store and signals the BPM worker
+(priority 7, [P29-WORKER](../../design/AUDIO/parameters.md#p29-worker)) without waiting. The
+worker posts validity updates to the control event queue and puts the minimum-length report and
+the session outcome into slots that `L2_CONTROL` reads on its report signal. `L2_CONTROL` shows
+MEASUREMENT_RUNNING, MEASUREMENT_MINIMUM_REACHED after 15 s and ANALYSIS_RUNNING after Stop, rejects
+Start while analysing, and latches MEASUREMENT_INVALID for an invalid result. The listening paths,
+the session signals, the worker step and its session policy have host tests in
+`tests/host/l2_audio/`; the report slots, the report signal and the `L2_CONTROL` states around
+them have host tests in `tests/host/l2_control/`.
+
+After the outcome, `L2_CONTROL` hands a valid result as a heart rate to 0.1 BPM, or an invalid
+result as an error report without a value, to `communication_submitDelivery()` with the
+[P13](../../design/COMMUNICATION/parameters.md#p13) deadline of 10 s from Stop; a cancelled
+session sends nothing. While the job runs, `L2_CONTROL` shows DELIVERY_SENDING; a receipt shows
+DELIVERY_RECEIVED, a failure latches DELIVERY_FAILURE, or SERVER_CONNECTION_FAILURE when no clock
+maps the measurement end. Without configured Wi-Fi the result is dropped without an error; a
+refused job latches DELIVERY_NOT_POSSIBLE. The submitted job takes the network lease before Wi-Fi recovery or setup
+resumes. Start during sending cancels the delivery, and the result is lost. The delivery decision in `control_delivery_policy.c` has host tests in
+`tests/host/l2_control/`.
 
 ### Indication and errors
 
@@ -79,7 +121,9 @@ latched error on the serial log. With an error shown that clears by short press,
 short press acknowledges it; restart errors ignore the press. Errors other than audio
 errors that occur during startup or while listening are latched silently and shown after
 the startup or after the manual Stop.
-Wi-Fi errors from `L2_COMMUNICATION` pass through the control queue and permit Start.
+Wi-Fi errors, SERVER_CONNECTION_FAILURE and DEVICE_REGISTRATION_FAILURE from `L2_COMMUNICATION`
+pass through the control queue and permit Start; the two server errors are reported once per
+failure episode.
 
 While the button is down the red light is steady on instead of its code, and the code
 resumes at the release. When `L2_CONTROL` accepts a 2 s hold in Idle, the red light blinks at

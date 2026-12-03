@@ -3,7 +3,7 @@
 | Area | Contracts |
 | --- | --- |
 | [Cross-module design](cross-module.md) | Data contracts between modules, queues between modules, state entry and exit, failure contract, pin assignment, design constraints and the parameters P10, P11 and P15. |
-| [AUDIO](AUDIO/README.md) | I2S service boundary, block loop, Start/Stop order, sizing, stream faults, filter signal flow, BPM coverage and audio parameters. |
+| [AUDIO](AUDIO/README.md) | I2S service boundary, block loop, Start/Stop order, sizing, stream faults, filter signal flow, listening filters, listening volume and peak limiting, BPM analysis input, BPM coverage and audio parameters. |
 | [WIFI](WIFI/README.md) | Radio and address operations. |
 | [STORAGE](STORAGE/README.md) | Named complete-record persistence. |
 | [COMMUNICATION](COMMUNICATION/README.md) | Setup orchestration, retry, recovery and listening priority; delivery identity, clock mapping, registration and secure transport. |
@@ -16,7 +16,7 @@ Each parameter is defined once, in the design of the module that defines its val
 
 | Parameters | Defined in |
 | --- | --- |
-| P01, P02, P03, P05, P06, P07, P08, P09, P17, P20 | [AUDIO](AUDIO/parameters.md) |
+| P01, P02, P03, P05, P06, P07, P08, P09, P17, P20, P29 | [AUDIO](AUDIO/parameters.md) |
 | P10, P11, P15 | [Cross-module design](cross-module.md#parameters) |
 | P12, P22 | [FEEDBACK](FEEDBACK/parameters.md) |
 | P13, P18, P19, P21-COMMUNICATION, P23 | [L2_COMMUNICATION](COMMUNICATION/parameters.md) |

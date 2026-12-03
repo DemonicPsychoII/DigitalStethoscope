@@ -62,7 +62,7 @@
 #define WIFI_EVENT_DHCP_SERVER_STOPPED  BIT(6) /**< Wake the DHCP server stop waiter; the stop request holds the driver result. */
 #define WIFI_EVENT_HOTSPOT_STOPPED      BIT(7) /**< Wake the hotspot stop waiter; the stop request holds the driver result. */
 
-#define WIFI_TIME_SYNCHRONIZATION_STACK_SIZE (2048) /**< Stack size of the time synchronization work queue. */
+#define WIFI_TIME_SYNCHRONIZATION_STACK_SIZE (3072) /**< Stack size of the time synchronization work queue. */
 #define WIFI_TIME_SYNCHRONIZATION_PRIORITY   (10)   /**< Preemptive priority of the time synchronization work queue. */
 
 #define WIFI_TIME_SYNCHRONIZATION_CANCEL_TIMEOUT_MS    (1000)  /**< P23 per-service stop bound. */
@@ -696,7 +696,7 @@ int wifi_waitForScanResult(struct wifi_scan_entry *list, size_t listSize, k_time
 
         if(isAccepted)
         {
-            LOG_INF("Scan found %u networks", (unsigned int)count);
+            LOG_DBG("Scan found %u networks", (unsigned int)count);
 
             result = (int)count;
         }
@@ -795,7 +795,7 @@ int wifi_startHotspot(void)
         }
         if(result == 0)
         {
-            LOG_INF("Hotspot \"%s\" open at %s", name, WIFI_HOTSPOT_ADDRESS);
+            LOG_DBG("Hotspot \"%s\" open at %s", name, WIFI_HOTSPOT_ADDRESS);
         }
         else
         {
@@ -1156,7 +1156,7 @@ static int wifi_exchangeTimeSample(uint32_t generation, k_timepoint_t deadline, 
     /* Bounds the single send, which otherwise waits for a network buffer without limit. */
     const struct zsock_timeval sendTimeout = {
         .tv_sec = 0,
-        .tv_usec = (WIFI_TIME_SYNCHRONIZATION_POLL_INTERVAL_MS * USEC_PER_MSEC),
+        .tv_usec = (long)((uint64_t)WIFI_TIME_SYNCHRONIZATION_POLL_INTERVAL_MS * USEC_PER_MSEC),
     };
     const int sendTimeoutResult = zsock_setsockopt(wifi_TimeSynchronizationContext.sock.fd, ZSOCK_SOL_SOCKET, ZSOCK_SO_SNDTIMEO, &sendTimeout, sizeof(sendTimeout));
 

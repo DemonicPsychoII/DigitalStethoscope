@@ -238,7 +238,7 @@ static bool communication_SecureConnectionIsRetained;                           
 static k_timepoint_t communication_SecureConnectionIdleDeadline;                   /**< The retained connection is closed at this time. */
 static uint64_t communication_SecureConnectionAnchorLimitMicroseconds;             /**< P25-MAPPING: monotonic time until which the clock anchor of the handshake qualifies for a delivery. */
 static k_timepoint_t communication_NextPreparationTime;                            /**< No Idle preparation before this time after a failed or interrupted attempt. */
-static bool communication_ServerConnectionFailureIsLatched;                        /**< SERVER_CONNECTION_FAILURE was logged in the current unavailable episode; it is logged once per episode. */
+static bool communication_ServerConnectionFailureIsLatched;                        /**< SERVER_CONNECTION_FAILURE was logged and reported in the current unavailable episode; once per episode. */
 
 /* Device registration (design/COMMUNICATION/server-communication.md); used by the communication thread only. */
 static char communication_PhysicalIdentifier[WIFI_DEVICE_IDENTIFIER_SIZE];      /**< Factory identity; "" when it could not be read. */
@@ -247,7 +247,7 @@ static bool communication_RegistrationIsReady;                                  
 static bool communication_RegistrationIsUnsaved;                                /**< ServerDeviceId came from the server but its record save failed. */
 static char communication_ServerDeviceId[FHIR_SERVER_DEVICE_ID_SIZE];           /**< Validated id; meaningful when ready or unsaved. */
 static k_timepoint_t communication_NextRegistrationTime;                        /**< No registration attempt before this time after a failed or interrupted one. */
-static bool communication_RegistrationFailureIsLatched;                         /**< DEVICE_REGISTRATION_FAILURE was logged in the current episode; it is logged once per episode. */
+static bool communication_RegistrationFailureIsLatched;                         /**< DEVICE_REGISTRATION_FAILURE was logged and reported in the current episode; once per episode. */
 static int communication_RegistrationFailedAttempts;                            /**< Failed issued attempts since boot; interrupted ones are not counted. */
 static char communication_RequestBody[FHIR_OUTGOING_BODY_CAPACITY];             /**< Frozen body of the current request. */
 static char communication_RequestCondition[FHIR_OBSERVATION_CONDITION_SIZE];    /**< If-None-Exist value; sized for the longer Observation condition. */
@@ -387,6 +387,7 @@ static int communication_mapMeasurementEndTime(uint64_t measurementEndMonotonicM
  *         -ETIMEDOUT if a join or scan gave no result in time,
  *         -EAGAIN if Wi-Fi has not stopped in time, or a Wi-Fi error code.
  */
+static int communication_waitUntil(enum communication_wait_target target, k_timepoint_t deadline);
 static int communication_waitForCondition(enum communication_wait_target target, k_timeout_t timeout);
 
 /**
@@ -798,6 +799,14 @@ int communication_submitDelivery(const struct communication_delivery *delivery, 
             communication_DeliveryDeadline = deadline;
             communication_DeliveryIsPending = true;
             communication_DeliveryOutcome = COMMUNICATION_DELIVERY_PENDING;
+
+            /* The job takes the lease from listening in the same step, so the thread never wakes into Idle work without it. */
+            communication_ListeningIsRequested = false;
+
+            if(communication_State == COMMUNICATION_STATE_STOPPED)
+            {
+                communication_State = COMMUNICATION_STATE_RUNNING;
+            }
         }
 
         k_spin_unlock(&communication_ControlLock, key);
@@ -944,7 +953,7 @@ static void communication_connectAtBoot(void)
         communication_StoredNetworkIsValid = true;
         communication_publishDeliveryPrerequisites();
 
-        LOG_INF("Connecting to \"%s\"", communication_StoredNetwork.name);
+        LOG_DBG("Connecting to \"%s\"", communication_StoredNetwork.name);
         communication_reportFeedback(FEEDBACK_WIFI_CONNECTING);
 
         communication_BootJoinIsPending = true;
@@ -977,6 +986,9 @@ static void communication_runIdleCycle(void)
 
     communication_stopWiFiWork();
 
+    /* An admitted job has the lease before any other work; during listening, Start has cancelled it and it ends before the release is confirmed. */
+    communication_runDelivery();
+
     bool isSetupRequested = false;
 
     if(!communication_ListeningIsActive && !communication_CleanupFaultIsLatched)
@@ -1003,15 +1015,13 @@ static void communication_runIdleCycle(void)
 
         if(!communication_ListeningIsActive)
         {
-            /* Back in Idle: continue a recovery that listening interrupted. */
+            /* Back in Idle: the finalized job runs before a recovery that listening interrupted. */
+            communication_runDelivery();
             communication_recoverConnection();
         }
     }
     else if(communication_CleanupFaultIsLatched)
     {
-        /* A job admitted while the fault latched may have used up its wake-up already. */
-        communication_runDelivery();
-
         (void)communication_waitForCondition(COMMUNICATION_WAIT_CONTROL_EVENT, K_FOREVER);
 
         /* A job submitted after the fault still needs its terminal outcome. */
@@ -1191,7 +1201,7 @@ static int communication_prepareSecureConnection(k_timepoint_t deadline)
     const unsigned int month = (unsigned int)((monthIndex < 10U) ? (monthIndex + 3U) : (monthIndex - 9U));
     const unsigned int year = (unsigned int)((yearOfEra + (era * 400U)) + ((month <= 2U) ? 1U : 0U));
 
-    LOG_INF("Time synchronized: %04u-%02u-%02u %02u:%02u:%02u.%03u UTC, uncertainty %u us",
+    LOG_DBG("Time synchronized: %04u-%02u-%02u %02u:%02u:%02u.%03u UTC, uncertainty %u us",
             year,
             month,
             day,
@@ -1343,6 +1353,7 @@ static void communication_prepareTransportInIdle(void)
         {
             communication_ServerConnectionFailureIsLatched = true;
             LOG_ERR("SERVER_CONNECTION_FAILURE (%d); retry in %d s, offline listening stays available", result, COMMUNICATION_SECURE_RETRY_DELAY_S);
+            communication_reportFeedback(FEEDBACK_SERVER_CONNECTION_FAILURE);
         }
     }
     else
@@ -1405,6 +1416,7 @@ static void communication_loadRegistration(void)
         {
             communication_RegistrationFailureIsLatched = true;
             LOG_ERR("DEVICE_REGISTRATION_FAILURE (%d); registration unavailable until restart", (identityResult != 0) ? identityResult : readResult);
+            communication_reportFeedback(FEEDBACK_DEVICE_REGISTRATION_FAILURE);
         }
         else if(readResult == 0)
         {
@@ -1425,7 +1437,7 @@ static void communication_loadRegistration(void)
         }
         else
         {
-            LOG_INF("Device registration needed: no usable stored record (%d)", readResult);
+            LOG_DBG("Device registration needed: no usable stored record (%d)", readResult);
         }
     }
 }
@@ -1465,16 +1477,27 @@ static void communication_registerInIdle(void)
                 communication_NextPreparationTime = sys_timepoint_calc(K_SECONDS(COMMUNICATION_SECURE_RETRY_DELAY_S));
             }
 
+            const bool isFailureEpisodeNew = !communication_RegistrationFailureIsLatched;
+
             if(communication_RegistrationFailedAttempts >= COMMUNICATION_REGISTRATION_ATTEMPTS)
             {
                 communication_RegistrationIsAvailable = false;
                 communication_RegistrationFailureIsLatched = true;
                 LOG_ERR("Device registration failed %d times (%d); registration unavailable until restart", communication_RegistrationFailedAttempts, result);
             }
-            else if((result != -ECANCELED) && !communication_RegistrationFailureIsLatched)
+            else if((result != -ECANCELED) && isFailureEpisodeNew)
             {
                 communication_RegistrationFailureIsLatched = true;
                 LOG_ERR("DEVICE_REGISTRATION_FAILURE (%d); retry in %d s, offline listening stays available", result, retryDelaySeconds);
+            }
+            else
+            {
+                /* A later failure of the same episode, or Start interrupted the attempt. */
+            }
+
+            if(isFailureEpisodeNew && communication_RegistrationFailureIsLatched)
+            {
+                communication_reportFeedback(FEEDBACK_DEVICE_REGISTRATION_FAILURE);
             }
         }
         else
@@ -1607,50 +1630,67 @@ static k_timeout_t communication_getSecureConnectionRetainTimeout(void)
     return (untilIdleDeadline.ticks < untilAnchorLimit.ticks) ? untilIdleDeadline : untilAnchorLimit;
 }
 
-static int communication_exchange(const struct wifi_http_request *request, k_timepoint_t deadline)
+static k_timeout_t communication_getOperationWaitInterval(k_timepoint_t deadline)
 {
-    int result = wifi_startSecureExchange(request, &communication_Response, deadline);
-    bool isPending = (result == 0);
+    const k_timeout_t remaining = sys_timepoint_timeout(deadline);
+    const k_timeout_t eventCheckInterval = K_MSEC(COMMUNICATION_EVENT_CHECK_INTERVAL_MS);
 
-    if(isPending)
+    /* Leave time to observe Start without extending the operation deadline. */
+    return ((remaining.ticks > eventCheckInterval.ticks) ? eventCheckInterval : remaining);
+}
+
+static int communication_abandonExchange(bool isInterrupted)
+{
+    int result = wifi_cancelSecureConnection();
+
+    if(result == 0)
     {
-        communication_PendingWork |= COMMUNICATION_WORK_SECURE_CONNECTION;
+        /* The exchange may have opened a retained connection after the last wait. */
+        result = wifi_closeSecureConnection();
     }
-    else if(result == -ENOTCONN)
+
+    if(result != 0)
     {
-        /* L1_WIFI holds no connection anymore, for example after a release behind a complete response. */
-        communication_SecureConnectionIsRetained = false;
+        communication_latchCleanupFault();
+        LOG_ERR("WIFI_CLEANUP_FAILURE; secure exchange cancel failed (%d), network disabled until restart", result);
     }
     else
     {
-        /* Not accepted; the connection state is unchanged. */
+        communication_PendingWork &= ~COMMUNICATION_WORK_SECURE_CONNECTION;
+        communication_SecureConnectionIsRetained = false;
+        result = (isInterrupted ? -ECANCELED : -ETIMEDOUT);
     }
+
+    return result;
+}
+
+static int communication_exchange(const struct wifi_http_request *request, k_timepoint_t deadline)
+{
+    int result = wifi_startSecureExchange(request, &communication_Response, deadline);
+
+    if(result == -ENOTCONN)
+    {
+        communication_SecureConnectionIsRetained = false;
+    }
+    if(result != 0)
+    {
+        return result;
+    }
+
+    communication_PendingWork |= COMMUNICATION_WORK_SECURE_CONNECTION;
+
+    bool isPending = true;
 
     while(isPending)
     {
-        /* Short waits only let Start be seen; they never extend the attempt's deadline. */
-        k_timeout_t waitInterval = sys_timepoint_timeout(deadline);
-        const k_timeout_t eventCheckInterval = K_MSEC(COMMUNICATION_EVENT_CHECK_INTERVAL_MS);
-
-        if(waitInterval.ticks > eventCheckInterval.ticks)
-        {
-            waitInterval = K_MSEC(COMMUNICATION_EVENT_CHECK_INTERVAL_MS);
-        }
+        const k_timeout_t waitInterval = communication_getOperationWaitInterval(deadline);
 
         result = wifi_waitForSecureExchange(waitInterval);
-
         communication_updateListeningState();
 
-        bool isDeadlineExpired = false;
-
-        if((result == -EAGAIN) && !communication_ListeningIsActive)
+        isPending = (result == -EAGAIN);
+        if(!isPending)
         {
-            isDeadlineExpired = sys_timepoint_expired(deadline);
-        }
-
-        if(result != -EAGAIN)
-        {
-            /* Terminal completion: L1_WIFI kept the connection or has already released it. */
             communication_PendingWork &= ~COMMUNICATION_WORK_SECURE_CONNECTION;
             communication_SecureConnectionIsRetained = ((result == 0) && communication_Response.keepsConnection);
 
@@ -1659,40 +1699,17 @@ static int communication_exchange(const struct wifi_http_request *request, k_tim
                 /* The server counts its keep-alive from the end of this exchange. */
                 communication_restartSecureConnectionIdleDeadline();
             }
-
-            isPending = false;
-        }
-        else if(communication_ListeningIsActive || isDeadlineExpired)
-        {
-            /* True when Start ended the exchange; false when its deadline expired without a Start. */
-            const bool isInterrupted = communication_ListeningIsActive;
-            int cancelResult = wifi_cancelSecureConnection();
-
-            if(cancelResult == 0)
-            {
-                /* The exchange may have completed after the last wait; its connection is abandoned with it. */
-                cancelResult = wifi_closeSecureConnection();
-            }
-
-            if(cancelResult != 0)
-            {
-                /* The work stays pending; L1_WIFI keeps Start blocked until release is proven. */
-                communication_latchCleanupFault();
-                LOG_ERR("WIFI_CLEANUP_FAILURE; secure exchange cancel failed (%d), network disabled until restart", cancelResult);
-                result = cancelResult;
-            }
-            else
-            {
-                communication_PendingWork &= ~COMMUNICATION_WORK_SECURE_CONNECTION;
-                communication_SecureConnectionIsRetained = false;
-                result = (isInterrupted ? -ECANCELED : -ETIMEDOUT);
-            }
-
-            isPending = false;
         }
         else
         {
-            /* Still pending with budget left: wait again. */
+            const bool isInterrupted = communication_ListeningIsActive;
+            const bool isDeadlineExpired = (!isInterrupted && sys_timepoint_expired(deadline));
+
+            if(isInterrupted || isDeadlineExpired)
+            {
+                result = communication_abandonExchange(isInterrupted);
+                isPending = false;
+            }
         }
     }
 
@@ -1710,6 +1727,54 @@ static void communication_publishDeliveryPrerequisites(void)
     k_spin_unlock(&communication_ControlLock, key);
 }
 
+static int communication_retryDelivery(k_timepoint_t deadline, int *attempts)
+{
+    const k_timeout_t gap = K_MSEC(COMMUNICATION_DELIVERY_RETRY_GAP_MS);
+    bool isStaleConnectionReplaced = false;
+    bool isRunning = true;
+    int result = -EAGAIN;
+
+    while(isRunning)
+    {
+        const bool isExpired = sys_timepoint_expired(deadline);
+
+        if(isExpired)
+        {
+            result = -ETIMEDOUT;
+            isRunning = false;
+        }
+        else if(communication_ListeningIsActive)
+        {
+            result = -ECANCELED;
+            isRunning = false;
+        }
+        else
+        {
+            result = communication_attemptDelivery(deadline);
+
+            if((result == -ENOTCONN) && !isStaleConnectionReplaced)
+            {
+                /* Replace a stale retained connection once without counting an attempt. */
+                isStaleConnectionReplaced = true;
+            }
+            else
+            {
+                (*attempts)++;
+                isRunning = ((result != 0) && (result != -EPERM) && (*attempts < COMMUNICATION_DELIVERY_ATTEMPTS) && (sys_timepoint_timeout(deadline).ticks > gap.ticks));
+
+                if(isRunning)
+                {
+                    const k_timepoint_t waitDeadline = communication_limitDeadline(deadline, gap);
+
+                    isRunning = (communication_waitUntil(COMMUNICATION_WAIT_DELAY, waitDeadline) == 0);
+                }
+            }
+        }
+    }
+
+    return result;
+}
+
 static void communication_runDelivery(void)
 {
     k_spinlock_key_t key = k_spin_lock(&communication_ControlLock);
@@ -1721,69 +1786,20 @@ static void communication_runDelivery(void)
     if(isPending)
     {
         /* The attempts end one P23 stop bound before the global deadline, so cancellation and release still fit. */
-        k_timeout_t budget = sys_timepoint_timeout(deadline);
         const k_timeout_t reserve = K_MSEC(COMMUNICATION_DELIVERY_CLEANUP_RESERVE_MS);
-        const k_timeout_t gap = K_MSEC(COMMUNICATION_DELIVERY_RETRY_GAP_MS);
+        const k_timepoint_t forever = sys_timepoint_calc(K_FOREVER);
+        const bool hasFiniteDeadline = (sys_timepoint_cmp(deadline, forever) < 0);
+        const uint64_t reserveTicks = (uint64_t)reserve.ticks;
+        const k_timepoint_t end = {.tick = ((hasFiniteDeadline && (deadline.tick > reserveTicks)) ? (deadline.tick - reserveTicks) : 0U)};
         enum communication_delivery_outcome outcome = COMMUNICATION_DELIVERY_FAILED;
-        bool isStaleConnectionReplaced = false;
-        bool isRunning = true;
         int attempts = 0;
-        int result = -EAGAIN;
-
-        if(budget.ticks > reserve.ticks)
-        {
-            budget.ticks -= reserve.ticks;
-        }
-        else
-        {
-            budget = K_NO_WAIT;
-        }
-
-        const k_timepoint_t end = sys_timepoint_calc(budget);
 
         communication_ObservationIsFrozen = false;
 
         /* Freezing sends nothing, so a job whose budget is already used up still ends with the right outcome. */
         (void)communication_freezeObservation();
 
-        while(isRunning)
-        {
-            /* The thread may have been busy elsewhere, for example in setup: never send after the budget. */
-            const bool isBudgetUsedUp = sys_timepoint_expired(end);
-
-            if(isBudgetUsedUp)
-            {
-                result = -ETIMEDOUT;
-                isRunning = false;
-            }
-            else
-            {
-                result = communication_attemptDelivery(end);
-            }
-
-            if(!isRunning)
-            {
-                /* Budget used up before the next attempt. */
-            }
-            else if((result == -ENOTCONN) && !isStaleConnectionReplaced)
-            {
-                /* The retained connection was stale: replaced once per job without counting the attempt. */
-                isStaleConnectionReplaced = true;
-            }
-            else
-            {
-                attempts++;
-
-                /* No gap that would reach the end of the budget: stop instead. */
-                isRunning = ((result != 0) && (result != -EPERM) && (attempts < COMMUNICATION_DELIVERY_ATTEMPTS) && (sys_timepoint_timeout(end).ticks > gap.ticks));
-
-                if(isRunning)
-                {
-                    /* Start ends the gap and with it the job. */
-                    isRunning = (communication_waitForCondition(COMMUNICATION_WAIT_DELAY, gap) == 0);
-                }
-            }
-        }
+        const int result = communication_retryDelivery(end, &attempts);
 
         if(result == 0)
         {
@@ -1940,14 +1956,9 @@ static int communication_freezeObservation(void)
 
 static k_timepoint_t communication_limitDeadline(k_timepoint_t deadline, k_timeout_t limit)
 {
-    k_timeout_t remaining = sys_timepoint_timeout(deadline);
+    const k_timepoint_t capped = sys_timepoint_calc(limit);
 
-    if(remaining.ticks > limit.ticks)
-    {
-        remaining = limit;
-    }
-
-    return sys_timepoint_calc(remaining);
+    return ((sys_timepoint_cmp(capped, deadline) < 0) ? capped : deadline);
 }
 
 static k_timeout_t communication_timeUntilTransportDuty(k_timeout_t limit)
@@ -2026,88 +2037,40 @@ static void communication_latchCleanupFault(void)
     }
 }
 
-static int communication_synchronizeTime(k_timepoint_t deadline)
+static int communication_waitForTimeSample(struct normalised_time *sample, k_timepoint_t deadline)
 {
-    const bool isExpiredBeforeStart = sys_timepoint_expired(deadline);
+    int result = wifi_startTimeSynchronization(COMMUNICATION_PUBLIC_NTP_SERVER);
+    bool isPending = (result == 0);
 
-    if(isExpiredBeforeStart)
+    if(isPending)
     {
-        return -ETIMEDOUT;
+        communication_PendingWork |= COMMUNICATION_WORK_TIME_SYNCHRONIZATION;
     }
 
-    int result = 0;
-    bool isPending = false;
-    struct normalised_time sample = {0};
-    /* Apply output; published only on success. */
-    struct applied_time_anchor candidateAnchor = {0};
+    while(isPending)
+    {
+        const k_timeout_t waitInterval = communication_getOperationWaitInterval(deadline);
 
-    communication_updateListeningState();
+        result = wifi_waitForTimeSynchronization(sample, waitInterval);
+        communication_updateListeningState();
 
-    bool isConnected = false;
-
-    if(!communication_CleanupFaultIsLatched && !communication_ListeningIsActive)
-    {
-        isConnected = wifi_isConnected();
-    }
-
-    if(communication_CleanupFaultIsLatched)
-    {
-        result = -ENETDOWN;
-    }
-    else if(communication_ListeningIsActive)
-    {
-        result = -ECANCELED;
-    }
-    else if(!isConnected)
-    {
-        result = -ENOTCONN;
-    }
-    else
-    {
-        result = wifi_startTimeSynchronization(COMMUNICATION_PUBLIC_NTP_SERVER);
-        isPending = (result == 0);
-        if(isPending)
+        if(result != -EAGAIN)
         {
-            communication_PendingWork |= COMMUNICATION_WORK_TIME_SYNCHRONIZATION;
+            communication_PendingWork &= ~COMMUNICATION_WORK_TIME_SYNCHRONIZATION;
+            isPending = false;
         }
-
-        while(isPending)
+        else
         {
-            /* Short waits only let Start be seen; they never extend the containing setup's deadline. */
-            k_timeout_t waitInterval = sys_timepoint_timeout(deadline);
-            const k_timeout_t eventCheckInterval = K_MSEC(COMMUNICATION_EVENT_CHECK_INTERVAL_MS);
+            const bool isInterrupted = communication_ListeningIsActive;
+            const bool isDeadlineExpired = (!isInterrupted && sys_timepoint_expired(deadline));
 
-            if(waitInterval.ticks > eventCheckInterval.ticks)
+            if(isInterrupted || isDeadlineExpired)
             {
-                waitInterval = K_MSEC(COMMUNICATION_EVENT_CHECK_INTERVAL_MS);
-            }
-
-            result = wifi_waitForTimeSynchronization(&sample, waitInterval);
-
-            communication_updateListeningState();
-
-            bool isDeadlineExpired = false;
-
-            if((result == -EAGAIN) && !communication_ListeningIsActive)
-            {
-                isDeadlineExpired = sys_timepoint_expired(deadline);
-            }
-
-            if(result != -EAGAIN)
-            {
-                /* Terminal completion: L1_WIFI has already released the operation's resources. */
-                communication_PendingWork &= ~COMMUNICATION_WORK_TIME_SYNCHRONIZATION;
-                isPending = false;
-            }
-            else if(communication_ListeningIsActive || isDeadlineExpired)
-            {
-                /* True when Start ended the attempt; false when its deadline expired without a Start. */
-                bool isInterrupted = communication_ListeningIsActive;
-                int cancelResult = wifi_cancelTimeSynchronization();
+                const int cancelResult = wifi_cancelTimeSynchronization();
 
                 if(cancelResult != 0)
                 {
-                    /* The work stays pending and the hostname borrowed; it is a string literal, so it outlives the fault. */
+                    /* The borrowed hostname is a string literal and outlives the pending work. */
                     communication_latchCleanupFault();
                     LOG_ERR("WIFI_CLEANUP_FAILURE; time synchronization cancel failed (%d), network disabled until restart", cancelResult);
                     result = cancelResult;
@@ -2115,58 +2078,85 @@ static int communication_synchronizeTime(k_timepoint_t deadline)
                 else
                 {
                     communication_PendingWork &= ~COMMUNICATION_WORK_TIME_SYNCHRONIZATION;
-                    if(isInterrupted)
-                    {
-                        result = -ECANCELED;
-                    }
-                    else
-                    {
-                        result = -ETIMEDOUT;
-                    }
+                    result = (isInterrupted ? -ECANCELED : -ETIMEDOUT);
                 }
                 isPending = false;
             }
-            else
-            {
-                /* Still pending with budget left: wait again. */
-            }
         }
+    }
 
+    return result;
+}
+
+static int communication_applyTimeSample(const struct normalised_time *sample, k_timepoint_t deadline)
+{
+    struct applied_time_anchor candidateAnchor = {0};
+    int result = 0;
+
+    const bool isExpired = (!communication_ListeningIsActive && sys_timepoint_expired(deadline));
+
+    /* The lease persists until this thread acknowledges Stopped. */
+    if(communication_ListeningIsActive)
+    {
+        result = -ECANCELED;
+    }
+    else if(isExpired)
+    {
+        result = -ETIMEDOUT;
+    }
+    else if(sample->estimated_uncertainty_microseconds > COMMUNICATION_TIME_UNCERTAINTY_BUDGET_MICROSECONDS)
+    {
+        result = -ERANGE;
+    }
+    else
+    {
+        result = wifi_applyTimeSynchronization(sample, &candidateAnchor);
         if(result == 0)
         {
-            bool isDeadlineExpired = false;
-
-            if(!communication_ListeningIsActive)
-            {
-                isDeadlineExpired = sys_timepoint_expired(deadline);
-            }
-
-            /* The lease is withdrawn only after this thread acknowledges Stopped, so applying now is still under it. */
-            if(communication_ListeningIsActive)
-            {
-                result = -ECANCELED;
-            }
-            else if(isDeadlineExpired)
-            {
-                result = -ETIMEDOUT;
-            }
-            else if(sample.estimated_uncertainty_microseconds > COMMUNICATION_TIME_UNCERTAINTY_BUDGET_MICROSECONDS)
-            {
-                result = -ERANGE;
-            }
-            else
-            {
-                result = wifi_applyTimeSynchronization(&sample, &candidateAnchor);
-                if(result == 0)
-                {
-                    /* Delivery admission maps a measurement end with this anchor. */
-                    k_spinlock_key_t key = k_spin_lock(&communication_ControlLock);
-                    communication_AppliedTimeAnchor = candidateAnchor;
-                    communication_AppliedTimeAnchorIsValid = true;
-                    k_spin_unlock(&communication_ControlLock, key);
-                }
-            }
+            /* Delivery admission can map the measurement end from another thread. */
+            k_spinlock_key_t key = k_spin_lock(&communication_ControlLock);
+            communication_AppliedTimeAnchor = candidateAnchor;
+            communication_AppliedTimeAnchorIsValid = true;
+            k_spin_unlock(&communication_ControlLock, key);
         }
+    }
+
+    return result;
+}
+
+static int communication_synchronizeTime(k_timepoint_t deadline)
+{
+    const bool isExpired = sys_timepoint_expired(deadline);
+
+    if(isExpired)
+    {
+        return -ETIMEDOUT;
+    }
+
+    communication_updateListeningState();
+
+    if(communication_CleanupFaultIsLatched)
+    {
+        return -ENETDOWN;
+    }
+    if(communication_ListeningIsActive)
+    {
+        return -ECANCELED;
+    }
+
+    const bool isConnected = wifi_isConnected();
+
+    if(!isConnected)
+    {
+        return -ENOTCONN;
+    }
+
+    struct normalised_time sample = {0};
+    int result = communication_waitForTimeSample(&sample, deadline);
+
+    if(result == 0)
+    {
+        result = communication_applyTimeSample(&sample, deadline);
     }
 
     return result;
@@ -2238,9 +2228,8 @@ static int communication_mapMeasurementEndTime(uint64_t measurementEndMonotonicM
     return 0;
 }
 
-static int communication_waitForCondition(enum communication_wait_target target, k_timeout_t timeout)
+static int communication_waitUntil(enum communication_wait_target target, k_timepoint_t deadline)
 {
-    k_timepoint_t deadline = sys_timepoint_calc(timeout);
     int result = 0;
     bool isWaiting = true;
 
@@ -2262,6 +2251,11 @@ static int communication_waitForCondition(enum communication_wait_target target,
     }
 
     return result;
+}
+
+static int communication_waitForCondition(enum communication_wait_target target, k_timeout_t timeout)
+{
+    return communication_waitUntil(target, sys_timepoint_calc(timeout));
 }
 
 static int communication_checkWaitTarget(enum communication_wait_target target, k_timepoint_t deadline)
@@ -2335,15 +2329,18 @@ static int communication_checkWaitTarget(enum communication_wait_target target, 
 
 static void communication_pauseBeforeNextCheck(enum communication_wait_target target, k_timepoint_t deadline)
 {
-    k_timeout_t remaining = sys_timepoint_timeout(deadline);
-
     if(target == COMMUNICATION_WAIT_DELAY)
     {
-        /* Every control event wakes the delay, so a Start is seen at once. */
-        (void)k_sem_take(&communication_ControlChanged, remaining);
+        const k_timepoint_t forever = sys_timepoint_calc(K_FOREVER);
+        const bool isUnlimited = (sys_timepoint_cmp(deadline, forever) == 0);
+        const k_timeout_t timeout = (isUnlimited ? K_FOREVER : K_TIMEOUT_ABS_TICKS(deadline.tick));
+
+        /* An absolute timeout keeps the deadline if Start or preemption intervenes. */
+        (void)k_sem_take(&communication_ControlChanged, timeout);
     }
     else if(target == COMMUNICATION_WAIT_WIFI_STOP)
     {
+        k_timeout_t remaining = sys_timepoint_timeout(deadline);
         const bool isUnlimited = K_TIMEOUT_EQ(remaining, K_FOREVER);
         const k_timeout_t eventCheckInterval = K_MSEC(COMMUNICATION_EVENT_CHECK_INTERVAL_MS);
 
@@ -2544,7 +2541,7 @@ static int communication_connectToNetwork(const struct wifi_network *network, in
 
         if(isAddressKnown)
         {
-            LOG_INF("Wi-Fi address %s", address);
+            LOG_DBG("Wi-Fi address %s", address);
         }
     }
 
@@ -2567,7 +2564,7 @@ static void communication_runSetup(void)
 {
     communication_BootJoinIsPending = false;
     communication_setState(COMMUNICATION_STATE_SETUP);
-    LOG_INF("Wi-Fi setup: scanning");
+    LOG_DBG("Wi-Fi setup: scanning");
     communication_reportFeedback(FEEDBACK_WIFI_CONNECTING);
 
     /* Scan before the hotspot opens, so the list is ready when the operator's phone joins. */
@@ -2683,7 +2680,7 @@ static enum communication_setup_result communication_servePage(int *error)
         }
         else if(isIdleDeadlineExpired)
         {
-            LOG_INF("Wi-Fi setup: no activity for 5 min");
+            LOG_DBG("Wi-Fi setup: no activity for 5 min");
 
             outcome = COMMUNICATION_SETUP_CANCELLED;
         }
@@ -2782,7 +2779,7 @@ static int communication_handleConnectRequest(void)
         return -EINVAL;
     }
 
-    LOG_INF("Wi-Fi setup: joining \"%s\"", network->name);
+    LOG_DBG("Wi-Fi setup: joining \"%s\"", network->name);
     communication_reportFeedback(FEEDBACK_WIFI_CONNECTING);
     portal_setStatus(PORTAL_STATUS_CONNECTING, 0);
 
@@ -2840,7 +2837,7 @@ static void communication_saveNetwork(const struct wifi_network *network)
 
     if(result == 0)
     {
-        LOG_INF("Wi-Fi setup: joined and saved");
+        LOG_DBG("Wi-Fi setup: joined and saved");
         communication_reportFeedback(FEEDBACK_WIFI_CONNECTED);
         portal_setStatus(PORTAL_STATUS_CONNECTED, 0);
     }
@@ -2891,7 +2888,7 @@ static void communication_closeSetup(enum communication_setup_result outcome, in
 
     communication_stopWiFiWork();
 
-    LOG_INF("Wi-Fi setup closed (%d)", outcome);
+    LOG_DBG("Wi-Fi setup closed (%d)", outcome);
     communication_reportFeedback(FEEDBACK_NONE);
 }
 
