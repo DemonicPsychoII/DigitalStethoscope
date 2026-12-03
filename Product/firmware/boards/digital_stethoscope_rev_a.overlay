@@ -32,6 +32,9 @@
 &spi3
 {
     status = "disabled";
+
+    /* Frees the status_light label for the PWM status light below. */
+    /delete-node/ ws2812@0;
 };
 
 /* The volume potentiometer is replaced by the two volume wheels. */
@@ -257,6 +260,9 @@
 
     zephyr,user
     {
+        /* The volume potentiometer on ADC0 is not fitted. */
+        /delete-property/ io-channels;
+
         /* Start/Stop: GPIO3 reads the button through D3; the 10 kΩ pull-up is on the board. */
         start-stop-button-gpios = <&gpio0 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
 
