@@ -1,0 +1,19 @@
+%%{init: {'theme':'base','themeVariables':{'background':'#0b0f10','primaryColor':'#131819','primaryTextColor':'#f2f6f6','primaryBorderColor':'#52c7b4','lineColor':'#96a3a4','secondaryColor':'#1b2324','tertiaryColor':'#0b0f10','fontSize':'15px','clusterBkg':'#0b0f10','clusterBorder':'#506266','edgeLabelBackground':'#0b0f10','titleColor':'#f2f6f6'}}}%%
+flowchart TD
+  OFF([Off: 3.3 V rail off<br/>cell drain ≈ 4.5 µA]) -->|press Start/Stop| LATCH[Latch pulls TPS63802 EN to VSYS]
+  LATCH --> HOLD[Firmware sets POWER_HOLD GPIO46<br/>within the 2.9 s EN hold time]
+  HOLD --> IDLE([Idle: silent until Start<br/>REQ-01])
+  IDLE -->|press Start| LISTEN([Listening: heart sounds on the jack<br/>REQ-02, REQ-05])
+  LISTEN -->|filter knob R / M / B| LISTEN
+  LISTEN -->|either volume wheel,<br/>count E1 − count E2| LISTEN
+  LISTEN -->|press Stop| RESULT{Session ≥ 15 s<br/>and valid signal?}
+  RESULT -->|yes| SEND[Heart rate to the FHIR server<br/>up to 3 retries within 10 s<br/>REQ-06, REQ-09, REQ-10]
+  RESULT -->|no| ERR[No result or red error code<br/>REQ-07, REQ-08]
+  SEND --> IDLE
+  ERR --> IDLE
+  IDLE -->|hold 2 s| PORTAL[Wi-Fi hotspot portal<br/>REQ-12]
+  PORTAL --> IDLE
+  IDLE -->|firmware releases POWER_HOLD| OFF
+  USBIN[USB-C plugged in] --> CHARGE[BQ25185 charges at 300 mA<br/>device runs from the power path<br/>green D2 on while charging]
+  USBIN --> FLASH[Flash and console over USB Serial/JTAG<br/>download mode without BOOT button]
+  PLUG[Headphone plug in J1] --> DET[HEADPHONE_DETECT GPIO11 reads high]

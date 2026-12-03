@@ -12,3 +12,4 @@ how it was tested.
 | Packaging | Instructions for use in German, packaging registered under VerpackG |
 | Suppliers | Approved supplier list for PCB assembly, housing and cells |
 | Ordering list | [Parts bought beside the PCB assembly](ordering-list.md), with verified shop links |
+| Review dossier | [Revision A on one page](review-dossier/README.md): PCB, casing, controls, workflows, bill of materials, open risks |

@@ -1,0 +1,21 @@
+%%{init: {'theme':'base','themeVariables':{'background':'#0b0f10','primaryColor':'#131819','primaryTextColor':'#f2f6f6','primaryBorderColor':'#52c7b4','lineColor':'#96a3a4','secondaryColor':'#1b2324','tertiaryColor':'#0b0f10','fontSize':'15px','clusterBkg':'#0b0f10','clusterBorder':'#506266','edgeLabelBackground':'#0b0f10','titleColor':'#f2f6f6'}}}%%
+flowchart LR
+  USB[USB-C J2] -->|VBUS| ESD1[USBLC6 + SMF12A]
+  ESD1 --> CHG[BQ25185 charger<br/>power path]
+  CELL[Cell J3<br/>Jauch LP103450] --> RPP[AO3401A<br/>reverse polarity] -->|VBAT| CHG
+  RPP --> FG[MAX17048<br/>fuel gauge]
+  CHG -->|VSYS 3.0-4.6 V| BB[TPS63802<br/>buck-boost 3.3 V]
+  BTN[Start/Stop SW1] --> LATCH[Power latch<br/>Q1, Q2, D3]
+  LATCH -->|EN| BB
+  BB -->|3V3| MCU[ESP32-S3-WROOM-1<br/>N16R8]
+  BB --> LDO[TLV75518 1.8 V]
+  BB -->|ferrite| DAC[TLV320DAC3100]
+  LDO -->|DVDD| DAC
+  BB -->|ferrite| MIC[ICS-43434]
+  MIC -->|I2S0| MCU
+  MCU -->|I2S1 + MCLK| DAC
+  MCU <-->|I2C| DAC
+  MCU <-->|I2C| FG
+  DAC -->|220 µF ×2 per channel| JACK[3.5 mm jack J1]
+  MCU <-->|USB Serial/JTAG| ESD1
+  UI[Encoders E1/E2, slide SW2,<br/>RGB D1, button LED] <--> MCU

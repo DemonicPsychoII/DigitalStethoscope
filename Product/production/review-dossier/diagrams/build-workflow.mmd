@@ -1,0 +1,39 @@
+%%{init: {'theme':'base','themeVariables':{'background':'#0b0f10','primaryColor':'#131819','primaryTextColor':'#f2f6f6','primaryBorderColor':'#52c7b4','lineColor':'#96a3a4','secondaryColor':'#1b2324','tertiaryColor':'#0b0f10','fontSize':'15px','clusterBkg':'#0b0f10','clusterBorder':'#506266','edgeLabelBackground':'#0b0f10','titleColor':'#f2f6f6'}}}%%
+flowchart TB
+  subgraph ORDER[1 Order]
+    O1[JLCPCB PCBA<br/>Gerber or ODB++, BOM, CPL]
+    O2[Direct parts: ordering list<br/>Part-DB project 7]
+    O3[Filament: PETG Basic gray,<br/>PETG Translucent, TPU 95A HF]
+  end
+  subgraph PCBA[2 Board]
+    P1[Hand-solder SW1 TL1240RQ,<br/>cut leads ≤ 1.5 mm]
+    P2[E1, E2 EC05E1220401<br/>consigned or hand-soldered]
+    P3[Crimp cell plug PHR-2,<br/>red wire to pin 1 +]
+  end
+  subgraph PRINT[3 Print on P1S]
+    R1[Plates 1 to 5<br/>sliced .gcode.3mf]
+  end
+  subgraph FLASH[4 Flash and test]
+    F1[Flash over USB-C,<br/>function test on the open board]
+  end
+  subgraph ASSEMBLE[5 Assemble, interface §12]
+    A1[Inserts, light pipe,<br/>top shell face down in FIX1]
+    A2[Cap, knob, wheels, PCB,<br/>bottom shell, 5 × M2.5 × 16]
+    A3[USB check through the housing]
+    A4[Charge light pipe, gasket,<br/>adapter, pad, chestpiece]
+    A5[Cell, cover; cell check]
+  end
+  subgraph VERIFY[6 Verify]
+    V1[Board bring-up,<br/>acoustic test of the adapter,<br/>power, mechanics, EMC pre-check]
+  end
+  O1 --> P1
+  O2 --> P1
+  O1 --> P2
+  O2 --> P3
+  O3 --> R1
+  P1 --> F1
+  P2 --> F1
+  F1 --> A1
+  R1 --> A1
+  P3 --> A5
+  A1 --> A2 --> A3 --> A4 --> A5 --> V1
