@@ -43,6 +43,10 @@ WALL_REAR = 1.5
 RADIUS_PLAN_CORNER = 8.0
 RADIUS_EDGE = 3.0
 SHELL_SPLIT_Z = 12.0
+# The bottom shell ends this far below the split, so that the screws clamp the PCB between the bosses.
+# The split stays open 0.04 with the thinnest board (-0.16) and both boss heights 0.15 short;
+# set it from the measured board and the printed boss heights.
+SPLIT_GAP = 0.5
 
 INNER_X_MIN = WALL_REAR
 INNER_X_MAX = BODY_LENGTH - WALL_FRONT
@@ -55,12 +59,22 @@ PCB_X_MIN = 1.7
 PCB_X_MAX = 116.0
 PCB_Y_HALF = 18.0
 PCB_THICKNESS = 1.6
+PCB_THICKNESS_TOLERANCE = 0.16  # JLCPCB, ±10 % for boards 1.0 thick or more
 PCB_BOTTOM_Z = 14.0
 PCB_TOP_Z = PCB_BOTTOM_Z + PCB_THICKNESS
 PCB_RADIUS_REAR = 5.0
 PCB_RADIUS_FRONT = 2.0
 PCB_NOTCH = (PCB_X_MIN, 3.0, -4.9, -1.1)  # x_min, x_max, y_min, y_max of the charge light pipe notch
 MOUNTING_HOLE_DIAMETER = 2.7
+# JLCPCB regular outline tolerance, on every edge; the M2.5 screws let the board shift by half the
+# difference between the hole and the screw.
+PCB_OUTLINE_TOLERANCE = 0.2
+PCB_HOLE_PLAY = (MOUNTING_HOLE_DIAMETER - 2.5) / 2
+PCB_REAR_WALL_RELIEF = 0.2  # depth of the relief in the rear wall along the PCB edge
+# No copper on any layer within this diameter around the mounting holes whose screws and inserts lie
+# near the chestpiece side (section 9 of the interface). H1 is far from it.
+PCB_COPPER_KEEPOUT_DIAMETER = 8.0
+PCB_COPPER_KEEPOUT_HOLES = ("H2", "H3", "H4", "H5")
 MOUNTING_HOLES = {
     "H1": (5.5, 14.5),
     "H2": (70.0, 13.5),
@@ -77,14 +91,25 @@ COVER_COUNTERBORE_DEPTH = 2.3  # ISO 7045 M2.5 head, 2.1 high, sits flush
 # Cell bay and battery cover
 CELL_THICKNESS_DELIVERED = 10.0  # maximum as delivered, Jauch MATD 246520
 CELL_THICKNESS_AFTER_CYCLING = 11.0  # maximum after cycling, same drawing
-CELL = (10.0, 62.0, -17.25, 17.25, INNER_Z_MIN, INNER_Z_MIN + CELL_THICKNESS_DELIVERED)
-CELL_SWOLLEN_TOP_Z = INNER_Z_MIN + CELL_THICKNESS_AFTER_CYCLING
+# The cell lies in a recess of the battery cover's inside face, so that the cell after cycling keeps
+# its clearances to the PCB and the J3 contact tails at the worst case of the printed heights.
+CELL_SEAT_RECESS = 0.4
+CELL_SEAT_Z = INNER_Z_MIN - CELL_SEAT_RECESS
+CELL = (10.0, 62.0, -17.25, 17.25, CELL_SEAT_Z, CELL_SEAT_Z + CELL_THICKNESS_DELIVERED)
+CELL_SWOLLEN_TOP_Z = CELL_SEAT_Z + CELL_THICKNESS_AFTER_CYCLING
 CELL_POCKET = (9.5, 62.5, -17.75, 17.75)
 # Over the cell bay nothing reaches below the PCB bottom except the SMT contact tails of J3 at the
 # rear edge of the bay.
 J3_TAIL_STRIP_X = (9.5, 10.7)
 J3_TAIL_PROTRUSION_MAXIMUM = 0.6  # contact tail with its solder below the PCB bottom
 PRINTED_HEIGHT_TOLERANCE = 0.15  # on every printed height that sets the PCB bottom or the cell seat
+# Cell temperature: a leaded NTC taped to the rear face of the cell, beside its leads, where nothing
+# presses on the cell. Its wires run in the rear zone, between the J3 wafer and the USB-C stake pads,
+# up to a 2-pin footprint on the PCB bottom.
+CELL_NTC = (8.0, 10.0, 3.5, 7.5, 4.0, 9.0)  # bead and tape: x, y, z ranges, against the rear face at x 10.0
+NTC_WIRE_CHANNEL = (2.5, 10.0, 3.0, 8.0)  # x range, y range; from the cover up to the PCB bottom
+CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
+CELL_TO_TAILS_WORST_MINIMUM = 0.4  # cell after cycling to the J3 contact tails, the same
 COVER = (0.0, 64.0, -19.0, 19.0)  # the cover forms the rear R3 edge below the bottom-wall top
 BULKHEAD_X = (62.5, 64.0)
 
@@ -93,11 +118,13 @@ ACOUSTIC_HOLE = (69.0, 0.0)
 ACOUSTIC_HOLE_DIAMETER = 0.8
 ADAPTER_COLUMN_DIAMETER = 9.0
 GASKET_COMPRESSED = 0.75
-ADAPTER_INSERTS = [(79.0, 8.0), (79.0, -8.0)]
+ADAPTER_INSERTS = [(79.0, 10.5), (79.0, -10.5)]  # 10.5 off the centre line, clear of the SW1 leads for patient protection
 ADAPTER_BOSS_DIAMETER = 5.8
 ADAPTER_BOSS_TOP_Z = 7.0
 ADAPTER_INSERT_HOLE = (3.2, 5.0)  # diameter, depth from the housing underside
 ADAPTER_INSERT_LENGTH = 4.0  # ruthex RX-M2x4, pressed in flush with the underside
+ADAPTER_INSERT_OUTER_DIAMETER = 3.6  # ruthex RX-M2x4, knurl D1
+INSERT_OUTER_DIAMETER = 4.6  # ruthex RX-M2.5x5.7, knurl D1
 ADAPTER_FLANGE_THICKNESS = 2.0
 ADAPTER_SCREW_LENGTH = 6.0  # ISO 7045 M2 x 6: from the head under the flange to the insert's upper end
 ADAPTER_SCREW_HEAD = (4.0, 1.6)  # ISO 7045 M2 head diameter and height
@@ -143,7 +170,10 @@ WHEEL_TOP_Z = WHEEL_BOTTOM_Z + WHEEL_THICKNESS
 # Wheel chord at the inner wall face and 0.5 at each end.
 WHEEL_SLOT_HALF_LENGTH = math.sqrt((WHEEL_DIAMETER / 2) ** 2 - (INNER_Y_HALF - WHEEL_AXIS_Y) ** 2) + 0.5
 WHEEL_SLOT_X = (WHEEL_AXIS_X - WHEEL_SLOT_HALF_LENGTH, WHEEL_AXIS_X + WHEEL_SLOT_HALF_LENGTH)
-WHEEL_SLOT_Z = (WHEEL_BOTTOM_Z - 0.5, WHEEL_TOP_Z + 0.5)
+# Below the wheel the window leaves room for the wheel to sag on its loose hex until the shaft end
+# meets the PCB (0.5), for the thinnest board and the lowest printed boss under it, and 0.2 more.
+WHEEL_SAG = 0.5
+WHEEL_SLOT_Z = (WHEEL_BOTTOM_Z - WHEEL_SAG - PCB_THICKNESS_TOLERANCE - PRINTED_HEIGHT_TOLERANCE - 0.2, WHEEL_TOP_Z + 0.5)
 # The wheel turns on the lower end of the Ø5.0 collar of the top shell, in a bore in its top face.
 WHEEL_BORE_DIAMETER = 5.1
 WHEEL_BORE_DEPTH = 1.4
@@ -279,12 +309,28 @@ def stadium_x(center_y, center_z, width, height, x_min, x_max) -> Solid:
     return core + left + right
 
 
+def pcb_plan(growth: float, z_min: float, z_max: float) -> Solid:
+    """The PCB outline without its notch and holes, grown by ``growth`` on every edge."""
+    board = box(PCB_X_MIN - growth, PCB_X_MAX + growth, -PCB_Y_HALF - growth, PCB_Y_HALF + growth, z_min, z_max)
+    rear_edges = board.edges().filter_by(Axis.Z).filter_by_position(Axis.X, PCB_X_MIN - growth - 0.01, PCB_X_MIN - growth + 0.01)
+    board = fillet(rear_edges, PCB_RADIUS_REAR + growth)
+    front_edges = board.edges().filter_by(Axis.Z).filter_by_position(Axis.X, PCB_X_MAX + growth - 0.01, PCB_X_MAX + growth + 0.01)
+    return fillet(front_edges, PCB_RADIUS_FRONT + growth)
+
+
+def inner_cavity() -> Solid:
+    return rounded_box(INNER_X_MIN, INNER_X_MAX, -INNER_Y_HALF, INNER_Y_HALF, INNER_Z_MIN, INNER_Z_MAX, RADIUS_PLAN_CORNER - WALL_SIDE)
+
+
+def pcb_edge_relief() -> Solid:
+    """Relief in the walls along the PCB edge, so that a board at the maximum outline tolerance,
+    shifted by the hole play, still clears them; it removes only wall material, not the bosses."""
+    growth = PCB_X_MIN - INNER_X_MIN + PCB_REAR_WALL_RELIEF
+    return pcb_plan(growth, PCB_BOTTOM_Z - 0.3, PCB_TOP_Z + 0.3) - inner_cavity()
+
+
 def pcb_outline() -> Solid:
-    board = box(PCB_X_MIN, PCB_X_MAX, -PCB_Y_HALF, PCB_Y_HALF, PCB_BOTTOM_Z, PCB_TOP_Z)
-    rear_edges = board.edges().filter_by(Axis.Z).filter_by_position(Axis.X, PCB_X_MIN - 0.01, PCB_X_MIN + 0.01)
-    board = fillet(rear_edges, PCB_RADIUS_REAR)
-    front_edges = board.edges().filter_by(Axis.Z).filter_by_position(Axis.X, PCB_X_MAX - 0.01, PCB_X_MAX + 0.01)
-    board = fillet(front_edges, PCB_RADIUS_FRONT)
+    board = pcb_plan(0.0, PCB_BOTTOM_Z, PCB_TOP_Z)
     notch_x_min, notch_x_max, notch_y_min, notch_y_max = PCB_NOTCH
     board -= box(notch_x_min - 1, notch_x_max, notch_y_min, notch_y_max, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1)
     for hole_x, hole_y in MOUNTING_HOLES.values():
@@ -347,7 +393,9 @@ def bottom_shell_tongues(shell: Solid) -> Solid:
     jack_y, jack_z = JACK_AXIS
     jack_half = JACK_OPENING_DIAMETER / 2
     gap = TONGUE_CLEARANCE
-    tongues = shell & box(-1.0, WALL_REAR + 0.01, jack_y - jack_half + gap, jack_y + jack_half - gap, SHELL_SPLIT_Z - 0.5, jack_z - jack_half)
+    # The jack tongue ends below the jack nose with the thinnest board on the lowest printed boss.
+    jack_tongue_top = min(jack_z - jack_half, PCB_TOP_Z - PCB_THICKNESS_TOLERANCE - PRINTED_HEIGHT_TOLERANCE - 0.1)
+    tongues = shell & box(-1.0, WALL_REAR + 0.01, jack_y - jack_half + gap, jack_y + jack_half - gap, SHELL_SPLIT_Z - 0.5, jack_tongue_top)
     tongues -= jack_counterbore()
     for side in (1, -1):
         tongues += shell & side_wall_region(side, WHEEL_SLOT_X[0] + gap, WHEEL_SLOT_X[1] - gap, SHELL_SPLIT_Z - 0.5, WHEEL_SLOT_Z[0])
@@ -370,25 +418,25 @@ def wall_ribs(center_x, center_y, z_min) -> Solid:
 
 def housing_parts() -> list[Part]:
     outer = rounded_box(0, BODY_LENGTH, -BODY_WIDTH / 2, BODY_WIDTH / 2, 0, BODY_HEIGHT, RADIUS_PLAN_CORNER, RADIUS_EDGE)
-    inner = rounded_box(
-        INNER_X_MIN, INNER_X_MAX, -INNER_Y_HALF, INNER_Y_HALF, INNER_Z_MIN, INNER_Z_MAX, RADIUS_PLAN_CORNER - WALL_SIDE
-    )
+    inner = inner_cavity()
     closed_wall = outer - inner
     shell = closed_wall
     for opening in housing_openings():
         shell -= opening
+    shell -= pcb_edge_relief()
 
     cover_region = box(COVER[0], COVER[1], COVER[2], COVER[3], -1.0, WALL_BOTTOM)
     cover = shell & cover_region
     cover += cylinder_z(*COVER_SCREW, COVER_PAD_DIAMETER, WALL_BOTTOM, COVER_PAD_TOP_Z)
     cover -= cylinder_z(*COVER_SCREW, 5.6, -1.0, COVER_COUNTERBORE_DEPTH)
     cover -= cylinder_z(*COVER_SCREW, 2.8, -1.0, COVER_PAD_TOP_Z + 1.0)
+    cover -= box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], CELL_SEAT_Z, WALL_BOTTOM + 0.01)
     body = shell - cover_region
     top_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, SHELL_SPLIT_Z, BODY_HEIGHT + 1)
-    bottom_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, -1, SHELL_SPLIT_Z)
+    bottom_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, -1, SHELL_SPLIT_Z - SPLIT_GAP)
     bottom_shell -= box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], -1, WALL_BOTTOM + 0.01)
     bottom_shell += box(BULKHEAD_X[0], BULKHEAD_X[1], -INNER_Y_HALF, INNER_Y_HALF, WALL_BOTTOM, SHELL_SPLIT_Z)
-    bottom_shell += bottom_shell_tongues(closed_wall)
+    bottom_shell += bottom_shell_tongues(closed_wall) - pcb_edge_relief()
     for insert_x, insert_y in ADAPTER_INSERTS:
         bottom_shell -= cylinder_z(insert_x, insert_y, ADAPTER_INSERT_HOLE[0], -1.0, WALL_BOTTOM + 0.01)
 
@@ -428,7 +476,7 @@ def housing_parts() -> list[Part]:
                 f"INS-{reference}",
                 f"ruthex RX-M2.5x5.7 insert {reference}",
                 "component",
-                cylinder_z(hole_x, hole_y, 4.6, PCB_TOP_Z, PCB_TOP_Z + 5.7),
+                cylinder_z(hole_x, hole_y, INSERT_OUTER_DIAMETER, PCB_TOP_Z, PCB_TOP_Z + 5.7),
                 metal=True,
                 tags={"in-boss", reference},
             )
@@ -453,7 +501,7 @@ def housing_parts() -> list[Part]:
             "INS-BC",
             "ruthex RX-M2.5x5.7 insert, cover screw",
             "component",
-            cylinder_z(*COVER_SCREW, 4.6, COVER_PAD_TOP_Z, COVER_PAD_TOP_Z + 5.7),
+            cylinder_z(*COVER_SCREW, INSERT_OUTER_DIAMETER, COVER_PAD_TOP_Z, COVER_PAD_TOP_Z + 5.7),
             metal=True,
             tags={"in-boss", "BC"},
         )
@@ -467,9 +515,9 @@ def housing_parts() -> list[Part]:
         parts.append(
             Part(
                 f"INS-AD{index}",
-                f"ruthex RX-M2x4 insert {index}, pressed in from the underside (envelope: the Ø3.2 hole it fills)",
+                f"ruthex RX-M2x4 insert {index}, pressed in from the underside, at its knurl diameter",
                 "component",
-                cylinder_z(insert_x, insert_y, hole_diameter, 0.0, ADAPTER_INSERT_LENGTH),
+                cylinder_z(insert_x, insert_y, ADAPTER_INSERT_OUTER_DIAMETER, 0.0, ADAPTER_INSERT_LENGTH),
                 metal=True,
                 tags={"in-boss", f"AD{index}"},
             )

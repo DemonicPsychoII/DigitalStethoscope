@@ -65,9 +65,13 @@ def one_piece(first: str, second: str) -> bool:
 
 
 def overlap_allowed(first: model.Part, second: model.Part) -> bool:
-    """Pairs that overlap by design: one printed piece, or a part in or on its mating part (shared tag)."""
+    """Pairs that overlap by design: one printed piece, a part in or on its mating part (shared tag), or an
+    adapter insert, modelled at its knurl diameter, melted into the bottom shell around its hole."""
     if first.category == "housing" and second.category == "housing":
         return one_piece(first.reference, second.reference)
+    references = {first.reference, second.reference}
+    if references in ({"HSG-B", "INS-AD1"}, {"HSG-B", "INS-AD2"}):
+        return True
     return bool(first.tags & second.tags)
 
 
@@ -234,10 +238,10 @@ def check_cell_bay(parts: list[model.Part]) -> list[Result]:
     worst_gap = nominal_gap - 2 * model.PRINTED_HEIGHT_TOLERANCE
     results.append(
         (
-            worst_gap > 0.0,
+            worst_gap >= model.CELL_TO_TAILS_WORST_MINIMUM - 1e-3,
             "cell after cycling to the parts above its pocket",
             f"top z {model.CELL_SWOLLEN_TOP_Z:.1f}, nearest {nearest_reference} {nominal_gap:.2f} mm nominal, "
-            f"{worst_gap:.2f} mm with ±{model.PRINTED_HEIGHT_TOLERANCE} on the boss height and on the cover",
+            f"{worst_gap:.2f} mm with ±{model.PRINTED_HEIGHT_TOLERANCE} on the boss height and on the cover (≥ {model.CELL_TO_TAILS_WORST_MINIMUM})",
         )
     )
     return results
