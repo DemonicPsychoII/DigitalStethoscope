@@ -85,6 +85,9 @@ details.more > summary { cursor: pointer; color: var(--accent-text); }
 .diagram.wide img { min-width: 1100px; }
 .callout { border-left: 3px solid var(--accent); background: var(--accent-quiet); padding: 10px 14px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin: 10px 0; color: var(--text-secondary); max-width: 980px; }
 .risk td:first-child { white-space: nowrap; }
+.decisions { border-left: 3px solid var(--warn); background: var(--warn-quiet); padding: 10px 14px 10px 8px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; margin: 10px 0 16px; max-width: 980px; }
+.decisions ol { margin: 0; padding-left: 24px; color: var(--text-secondary); }
+.decisions li { margin: 4px 0; }
 .filter { display: flex; gap: 10px; align-items: center; margin: 8px 0; flex-wrap: wrap; }
 .filter input { background: var(--input); border: 1px solid var(--input-border, #283133); color: var(--text); border-radius: var(--radius-sm); padding: 7px 10px; font: inherit; min-width: 260px; }
 .filter .count { color: var(--muted); font-size: 13px; }
@@ -142,7 +145,7 @@ Sources: {{INTERFACE}} §2, §10; {{REQUIREMENTS_README}}; {{MVP_REQUIREMENTS}}.
   <div class="kpi"><div class="label">Runtime</div><div class="value">not documented</div><div class="from">no rev-A file states an operating time or average current</div></div>
   <div class="kpi"><div class="label">Mass</div><div class="value">not documented</div><div class="from">known parts: cell 35 g; printed parts {{PRINTED_GRAMS}} g filament (slicer, plates 1–4)</div></div>
   <div class="kpi"><div class="label">PCBA</div><div class="value">{{BOM_PARTS}} parts · {{BOM_LINES}} lines</div><div class="from">placed by JLCPCB from {{BOM_CSV}}; {{PLACEMENTS}} rows in the CPL; 3 parts by hand</div></div>
-  <div class="kpi"><div class="label">Fit check</div><div class="value">101 / 101 pass</div><div class="from">against the envelope PCB — fit-check.md</div></div>
+  <div class="kpi"><div class="label">Fit check</div><div class="value">{{FIT_BOARD_COUNT}} pass</div><div class="from">against the released board STEP — fit-check-board.md; {{FIT_COUNT}} against the envelope PCB — fit-check.md</div></div>
   <div class="kpi"><div class="label">Direct purchases</div><div class="value">€ {{DIRECT_TOTAL}}</div><div class="from">3 prototypes, priced lines only; see §6 for the derivation and what is missing</div></div>
 </div>
 </section>
@@ -158,7 +161,7 @@ controls and the status lights. The module's antenna overhangs the front edge by
   <figure class="board-render"><img src="img/pcb/pcb-bottom.webp" alt="PCB bottom render"><figcaption>Bottom side (mirrored) — only J3, the cell connector, is placed</figcaption></figure>
 </div>
 <figure class="board-render" style="margin-top:14px"><img src="img/pcb/pcb-3d.webp" alt="PCB 3D render"><figcaption>3D view with the LCSC/KiCad part models; E1, E2 (encoders) and SW1 (Start/Stop) included</figcaption></figure>
-<p class="source">Rendered with <code>kicad-cli pcb render</code> 9.0.8 from {{KICAD_PCB}} (branch product/pcb-rev-a, 93f650d6).</p>
+<p class="source">Rendered with <code>kicad-cli pcb render</code> 9.0.8 from {{KICAD_PCB}} (branch product/pcb-rev-a, ca20d1f0).</p>
 
 <h3>Schematic sheets</h3>
 <div class="sheets">
@@ -190,15 +193,15 @@ controls and the status lights. The module's antenna overhangs the front edge by
 <div class="table-wrap"><table class="compact">
 <thead><tr><th>Layer</th><th>Use</th><th>Copper</th><th>Dielectric to the next layer</th></tr></thead>
 <tbody>
-<tr><td>Top (F.Cu)</td><td>signals, USB pair, GND pour</td><td>1 oz</td><td>7628 prepreg 0.2104 mm, εr 4.4</td></tr>
-<tr><td>In1</td><td>solid GND plane, reference for every signal</td><td>0.5 oz</td><td>core (thickness per JLC04161H-7628)</td></tr>
-<tr><td>In2</td><td>signals + 3V3 pour</td><td>0.5 oz</td><td>per JLC04161H-7628</td></tr>
-<tr><td>Bottom (B.Cu)</td><td>signals + GND; over the cell bay only J3</td><td>1 oz</td><td>—</td></tr>
+<tr><td>Top (F.Cu)</td><td>signals, USB pair, GND pour</td><td>35 µm</td><td>7628 prepreg 0.2104 mm, εr 4.4</td></tr>
+<tr><td>In1</td><td>solid GND plane, reference for every signal</td><td>15.2 µm</td><td>core 1.065 mm, εr 4.6</td></tr>
+<tr><td>In2</td><td>signals + 3V3 pour</td><td>15.2 µm</td><td>7628 prepreg 0.2104 mm, εr 4.4</td></tr>
+<tr><td>Bottom (B.Cu)</td><td>signals + GND; over the cell bay only J3</td><td>35 µm</td><td>—</td></tr>
 </tbody></table></div>
 <p>Rules: 0.15 mm track and space, 0.3/0.6 mm vias (tented), 0.3 mm copper to edge — inside JLCPCB's 0.09 mm / 0.15 mm via limits.
 USB D+/D−: edge-coupled 0.26 mm tracks, 0.15 mm gap on the top layer → Z0 59.4 Ω, Zdiff 90.0 Ω by the IPC-2141 equations.
 Finish ENIG, FR-4 TG155, 1.6 mm.</p>
-<p class="source">{{DESIGN_NOTES}} §4 (Stack-up, Rules, USB lines, Vias); copper weights and finish: {{RELEASE_README}} "Order options".</p>
+<p class="source">{{DESIGN_NOTES}} §4 (Stack-up JLC04161H-7628 with JLCPCB's published thicknesses and dielectric constants, Rules, USB lines, Vias); the KiCad board, the Altium layer stack and {{GERBER_JOB}} carry the same stack-up; finish: {{RELEASE_README}} "Order options".</p>
 
 <h3>Design details worth a look</h3>
 <p>Each line is the decision; open it for the reason with its data-sheet references.</p>
@@ -256,14 +259,20 @@ Device parts (plates 1–4) take {{PRINTED_GRAMS}} g of filament; the nest FIX1 
 
 <h3>Fit check</h3>
 <div class="grid two">
-<div>{{FIT_GROUPS}}<p class="muted">{{FIT_SUMMARY}} The PCB in this run is the contract envelope ("no board STEP available"), not the released board STEP.</p></div>
+<div>
+<p class="muted" style="margin-top:0"><b>Released board STEP</b>, one part per reference designator</p>
+{{FIT_BOARD_GROUPS}}<p class="muted">{{FIT_BOARD_SUMMARY}}</p>
+<p class="muted"><b>Contract envelope PCB</b></p>
+{{FIT_GROUPS}}<p class="muted">{{FIT_SUMMARY}}</p>
+</div>
 <div class="card">
 <p style="margin-top:0">What it covers: interference of every part with every other; interface and print clearances, including the knob in all three positions;
 the 15-step assembly order of interface §12 moved in 0.25 mm steps; the open acoustic channel; the assembly nest; build volume, 1.2 mm walls and overhangs per printed part.</p>
-<p>Tightest results: cell after cycling to the J3 tails 0.40 mm (limit 0.4), cell to PCB 1.00 mm (limit 1.0), button cap seated 0.00 mm (limit 0.0), PCB to the shells 0.20 mm (limit 0.2).</p>
+<p>Both runs check the same housing; the board run replaces the envelope PCB with the parts of the released board STEP and seats the Start/Stop cap on its plunger.</p>
+<p>Tightest results against the board STEP: cell after cycling to the J3 tails 0.44 mm (limit 0.4; 0.40 mm against the envelope), cell to PCB 1.00 mm (limit 1.0), button cap seated 0.00 mm (limit 0.0), PCB to the shells 0.20 mm (limit 0.2); wheel discs 0.59 mm above the encoders.</p>
 </div>
 </div>
-<p class="source">{{FIT_CHECK}}; {{MECHANICAL_README}} "Fit check".</p>
+<p class="source">{{FIT_CHECK_BOARD}}; {{FIT_CHECK}}; {{MECHANICAL_README}} "Fit check".</p>
 
 <h3>Chestpiece adapter</h3>
 <div class="grid two">
@@ -284,7 +293,7 @@ RX-M2x4 inserts hold its flange; the thumb force goes shell → pad → head, so
 </div>
 </div>
 {{FIT_ADAPTER}}
-<p class="source">{{MECHANICAL_README}} "Chestpiece values"; {{CHESTPIECE_JSON}}; {{INTERFACE}} §9; {{FIT_CHECK}}.</p>
+<p class="source">{{MECHANICAL_README}} "Chestpiece values"; {{CHESTPIECE_JSON}}; {{INTERFACE}} §9; {{FIT_CHECK_BOARD}}.</p>
 </section>
 
 <!-- 4 Controls -->
@@ -345,20 +354,28 @@ EC05E1220401 price was not read, and the ADC parts and the Riester membranes are
 <!-- 7 Risks -->
 <section id="risks">
 <h2><span class="number">7</span>Open risks and decisions for Nico</h2>
+<h3>Decisions for Nico</h3>
+<div class="decisions"><ol>
+<li><b>Approve <a href="{{REPOSITORY}}/pull/238">#238</a></b> (electromechanical interface, high impact) <b>and <a href="{{REPOSITORY}}/pull/241">#241</a></b> (main board revision A, high risk). The housing (#239) and the assembly plan (#242) build on both.</li>
+<li><b>Chestpiece dimensions:</b> head height, body diameter, stem axis and stem length are provisional. A measured Riester 13231 sample sets the adapter bore and neck.</li>
+<li><b>E1/E2 and SW1:</b> JLCPCB cannot place them (EC05E1220401 stock 0, TL1240RQ not in its library). Hand-solder them or consign them.</li>
+<li><b>Stale Fusion .f3d files:</b> the Fusion subscription expired, so <code>housing-rev-A.f3d</code> holds mesh bodies, not the current solids. Renew Fusion and regenerate, or drop the housing .f3d from the deliverables.</li>
+</ol></div>
+<h3>Risks</h3>
 <div class="table-wrap"><table class="risk stack">
 <thead><tr><th>Item</th><th>State in the files</th><th>Why it matters</th><th>Decision</th></tr></thead>
 <tbody>
-<tr><td><span class="tag warn">margin</span> J3 contact tails</td><td>The two SMT tails of J3 reach 0.55 mm below the board with solder; interface §13 allows 0.6 mm over u 7.8…9.0. Fit check: cell after cycling to the J3 tails 0.40 mm against a 0.4 mm limit.</td><td>A taller solder fillet eats the last 0.05 mm; a swollen cell then presses on the tails.</td><td>Accept and measure the tail height on the first PCBA before closing the housing, or relieve the cover locally in rev A.1.</td></tr>
+<tr><td><span class="tag warn">margin</span> J3 contact tails</td><td>The two SMT tails of J3 reach 0.55 mm below the board with solder; interface §13 allows 0.6 mm over u 7.8…9.0. Fit check: cell after cycling to the J3 tails 0.44 mm against the board STEP and 0.40 mm against the envelope, limit 0.4 mm.</td><td>A taller solder fillet eats the last 0.05 mm; a swollen cell then presses on the tails.</td><td>Accept and measure the tail height on the first PCBA before closing the housing, or relieve the cover locally in rev A.1.</td></tr>
 <tr><td><span class="tag warn">constraint</span> Start/Stop on GPIO3</td><td>GPIO3 is the strapping pin of the JTAG source, ignored with the default eFuses (design-notes §3).</td><td>Burning the JTAG-source eFuse in a production security step would let the button state select the JTAG source at boot.</td><td>Record "do not burn the JTAG strap eFuse" in the production security configuration, or move Start/Stop in rev B.</td></tr>
-<tr><td><span class="tag bad">untested</span> Zephyr overlay</td><td>{{OVERLAY}} (295 lines) for target esp32s3_devkitc/esp32s3/procpu; not compiled yet.</td><td>Pin conflicts, PCNT or LEDC binding errors surface only at build time.</td><td>Compile it with the <code>build</code> stage of local_ci before the PCBA order.</td></tr>
-<tr><td><span class="tag warn">calculated</span> USB impedance</td><td>Zdiff 90.0 Ω from IPC-2141 equations for JLC04161H-7628; order option "impedance control: no". The KiCad board and the Gerber job file carry KiCad's default stack-up (3 × 0.48 mm FR-4), not JLC04161H-7628 ({{GERBER_JOB}}).</td><td>The 90 Ω holds only if JLCPCB builds that stack-up. Full-speed USB tolerates a mismatch (edges 4–20 ns vs. &lt; 10 ps skew, design-notes §4).</td><td>Select JLC04161H-7628 explicitly at order (or pay for impedance control); optionally set the stack-up in the board file.</td></tr>
-<tr><td><span class="tag warn">unknown</span> Encoder tolerances</td><td>Alps gives the EC05E body 5.7 × 6.2 × 2.7 mm with a 0.1 step and no tolerance on these heights (interface source [3]). The wheel relief leaves 0.6 mm nominal.</td><td>A taller part brings the wheel onto the encoder top.</td><td>Measure the first encoders; the relief depth is one parameter.</td></tr>
+<tr><td><span class="tag bad">open</span> Firmware with the rev-A overlay</td><td>The firmware app does not link with {{OVERLAY}}: <code>physicalinterface.c</code> (L1_PHYSICALINTERFACE) reads the volume potentiometer through the ADC, while the overlay disables <code>&amp;adc0</code> because the volume wheels replace the potentiometer.</td><td>Without a rev-A firmware image the board cannot be flashed and function-tested before the housing (assembly step 0).</td><td>Read the volume from the wheels in <code>physicalinterface.c</code> and leave the ADC out on rev A; then build with the <code>build</code> stage of local_ci.</td></tr>
+<tr><td><span class="tag ok">resolved</span> Stack-up</td><td>The KiCad board, the Altium layer stack and {{GERBER_JOB}} carry JLC04161H-7628 (0.2104 mm 7628 prepreg, 1.065 mm core); the order options name it. Zdiff 90.0 Ω from the IPC-2141 equations for that stack-up, impedance control "no".</td><td>The USB pair meets 90 Ω on the stack-up JLCPCB builds. Full-speed USB also tolerates a mismatch (edges 4–20 ns vs. &lt; 10 ps skew, design-notes §4).</td><td>None.</td></tr>
+<tr><td><span class="tag warn">unknown</span> Encoder tolerances</td><td>Alps gives the EC05E body 5.7 × 6.2 × 2.7 mm with a 0.1 step and no tolerance on these heights (interface source [3]). The wheel relief leaves 0.59 mm above the encoders of the board STEP.</td><td>A taller part brings the wheel onto the encoder top.</td><td>Measure the first encoders; the relief depth is one parameter.</td></tr>
 <tr><td><span class="tag warn">assembly</span> E1/E2 and SW1 by hand</td><td>E1, E2 EC05E1220401: LCSC C116648, stock 0. SW1 TL1240RQ: not in the JLCPCB library. Assemblable alternative TL1240GQ (green LED, C6284894).</td><td>Consignment adds lead time and a JLCPCB step; hand soldering adds work per board.</td><td>Consign E1/E2 or solder by hand; keep red TL1240RQ by hand or switch to green TL1240GQ.</td></tr>
-<tr><td><span class="tag warn">unverified</span> 4 BOM lines</td><td>C8 (C45783), C33/C34 (C1549), R38 (C25792) and Y1 (C32346) show library type "unverified" in the BOM CSV, while design-notes §7 says every other LCSC number was checked.</td><td>A part out of stock or not in the library stops the PCBA order step.</td><td>Re-run <code>jlcpcb_parts.py</code> before ordering.</td></tr>
-<tr><td><span class="tag info">scope</span> Fit check PCB</td><td>fit-check.md ran with the contract envelope ("no board STEP available"); <code>fit_check.py --pcb-step</code> takes the released board STEP.</td><td>The real board parts (3D models, solder, J3 tails) were not checked against the housing in the committed report.</td><td>Re-run the fit check with the release STEP and commit the report.</td></tr>
+<tr><td><span class="tag ok">resolved</span> BOM lines</td><td>Every LCSC number of {{BOM_CSV}} carries its JLCPCB library type from {{JLCPCB_PARTS}}; no line is "unverified".</td><td>A part out of stock or not in the library would stop the PCBA order step.</td><td>None; stock changes daily, so the order step shows the current stock.</td></tr>
+<tr><td><span class="tag ok">resolved</span> Fit check against the board</td><td><code>fit_check.py --pcb-step</code> checks the housing against the released board STEP, one part per designator: {{FIT_BOARD_COUNT}} pass ({{FIT_CHECK_BOARD}}); against the envelope PCB {{FIT_COUNT}} pass.</td><td>The real board parts (3D models, J3 tails, encoder and switch heights) are checked against the housing.</td><td>None.</td></tr>
 <tr><td><span class="tag info">stale</span> Fusion archives</td><td><code>housing-rev-A.f3d</code> holds mesh bodies: the Fusion installation runs without an active subscription and refuses STEP import. STEP/STL/3MF from the build123d source are current; the adapter archive is fully parametric.</td><td>A Fusion user sees meshes, not solids.</td><td>Renew Fusion and rerun the script, or drop the housing .f3d from the deliverables.</td></tr>
 <tr><td><span class="tag warn">provisional</span> Chestpiece dimensions</td><td>Stem Ø4.8 from US 4,598,417; head height, body Ø, stem axis and stem length provisional; diaphragm/rim/bell from the catalogue.</td><td>The adapter bore and neck follow these values.</td><td>Measure the bought Riester 13231 with a caliper and update chestpiece-parameters.json; the scripts regenerate the adapter.</td></tr>
-<tr><td><span class="tag info">open</span> Firmware behaviour</td><td>Hardware has POWER_HOLD (GPIO46) and HEADPHONE_DETECT (GPIO11); the rev-A files do not specify the switch-off event or the plug behaviour.</td><td>Power-off and aux handling need a requirement before firmware work.</td><td>Specify both in the product requirements.</td></tr>
+<tr><td><span class="tag info">open</span> Firmware behaviour</td><td>Hardware has POWER_HOLD (GPIO46) and HEADPHONE_DETECT (GPIO11); the rev-A files do not specify what releases POWER_HOLD to switch the device off, or what plugging headphones in does.</td><td>Switch-off and headphone handling need a requirement before firmware work.</td><td>Specify both in the product requirements.</td></tr>
 <tr><td><span class="tag info">open</span> Microphone life cycle</td><td>ICS-43434 is end of life; a lasting design moves to the TDK T5848 (1.8 V rail, level translator, changed I2S clocking).</td><td>Rev-A build relies on a last-time buy.</td><td>Last-time buy for the prototypes; T5848 for rev B (requirements README "Open decision").</td></tr>
 </tbody></table></div>
 
@@ -367,11 +384,11 @@ EC05E1220401 price was not read, and the ADC parts and the Riester membranes are
 <thead><tr><th>PR</th><th>Content</th><th>Head</th><th>State</th><th>Needs</th></tr></thead>
 <tbody>
 <tr><td><a href="{{REPOSITORY}}/pull/238">#238</a></td><td>Electromechanical interface between PCB and housing</td><td><code>8993c624</code></td><td>open, 6 checks passed</td><td><span class="tag bad">Nico's approval</span> high impact; merge first</td></tr>
-<tr><td><a href="{{REPOSITORY}}/pull/241">#241</a></td><td>Main board revision A for JLCPCB and Altium</td><td><code>93f650d6</code></td><td>open, 4 passed, 1 pending</td><td><span class="tag bad">Nico's approval</span> high risk</td></tr>
-<tr><td><a href="{{REPOSITORY}}/pull/239">#239</a></td><td>Housing, chestpiece adapter and print files</td><td><code>fa39f915</code></td><td>open, 2 passed, 1 pending</td><td>waits on #238</td></tr>
-<tr><td><a href="{{REPOSITORY}}/pull/242">#242</a></td><td>Interactive 3D assembly plan</td><td><code>ad4edf86</code></td><td>open, 5 passed, 1 pending</td><td>last, after the others</td></tr>
+<tr><td><a href="{{REPOSITORY}}/pull/241">#241</a></td><td>Main board revision A for JLCPCB and Altium</td><td><code>ca20d1f0</code></td><td>open, 6 checks passed</td><td><span class="tag bad">Nico's approval</span> high risk</td></tr>
+<tr><td><a href="{{REPOSITORY}}/pull/239">#239</a></td><td>Housing, chestpiece adapter and print files</td><td><code>3770a1eb</code></td><td>open, 4 passed, 1 pending</td><td>waits on #238</td></tr>
+<tr><td><a href="{{REPOSITORY}}/pull/242">#242</a></td><td>Interactive 3D assembly plan</td><td><code>764654fb</code></td><td>open, checks run on the new head</td><td>last, after the others</td></tr>
 </tbody></table></div>
-<p class="source">GitHub PR state read on 2026-12-03 01:20 WEST. The page is built from #238 at 8993c624, #239 at afd38720 (exports unchanged in fa39f915), #241 at 93f650d6 and #242 at ad4edf86.</p>
+<p class="source">GitHub PR state read on 2026-12-03 02:36 WEST. The page is built from #238 at 8993c624, #239 at 3770a1eb, #241 at ca20d1f0 and #242 at 764654fb.</p>
 </section>
 
 <!-- 8 Tooling -->

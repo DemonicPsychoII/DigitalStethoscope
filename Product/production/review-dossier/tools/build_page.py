@@ -259,6 +259,12 @@ def fit_check_table(fit_check_text):
     return table(["Group", "Pass", "Fail"], rows, "compact narrow"), summary_line.strip()
 
 
+def fit_check_count(fit_check_text):
+    """Passed and total checks of a fit-check report, as "passed / total"."""
+    results = [split_row(line)[0] for line in fit_check_text.splitlines() if line.startswith(("| pass", "| fail"))]
+    return f"{results.count('pass')} / {len(results)}"
+
+
 def selected_fit_check_rows(fit_check_text, keys):
     output = []
     for line in fit_check_text.splitlines():
@@ -299,12 +305,14 @@ def main():
     design_notes = (pcb_product / "hardware/design-notes.md").read_text(encoding="utf-8")
     mechanical_readme = (mechanics_product / "mechanical/README.md").read_text(encoding="utf-8")
     fit_check_text = (mechanics_product / "mechanical/exports/rev-A/fit-check.md").read_text(encoding="utf-8")
+    fit_check_board_text = (mechanics_product / "mechanical/exports/rev-A/fit-check-board.md").read_text(encoding="utf-8")
     manifest = json.loads((mechanics_product / "mechanical/exports/rev-A/manifest.json").read_text(encoding="utf-8"))
     placement_count = sum(1 for _ in open(pcb_product / "hardware/releases/rev-A/DigitalStethoscope-revA-CPL-JLCPCB.csv", encoding="utf-8")) - 1
 
     bill = build_bill_of_materials(pcb_product, mechanics_product)
     plates_table, printed_grams = print_plates(mechanical_readme)
     fit_groups, fit_summary = fit_check_table(fit_check_text)
+    fit_board_groups, fit_board_summary = fit_check_table(fit_check_board_text)
     plates_by_part = {}
     for plate in manifest["plates"]:
         for entry in plate["parts"]:
@@ -318,6 +326,7 @@ def main():
         "INTERFACE": source_link(BRANCH_INTERFACE, "Product/mechanical/electromechanical-interface.md", "mechanical/electromechanical-interface.md"),
         "MECHANICAL_README": source_link(BRANCH_MECHANICS, "Product/mechanical/README.md", "mechanical/README.md"),
         "FIT_CHECK": source_link(BRANCH_MECHANICS, "Product/mechanical/exports/rev-A/fit-check.md", "mechanical/exports/rev-A/fit-check.md"),
+        "FIT_CHECK_BOARD": source_link(BRANCH_MECHANICS, "Product/mechanical/exports/rev-A/fit-check-board.md", "mechanical/exports/rev-A/fit-check-board.md"),
         "MANIFEST": source_link(BRANCH_MECHANICS, "Product/mechanical/exports/rev-A/manifest.json", "manifest.json"),
         "ORDERING_LIST": source_link(BRANCH_PCB, "Product/production/ordering-list.md", "production/ordering-list.md"),
         "BOM_CSV": source_link(BRANCH_PCB, "Product/hardware/releases/rev-A/DigitalStethoscope-revA-BOM-JLCPCB.csv", "DigitalStethoscope-revA-BOM-JLCPCB.csv"),
@@ -358,7 +367,11 @@ def main():
         "PRINTED_GRAMS": f"{printed_grams:.1f}",
         "FIT_GROUPS": fit_groups,
         "FIT_SUMMARY": html.escape(fit_summary),
-        "FIT_ADAPTER": selected_fit_check_rows(fit_check_text, ["adapter", "gasket", "chestpiece", "acoustic", "support pad"]),
+        "FIT_BOARD_GROUPS": fit_board_groups,
+        "FIT_BOARD_SUMMARY": html.escape(fit_board_summary),
+        "FIT_BOARD_COUNT": fit_check_count(fit_check_board_text),
+        "FIT_COUNT": fit_check_count(fit_check_text),
+        "FIT_ADAPTER": selected_fit_check_rows(fit_check_board_text, ["adapter", "gasket", "chestpiece", "acoustic", "support pad"]),
         "PARTS_GALLERY": parts_gallery(manifest, plates_by_part),
         "BOM_TABLE": bill["table"],
         "BOM_LINES": str(bill["placed_lines"]),
