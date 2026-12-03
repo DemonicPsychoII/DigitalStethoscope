@@ -191,7 +191,7 @@ async function loadModel() {
 const { manifest, buffer } = await loadModel();
 const partRecords = Object.fromEntries(manifest.parts.map((record) => [record.reference, record]));
 document.getElementById("heads").innerHTML =
-  `Geometry from the CAD source at <span class="mono">${manifest.cad_head.slice(0, 8)}</span> (product/pcb-rev-a, housing CAD identical to product/mechanics-rev-a <span class="mono">c150ca84</span>), board <span class="mono">${escapeHtml(manifest.board_step)}</span> at <span class="mono">${manifest.board_head.slice(0, 8)}</span>. Tap or hover a part for its designator.`;
+  `Housing CAD from product/mechanics-rev-a at <span class="mono">${manifest.cad_head.slice(0, 8)}</span>, board <span class="mono">${escapeHtml(manifest.board_step)}</span> from product/pcb-rev-a at <span class="mono">${manifest.board_head.slice(0, 8)}</span>. Tap or hover a part for its designator.`;
 
 // Scene: housing coordinates (z up) inside a group turned to three.js y up; the bench group turns the device over.
 const viewer = document.getElementById("viewer");
@@ -539,7 +539,7 @@ function stackTables(root) {
 
 // Pre-check and bill of materials sections.
 function renderPrecheck() {
-  const severityClass = (severity) => severity.startsWith("major") ? "major" : severity === "minor" ? "minor" : "info";
+  const severityClass = (severity) => severity.startsWith("resolved") ? "pass" : severity.startsWith("major") ? "major" : severity === "minor" ? "minor" : "info";
   const resultClass = (result) => result.startsWith("pass") && !result.includes("with") ? "pass" : result.startsWith("pass") ? "minor" : "fail";
   document.getElementById("precheck").innerHTML = `
     <h2>Assembly-order pre-check</h2>
@@ -559,7 +559,7 @@ function renderPrecheck() {
     </tbody></table></div>
     <p class="step-meta">Battery rule: <a href="${SOURCES.batteryRegulation.url}" target="_blank" rel="noopener">${escapeHtml(SOURCES.batteryRegulation.label)}</a>.</p>
     <h3>Issues</h3>
-    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Severity</th><th>Finding</th><th>Evidence</th><th>Proposed fix</th></tr></thead><tbody>
+    <div class="table-wrap"><table><thead><tr><th>ID</th><th>Severity</th><th>Finding</th><th>Evidence</th><th>Fix</th></tr></thead><tbody>
       ${PRECHECK.issues.map((issue) => `<tr><td class="mono">${issue.id}</td><td><span class="badge ${severityClass(issue.severity)}">${escapeHtml(issue.severity)}</span></td><td>${escapeHtml(issue.title)}</td><td>${escapeHtml(issue.evidence)}</td><td>${escapeHtml(issue.fix)}</td></tr>`).join("")}
     </tbody></table></div>`;
 }
@@ -578,7 +578,7 @@ function renderBom() {
   }).join("");
   document.getElementById("bom").innerHTML = `
     <h2>Bill of materials, one device</h2>
-    <p class="step-meta">Quantities per device, by the step that uses them. Links go to the <a href="${links.ORDERING_LIST}" target="_blank" rel="noopener">ordering list on epic/product</a>; a red badge marks a line that list does not carry (issue A7).</p>
+    <p class="step-meta">Quantities per device, by the step that uses them. Links go to the <a href="${links.ORDERING_LIST}" target="_blank" rel="noopener">ordering list on product/electromechanical-interface</a>; a red badge marks a line that list does not carry.</p>
     <div class="table-wrap"><table><thead><tr><th>Qty</th><th>Item</th><th>MPN</th><th>Steps</th><th>Ordering list</th><th>Link</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 

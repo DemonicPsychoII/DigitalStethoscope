@@ -18,29 +18,31 @@ pre-check of the assembly order. It runs in a desktop or phone browser.
 | Input | Location |
 |---|---|
 | Housing, adapter, purchased parts, assembly sequence | `Product/mechanical/cad` and `Product/mechanical/interface` ([electromechanical interface](../../mechanical/electromechanical-interface.md), section 12) |
-| Board | `Product/hardware/releases/rev-A`: board STEP, JLCPCB placement and bill of materials |
+| Board | `Product/hardware/releases/rev-A`: board STEP and JLCPCB bill of materials |
 | Purchased parts | [ordering list](../ordering-list.md) |
 
 The models use the housing coordinates of the interface: x to the front, y to the left, z up,
-millimetres. `assembly.py` of the CAD source splits the board STEP into one body per interface
-reference; `export_models.py` splits the remaining board parts per designator of the placement
-file and names them from the bill of materials.
+millimetres. `assembly.py` of the CAD source splits the board STEP into one body per reference
+designator, which KiCad writes into the STEP; `export_models.py` cuts the sub-features the steps
+point at, such as the jack nose `J1-NOSE`, from their part and names the board parts from the bill
+of materials.
 
 ## Regenerate
 
 In the build123d environment of [Product/mechanical](../../mechanical/README.md#regenerate), plus
-`fast_simplification` for the decimation, from a checkout that holds both the housing CAD and the
-board release:
+`fast_simplification` for the decimation. The housing CAD and the board release live on their own
+branches; check each out as a detached worktree and run from this checkout:
 
 ```sh
 uv pip install --python ~/venvs/build123d fast_simplification
-RELEASE=Product/hardware/releases/rev-A
+git worktree add --detach ../mechanics origin/product/mechanics-rev-a
+git worktree add --detach ../board origin/product/pcb-rev-a   # Git LFS fetches the board STEP
+RELEASE=../board/Product/hardware/releases/rev-A
 ~/venvs/build123d/Scripts/python Product/production/assembly-plan/export_models.py \
-  --mechanical Product/mechanical \
+  --mechanical ../mechanics/Product/mechanical \
   --board-step $RELEASE/DigitalStethoscope-revA-board.step.zip \
-  --cpl $RELEASE/DigitalStethoscope-revA-CPL-JLCPCB.csv \
   --bom $RELEASE/DigitalStethoscope-revA-BOM-JLCPCB.csv \
-  --board-checkout .
+  --board-checkout ../board
 ~/venvs/build123d/Scripts/python Product/production/assembly-plan/build_page.py
 ```
 

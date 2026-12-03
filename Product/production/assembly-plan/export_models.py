@@ -3,8 +3,8 @@
 Every part comes from the parametric CAD source in its assembled position, in housing
 coordinates (x to the front, y to the left, z up, millimetres): the printed parts and the gasket
 from parts.py, the purchased parts and the chestpiece from assembly.py, and the board from its
-STEP file. assembly.py splits the board into one body per interface reference; the remaining
-board parts are split here once more, one body per designator of the placement file.
+STEP file. assembly.py splits the board into one body per reference designator; the
+sub-features the assembly steps point at, such as the jack nose, are cut from their parent here.
 
 Output:
 - models/assembly-rev-A.glb: one node per part, named by its reference, decimated for phones;
@@ -41,7 +41,6 @@ TRIANGLE_BUDGETS = {
     "U1": 4000,
 }
 PASSIVE_TRIANGLE_BUDGET = 400
-DESIGNATOR_MATCH_DISTANCE = 4.0
 
 GROUP_COLOURS = {
     "housing": (0.62, 0.68, 0.72, 1.0),
@@ -69,21 +68,6 @@ def board_step_path(path: Path, scratch: Path) -> Path:
         name = next(member for member in archive.namelist() if member.lower().endswith((".step", ".stp")))
         archive.extract(name, scratch)
     return scratch / name
-
-
-def read_placements(cpl_path: Path, pcb_x_min: float, pcb_y_half: float) -> list[dict]:
-    placements = []
-    with cpl_path.open(encoding="utf-8-sig", newline="") as handle:
-        for row in csv.DictReader(handle):
-            placements.append(
-                {
-                    "designator": row["Designator"],
-                    "x": float(row["Mid X"].removesuffix("mm")) + pcb_x_min,
-                    "y": float(row["Mid Y"].removesuffix("mm")) - pcb_y_half,
-                    "layer": row["Layer"].strip().lower(),
-                }
-            )
-    return placements
 
 
 def read_board_values(bom_path: Path) -> dict[str, str]:
@@ -119,38 +103,10 @@ def decimated(mesh: trimesh.Trimesh, budget: int) -> trimesh.Trimesh:
     return reduced if len(reduced.faces) > 0 else mesh
 
 
-def split_board_parts(board_parts, placements: list[dict], pcb_bottom_z: float, pcb_top_z: float) -> dict[str, list]:
-    """Groups the solids of the unassigned board parts by the nearest placement of their board side."""
-    grouped: dict[str, list] = {}
-    board_middle_z = (pcb_bottom_z + pcb_top_z) / 2
-    for solid in solids_of(board_parts):
-        bounds = solid.bounding_box()
-        centre_x = (bounds.min.X + bounds.max.X) / 2
-        centre_y = (bounds.min.Y + bounds.max.Y) / 2
-        layer = "top" if (bounds.min.Z + bounds.max.Z) / 2 > board_middle_z else "bottom"
-        candidates = [
-            (np.hypot(entry["x"] - centre_x, entry["y"] - centre_y), entry["designator"]) for entry in placements if entry["layer"] == layer
-        ]
-        distance, designator = min(candidates) if candidates else (np.inf, "")
-        grouped.setdefault(designator if distance <= DESIGNATOR_MATCH_DISTANCE else "PCB-PARTS", []).append(solid)
-    return grouped
-
-
-def designators_inside(shape, placements: list[dict], board_middle_z: float) -> list[str]:
-    bounds = shape.bounding_box()
-    layer = "top" if (bounds.min.Z + bounds.max.Z) / 2 > board_middle_z else "bottom"
-    return sorted(
-        entry["designator"]
-        for entry in placements
-        if entry["layer"] == layer and bounds.min.X <= entry["x"] <= bounds.max.X and bounds.min.Y <= entry["y"] <= bounds.max.Y
-    )
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mechanical", type=Path, required=True, help="Product/mechanical of the housing checkout")
     parser.add_argument("--board-step", type=Path, required=True, help="board STEP or its .zip, in PCB coordinates")
-    parser.add_argument("--cpl", type=Path, required=True, help="JLCPCB placement file of the board")
     parser.add_argument("--bom", type=Path, help="JLCPCB bill of materials of the board, for the part values")
     parser.add_argument("--board-checkout", type=Path, help="checkout of the board release, for its head in parts.json")
     parser.add_argument("--out", type=Path, default=Path(__file__).parent / "models")
@@ -165,7 +121,6 @@ def main() -> int:
     from build123d import Compound  # noqa: E402
 
     arguments.out.mkdir(parents=True, exist_ok=True)
-    placements = read_placements(arguments.cpl, contract.PCB_X_MIN, contract.PCB_Y_HALF)
     with tempfile.TemporaryDirectory() as scratch:
         step_path = board_step_path(arguments.board_step.resolve(), Path(scratch))
         print(f"loading the assembly with {step_path.name}", flush=True)
@@ -177,17 +132,31 @@ def main() -> int:
         shapes[part.reference] = (part.name, part.solid, group)
         if part.reference == "HSG-B" and part.print_helpers:
             shapes["HSG-B-SUPPORT"] = (PURCHASED_NAMES["HSG-B-SUPPORT"], Compound(children=list(part.print_helpers)), "housing")
-    board_references = set(contract.PCB_MOUNTED_PARTS) | {"PCB", assembly.BOARD_PARTS}
     interface_names = {envelope_part.reference: envelope_part.name for envelope_part in contract.component_parts() + contract.pcb_parts()}
     board_values = read_board_values(arguments.bom) if arguments.bom else {}
     for part in purchased:
-        if part.reference == assembly.BOARD_PARTS:
-            for designator, members in split_board_parts(part.solid, placements, contract.PCB_BOTTOM_Z, contract.PCB_TOP_Z).items():
-                name = board_values.get(designator, f"Board part {designator}") if designator != "PCB-PARTS" else "Other board parts"
-                shapes[designator] = (name, Compound(children=members), "pcb")
+        if assembly.BOARD_STEP_TAG in part.tags:
+            name = interface_names.get(part.reference) or board_values.get(part.reference, part.name)
+            shapes[part.reference] = (name, part.solid, "pcb")
+        else:
+            shapes[part.reference] = (interface_names.get(part.reference, part.name), part.solid, "purchased")
+    sub_feature_cuts = {
+        "J1-NOSE": ("J1", "x", "below", 2.7),  # the nose ends at the jack body's front face, contract J1 x 2.7
+        "J2-STAKES": ("J2", "z", "below", contract.PCB_BOTTOM_Z),
+        "SW1-LEADS": ("SW1", "z", "below", contract.PCB_BOTTOM_Z),
+        "SW2-ACT": ("SW2", "z", "above", contract.PCB_TOP_Z + contract.FILTER_SWITCH_BODY[2]),
+    }
+    for feature, (parent, axis, side, coordinate) in sub_feature_cuts.items():
+        if parent not in shapes:
             continue
-        group = "pcb" if part.reference in board_references else "purchased"
-        shapes[part.reference] = (interface_names.get(part.reference, part.name), part.solid, group)
+        limits = {"x": [-50.0, 200.0], "y": [-60.0, 60.0], "z": [-50.0, 60.0]}
+        limits[axis][1 if side == "below" else 0] = coordinate
+        region = parts.box(*limits["x"], *limits["y"], *limits["z"])
+        parent_name, parent_shape, group = shapes[parent]
+        feature_shape = parent_shape & region
+        if feature_shape.volume > 1e-6:
+            shapes[feature] = (interface_names.get(feature, f"{parent_name}, {feature}"), feature_shape, group)
+            shapes[parent] = (parent_name, parent_shape - region, group)
     plug_region = parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM)
     shapes["J3-PLUG"] = (PURCHASED_NAMES["J3-PLUG"], contract.cell_connector() & plug_region, "purchased")
 
@@ -212,9 +181,7 @@ def main() -> int:
                 "reference": reference,
                 "name": name,
                 "group": group,
-                "designators": designators_inside(shape, placements, (contract.PCB_BOTTOM_Z + contract.PCB_TOP_Z) / 2)
-                if group == "pcb" and reference not in ("PCB", "PCB-PARTS") and reference[:1] not in "RCL"
-                else [],
+                "designators": [sub_feature_cuts[reference][0]] if reference in sub_feature_cuts else [],
                 "bounds": [[round(float(value), 2) for value in low], [round(float(value), 2) for value in high]],
                 "triangles": int(len(mesh.faces)),
             }
@@ -227,13 +194,13 @@ def main() -> int:
         if reference.startswith(("BOSS-B-", "BOSS-BC", "BOSS-AD")):
             return ["HSG-B"]
         if reference == "PCB":
-            return ["PCB", "PCB-PARTS"] + [
+            return ["PCB"] + [
                 record["reference"]
                 for record in records
-                if record["group"] == "pcb" and record["reference"] not in board_references | {"PCB-PARTS"}
+                if record["group"] == "pcb" and record["reference"] not in contract.PCB_MOUNTED_PARTS
             ]
-        if reference in assembly.SUB_FEATURE_CUTS:
-            return [reference, assembly.SUB_FEATURE_CUTS[reference][0]]
+        if reference in sub_feature_cuts:
+            return [reference, sub_feature_cuts[reference][0]]
         return [reference]
 
     present = {record["reference"] for record in records}

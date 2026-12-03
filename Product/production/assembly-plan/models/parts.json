@@ -1,6 +1,6 @@
 {
- "cad_head": "9c73241d80f544fb6f4889a531b391c320f992af",
- "board_head": "9c73241d80f544fb6f4889a531b391c320f992af",
+ "cad_head": "3770a1eb5903e233e7885f46cafa180254de1a78",
+ "board_head": "ca20d1f0ecec3750bad15d823f33744577197c2d",
  "board_step": "DigitalStethoscope-revA-board.step.zip",
  "units": "mm, housing coordinates: x to the front, y to the left, z up",
  "base": [
@@ -13,7 +13,7 @@
  ],
  "sequence": [
   {
-   "description": "status light pipe pressed into the top shell from outside",
+   "description": "status light pipe pressed into the top shell from outside, before the shell lies face down",
    "parts": [
     "LP1"
    ],
@@ -65,12 +65,10 @@
    "description": "PCB laid in face down, encoder shafts onto the wheel hexes",
    "parts": [
     "PCB",
-    "PCB-PARTS",
     "R17",
     "C3",
     "C29",
     "R4",
-    "U7",
     "C31",
     "R25",
     "R34",
@@ -93,6 +91,7 @@
     "C2",
     "R36",
     "R26",
+    "U10",
     "D3",
     "RT1",
     "R7",
@@ -106,14 +105,18 @@
     "L1",
     "R32",
     "R12",
+    "Y1",
     "R29",
     "C32",
     "R20",
     "R23",
     "R33",
+    "D5",
     "U3",
     "R19",
+    "R39",
     "U13",
+    "C8",
     "FB1",
     "R3",
     "C13",
@@ -122,19 +125,22 @@
     "C22",
     "C21",
     "U4",
+    "U7",
     "R35",
     "C30",
     "R6",
     "R21",
+    "C34",
     "R22",
     "R10",
     "R1",
     "U12",
-    "C8",
     "U9",
     "C28",
     "C20",
     "U8",
+    "R38",
+    "C33",
     "R9",
     "Q3",
     "R16",
@@ -155,7 +161,6 @@
     "Q2",
     "U2",
     "U1",
-    "MK1",
     "SW1",
     "SW1-LEADS",
     "D1",
@@ -179,10 +184,12 @@
    "distance": 20.0
   },
   {
-   "description": "bottom shell laid on with its cover-screw insert",
+   "description": "bottom shell laid on with its cover-screw and adapter inserts",
    "parts": [
     "HSG-B",
-    "INS-BC"
+    "INS-BC",
+    "INS-AD1",
+    "INS-AD2"
    ],
    "removal_direction": [
     0.0,
@@ -208,7 +215,7 @@
    "distance": 20.0
   },
   {
-   "description": "housing turned over; charge light pipe pressed in from the rear",
+   "description": "charge light pipe pressed in horizontally from the rear, the housing still upside down",
    "parts": [
     "LP2"
    ],
@@ -218,19 +225,6 @@
     0.0
    ],
    "distance": 6.0
-  },
-  {
-   "description": "adapter inserts pressed in flush from the underside",
-   "parts": [
-    "INS-AD1",
-    "INS-AD2"
-   ],
-   "removal_direction": [
-    0.0,
-    0.0,
-    -1.0
-   ],
-   "distance": 10.0
   },
   {
    "description": "gasket and chestpiece adapter fitted from below",
@@ -415,7 +409,7 @@
      21.7
     ]
    ],
-   "triangles": 3488
+   "triangles": 3632
   },
   {
    "reference": "W2",
@@ -434,7 +428,7 @@
      21.7
     ]
    ],
-   "triangles": 3488
+   "triangles": 3632
   },
   {
    "reference": "CAP1",
@@ -893,208 +887,6 @@
    "triangles": 284
   },
   {
-   "reference": "D1",
-   "name": "Status RGB LED LTST-C19HE1WT",
-   "group": "pcb",
-   "designators": [
-    "D1"
-   ],
-   "bounds": [
-    [
-     63.19,
-     -0.8,
-     15.49
-    ],
-    [
-     64.8,
-     0.8,
-     15.85
-    ]
-   ],
-   "triangles": 2638
-  },
-  {
-   "reference": "D2",
-   "name": "Charge LED LTST-S270KGKT (side view)",
-   "group": "pcb",
-   "designators": [
-    "D2"
-   ],
-   "bounds": [
-    [
-     3.0,
-     -3.8,
-     15.6
-    ],
-    [
-     4.15,
-     -2.2,
-     16.2
-    ]
-   ],
-   "triangles": 28
-  },
-  {
-   "reference": "E1",
-   "name": "Encoder EC05E1220401, left",
-   "group": "pcb",
-   "designators": [],
-   "bounds": [
-    [
-     80.2,
-     10.8,
-     15.19
-    ],
-    [
-     87.8,
-     17.6,
-     18.41
-    ]
-   ],
-   "triangles": 3000
-  },
-  {
-   "reference": "E2",
-   "name": "Encoder EC05E1220401, right",
-   "group": "pcb",
-   "designators": [],
-   "bounds": [
-    [
-     80.2,
-     -17.6,
-     15.19
-    ],
-    [
-     87.8,
-     -10.8,
-     18.41
-    ]
-   ],
-   "triangles": 3000
-  },
-  {
-   "reference": "J1",
-   "name": "3.5 mm jack SJ-3524-SMT-TR body",
-   "group": "pcb",
-   "designators": [
-    "J1"
-   ],
-   "bounds": [
-    [
-     2.7,
-     -14.0,
-     15.6
-    ],
-    [
-     17.2,
-     -8.0,
-     20.59
-    ]
-   ],
-   "triangles": 156
-  },
-  {
-   "reference": "J1-NOSE",
-   "name": "3.5 mm jack nose",
-   "group": "pcb",
-   "designators": [],
-   "bounds": [
-    [
-     0.2,
-     -13.5,
-     15.6
-    ],
-    [
-     2.7,
-     -8.5,
-     20.59
-    ]
-   ],
-   "triangles": 288
-  },
-  {
-   "reference": "J2",
-   "name": "USB-C USB4105-GF-A",
-   "group": "pcb",
-   "designators": [
-    "J2"
-   ],
-   "bounds": [
-    [
-     1.85,
-     0.88,
-     14.65
-    ],
-    [
-     9.23,
-     10.12,
-     18.91
-    ]
-   ],
-   "triangles": 124
-  },
-  {
-   "reference": "J3",
-   "name": "Cell connector B2B-PH-SM4-TB, mated with PHR-2, with its tab and contact-tail pads",
-   "group": "pcb",
-   "designators": [
-    "J3"
-   ],
-   "bounds": [
-    [
-     2.43,
-     -7.93,
-     7.33
-    ],
-    [
-     9.86,
-     0.07,
-     13.95
-    ]
-   ],
-   "triangles": 3000
-  },
-  {
-   "reference": "MK1",
-   "name": "ICS-43434 microphone",
-   "group": "pcb",
-   "designators": [
-    "U10"
-   ],
-   "bounds": [
-    [
-     66.46,
-     -1.33,
-     15.58
-    ],
-    [
-     69.96,
-     1.33,
-     16.34
-    ]
-   ],
-   "triangles": 3000
-  },
-  {
-   "reference": "PCB",
-   "name": "PCB, 4 layers, 1.6 mm",
-   "group": "pcb",
-   "designators": [],
-   "bounds": [
-    [
-     1.7,
-     -18.0,
-     14.0
-    ],
-    [
-     116.0,
-     18.0,
-     15.51
-    ]
-   ],
-   "triangles": 4200
-  },
-  {
    "reference": "R17",
    "name": "100k, R_0402",
    "group": "pcb",
@@ -1127,7 +919,7 @@
     [
      22.93,
      10.6,
-     16.84
+     16.85
     ]
    ],
    "triangles": 476
@@ -1146,7 +938,7 @@
     [
      82.15,
      7.9,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -1171,22 +963,20 @@
    "triangles": 340
   },
   {
-   "reference": "U7",
-   "name": "TLV320DAC3100IRHBR, TLV320DAC3100_VQFN-32",
+   "reference": "E2",
+   "name": "Encoder EC05E1220401, right",
    "group": "pcb",
-   "designators": [
-    "U7"
-   ],
+   "designators": [],
    "bounds": [
     [
-     26.19,
-     -6.91,
-     15.59
+     80.2,
+     -17.0,
+     15.2
     ],
     [
-     31.21,
-     -1.89,
-     16.42
+     87.8,
+     -10.2,
+     18.41
     ]
    ],
    "triangles": 3000
@@ -1205,10 +995,29 @@
     [
      86.35,
      -6.9,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
+  },
+  {
+   "reference": "D2",
+   "name": "Charge LED LTST-S270KGKT (side view)",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     3.0,
+     -3.8,
+     15.6
+    ],
+    [
+     4.15,
+     -2.2,
+     16.2
+    ]
+   ],
+   "triangles": 28
   },
   {
    "reference": "R25",
@@ -1319,7 +1128,7 @@
     [
      28.7,
      11.3,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
@@ -1357,7 +1166,7 @@
     [
      14.85,
      10.1,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -1395,7 +1204,7 @@
     [
      34.1,
      2.0,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
@@ -1433,7 +1242,7 @@
     [
      35.7,
      11.3,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
@@ -1452,7 +1261,7 @@
     [
      40.95,
      -7.3,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -1471,42 +1280,21 @@
     [
      23.55,
      -3.9,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
   },
   {
-   "reference": "PCB-PARTS",
-   "name": "Other board parts",
+   "reference": "U5",
+   "name": "TPS63802DLAR, TPS63802_VSON-10",
    "group": "pcb",
    "designators": [],
    "bounds": [
     [
      30.7,
-     9.35,
-     14.65
-    ],
-    [
-     32.7,
-     11.65,
-     14.75
-    ]
-   ],
-   "triangles": 768
-  },
-  {
-   "reference": "U5",
-   "name": "TPS63802DLAR, TPS63802_VSON-10",
-   "group": "pcb",
-   "designators": [
-    "U5"
-   ],
-   "bounds": [
-    [
-     30.7,
      9.0,
-     14.7
+     14.65
     ],
     [
      32.7,
@@ -1514,7 +1302,7 @@
      15.6
     ]
    ],
-   "triangles": 2964
+   "triangles": 2998
   },
   {
    "reference": "R14",
@@ -1549,7 +1337,7 @@
     [
      66.8,
      -2.15,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -1568,7 +1356,7 @@
     [
      38.4,
      -4.55,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -1587,7 +1375,7 @@
     [
      19.2,
      14.23,
-     16.84
+     16.85
     ]
    ],
    "triangles": 476
@@ -1631,12 +1419,29 @@
    "triangles": 340
   },
   {
+   "reference": "U10",
+   "name": "ICS-43434, ICS-43434",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     66.46,
+     -1.33,
+     15.58
+    ],
+    [
+     69.96,
+     1.33,
+     16.35
+    ]
+   ],
+   "triangles": 3000
+  },
+  {
    "reference": "D3",
    "name": "BAT54C, BAT54C_SOT-23",
    "group": "pcb",
-   "designators": [
-    "D3"
-   ],
+   "designators": [],
    "bounds": [
     [
      37.7,
@@ -1722,7 +1527,7 @@
     [
      37.2,
      11.3,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
@@ -1747,6 +1552,25 @@
    "triangles": 476
   },
   {
+   "reference": "S3",
+   "name": "BOOT TS-1187A-B-A-B",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     24.75,
+     -15.6,
+     15.55
+    ],
+    [
+     31.25,
+     -10.4,
+     17.1
+    ]
+   ],
+   "triangles": 3000
+  },
+  {
    "reference": "C18",
    "name": "100nF, C_0402",
    "group": "pcb",
@@ -1760,7 +1584,7 @@
     [
      34.35,
      -2.9,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -1769,9 +1593,7 @@
    "reference": "U11",
    "name": "SRV05-4, SRV05-4_SOT-23-6",
    "group": "pcb",
-   "designators": [
-    "U11"
-   ],
+   "designators": [],
    "bounds": [
     [
      88.72,
@@ -1800,7 +1622,7 @@
     [
      14.6,
      -1.35,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -1819,7 +1641,7 @@
     [
      113.7,
      12.2,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
@@ -1842,6 +1664,25 @@
     ]
    ],
    "triangles": 476
+  },
+  {
+   "reference": "J1",
+   "name": "3.5 mm jack SJ-3524-SMT-TR body",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     2.7,
+     -14.0,
+     15.6
+    ],
+    [
+     17.2,
+     -8.0,
+     20.6
+    ]
+   ],
+   "triangles": 156
   },
   {
    "reference": "R32",
@@ -1882,6 +1723,44 @@
    "triangles": 340
   },
   {
+   "reference": "S4",
+   "name": "RESET TS-1187A-B-A-B",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     32.75,
+     -15.6,
+     15.55
+    ],
+    [
+     39.25,
+     -10.4,
+     17.1
+    ]
+   ],
+   "triangles": 3000
+  },
+  {
+   "reference": "Y1",
+   "name": "32.768kHz 12.5pF, FC-135_3215",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     103.4,
+     11.45,
+     15.6
+    ],
+    [
+     106.6,
+     12.95,
+     16.4
+    ]
+   ],
+   "triangles": 3000
+  },
+  {
    "reference": "R29",
    "name": "100, R_0402",
    "group": "pcb",
@@ -1914,14 +1793,14 @@
     [
      82.15,
      -6.9,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
   },
   {
    "reference": "R20",
-   "name": "10k, R_0402",
+   "name": "1k, R_0402",
    "group": "pcb",
    "designators": [],
    "bounds": [
@@ -1977,12 +1856,29 @@
    "triangles": 340
   },
   {
+   "reference": "D5",
+   "name": "BAT54C, BAT54C_SOT-23",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     21.1,
+     -10.95,
+     15.6
+    ],
+    [
+     23.9,
+     -8.05,
+     16.7
+    ]
+   ],
+   "triangles": 3000
+  },
+  {
    "reference": "U3",
    "name": "BQ25185DLHR, BQ25185_WSON-10",
    "group": "pcb",
-   "designators": [
-    "U3"
-   ],
+   "designators": [],
    "bounds": [
     [
      17.2,
@@ -2017,12 +1913,29 @@
    "triangles": 340
   },
   {
+   "reference": "R39",
+   "name": "100, R_0402",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     44.6,
+     10.15,
+     15.6
+    ],
+    [
+     45.6,
+     10.65,
+     15.95
+    ]
+   ],
+   "triangles": 340
+  },
+  {
    "reference": "U13",
    "name": "TPD1E10B06DPYR, TPD1E10B06_X1SON-2",
    "group": "pcb",
-   "designators": [
-    "U13"
-   ],
+   "designators": [],
    "bounds": [
     [
      84.19,
@@ -2032,18 +1945,35 @@
     [
      85.21,
      3.91,
-     15.96
+     15.97
     ]
    ],
    "triangles": 1460
   },
   {
+   "reference": "C8",
+   "name": "22uF 25V, C_0805",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     46.8,
+     9.77,
+     15.6
+    ],
+    [
+     48.8,
+     11.02,
+     16.85
+    ]
+   ],
+   "triangles": 476
+  },
+  {
    "reference": "FB1",
    "name": "120R@100MHz, L_0603",
    "group": "pcb",
-   "designators": [
-    "FB1"
-   ],
+   "designators": [],
    "bounds": [
     [
      37.5,
@@ -2053,10 +1983,48 @@
     [
      39.1,
      -1.4,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
+  },
+  {
+   "reference": "J2",
+   "name": "USB-C USB4105-GF-A",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     1.85,
+     0.88,
+     14.65
+    ],
+    [
+     9.23,
+     10.12,
+     18.91
+    ]
+   ],
+   "triangles": 124
+  },
+  {
+   "reference": "SW2",
+   "name": "Filter slide JS203011SCQN body and gull-wing terminals",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     45.5,
+     -3.75,
+     15.6
+    ],
+    [
+     58.5,
+     3.75,
+     19.1
+    ]
+   ],
+   "triangles": 140
   },
   {
    "reference": "R3",
@@ -2091,7 +2059,7 @@
     [
      112.15,
      11.5,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -2110,7 +2078,7 @@
     [
      114.85,
      11.5,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -2119,14 +2087,12 @@
    "reference": "D4",
    "name": "SMF12A, SMF12A_SOD-123F",
    "group": "pcb",
-   "designators": [
-    "D4"
-   ],
+   "designators": [],
    "bounds": [
     [
      10.15,
      11.1,
-     15.38
+     15.39
     ],
     [
      13.85,
@@ -2150,10 +2116,29 @@
     [
      35.55,
      -2.9,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
+  },
+  {
+   "reference": "U1",
+   "name": "ESP32-S3-WROOM-1-N16R8 module",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     96.5,
+     -9.0,
+     15.59
+    ],
+    [
+     122.0,
+     9.0,
+     18.7
+    ]
+   ],
+   "triangles": 4000
   },
   {
    "reference": "C21",
@@ -2169,18 +2154,35 @@
     [
      30.9,
      2.0,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
   },
   {
+   "reference": "D1",
+   "name": "Status RGB LED LTST-C19HE1WT",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     63.19,
+     -0.8,
+     15.49
+    ],
+    [
+     64.8,
+     0.8,
+     15.85
+    ]
+   ],
+   "triangles": 2638
+  },
+  {
    "reference": "U4",
    "name": "MAX17048G+T10, MAX17048_TDFN-8",
    "group": "pcb",
-   "designators": [
-    "U4"
-   ],
+   "designators": [],
    "bounds": [
     [
      13.1,
@@ -2194,6 +2196,25 @@
     ]
    ],
    "triangles": 2658
+  },
+  {
+   "reference": "U7",
+   "name": "TLV320DAC3100IRHBR, TLV320DAC3100_VQFN-32",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     26.19,
+     -6.91,
+     15.6
+    ],
+    [
+     31.21,
+     -1.89,
+     16.42
+    ]
+   ],
+   "triangles": 3000
   },
   {
    "reference": "R35",
@@ -2228,7 +2249,7 @@
     [
      86.35,
      7.9,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -2272,8 +2293,27 @@
    "triangles": 340
   },
   {
+   "reference": "C34",
+   "name": "18pF C0G, C_0402",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     106.0,
+     13.9,
+     15.6
+    ],
+    [
+     106.5,
+     14.9,
+     16.1
+    ]
+   ],
+   "triangles": 380
+  },
+  {
    "reference": "R22",
-   "name": "100k, R_0402",
+   "name": "10k, R_0402",
    "group": "pcb",
    "designators": [],
    "bounds": [
@@ -2332,9 +2372,7 @@
    "reference": "U12",
    "name": "SRV05-4, SRV05-4_SOT-23-6",
    "group": "pcb",
-   "designators": [
-    "U12"
-   ],
+   "designators": [],
    "bounds": [
     [
      49.29,
@@ -2350,31 +2388,10 @@
    "triangles": 3000
   },
   {
-   "reference": "C8",
-   "name": "2.2uF, C_0402",
-   "group": "pcb",
-   "designators": [],
-   "bounds": [
-    [
-     46.75,
-     7.7,
-     15.6
-    ],
-    [
-     47.25,
-     8.7,
-     16.09
-    ]
-   ],
-   "triangles": 380
-  },
-  {
    "reference": "U9",
    "name": "TPD1E10B06DPYR, TPD1E10B06_X1SON-2",
    "group": "pcb",
-   "designators": [
-    "U9"
-   ],
+   "designators": [],
    "bounds": [
     [
      8.79,
@@ -2384,7 +2401,7 @@
     [
      9.81,
      -4.89,
-     15.96
+     15.97
     ]
    ],
    "triangles": 1460
@@ -2403,7 +2420,7 @@
     [
      63.95,
      -5.5,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -2422,7 +2439,7 @@
     [
      27.8,
      1.85,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -2431,9 +2448,7 @@
    "reference": "U8",
    "name": "TPD1E10B06DPYR, TPD1E10B06_X1SON-2",
    "group": "pcb",
-   "designators": [
-    "U8"
-   ],
+   "designators": [],
    "bounds": [
     [
      16.19,
@@ -2443,10 +2458,48 @@
     [
      16.81,
      -15.49,
-     15.96
+     15.97
     ]
    ],
    "triangles": 1460
+  },
+  {
+   "reference": "R38",
+   "name": "15k, R_0402",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     21.0,
+     -7.35,
+     15.6
+    ],
+    [
+     22.0,
+     -6.85,
+     15.95
+    ]
+   ],
+   "triangles": 340
+  },
+  {
+   "reference": "C33",
+   "name": "18pF C0G, C_0402",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     103.5,
+     13.9,
+     15.6
+    ],
+    [
+     104.0,
+     14.9,
+     16.1
+    ]
+   ],
+   "triangles": 380
   },
   {
    "reference": "R9",
@@ -2471,9 +2524,7 @@
    "reference": "Q3",
    "name": "AO3401A, AO3401A_SOT-23",
    "group": "pcb",
-   "designators": [
-    "Q3"
-   ],
+   "designators": [],
    "bounds": [
     [
      9.45,
@@ -2511,9 +2562,7 @@
    "reference": "Q1",
    "name": "AO3401A, AO3401A_SOT-23",
    "group": "pcb",
-   "designators": [
-    "Q1"
-   ],
+   "designators": [],
    "bounds": [
     [
      41.45,
@@ -2561,7 +2610,7 @@
     [
      34.9,
      -5.8,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
@@ -2586,12 +2635,48 @@
    "triangles": 340
   },
   {
+   "reference": "SW1",
+   "name": "Start/Stop TL1240RQ",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     77.0,
+     -3.4,
+     14.0
+    ],
+    [
+     83.0,
+     3.4,
+     22.8
+    ]
+   ],
+   "triangles": 108
+  },
+  {
+   "reference": "E1",
+   "name": "Encoder EC05E1220401, left",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     80.2,
+     10.2,
+     15.2
+    ],
+    [
+     87.8,
+     17.0,
+     18.41
+    ]
+   ],
+   "triangles": 3000
+  },
+  {
    "reference": "U6",
    "name": "TLV75518PDBVR, TLV75518_SOT-23-5",
    "group": "pcb",
-   "designators": [
-    "U6"
-   ],
+   "designators": [],
    "bounds": [
     [
      36.65,
@@ -2639,14 +2724,14 @@
     [
      25.3,
      2.0,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
   },
   {
    "reference": "R11",
-   "name": "1M, R_0402",
+   "name": "100k, R_0402",
    "group": "pcb",
    "designators": [],
    "bounds": [
@@ -2667,9 +2752,7 @@
    "reference": "FB2",
    "name": "120R@100MHz, L_0603",
    "group": "pcb",
-   "designators": [
-    "FB2"
-   ],
+   "designators": [],
    "bounds": [
     [
      59.9,
@@ -2679,7 +2762,7 @@
     [
      61.5,
      -5.6,
-     16.39
+     16.4
     ]
    ],
    "triangles": 476
@@ -2736,7 +2819,7 @@
     [
      23.55,
      -6.3,
-     16.09
+     16.1
     ]
    ],
    "triangles": 380
@@ -2783,9 +2866,7 @@
    "reference": "Q2",
    "name": "AO3400A, AO3400A_SOT-23",
    "group": "pcb",
-   "designators": [
-    "Q2"
-   ],
+   "designators": [],
    "bounds": [
     [
      41.45,
@@ -2804,9 +2885,7 @@
    "reference": "U2",
    "name": "USBLC6-2SC6, USBLC6_SOT-23-6",
    "group": "pcb",
-   "designators": [
-    "U2"
-   ],
+   "designators": [],
    "bounds": [
     [
      10.69,
@@ -2822,147 +2901,42 @@
    "triangles": 3000
   },
   {
-   "reference": "S3",
-   "name": "BOOT TS-1187A-B-A-B",
+   "reference": "J3",
+   "name": "Cell connector B2B-PH-SM4-TB, mated with PHR-2, with its tab and contact-tail pads",
    "group": "pcb",
-   "designators": [
-    "S3"
-   ],
+   "designators": [],
    "bounds": [
     [
-     24.75,
-     -15.6,
-     15.54
+     2.43,
+     -7.93,
+     7.33
     ],
     [
-     31.25,
-     -10.4,
-     17.1
+     9.86,
+     0.07,
+     13.95
     ]
    ],
    "triangles": 3000
   },
   {
-   "reference": "S4",
-   "name": "RESET TS-1187A-B-A-B",
-   "group": "pcb",
-   "designators": [
-    "S4"
-   ],
-   "bounds": [
-    [
-     32.75,
-     -15.6,
-     15.54
-    ],
-    [
-     39.25,
-     -10.4,
-     17.1
-    ]
-   ],
-   "triangles": 3000
-  },
-  {
-   "reference": "SW1",
-   "name": "Start/Stop TL1240RQ",
+   "reference": "PCB",
+   "name": "PCB, 4 layers, 1.6 mm",
    "group": "pcb",
    "designators": [],
    "bounds": [
     [
-     77.0,
-     -3.4,
+     1.7,
+     -18.0,
      14.0
     ],
     [
-     83.0,
-     3.4,
-     22.8
+     116.0,
+     18.0,
+     15.52
     ]
    ],
-   "triangles": 108
-  },
-  {
-   "reference": "SW1-LEADS",
-   "name": "Start/Stop through-hole leads below the PCB, cut to 1.5",
-   "group": "pcb",
-   "designators": [],
-   "bounds": [
-    [
-     77.05,
-     -3.4,
-     12.2
-    ],
-    [
-     82.95,
-     3.4,
-     14.0
-    ]
-   ],
-   "triangles": 72
-  },
-  {
-   "reference": "SW2",
-   "name": "Filter slide JS203011SCQN body and gull-wing terminals",
-   "group": "pcb",
-   "designators": [
-    "SW2"
-   ],
-   "bounds": [
-    [
-     45.5,
-     -3.75,
-     15.6
-    ],
-    [
-     58.5,
-     3.75,
-     19.1
-    ]
-   ],
-   "triangles": 156
-  },
-  {
-   "reference": "SW2-ACT",
-   "name": "Filter slide actuator, travel envelope",
-   "group": "pcb",
-   "designators": [
-    "SW2"
-   ],
-   "bounds": [
-    [
-     51.25,
-     -0.75,
-     19.1
-    ],
-    [
-     52.75,
-     0.75,
-     21.09
-    ]
-   ],
-   "triangles": 12
-  },
-  {
-   "reference": "U1",
-   "name": "ESP32-S3-WROOM-1-N16R8 module",
-   "group": "pcb",
-   "designators": [
-    "U1"
-   ],
-   "bounds": [
-    [
-     96.5,
-     -9.0,
-     15.58
-    ],
-    [
-     122.0,
-     9.0,
-     18.7
-    ]
-   ],
-   "triangles": 4000
+   "triangles": 4200
   },
   {
    "reference": "CP1",
@@ -3001,6 +2975,69 @@
     ]
    ],
    "triangles": 140
+  },
+  {
+   "reference": "J1-NOSE",
+   "name": "3.5 mm jack nose",
+   "group": "pcb",
+   "designators": [
+    "J1"
+   ],
+   "bounds": [
+    [
+     0.2,
+     -13.5,
+     15.6
+    ],
+    [
+     2.7,
+     -8.5,
+     20.6
+    ]
+   ],
+   "triangles": 288
+  },
+  {
+   "reference": "SW1-LEADS",
+   "name": "Start/Stop through-hole leads below the PCB, cut to 1.5",
+   "group": "pcb",
+   "designators": [
+    "SW1"
+   ],
+   "bounds": [
+    [
+     77.05,
+     -3.4,
+     12.2
+    ],
+    [
+     82.95,
+     3.4,
+     14.0
+    ]
+   ],
+   "triangles": 72
+  },
+  {
+   "reference": "SW2-ACT",
+   "name": "Filter slide actuator, travel envelope",
+   "group": "pcb",
+   "designators": [
+    "SW2"
+   ],
+   "bounds": [
+    [
+     45.5,
+     -1.8,
+     19.1
+    ],
+    [
+     58.5,
+     1.8,
+     21.1
+    ]
+   ],
+   "triangles": 28
   },
   {
    "reference": "J3-PLUG",
