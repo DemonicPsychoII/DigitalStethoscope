@@ -1,7 +1,7 @@
-"""Writes the revision A exports: STEP per part and of the assembly, STL and 3MF per printed part
+"""Writes the revision B exports: STEP per part and of the assembly, STL and 3MF per printed part
 in print orientation, and one 3MF per print plate.
 
-    python export.py                 # writes into ../exports/rev-A
+    python export.py                 # writes into ../exports/rev-B
     python export.py --output DIR
 """
 

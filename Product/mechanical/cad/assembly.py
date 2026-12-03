@@ -1,17 +1,26 @@
-"""Assembly of the revision A parts with the purchased parts, the PCB and the chestpiece.
+"""Assembly of the revision B parts with the purchased parts, the PCB and the chestpiece.
 
 The purchased parts and the PCB come from the interface envelope model. Two of them get more
 detail here because a printed part fits onto them: the TL1240RQ has a rectangular plunger above
 a 4.8 high body, and the JS203011SCQN actuator is a 1.5 × 1.5 post in one of three positions.
 The chestpiece follows chestpiece-adapter/chestpiece-parameters.json, like the adapter.
-A board STEP of the PCB design can replace the envelope PCB and its parts, one part per contract reference.
+A board STEP of the PCB design can replace the envelope PCB and its parts.
 """
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
-from build123d import Compound, Cone, Pos, Solid, import_step
+from build123d import Compound, Cone, Pos, Shape, Solid
+from OCP.collections import Sequence_TDF_Label
+from OCP.IFSelect import IFSelect_RetDone
+from OCP.STEPCAFControl import STEPCAFControl_Reader
+from OCP.TCollection import TCollection_AsciiString, TCollection_ExtendedString
+from OCP.TDataStd import TDataStd_Name
+from OCP.TDF import TDF_Label
+from OCP.TDocStd import TDocStd_Document
+from OCP.XCAFDoc import XCAFDoc_DocumentTool
 
 import parts
 from parts import Part, box, contract, cylinder_x, cylinder_z
@@ -21,7 +30,7 @@ PCB_MOUNTED_PARTS = set(contract.PCB_MOUNTED_PARTS)
 METAL_PARTS = {"U1", "SW1", "SW1-LEADS", "SW2", "J1", "J1-NOSE", "J2", "J2-STAKES", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
 
 START_STOP_BODY_HEIGHT = 4.8
-START_STOP_PLUNGER = (4.5, 5.5)
+START_STOP_PLUNGER = parts.CAP_PLUNGER
 FILTER_BODY_HEIGHT = contract.FILTER_SWITCH_BODY[2]
 FILTER_ACTUATOR = contract.FILTER_SWITCH_ACTUATOR
 FILTER_POSITIONS = (-contract.FILTER_SWITCH_TRAVEL, 0.0, contract.FILTER_SWITCH_TRAVEL)
@@ -76,66 +85,47 @@ def envelope_purchased_parts() -> list[Part]:
     return purchased
 
 
-# Envelope parts whose region of the board model is cut off as a part of its own: the region of the
-# parent's model that lies beyond the cut, as (parent, axis, side, coordinate) in housing coordinates.
-SUB_FEATURE_CUTS = {
-    "J1-NOSE": ("J1", "x", "below", 2.7),  # the nose ends at the jack body's front face, contract J1 x 2.7
-    "J2-STAKES": ("J2", "z", "below", contract.PCB_BOTTOM_Z),
-    "SW1-LEADS": ("SW1", "z", "below", contract.PCB_BOTTOM_Z),
-    "SW2-ACT": ("SW2", "z", "above", contract.PCB_TOP_Z + contract.FILTER_SWITCH_BODY[2]),
-}
-MATCH_MARGIN = 0.5
-BOARD_PARTS = "PCB-PARTS"
+BOARD_STEP_TAG = "board-step"
 
 
-def region_beyond(axis: str, side: str, coordinate: float):
-    limits = {"x": [-50.0, 200.0], "y": [-60.0, 60.0], "z": [-50.0, 60.0]}
-    limits[axis][1 if side == "below" else 0] = coordinate
-    return box(*limits["x"], *limits["y"], *limits["z"])
+def label_name(label: TDF_Label) -> str:
+    name = TDataStd_Name()
+    if label.FindAttribute(TDataStd_Name.GetID_s(), name):
+        return TCollection_AsciiString(name.Get()).ToCString()
+    return ""
 
 
 def pcb_from_step(path: Path, offset: tuple[float, float, float]) -> list[Part]:
-    """Board STEP in PCB coordinates (u, v, board bottom at z 0), moved into housing coordinates and
-    split into one part per contract reference.
+    """Board STEP in PCB coordinates (u, v, board bottom at z 0) moved into housing coordinates.
 
-    The board body becomes "PCB". Every other solid goes to the board-mounted contract part whose
-    envelope, with its sub-features and a margin, contains the centre of the solid; solids of the
-    passives and other parts without a contract envelope form "PCB-PARTS". The sub-features of
-    SUB_FEATURE_CUTS are cut from their parent's model at the contract's boundary.
+    KiCad names each footprint instance in the STEP with its reference designator, so every
+    component becomes a part of that reference. The one unnamed instance is the board itself,
+    which becomes the part PCB.
     """
-    solids = [Pos(*offset) * solid for solid in import_step(str(path)).solids()]
-    envelopes: dict[str, list] = {}
-    for envelope_part in contract.component_parts():
-        if envelope_part.reference in PCB_MOUNTED_PARTS:
-            parent = SUB_FEATURE_CUTS.get(envelope_part.reference, (envelope_part.reference,))[0]
-            envelopes.setdefault(parent, []).append(envelope_part.solid.bounding_box())
-    regions = {}
-    for reference, boxes in envelopes.items():
-        low = [min(getattr(item.min, axis) for item in boxes) - MATCH_MARGIN for axis in "XYZ"]
-        high = [max(getattr(item.max, axis) for item in boxes) + MATCH_MARGIN for axis in "XYZ"]
-        regions[reference] = (low, high, (high[0] - low[0]) * (high[1] - low[1]) * (high[2] - low[2]))
-    board_area = (contract.PCB_X_MAX - contract.PCB_X_MIN) * 2 * contract.PCB_Y_HALF
-    grouped: dict[str, list[Solid]] = {}
-    for solid in solids:
-        bounds = solid.bounding_box()
-        if bounds.size.X * bounds.size.Y > 0.9 * board_area and bounds.size.Z < contract.PCB_TOP_Z - contract.PCB_BOTTOM_Z + 0.1:
-            grouped.setdefault("PCB", []).append(solid)
-            continue
-        centre = [(getattr(bounds.min, axis) + getattr(bounds.max, axis)) / 2 for axis in "XYZ"]
-        matches = [(volume, reference) for reference, (low, high, volume) in regions.items()
-                   if all(low[index] <= centre[index] <= high[index] for index in range(3))]
-        grouped.setdefault(min(matches)[1] if matches else BOARD_PARTS, []).append(solid)
-    bodies = {reference: Compound(children=members) for reference, members in grouped.items()}
-    for feature, (parent, axis, side, coordinate) in SUB_FEATURE_CUTS.items():
-        if parent not in bodies:
-            continue
-        region = region_beyond(axis, side, coordinate)
-        cut = bodies[parent] & region
-        if cut.volume > 1e-6:
-            bodies[feature] = cut
-            bodies[parent] = bodies[parent] - region
-    return [Part(reference, f"{reference} from {path.name}", body, printed=False, tags=({SUB_FEATURE_CUTS[reference][0]} if reference in SUB_FEATURE_CUTS else set()))
-            for reference, body in sorted(bodies.items())]
+    document = TDocStd_Document(TCollection_ExtendedString("XCAF"))
+    shape_tool = XCAFDoc_DocumentTool.ShapeTool_s(document.Main())
+    reader = STEPCAFControl_Reader()
+    reader.SetNameMode(True)
+    if reader.ReadFile(str(path)) != IFSelect_RetDone or not reader.Transfer(document):
+        raise ValueError(f"cannot read {path}")
+    free_shapes = Sequence_TDF_Label()
+    shape_tool.GetFreeShapes(free_shapes)
+    components = Sequence_TDF_Label()
+    shape_tool.GetComponents_s(free_shapes.Value(1), components)
+    board_parts = []
+    for index in range(1, components.Length() + 1):
+        component = components.Value(index)
+        reference = label_name(component)
+        referred = TDF_Label()
+        shape_tool.GetReferredShape_s(component, referred)
+        solid = Pos(*offset) * Compound(Shape.cast(shape_tool.GetShape_s(component)).solids())
+        if not reference or reference.startswith("=>"):
+            board_parts.append(Part("PCB", f"PCB from {path.name}", solid, printed=False, tags={BOARD_STEP_TAG}))
+        else:
+            board_parts.append(Part(reference, f"{label_name(referred)} from {path.name}", solid, printed=False, tags={BOARD_STEP_TAG}))
+    if sum(part.reference == "PCB" for part in board_parts) != 1:
+        raise ValueError(f"{path} does not hold exactly one unnamed board instance")
+    return board_parts
 
 
 def purchased_parts(pcb_step: Path | None = None, filter_offset: float = 0.0) -> list[Part]:
@@ -151,7 +141,17 @@ def assembly(pcb_step: Path | None = None, parameters: dict[str, float] | None =
     """Returns the designed parts and the purchased parts (with the chestpiece) in assembly position."""
     parameters = parameters or parts.load_chestpiece_parameters()
     designed = parts.housing_parts() + parts.adapter_parts(parameters)
-    return designed, purchased_parts(pcb_step) + chestpiece_model(parameters)
+    purchased = purchased_parts(pcb_step)
+    if pcb_step is not None:
+        designed = seat_cap_on_plunger(designed, purchased)
+    return designed, purchased + chestpiece_model(parameters)
+
+
+def seat_cap_on_plunger(designed: list[Part], purchased: list[Part]) -> list[Part]:
+    """The cap lies loose on the plunger, so it follows the plunger height of the board STEP."""
+    switch = next(part for part in purchased if part.reference == "SW1")
+    lift = switch.solid.bounding_box().max.Z - parts.CAP_SEAT_Z
+    return [replace(part, solid=Pos(0, 0, lift) * part.solid) if part.reference == "CAP1" else part for part in designed]
 
 
 def solid_of(part: Part) -> Solid:

@@ -46,11 +46,12 @@ transmit is "T2"
 receive is {-}
 transmit is {-}
 highlight 7 to 16 #3a3320 : T1 waits in the TX queue
-transmit@0 <-> @16 : 16 ms: the sound captured in R1 plays as T1
-thread@4 <-> @7 : at most 3 ms (P02)
+transmit@0 <-> @16 : 16 ms of transport delay
+transmit@16 <-> @20 : 4 ms lookahead
 legend bottom
   Start primes 4 silent TX blocks, then starts RX, then TX (both at t = 0 here).
-  The thread may start T1 up to 9 ms late and still queue it before 16 ms: 12 ms reserve minus the 3 ms budget.
-  Transport delay = 4 primed blocks × 4 ms = 16 ms, constant. Converter filters add 1.08 ms (INMP441) + 1.25 ms (PCM5102A): about 18 ms.
+  The thread may start T1 up to 9 ms late and still queue it before 16 ms: 12 ms reserve minus the 3 ms processing budget (P02).
+  The limiter buffers R1 while T1 carries silence. T2 plays R1.
+  Raw latency is about 22 ms: 16 ms transport + 4 ms lookahead + 1.08 ms (INMP441) + 1.25 ms (PCM5102A).
 endlegend
 @enduml

@@ -61,10 +61,11 @@ enum communication_delivery_outcome
 };
 
 /**
- * @brief Receives Wi-Fi workflow feedback on the communication thread.
+ * @brief Receives Wi-Fi workflow and server feedback on the communication thread.
  *
  * Statuses and errors use catalogue codes; FEEDBACK_NONE means the Wi-Fi
- * workflow has no status to show anymore.
+ * workflow has no status to show anymore. SERVER_CONNECTION_FAILURE and
+ * DEVICE_REGISTRATION_FAILURE are reported once per failure episode.
  *
  * @param[in] code Catalogue code of the Wi-Fi workflow.
  */
@@ -137,8 +138,12 @@ int communication_waitForWiFiStop(k_timeout_t timeout);
 /**
  * @brief Admit one finalized result for delivery under P13, without waiting.
  *
- * Call once per finalized result, after LISTENING_STOPPED. The job is running
- * until communication_getDeliveryOutcome() reports a final outcome. Prerequisites are checked once, at this call, without waiting.
+ * Call once per finalized result, before LISTENING_STOPPED. Admission ends the listening
+ * lease as LISTENING_STOPPED does and hands it to the job, which runs before any other
+ * Wi-Fi work. A later LISTENING_STARTED cancels the job; it ends before
+ * communication_waitForWiFiStop() confirms the stop. The job is running until
+ * communication_getDeliveryOutcome() reports a final outcome. Prerequisites are checked
+ * once, at this call, without waiting.
  *
  * Admission freezes the job's provenance: the result, the server Device id of the
  * Device registration valid now, and, when the current clock anchor qualifies (at most

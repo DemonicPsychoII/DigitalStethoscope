@@ -1,4 +1,4 @@
-"""Slices the print plates of revision A with the Bambu Studio command line.
+"""Slices the print plates of revision B with the Bambu Studio command line.
 
 Resolves the Bambu Studio system profiles named in export.PLATES into complete settings files,
 applies the overrides below, writes them next to the sliced files so the job can be repeated,

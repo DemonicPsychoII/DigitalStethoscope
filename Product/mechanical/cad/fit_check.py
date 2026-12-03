@@ -1,4 +1,4 @@
-"""Fit check of the revision A parts in the housing assembly.
+"""Fit check of the revision B parts in the housing assembly.
 
 Checks, in the coordinate system of electromechanical-interface.md:
 
@@ -7,13 +7,14 @@ Checks, in the coordinate system of electromechanical-interface.md:
 3. the assembly order of electromechanical-interface.md section 12, each part moved along its
    path against every part placed before it, and the removal paths: the cell and its plug out
    through the cover opening and the battery cover swinging out about its hook tabs;
-4. the acoustic channel from the stem tip to the microphone port;
+4. the acoustic channel from the stem tip to the microphone port, and the plugs of the jack and
+   the USB-C receptacle in the rear openings;
 5. the assembly nest under the face-down top shell, against the cap, the knob and the status
    light pipe, seated and loose;
 6. the wall thickness and the overhangs of every printed part and of the nest in its print orientation.
 
     python fit_check.py                         # against the contract envelope of the PCB
-    python fit_check.py --pcb-step board.step   # against a board STEP in PCB coordinates
+    python fit_check.py --pcb-step board.step   # against a board STEP in PCB coordinates, one part per reference designator
     python fit_check.py --report fit-check.md   # also writes the results as Markdown
 
 Exit code 1 if a check fails.
@@ -30,8 +31,9 @@ from pathlib import Path
 
 import manifold3d
 import numpy as np
+import shapely
 import trimesh
-from build123d import Axis, Pos, Rot, Solid, Vector
+from build123d import Axis, Compound, Pos, Rot, Solid, Vector
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
@@ -79,7 +81,7 @@ class Report:
 
     def markdown(self, pcb_source: str) -> str:
         lines = [
-            "# Fit check, revision A",
+            f"# Fit check, revision {parts.REVISION}",
             "",
             f"PCB: {pcb_source}. Chestpiece: values of `chestpiece-adapter/chestpiece-parameters.json`.",
             "",
@@ -162,14 +164,16 @@ def check_interference(report: Report, bodies: list[Body]) -> None:
 CLEARANCES = [
     ("W1", "HSG-T~pins", 0.3, "left wheel to the top shell and its slot"),
     ("W2", "HSG-T~pins", 0.3, "right wheel to the top shell and its slot"),
-    ("W1", "HSG-T", 0.1, "left wheel on its bearing pin and under its collar"),
-    ("W2", "HSG-T", 0.1, "right wheel on its bearing pin and under its collar"),
+    ("W1", "HSG-T", 0.1, "left wheel on its bearing collar"),
+    ("W2", "HSG-T", 0.1, "right wheel on its bearing collar"),
     ("W1", "HSG-B", 0.3, "left wheel to the bottom-shell tongue"),
     ("W2", "HSG-B", 0.3, "right wheel to the bottom-shell tongue"),
     ("W1", "INS-H4", 0.5, "left wheel to the H4 insert"),
     ("W2", "INS-H5", 0.5, "right wheel to the H5 insert"),
     ("W1", "U1", 0.5, "left wheel to the module"),
     ("CAP1", "HSG-T", 0.2, "button cap to top shell"),
+    ("CAP1", "W1", 0.3, "button cap to the left wheel"),
+    ("CAP1", "W2", 0.3, "button cap to the right wheel"),
     ("CAP1", "SW1", 0.0, "button cap seated on the plunger"),
     ("KNOB1", "HSG-T", 0.2, "knob extender to top shell"),
     ("KNOB1", "SW2", 0.3, "knob extender to slide-switch body"),
@@ -196,7 +200,7 @@ CLEARANCES = [
 ]
 
 
-def derived_solids(by_reference: dict[str, Part]) -> dict[str, Solid]:
+def derived_solids(by_reference: dict[str, Part], pcb_from_step: bool) -> dict[str, Solid]:
     """Parts with their intended contact surfaces removed, for the clearance checks."""
     boss_positions = list(contract.MOUNTING_HOLES.values()) + [contract.COVER_SCREW]
     bosses = None
@@ -207,20 +211,34 @@ def derived_solids(by_reference: dict[str, Part]) -> dict[str, Solid]:
     for side in (1, -1):
         cylinder = parts.cylinder_z(contract.WHEEL_AXIS_X, side * contract.WHEEL_AXIS_Y, parts.WHEEL_COLLAR_DIAMETER + 0.4, contract.WHEEL_BOTTOM_Z, contract.INNER_Z_MAX + 1)
         pins = cylinder if pins is None else pins + cylinder
-    return {
+    below_contact_tails = parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM)
+    derived = {
         "HSG-T~pins": by_reference["HSG-T"].solid - pins,
         "HSG-T~bosses": by_reference["HSG-T"].solid - bosses,
         "HSG-B~bosses": by_reference["HSG-B"].solid - bosses,
         "BC1~plate": by_reference["BC1"].solid & parts.box(-1, 130, -30, 30, -1, contract.WALL_BOTTOM),
         "AD1~column": by_reference["AD1"].solid & parts.box(-1, 130, -30, 30, 0.01, 30),
         "BT1~cycled": parts.box(contract.CELL_POCKET[0], *contract.CELL[1:5], contract.CELL_SWOLLEN_TOP_Z),
-        "J3~body": by_reference["J3"].solid & parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM),
     }
+    if pcb_from_step:
+        # The board STEP has the header of J3 but not the PHR-2 plug, which the contract envelope adds.
+        derived["J3~body"] = Compound([by_reference["J3"].solid & below_contact_tails, contract.cell_connector() & below_contact_tails])
+        # The jack nose is the part of J1 in front of the body; the contract envelope models it separately.
+        derived["J1-NOSE"] = by_reference["J1"].solid & parts.box(-1, contract_part("J1").solid.bounding_box().min.X, -30, 30, -1, 40)
+        # The slide switch body without its actuator, which the knob socket rides on.
+        derived["SW2"] = by_reference["SW2"].solid & parts.box(-1, 130, -30, 30, -1, contract.PCB_TOP_Z + contract.FILTER_SWITCH_BODY[2])
+    elif "J3" in by_reference:
+        derived["J3~body"] = by_reference["J3"].solid & below_contact_tails
+    return derived
 
 
-def check_clearances(report: Report, by_reference: dict[str, Part]) -> None:
+def contract_part(reference: str) -> contract.Part:
+    return next(part for part in contract.component_parts() if part.reference == reference)
+
+
+def check_clearances(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
     solids = {reference: part.solid for reference, part in by_reference.items()}
-    solids.update(derived_solids(by_reference))
+    solids.update(derived_solids(by_reference, pcb_from_step))
     for first, second, minimum, label in CLEARANCES:
         if first not in solids or second not in solids:
             report.record(False, "clearance", label, f"{first} or {second} missing from the assembly")
@@ -229,17 +247,32 @@ def check_clearances(report: Report, by_reference: dict[str, Part]) -> None:
         report.record(distance >= minimum - 1e-3, "clearance", label, f"{first}–{second} {distance:.2f} mm (≥ {minimum})")
 
 
+SLOT_COVER_OVERLAP = 0.25  # the knob skirt reaches this far beyond each end and side of the filter slot
+
+
 def check_filter_positions(report: Report, knob: Part, top_shell: Part) -> None:
+    slot_x, slot_y = contract.FILTER_SLOT
+    slot = (contract.FILTER_SWITCH_X - slot_x / 2, contract.FILTER_SWITCH_X + slot_x / 2, -slot_y / 2, slot_y / 2)
+    under_the_wall = parts.box(-1, 130, -30, 30, contract.INNER_Z_MAX - 0.6, contract.INNER_Z_MAX)
     for offset in assembly.FILTER_POSITIONS:
         moved = Pos(offset, 0, 0) * knob.solid
         actuator = assembly.filter_actuator(offset).solid
         to_shell = moved.distance_to(top_shell.solid)
-        engaged = (moved & actuator).volume if moved.bounding_box().overlaps(actuator.bounding_box()) else 0.0
+        common = moved & actuator if moved.bounding_box().overlaps(actuator.bounding_box()) else None
+        engaged = common.volume if common else 0.0
         report.record(
             to_shell >= 0.2 - 1e-3 and engaged < INTERFERENCE_TOLERANCE,
             "clearance",
             f"filter knob at x {contract.FILTER_SWITCH_X + offset:.0f}",
             f"{to_shell:.2f} mm to the top shell, actuator overlap {engaged:.3f} mm³",
+        )
+        skirt = (moved & under_the_wall).bounding_box()
+        overlaps = (slot[0] - skirt.min.X, skirt.max.X - slot[1], slot[2] - skirt.min.Y, skirt.max.Y - slot[3])
+        report.record(
+            min(overlaps) >= SLOT_COVER_OVERLAP - 1e-3,
+            "controls",
+            f"knob skirt covers the filter slot at x {contract.FILTER_SWITCH_X + offset:.0f}",
+            f"overlap {min(overlaps):.2f} mm (≥ {SLOT_COVER_OVERLAP}) under the {slot_x:.1f} × {slot_y:.1f} slot",
         )
 
 
@@ -283,22 +316,67 @@ def check_assembly_nest(report: Report, nest: Part, bodies_by_reference: dict[st
         report.record(light_pipe >= NEST_CLEARANCE - 1e-3, "assembly nest", "status light pipe free of the nest", f"{light_pipe:.2f} mm (≥ {NEST_CLEARANCE})")
 
 
-def check_wheels(report: Report, by_reference: dict[str, Part]) -> None:
+ENCODER_BORE_ACROSS_FLATS_MINIMUM = 1.70  # Alps EC05E drawing No. 3: bore hex 1.72 +0.03/-0.02
+# Half the play of the wheel hex across the flats of the smallest bore.
+ENCODER_BORE_OFFSET_MAXIMUM = (ENCODER_BORE_ACROSS_FLATS_MINIMUM - parts.WHEEL_HEX_ACROSS_FLATS - parts.PIN_ALLOWANCE) / 2
+
+
+def encoder_bore(encoder: Part, axis_x: float, axis_y: float) -> tuple[float, float] | None:
+    """Diameter of the encoder model's shaft bore half-way up the body and the distance of its centre from the wheel axis."""
+    section = to_mesh(encoder.solid).section(plane_origin=[0, 0, contract.PCB_TOP_Z + contract.ENCODER_HEIGHT / 2], plane_normal=[0, 0, 1])
+    if section is None:
+        return None
+    planar, _ = section.to_2D(to_2D=np.eye(4))
+    bores = []
+    for polygon in planar.polygons_full:
+        for ring in polygon.interiors:
+            bore = shapely.geometry.Polygon(ring)
+            centre = bore.centroid
+            offset = math.hypot(centre.x - axis_x, centre.y - axis_y)
+            if offset < 2.0:
+                bores.append((offset, 2 * bore.exterior.distance(centre)))
+    if not bores:
+        return None
+    offset, diameter = min(bores)
+    return diameter, offset
+
+
+def outer_extent(solid: Solid, side: int) -> float:
+    bounding = solid.bounding_box()
+    return (bounding.max.Y if side > 0 else -bounding.min.Y) - contract.BODY_WIDTH / 2
+
+
+def check_wheels(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
     for reference, side in (("W1", 1), ("W2", -1)):
-        bounding = by_reference[reference].solid.bounding_box()
-        protrusion = (bounding.max.Y if side > 0 else -bounding.min.Y) - contract.BODY_WIDTH / 2
+        protrusion = outer_extent(by_reference[reference].solid, side)
         report.record(1.0 <= protrusion <= 2.0, "controls", f"{reference} rim beyond the side wall", f"{protrusion:.2f} mm")
+        guards = [outer_extent(by_reference[shell].solid, side) for shell in ("HSG-T", "HSG-B")]
+        report.record(
+            min(guards) - protrusion >= contract.WHEEL_GUARD_BEYOND_RIM - 1e-3,
+            "controls",
+            f"{reference} rim inside its guard ribs",
+            f"ribs {guards[0]:.2f} (top shell) and {guards[1]:.2f} (bottom shell) beyond the side wall, rim {protrusion:.2f}",
+        )
         encoder = by_reference.get(f"E{1 if side > 0 else 2}")
         if encoder is not None:
             shaft = parts.cylinder_z(contract.WHEEL_AXIS_X, side * contract.WHEEL_AXIS_Y, 2.2, -10, 40)
             wheel_body = by_reference[reference].solid - shaft
             gap = wheel_body.distance_to(encoder.solid)
             report.record(gap >= 0.3, "controls", f"{reference} disc above its encoder", f"{gap:.2f} mm")
+            if pcb_from_step:
+                # The envelope encoder is a solid block; only a board STEP models the bore the wheel hex enters.
+                bore = encoder_bore(encoder, contract.WHEEL_AXIS_X, side * contract.WHEEL_AXIS_Y)
+                report.record(
+                    bore is not None and bore[1] <= ENCODER_BORE_OFFSET_MAXIMUM,
+                    "controls",
+                    f"{encoder.reference} shaft bore on the {reference} axis",
+                    "no bore in the model" if bore is None else f"Ø{bore[0]:.2f} bore, centre {bore[1]:.2f} mm from the axis (≤ {ENCODER_BORE_OFFSET_MAXIMUM:.3f})",
+                )
     cap = by_reference["CAP1"].solid.bounding_box()
     knob = by_reference["KNOB1"].solid.bounding_box()
     report.record(abs(cap.max.Z - contract.BODY_HEIGHT - 0.6) < 0.01, "controls", "button cap proud of the top", f"{cap.max.Z - contract.BODY_HEIGHT:.2f} mm")
-    report.record(abs(knob.max.Z - contract.BODY_HEIGHT - 0.8) < 0.01, "controls", "knob extender proud of the top", f"{knob.max.Z - contract.BODY_HEIGHT:.2f} mm")
-    actuator_top = assembly.filter_actuator().solid.bounding_box().max.Z
+    report.record(abs(knob.max.Z - contract.BODY_HEIGHT - contract.KNOB_PROUD) < 0.01, "controls", "knob extender proud of the top", f"{knob.max.Z - contract.BODY_HEIGHT:.2f} mm")
+    actuator_top = (by_reference["SW2"] if pcb_from_step else assembly.filter_actuator()).solid.bounding_box().max.Z
     engagement = actuator_top - knob.min.Z
     report.record(engagement >= 1.0, "controls", "knob socket over the slide-switch actuator", f"{engagement:.2f} mm (≥ 1.0)")
 
@@ -326,36 +404,42 @@ def sweep(moving: list[Body], static: list[Body], direction: tuple[float, float,
     return [f"{key} {volume:.3f} mm³" for key, volume in hits.items()]
 
 
-def housing_references(envelope_reference: str, pcb_from_step: bool) -> tuple[str, ...]:
-    """The designed or purchased parts that carry an envelope body of the contract."""
+# References of the contract envelope that the board STEP carries under another reference or inside another part.
+BOARD_STEP_REFERENCES = {"MK1": "U10", "J1-NOSE": "J1", "J2-STAKES": "J2", "SW1-LEADS": "SW1", "SW2-ACT": "SW2"}
+
+
+def housing_reference(envelope_reference: str, pcb_from_step: bool) -> str:
+    """The designed or purchased part that carries an envelope body of the contract."""
     if envelope_reference.startswith(("PIN-", "BOSS-T-")):
-        return ("HSG-T",)
+        return "HSG-T"
     if envelope_reference.startswith(("BOSS-B-", "BOSS-BC", "BOSS-AD")):
-        return ("HSG-B",)
-    if pcb_from_step and envelope_reference == "PCB":
-        return ("PCB", assembly.BOARD_PARTS)
-    if pcb_from_step and envelope_reference in assembly.SUB_FEATURE_CUTS:
-        # A sub-feature that the board model does not reach, such as stakes ending inside the board,
-        # travels with its parent.
-        return (envelope_reference, assembly.SUB_FEATURE_CUTS[envelope_reference][0])
-    return (envelope_reference,)
+        return "HSG-B"
+    if pcb_from_step:
+        return BOARD_STEP_REFERENCES.get(envelope_reference, envelope_reference)
+    return envelope_reference
+
+
+def board_step_bodies(bodies_by_reference: dict[str, Body]) -> list[Body]:
+    return [body for body in bodies_by_reference.values() if assembly.BOARD_STEP_TAG in body.part.tags]
 
 
 def check_assembly_order(report: Report, bodies_by_reference: dict[str, Body], pcb_from_step: bool) -> None:
     """Takes the assembly steps of the contract in order and moves each step's parts along their path."""
 
     def bodies(references) -> list[Body]:
-        resolved = dict.fromkeys(carrier for reference in references for carrier in housing_references(reference, pcb_from_step))
+        resolved = dict.fromkeys(housing_reference(reference, pcb_from_step) for reference in references)
         return [bodies_by_reference[reference] for reference in resolved if reference in bodies_by_reference]
 
     every_reference = list(contract.ASSEMBLY_BASE) + [reference for step in contract.ASSEMBLY_SEQUENCE for reference in step.references]
-    missing = sorted({reference for reference in every_reference
-                      if not any(carrier in bodies_by_reference for carrier in housing_references(reference, pcb_from_step))})
+    missing = sorted({reference for reference in every_reference if housing_reference(reference, pcb_from_step) not in bodies_by_reference})
     report.record(not missing, "assembly order", "every part of the assembly order is in the assembly", "all present" if not missing else "missing: " + ", ".join(missing))
 
     placed = bodies(contract.ASSEMBLY_BASE)
     for number, step in enumerate(contract.ASSEMBLY_SEQUENCE, start=1):
         moving = [body for body in bodies(step.references) if body not in placed]
+        if pcb_from_step and "PCB" in step.references:
+            # Every component of the board STEP moves with the PCB, the passives included.
+            moving += [body for body in board_step_bodies(bodies_by_reference) if body not in moving]
         if step.references == ("BC1",):
             # The cover hooks in at the front and swings up; check_cover_swing follows that path.
             report.record(True, "assembly order", f"step {number}: {step.action}", "hooked in and swung up, see the battery cover path")
@@ -377,7 +461,7 @@ def check_paths(report: Report, bodies_by_reference: dict[str, Body], pcb_from_s
     plug = Part("J3~plug", "Cell plug PHR-2 in the header envelope", contract.cell_connector() & plug_region, printed=False)
     bodies_by_reference = dict(bodies_by_reference, **{"J3~plug": Body(plug)})
     paths = [
-        ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB", assembly.BOARD_PARTS], (0, 0, -1), 16.0),
+        ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB"], (0, 0, -1), 16.0),
         ("cell plug pulled down", ["J3~plug"], ["HSG-B", "BT1"], (0, 0, -1), 10.0),
     ]
     for label, moving_references, static_references, direction, distance in paths:
@@ -387,6 +471,8 @@ def check_paths(report: Report, bodies_by_reference: dict[str, Body], pcb_from_s
             continue
         moving = group(moving_references)
         static = [body for body in group(static_references) if body.reference not in moving_references]
+        if pcb_from_step and "PCB" in static_references:
+            static += [body for body in board_step_bodies(bodies_by_reference) if body not in static]
         hits = sweep(moving, static, direction, distance)
         report.record(not hits, "assembly path", label, "free" if not hits else "blocked: " + "; ".join(hits))
 
@@ -429,6 +515,43 @@ def check_acoustic_channel(report: Report, adapter: Part, gasket: Part) -> None:
     blocked = [point for point in points if adapter.solid.is_inside(point) or gasket.solid.is_inside(point)]
     length = (geometry.stem_tip_x - acoustic_x) + (contract.PCB_BOTTOM_Z - geometry.stem_axis_z)
     report.record(not blocked, "acoustic", "open channel from the stem tip to the acoustic hole", f"Ø{parts.ADAPTER_CHANNEL_DIAMETER} nominal, {length:.1f} mm long" if not blocked else f"blocked at {blocked[0]}")
+
+
+# Plugs in the rear openings
+
+# USB Type-C Cable and Connector Specification R2.5, Figure 3-3: overmould 12.85 × 7.0 maximum.
+# GCT USB4105 drawing: the overmould front stays 1.85 or more in front of the receptacle face.
+# Figure 3-82 of the specification recommends 0.05 between the overmould and the product surface.
+USB_OVERMOULD = (12.85, 7.0)
+USB_OVERMOULD_TO_RECEPTACLE = 1.85
+PLUG_CLEARANCE = 0.05
+JACK_PLUG_BODY_DIAMETER = 9.5  # straight plug body whose shoulder seats on the jack nose
+
+
+def check_plugs(report: Report, by_reference: dict[str, Part]) -> None:
+    housing = Compound([by_reference["HSG-T"].solid, by_reference["HSG-B"].solid])
+    usb_face = by_reference["J2"].solid.bounding_box().min.X
+    width, height = USB_OVERMOULD
+    usb_axis_z = contract.PCB_TOP_Z + 1.73
+    overmould_front = usb_face - USB_OVERMOULD_TO_RECEPTACLE
+    overmould = parts.box(overmould_front - 30, overmould_front, contract.USB_AXIS_Y - width / 2, contract.USB_AXIS_Y + width / 2, usb_axis_z - height / 2, usb_axis_z + height / 2)
+    distance = overmould.distance_to(housing)
+    report.record(
+        distance >= PLUG_CLEARANCE - 1e-3,
+        "plugs",
+        f"USB-C plug fully mated: {width} × {height} overmould {USB_OVERMOULD_TO_RECEPTACLE} in front of the receptacle face",
+        f"receptacle face at x {usb_face:.2f}, overmould front at x {overmould_front:.2f}, {distance:.2f} mm to the housing (≥ {PLUG_CLEARANCE})",
+    )
+    nose = by_reference.get("J1-NOSE", by_reference["J1"]).solid.bounding_box().min.X
+    jack_y, jack_z = contract.JACK_AXIS
+    plug_body = parts.cylinder_x(jack_y, jack_z, JACK_PLUG_BODY_DIAMETER, nose - 30, nose)
+    distance = plug_body.distance_to(housing)
+    report.record(
+        distance >= PLUG_CLEARANCE - 1e-3,
+        "plugs",
+        f"3.5 mm plug fully inserted: Ø{JACK_PLUG_BODY_DIAMETER} body on the jack nose",
+        f"nose face at x {nose:.2f}, {distance:.2f} mm to the housing (≥ {PLUG_CLEARANCE})",
+    )
 
 
 # 5. Printability
@@ -740,21 +863,22 @@ def main() -> int:
     report = Report()
 
     check_interference(report, bodies)
-    check_clearances(report, by_reference)
+    check_clearances(report, by_reference, arguments.pcb_step is not None)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"])
-    check_wheels(report, by_reference)
+    check_wheels(report, by_reference, arguments.pcb_step is not None)
     fixtures = parts.fixture_parts()
     check_assembly_nest(report, fixtures[0], bodies_by_reference)
     check_assembly_order(report, bodies_by_reference, arguments.pcb_step is not None)
     check_paths(report, bodies_by_reference, arguments.pcb_step is not None)
     check_cover_swing(report, bodies_by_reference["BC1"], bodies_by_reference["HSG-B"])
     check_acoustic_channel(report, by_reference["AD1"], by_reference["GASKET1"])
+    check_plugs(report, by_reference)
     check_printability(report, [part for part in designed + fixtures if part.printed], arguments.quick)
 
     print(f"\n{len(report.results) - report.failed} of {len(report.results)} checks passed")
     if arguments.report:
-        source = f"board STEP `{arguments.pcb_step.name}`" if arguments.pcb_step else "contract envelope (no board STEP available)"
-        arguments.report.write_text(report.markdown(source), encoding="utf-8")
+        source = f"board STEP `{arguments.pcb_step.name}`" if arguments.pcb_step else "contract envelope"
+        arguments.report.write_text(report.markdown(source), encoding="utf-8", newline="\n")
     return 1 if report.failed else 0
 
 

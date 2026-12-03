@@ -185,6 +185,21 @@ def test_volume_reports_steps_ends_and_failure(harness, record_property):
     assert harness("track", *steps) == expected
 
 
+def test_volume_reports_crossings_of_the_maximum_gain_threshold(
+    harness, record_property
+):
+    steps = ["0:valid:2900", "50:valid:2930", "100:valid:2930", "150:valid:2900"]
+    expected = ["0 VALID 94", "50 VALID 95", "150 VALID 94"]
+    evidence(
+        record_property,
+        harness,
+        "potentiometer crosses the 95 % maximum gain threshold in both directions",
+        INPUT,
+        "; ".join(expected),
+    )
+    assert harness("track", *steps) == expected
+
+
 def test_absent_potentiometer_is_reported_once(harness, record_property):
     expected = [f"0 ABSENT {SAFE_VOLUME_PERCENT}"]
     evidence(

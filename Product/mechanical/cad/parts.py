@@ -1,4 +1,4 @@
-"""Parametric geometry of the housing, the controls and the chestpiece adapter, revision A.
+"""Parametric geometry of the housing, the controls and the chestpiece adapter, revision B.
 
 Every part is built in the coordinate system of electromechanical-interface.md: x from the rear
 outer face towards the front, y to the left, z up from the housing underside, millimetres.
@@ -47,7 +47,7 @@ import envelope_model as contract  # noqa: E402
 from envelope_model import box, cylinder_x, cylinder_z, rounded_box, stadium_x  # noqa: E402
 
 CHESTPIECE_PARAMETER_FILE = MECHANICAL_DIRECTORY / "chestpiece-adapter" / "chestpiece-parameters.json"
-REVISION = "A"
+REVISION = "B"
 
 
 def load_chestpiece_parameters(path: Path = CHESTPIECE_PARAMETER_FILE) -> dict[str, float]:
@@ -132,7 +132,7 @@ COVER_REAR_CORNER_RELIEF_Y = (11.1, 17.9)
 
 # Volume wheel
 WHEEL_HEX_ACROSS_FLATS = 1.70
-WHEEL_HEX_LENGTH = 2.6  # ends 0.45 above the PCB; the Alps drawing gives the 1.72 hex only over the lower 1.0 of the rotor
+WHEEL_HEX_LENGTH = 2.6  # ends 0.5 above the PCB; the Alps drawing gives the 1.72 hex only over the lower 1.0 of the rotor
 WHEEL_BORE_DIAMETER = contract.WHEEL_BORE_DIAMETER
 WHEEL_BORE_DEPTH = contract.WHEEL_BORE_DEPTH
 WHEEL_KNURL_COUNT = 36
@@ -143,6 +143,7 @@ WHEEL_COLLAR_DIAMETER = contract.WHEEL_COLLAR_DIAMETER
 WHEEL_AXIAL_PLAY = contract.WHEEL_AXIAL_PLAY
 WHEEL_RELIEF_DIAMETER = contract.WHEEL_RELIEF_DIAMETER
 WHEEL_RELIEF_DEPTH = contract.WHEEL_RELIEF_DEPTH
+WHEEL_GUARD_TIP_HEIGHT = 1.2  # vertical face at the tip of the lower guard rib
 
 # Start/Stop cap on the TL1240RQ plunger
 CAP_DIAMETER = 10.0
@@ -151,19 +152,21 @@ CAP_TOP_Z = contract.BODY_HEIGHT + 0.6
 CAP_FLANGE_EDGE_Z = 23.2
 CAP_FLANGE_CONE_HEIGHT = 1.8  # 40° from the axis, so the cone prints face down without support
 CAP_SEAT_Z = contract.PCB_TOP_Z + 7.2  # plunger top; the flange underside rests at the same height
-CAP_PLUNGER = (4.5, 5.5)  # x × y, rectangular clear plunger; 5.5 is read from the drawing, not dimensioned
-CAP_SOCKET_DEPTH = 1.0
+# x × y of the TL1240RQ plunger: 4.50 across its two prongs; in y the snap hooks at the prong tops
+# reach the 6.0 body width in the side view of the E-Switch drawing, where they carry no dimension.
+CAP_PLUNGER = (4.5, 6.0)
+CAP_SOCKET_DEPTH = 1.4  # leaves 1.0 to the switch body, more than the 0.45 maximum travel
 CAP_SOCKET_WALL = 1.2
 CAP_TOP_CHAMFER = 0.5
 CAP_DISH = (7.0, 0.3)  # diameter and depth of the tactile dish on the cap
 
 # Filter knob extender on the JS203011SCQN actuator
-KNOB_STEM = (5.0, 3.6)  # through the slot in the top wall
+KNOB_STEM = contract.KNOB_STEM  # through the slot in the top wall
 KNOB_LOWER_STEM = (5.0, 4.2)  # below the top wall, around the actuator socket
-KNOB_BLOCK = (8.0, 6.0)  # retaining skirt under the top wall
-KNOB_BLOCK_Z = (22.0, 24.2)
-KNOB_SKIRT_TAPER = 1.5  # the skirt's underside rises at 45° from the lower stem
-KNOB_TOP_Z = contract.BODY_HEIGHT + 0.8
+KNOB_SKIRT = contract.KNOB_SKIRT  # retains the knob and covers the slot in every position
+KNOB_SKIRT_TOP_Z = contract.KNOB_SKIRT_TOP_Z
+KNOB_SKIRT_EDGE = 0.7  # thickness of the skirt at its ends; its underside rises at 45° from the lower stem
+KNOB_TOP_Z = contract.BODY_HEIGHT + contract.KNOB_PROUD
 KNOB_ACTUATOR = contract.FILTER_SWITCH_ACTUATOR[:2]  # x along the travel, y across it
 KNOB_ACTUATOR_TOP_Z = contract.filter_switch_actuator_top_z()
 KNOB_BOTTOM_Z = KNOB_ACTUATOR_TOP_Z - contract.KNOB_SOCKET_DEPTH
@@ -185,6 +188,7 @@ NEST_RIM_HEIGHT = 4.0  # ends at z 23.0, above the wheel slots (z 22.2)
 NEST_RIM_CLEARANCE = 0.5
 NEST_RIM_WALL = 2.4
 NEST_FINGER_GAP_X = (40.0, 60.0)  # rim left open on both sides to lift the housing out
+NEST_WHEEL_GAP_MARGIN = 1.0  # rim left open beside the wheel guard ribs
 
 # Chestpiece adapter
 ADAPTER_FLANGE = (64.5, 81.5, -10.0, 10.0)
@@ -318,15 +322,17 @@ def top_shell_openings() -> list[Solid]:
     jack_y, jack_z = JACK_AXIS
     usb_y, usb_z = USB_AXIS
     charge_pipe_axis_z = contract.PCB_TOP_Z + 0.3
+    slot_x, slot_y = contract.FILTER_SLOT
     openings = [
         cylinder_x(jack_y, jack_z, JACK_OPENING_DIAMETER, rear_outer, rear_inner),
         stadium_x(usb_y, usb_z, 8.8, 3.0, rear_outer, rear_inner),
-        box(rear_outer, 0.4, usb_y - 6.5, usb_y + 6.5, usb_z - 3.5, usb_z + 3.5),
+        contract.usb_recess(),
+        contract.jack_counterbore(),
         cylinder_x(-3.0, charge_pipe_axis_z, LIGHT_PIPE_HOLE + HOLE_ALLOWANCE, rear_outer, rear_inner),
         cylinder_z(contract.START_STOP_X, 0.0, 10.6, top_inner, top_outer),
         cylinder_z(contract.STATUS_LIGHT_X, 0.0, LIGHT_PIPE_HOLE + HOLE_ALLOWANCE, LIGHT_SHROUD[2] - 1, top_outer),
         cylinder_z(contract.STATUS_LIGHT_X, 0.0, 3.6, contract.BODY_HEIGHT - 0.8, top_outer),
-        box(contract.FILTER_SWITCH_X - 4.75, contract.FILTER_SWITCH_X + 4.75, -2.0, 2.0, top_inner, top_outer),
+        box(contract.FILTER_SWITCH_X - slot_x / 2, contract.FILTER_SWITCH_X + slot_x / 2, -slot_y / 2, slot_y / 2, top_inner, top_outer),
         cone_z(
             *contract.CHESTPIECE_AXIS,
             THUMB_DISH_DIAMETER - 2 * THUMB_DISH_DEPTH,
@@ -350,13 +356,15 @@ def opening_chamfers() -> list[Solid]:
     c = EDGE_CHAMFER
     top = contract.BODY_HEIGHT
     jack_y, jack_z = JACK_AXIS
+    counterbore_diameter, _ = contract.JACK_COUNTERBORE
+    slot_x, slot_y = contract.FILTER_SLOT
     tools = [
         cone_z(contract.START_STOP_X, 0, 10.6 + 2 * c + 0.04, 10.6 - 0.04, top - c - 0.02, top + 0.02),
         extrude(
-            Plane.XY.offset(top + 0.02) * Pos(contract.FILTER_SWITCH_X, 0) * Rectangle(9.5 + 2 * c + 0.04, 4.0 + 2 * c + 0.04),
+            Plane.XY.offset(top + 0.02) * Pos(contract.FILTER_SWITCH_X, 0) * Rectangle(slot_x + 2 * c + 0.04, slot_y + 2 * c + 0.04),
             amount=c + 0.04, dir=(0, 0, -1), taper=45,
         ),
-        cone_x(jack_y, jack_z, JACK_OPENING_DIAMETER + 2 * c + 0.04, JACK_OPENING_DIAMETER - 0.04, -0.02, c + 0.02),
+        cone_x(jack_y, jack_z, counterbore_diameter + 2 * c + 0.04, counterbore_diameter - 0.04, -0.02, c + 0.02),
     ]
     window_height = WHEEL_SLOT_Z[1] - WHEEL_SLOT_Z[0]
     window_center_z = (WHEEL_SLOT_Z[0] + WHEEL_SLOT_Z[1]) / 2
@@ -367,6 +375,33 @@ def opening_chamfers() -> list[Solid]:
         hole_x, hole_y = contract.MOUNTING_HOLES[reference]
         tools.append(cone_z(hole_x, hole_y, SCREW_HEAD_RECESS_M2_5 + 2 * c + 0.04, SCREW_HEAD_RECESS_M2_5 - 0.04, -0.02, c + 0.02))
     return tools
+
+
+def wheel_guard_rib(side: int, upper: bool) -> Solid:
+    """Rib along the upper or lower edge of a wheel window, standing beyond the wheel rim.
+
+    A flat object or the palm lying against the side meets the ribs before the rim; the thumb
+    reaches the rim between them. The upper rib belongs to the top shell; its outer face rises at
+    45° and meets the R3 edge tangentially, so that it prints face down without support. The lower
+    rib belongs to the bottom-shell tongue; its underside falls back to the wall at 45°.
+    """
+    wall = contract.BODY_WIDTH / 2
+    tip = contract.WHEEL_AXIS_Y + contract.WHEEL_DIAMETER / 2 + contract.WHEEL_GUARD_BEYOND_RIM
+    root = wall - 1.5
+    if upper:
+        face = WHEEL_SLOT_Z[1]
+        edge_centre_y, edge_centre_z = wall - contract.RADIUS_EDGE, contract.BODY_HEIGHT - contract.RADIUS_EDGE
+        tangent = (edge_centre_y + contract.RADIUS_EDGE / math.sqrt(2), edge_centre_z + contract.RADIUS_EDGE / math.sqrt(2))
+        tip_top = tangent[0] + tangent[1] - tip
+        points = [(root, face), (tip, face), (tip, tip_top), tangent, (root, tangent[1])]
+        x_min, x_max = WHEEL_SLOT_X
+    else:
+        face = WHEEL_SLOT_Z[0]
+        tip_bottom = face - WHEEL_GUARD_TIP_HEIGHT
+        wall_meeting = tip_bottom - (tip - wall)
+        points = [(root, face), (tip, face), (tip, tip_bottom), (wall, wall_meeting), (root, wall_meeting)]
+        x_min, x_max = WHEEL_SLOT_X[0] + contract.TONGUE_CLEARANCE, WHEEL_SLOT_X[1] - contract.TONGUE_CLEARANCE
+    return prism_from_yz([(side * y, z) for y, z in points], x_min, x_max)
 
 
 def housing_marks_top_shell() -> list[Solid]:
@@ -424,6 +459,8 @@ def top_shell() -> Part:
     shell -= cylinder_z(contract.STATUS_LIGHT_X, 0.0, shroud_inner, shroud_bottom - 1, contract.INNER_Z_MAX - 1.2)
     for opening in top_shell_openings() + opening_chamfers() + housing_marks_top_shell():
         shell -= opening
+    for side in (1, -1):
+        shell += wheel_guard_rib(side, upper=True)
     for hole_x, hole_y in contract.MOUNTING_HOLES.values():
         shell -= cylinder_z(hole_x, hole_y, INSERT_HOLE_M2_5, contract.PCB_TOP_Z - 1.0, contract.PCB_TOP_Z + INSERT_HOLE_DEPTH_M2_5)
         shell -= cone_z(hole_x, hole_y, INSERT_HOLE_M2_5 + 2 * LEAD_IN_CHAMFER, INSERT_HOLE_M2_5, contract.PCB_TOP_Z - 0.01, contract.PCB_TOP_Z + LEAD_IN_CHAMFER)
@@ -635,6 +672,8 @@ def bottom_shell() -> Part:
         shell -= cone_z(insert_x, insert_y, INSERT_HOLE_M2 + 2 * LEAD_IN_CHAMFER, INSERT_HOLE_M2, -0.01, LEAD_IN_CHAMFER)
     for tool in opening_chamfers() + housing_marks_bottom_shell():
         shell -= tool
+    for side in (1, -1):
+        shell += wheel_guard_rib(side, upper=False)
 
     supports = [
         cylinder_z(h1_x, h1_y, 5.8, 0, H1_BOSS_BOTTOM_Z - SUPPORT_GAP) - cylinder_z(h1_x, h1_y, 3.6, -1, H1_BOSS_BOTTOM_Z),
@@ -740,19 +779,19 @@ def button_cap() -> Part:
 
 def knob_extender() -> Part:
     center_x = contract.FILTER_SWITCH_X
-    block_x, block_y = KNOB_BLOCK
+    skirt_x, skirt_y = KNOB_SKIRT
     stem_x, stem_y = KNOB_STEM
     lower_x, lower_y = KNOB_LOWER_STEM
-    taper = KNOB_SKIRT_TAPER
-    skirt_bottom, skirt_top = KNOB_BLOCK_Z
-    knob = box(center_x - block_x / 2, center_x + block_x / 2, -block_y / 2, block_y / 2, skirt_bottom + taper, skirt_top)
-    knob += extrude(
-        Plane.XY.offset(skirt_bottom + taper) * Pos(center_x, 0) * Rectangle(block_x, block_y), amount=taper, dir=(0, 0, -1), taper=45,
-    )
-    lower_stem = box(center_x - lower_x / 2, center_x + lower_x / 2, -lower_y / 2, lower_y / 2, KNOB_BOTTOM_Z, skirt_bottom + 0.1)
+    skirt_top = KNOB_SKIRT_TOP_Z
+    skirt_edge = skirt_top - KNOB_SKIRT_EDGE
+    knob = box(center_x - skirt_x / 2, center_x + skirt_x / 2, -skirt_y / 2, skirt_y / 2, skirt_edge, skirt_top)
+    # The underside falls at 45° on all four sides, so the skirt prints socket down without support.
+    taper_depth = skirt_y / 2 - 0.05
+    knob += extrude(Plane.XY.offset(skirt_edge + 0.01) * Pos(center_x, 0) * Rectangle(skirt_x, skirt_y), amount=taper_depth + 0.01, dir=(0, 0, -1), taper=45)
+    lower_stem = box(center_x - lower_x / 2, center_x + lower_x / 2, -lower_y / 2, lower_y / 2, KNOB_BOTTOM_Z, skirt_edge + 0.1)
     lower_stem = chamfer(lower_stem.edges().filter_by_position(Axis.Z, KNOB_BOTTOM_Z - 0.01, KNOB_BOTTOM_Z + 0.01), KNOB_PLATE_CHAMFER)
     knob += lower_stem
-    stem = box(center_x - stem_x / 2, center_x + stem_x / 2, -stem_y / 2, stem_y / 2, KNOB_BLOCK_Z[1] - 0.1, KNOB_TOP_Z)
+    stem = box(center_x - stem_x / 2, center_x + stem_x / 2, -stem_y / 2, stem_y / 2, skirt_top - 0.1, KNOB_TOP_Z)
     stem = chamfer(stem.edges().filter_by_position(Axis.Z, KNOB_TOP_Z - 0.01, KNOB_TOP_Z + 0.01), KNOB_TOP_CHAMFER)
     knob += stem
     actuator_x, actuator_y = KNOB_ACTUATOR
@@ -803,6 +842,8 @@ def assembly_nest() -> Part:
     for side in (1, -1):
         inner_y, outer_y = side * (contract.BODY_WIDTH / 2 - 1.0), side * (contract.BODY_WIDTH / 2 + outer + 1.0)
         nest -= box(*NEST_FINGER_GAP_X, min(inner_y, outer_y), max(inner_y, outer_y), top - NEST_RIM_HEIGHT - 1, top)
+        wheel_gap_x = (WHEEL_SLOT_X[0] - NEST_WHEEL_GAP_MARGIN, WHEEL_SLOT_X[1] + NEST_WHEEL_GAP_MARGIN)
+        nest -= box(*wheel_gap_x, min(inner_y, outer_y), max(inner_y, outer_y), top - NEST_RIM_HEIGHT - 1, top)
     pocket_top = top + NEST_POCKET_DEPTH
     nest -= cylinder_z(contract.START_STOP_X, 0, CAP_DIAMETER + 2 * NEST_POCKET_MARGIN, top - 1, pocket_top)
     nest -= cylinder_z(contract.STATUS_LIGHT_X, 0, 3.3 + 2 * NEST_POCKET_MARGIN, top - 1, pocket_top)

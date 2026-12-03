@@ -19,12 +19,75 @@ typedef struct
     int64_t ticks;
 } k_timeout_t;
 
-typedef int64_t k_timepoint_t;
+typedef struct
+{
+    uint64_t tick;
+} k_timepoint_t;
+
 #define K_MSEC(milliseconds)        ((k_timeout_t){(milliseconds)})
 #define K_SECONDS(seconds)          K_MSEC((int64_t)(seconds) * 1000)
 #define K_NO_WAIT                   K_MSEC(0)
 #define K_FOREVER                   K_MSEC(-1)
 #define K_TIMEOUT_EQ(first, second) ((first).ticks == (second).ticks)
+
+static inline k_timeout_t simulation_absoluteTimeout(uint64_t tick)
+{
+    const uint64_t maximumTick = (uint64_t)(INT64_MAX - 1);
+
+    return K_MSEC(-2 - (int64_t)((tick < maximumTick) ? tick : maximumTick));
+}
+
+#define K_TIMEOUT_ABS_TICKS(tick) simulation_absoluteTimeout(tick)
+
+static inline int sys_timepoint_cmp(k_timepoint_t first, k_timepoint_t second)
+{
+    return ((first.tick > second.tick) - (first.tick < second.tick));
+}
+
+static inline k_timepoint_t simulation_calculateTimepoint(k_timeout_t timeout, uint64_t now)
+{
+    k_timepoint_t timepoint = {.tick = 0U};
+
+    if(K_TIMEOUT_EQ(timeout, K_FOREVER))
+    {
+        timepoint.tick = UINT64_MAX;
+    }
+    else if(timeout.ticks < 0)
+    {
+        timepoint.tick = (uint64_t)(-2 - timeout.ticks);
+    }
+    else if(timeout.ticks > 0)
+    {
+        /* One tick is one simulated millisecond; the model has no fractional ticks. */
+        timepoint.tick = now + (uint64_t)timeout.ticks;
+    }
+    else
+    {
+        /* A no-wait timepoint always compares as expired. */
+    }
+
+    return timepoint;
+}
+
+static inline k_timeout_t simulation_remainingTimeout(k_timepoint_t timepoint, uint64_t now)
+{
+    k_timeout_t timeout = K_NO_WAIT;
+
+    if(timepoint.tick == UINT64_MAX)
+    {
+        timeout = K_FOREVER;
+    }
+    else if(timepoint.tick > now)
+    {
+        timeout = K_MSEC((int64_t)(timepoint.tick - now));
+    }
+    else
+    {
+        /* The deadline has passed. */
+    }
+
+    return timeout;
+}
 
 struct k_thread
 {
@@ -116,4 +179,54 @@ static inline void atomic_set(atomic_t *destination, int value)
 {
     *destination = value;
 }
+
+typedef int atomic_val_t;
+#define ATOMIC_INIT(value) (value)
+
+int64_t k_uptime_get(void);
+uint32_t k_cycle_get_32(void);
+uint32_t k_cyc_to_us_ceil32(uint32_t cycles);
+
+struct k_msgq
+{
+    size_t messageSize;
+    uint32_t maximumMessages;
+    uint32_t usedMessages;
+    uint32_t readIndex;
+    char *buffer;
+};
+
+#define K_MSGQ_DEFINE(name, size, length, alignment) \
+    static char name##_buffer[(size) * (length)];    \
+    struct k_msgq name = {(size), (length), 0U, 0U, name##_buffer}
+int k_msgq_put(struct k_msgq *, const void *, k_timeout_t);
+int k_msgq_get(struct k_msgq *, void *, k_timeout_t);
+uint32_t k_msgq_num_free_get(struct k_msgq *);
+
+struct k_poll_signal
+{
+    unsigned int signaled;
+    int result;
+};
+
+#define K_POLL_SIGNAL_INITIALIZER(name) {0U, 0}
+#define K_POLL_TYPE_SIGNAL              1
+#define K_POLL_TYPE_MSGQ_DATA_AVAILABLE 2
+#define K_POLL_MODE_NOTIFY_ONLY         0
+#define K_POLL_STATE_NOT_READY          0
+
+struct k_poll_event
+{
+    int type;
+    int mode;
+    void *object;
+    int tag;
+    int state;
+};
+
+#define K_POLL_EVENT_STATIC_INITIALIZER(eventType, eventMode, eventObject, eventTag) {(eventType), (eventMode), (eventObject), (eventTag), K_POLL_STATE_NOT_READY}
+int k_poll(struct k_poll_event *, int, k_timeout_t);
+int k_poll_signal_raise(struct k_poll_signal *, int);
+void k_poll_signal_check(struct k_poll_signal *, unsigned int *, int *);
+void k_poll_signal_reset(struct k_poll_signal *);
 #endif

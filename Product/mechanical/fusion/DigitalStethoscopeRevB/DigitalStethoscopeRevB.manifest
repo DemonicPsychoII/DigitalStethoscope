@@ -1,0 +1,10 @@
+{
+	"autodeskProduct": "Fusion360",
+	"type": "script",
+	"author": "Nico Friedrich",
+	"description": {
+		"": "Builds the DigitalStethoscope rev B housing and the parametric chestpiece adapter, and saves both as .f3d"
+	},
+	"supportedOS": "windows|mac",
+	"editEnabled": true
+}
