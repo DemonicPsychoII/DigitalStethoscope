@@ -314,15 +314,15 @@ def check_removal_paths(parts: list[model.Part]) -> list[Result]:
         and volume(part.solid & path) > INTERFERENCE_TOLERANCE
     ]
     results = [(not blockers, "cell plug out downwards", "free" if not blockers else "blocked by " + ", ".join(blockers))]
-    # The display harness rises from J4 to the module back through a zone free of PCB parts.
+    # The display harness turns down from the module back to J4 through a zone free of PCB parts.
     _, board_bottom, _ = model.display_heights()
-    rise = model.box(*model.DISPLAY_HARNESS_RISE, model.PCB_TOP_Z + 0.01, board_bottom)
+    rise = model.box(*model.DISPLAY_HARNESS_DROP, model.PCB_TOP_Z + 0.01, board_bottom)
     blockers = [
         part.reference
         for part in parts
         if part.reference in model.PCB_MOUNTED_PARTS and part.reference != "J4" and volume(part.solid & rise) > INTERFERENCE_TOLERANCE
     ]
-    results.append((not blockers, "display harness rise free of PCB parts", "free" if not blockers else "blocked by " + ", ".join(blockers)))
+    results.append((not blockers, "display harness drop free of PCB parts", "free" if not blockers else "blocked by " + ", ".join(blockers)))
     return results
 
 

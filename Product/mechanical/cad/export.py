@@ -34,7 +34,7 @@ FILE_NAMES = {
     "GASKET1": "acoustic-gasket",
     "FIX1": "assembly-nest",
     "DSPG": "display-harness-guide",
-    "DSPF": "display-feet",
+    "DSPF": "display-spacers",
     "TST1": "plug-fit-test-section",
     "TST2": "thumb-dish-test-section",
     "TST3": "label-recess-test-section",

@@ -171,7 +171,7 @@
     },
     {
       "reference": "DSPG",
-      "name": "Display harness guide with the two rear feet",
+      "name": "Display harness guide with the two rear spacers",
       "material": "PETG",
       "printed": true,
       "step": "step/DSPG_display-harness-guide.step",
@@ -179,38 +179,38 @@
       "stl": "stl/DSPG_display-harness-guide.stl",
       "3mf": "3mf/DSPG_display-harness-guide.3mf",
       "print_rotation_degrees": [
-        0.0,
+        180.0,
         0.0,
         0.0
       ],
-      "print_note": "standing on its two feet and the middle leg, the cross bar bridging between them, pins up",
+      "print_note": "spacer tops and cross bar on the plate, spacers up",
       "designed_supports": 0,
       "print_size": [
-        3.5,
-        30.2,
-        4.05
+        4.6,
+        31.3,
+        2.54
       ]
     },
     {
       "reference": "DSPF",
-      "name": "Display feet, two",
+      "name": "Display spacers, two",
       "material": "PETG",
       "printed": true,
-      "step": "step/DSPF_display-feet.step",
+      "step": "step/DSPF_display-spacers.step",
       "copies": 1,
-      "stl": "stl/DSPF_display-feet.stl",
-      "3mf": "3mf/DSPF_display-feet.3mf",
+      "stl": "stl/DSPF_display-spacers.stl",
+      "3mf": "3mf/DSPF_display-spacers.3mf",
       "print_rotation_degrees": [
         0.0,
         0.0,
         0.0
       ],
-      "print_note": "standing on the foot end, pins up",
+      "print_note": "standing",
       "designed_supports": 0,
       "print_size": [
-        3.4,
-        30.1,
-        4.05
+        4.6,
+        31.3,
+        2.54
       ]
     },
     {

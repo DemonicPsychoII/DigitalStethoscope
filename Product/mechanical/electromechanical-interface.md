@@ -55,7 +55,7 @@ comfortably.
 | Start/Stop cap | top, x 80.0, y 0 | Ø10.6 | [der]: Ø10.0 cap with 0.3 clearance |
 | Status light pipe | top, x 12.0, y 0 | Ø2.92 through, counterbore Ø3.6 × 0.8 for the flange | [12] |
 | Filter slide | top, x 24.0, y 0 | slot 8.5 (x) × 4.0 (y) | [der]: 4.0 extender stem + 4.0 travel [22] + 0.5 |
-| Display window | top, x 51.0, y 0 | Ø33.0 through; lens pocket Ø36.0 × 0.76 from the top face | [der]: active area Ø32.4 [31] and 0.3 per side; the Ø35.8 × 0.7 glass lens on a 0.06 adhesive ring [33] lies flush |
+| Display window | top, x 51.0, y 0 | Ø33.6 through; lens pocket Ø36.0 × 0.76 from the top face | [der]: active area Ø32.4 [31] and 0.6 per side for the lateral tolerance of the module on the PCB; the Ø35.8 × 0.7 glass lens on a 0.06 adhesive ring [33] lies flush |
 | Thumb rest | top, x 103.0, y 0 (over the chestpiece axis) | dish Ø20, 0.8 deep, no opening | [der] |
 | Volume wheel slots | both side walls, x 75.25…92.75, z 12.0…22.2; the bottom-shell tongue closes z 12.0…17.7 | 17.5 × 4.5 open window above the tongue | [der]: wheel chord at the inner wall face (2 × 8.25) + 0.5 per end; 0.5 above the wheel; below it 1.0: the wheel sags 0.5 on its hex until the shaft end meets the PCB, the thinnest board (−0.16) and the lowest printed boss (−0.15) lower it further against the bottom shell, and 0.2 remain |
 | Wheel guard ribs | both side walls, along the upper and lower edge of each wheel window, x 75.25…92.75 | 3.1 beyond the side wall, 0.2 beyond the wheel rim. Upper rib of the top shell: underside z 22.2, tip face up to z 23.4, outer face at 45° up to the top face at y ±21.5. Lower rib of the bottom-shell tongue: top face z 17.7, tip face down to z 16.5, underside at 45° back to the wall | [der]: a flat object or the palm against the side wall rests on the ribs and does not reach the rim; the thumb reaches the rim between them |
@@ -130,18 +130,17 @@ a 1.6 wall around the Ø4.0 hole.
 | 14.0 | PCB bottom | |
 | 15.6 | PCB top | 14.0 + 1.6 |
 | 15.95 | Status LED top | +0.35 [10] |
-| 16.0 | Display feet and harness guide leg, lower end | 15.6 + 0.4 gap [der] |
 | 16.2 | Charge LED top; lens centre z 15.9 | +0.6 [11] |
 | 16.67 | Status light pipe lower end | 27.0 − 0.8 − 9.53 [13] |
 | 17.1 | Display connection J4, top of the joints | 15.6 + 1.5 [der] |
 | 17.33 | USB-C opening centre | +1.73 [9] |
-| 17.65…18.85 | Display harness guide, arms and cross bar | 18.85 − 1.2 [der] |
+| 16.94…18.14 | Display harness guide, cross bar | 18.14 − 1.2 [der] |
 | 18.1 | Jack plug axis | +2.5 [8] |
 | 18.4 | Encoder top | +2.8: body 2.7 and a 0.1 step beyond it [3] |
 | 18.85 | Module top (3.1 + 0.15) | [1] |
-| 18.85 | Display module posts, lower end | 25.0 − 1.95 − 1.7 − 2.5 [31] |
-| 21.35…23.05 | Display module board | [31] |
-| 23.05…25.0 | Display glass, front against the top wall | [31] |
+| 15.6…18.14 | Display spacers; the standoff ends at 18.14 | 24.24 − 2.0 − 1.6 − 2.5 [31] |
+| 20.64…22.24 | Display module board | [31] |
+| 22.24…24.24 | Display glass, its face 0.76 below the top wall | 25.0 − 0.76 [der]: top boss and spacers ±0.15 each, module stack ±0.36 and 0.1 |
 | 26.24…27.0 | Lens pocket and lens, flush with the top face | [der] |
 | 18.7…21.7 | Volume wheels | [der] 0.3 above the encoder top, 3.0 thick; the underside relief over the encoder starts at 19.0 |
 | 19.1 | Filter slide body top | +3.5 [22] |
@@ -183,12 +182,13 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | U1 | ESP32-S3-WROOM-1-N16R8 | top | 96.5…122.0 | 0 | 15.6…18.85 | 25.5 × 18.0 × 3.25 | antenna end +x; antenna area x 116.0…122.0 beyond the PCB edge | 107.55, 18.0 | [1] |
 | J3 | Cell connector JST B2B-PH-K-S, through hole, hand-soldered | **bottom** | body 4.3…8.8; pins at 6.0 | body −6.88…−0.98; pins at −4.93 and −2.93 | 6.0…14.0 mated; pins with solder to 17.4 | body 5.9 × 4.5 × 6.0, pin row 1.7 from one face; 0.5 square pins 3.4 below the seating plane; 8.0 mated height with PHR-2 | plug enters from below | pins 4.3, 13.07 and 4.3, 15.07 | [14] |
 | U14 | Overheat switch TMP390 | **bottom** | zone 20.0…55.0 | zone −15.0…+15.0 | 13.4…14.0 | the board places it in the zone | towards the cell | zone u 18.3…53.3, v 3.0…33.0 | [der] |
-| DSP1 | Display Waveshare 1.28inch LCD Module (SKU 19192), its PH2.0 connector removed | — | centre 51.0; board 32.25…72.7 | 0; board ±18.75, tab ±8.5 | 18.85…25.0 | board Ø37.5 with a tab to +21.7; glass Ø35.5 × 1.95; posts 3.5 square × 2.5 at ±9.3, ±13.35 | display face up against the top wall, tab towards +x; the harness HRN1, soldered to the former connector pads, runs to J4 | — | [31] |
-| DSPF | Display feet, PETG, two | — | 60.3 | ±13.35 | 16.0…18.85 | Ø3.4, pin Ø1.8 × 1.2 pressed into the post hole | rigid stops 0.4 above the PCB top: the module rests against the top wall without load and stays in its locating arcs | — | [der] |
-| DSPG | Display harness guide, PETG | — | feet 39.95…43.45; arms to 43.4; cross bar and leg 41.9…43.4 | feet ±11.6…±15.1; leg −1.5…+1.5 | feet and leg 16.0…17.65; arms and cross bar 17.65…18.85 | arms 3.5 wide from the rear posts to the cross bar, pins Ø1.8 × 1.2 pressed into the rear post holes | its feet and leg are stops like DSPF; the harness lies between the cross bar and the module back | — | [der] |
-| HRN1 | Display harness: ribbon 3M 3365/08, eight 28 AWG conductors, 55 between its solder joints | — | rise 38.3…41.9; folds above J4 31.7…38.3; along the module back 39.5…47.5 | rise and folds −6.0…+6.0; along −10.0…+10.0 | rise 15.6…21.35; folds 17.1…21.35; along 18.85…21.35 | ribbon 10.16 × 0.89, 1.27 pitch; conductive with its joints | soldered to the J4 pads and to the former connector pads of the module; up through the rise, over the guide cross bar and along the module back; its slack in flat folds above J4 and in the rise; polyimide tape holds it flat beside each row of joints | — | [34] |
+| DSP1 | Display Waveshare 1.28inch LCD Module (SKU 19192), its PH2.0 connector removed | — | centre 51.0; board 32.25…72.7 | 0; board ±18.75, tab ±8.5 | 18.14…24.24 | board Ø37.5 × 1.6 with a tab to +21.7; glass Ø35.5 × 2.0; four M2 standoffs 3.5 × 2.5 at ±9.3, ±13.35 | screwed to the PCB on four spacers, display face up and 0.76 below the top wall, tab towards +x; nothing of the housing touches it | — | [31] |
+| DSPF | Display spacers, PETG, two | — | 60.3 | ±13.35 | 15.6…18.14 | Ø4.6, bore Ø2.2 | between the PCB and the front standoffs, on the screws | — | [der] |
+| DSPS1…4 | Display screws ISO 7046-1 M2 × 6, countersunk, steel | through the PCB from the bottom | 41.7, 60.3 | ±13.35 | 14.0…20.0 | head Ø3.8 × 1.2 in a 90° countersink, flush with the PCB bottom | through the PCB and the spacers into the standoffs, 1.86 engaged | — | [37] |
+| DSPG | Display harness guide, PETG: the rear spacers and a cross bar between them | — | spacers at 41.7; cross bar 40.5…42.0 | spacers ±13.35; cross bar −13.35…+13.35 | spacers 15.6…18.14; cross bar 16.94…18.14 | spacers Ø4.6, bore Ø2.2; cross bar 1.5 × 1.2 | between the PCB and the rear standoffs; the cross bar holds the harness against the module back | — | [der] |
+| HRN1 | Display harness: eight single wires Cooner AS155-30, 30 AWG, silicone, Ø0.81, 16.0 ± 0.3 between the joints | — | along the module back 32.25…45.0; drop 32.2…36.2 | along −10.0…+10.0; drop −6.0…+6.0 | along 18.14…20.64; drop 15.6…20.64 | conductive with its joints | soldered to the former connector pads of the module and to J4; along the module back over the guide cross bar, then down behind the module board and onto the J4 pads, each turn 90° at 2.0 | — | [34] |
 | LENS1 | Cover lens, soda-lime glass | — | 51.0 | 0 | 26.3…27.0 | Ø35.8 × 0.7 | bonded flush into its pocket with a ring of 3M 467MP outside the window | — | [33] |
-| J4 | Display connection: eight SMD pads at 1.5 pitch with the harness soldered on | top | 31.7…38.3 | −6.0…+5.8 | 15.6…17.1 with the joints | pads and joints inside the zone | harness leaves towards +x | u 30.0…36.6, v 12.0…23.8 | [der] |
+| J4 | Display connection: eight SMD pads at 1.5 pitch in a row along y, with the harness soldered on | top | 30.8…32.2 | −6.0…+6.0 | 15.6…17.1 with the joints | pads and joints inside the zone, behind the module board | wires arrive from +x | u 29.1…30.5, v 12.0…24.0 | [der] |
 | BT1 | Cell Jauch LP103450JH+PCM+PTC, 2 wires 70 mm | — | 10.0…62.0 | −17.25…+17.25 | 1.6…11.6, 1.6…12.6 after cycling | 52.0 × 34.5 × 10.0, 11.0 after cycling | flat, leads at the rear end | — | [18] |
 | BC1 | Battery cover | — | 0…64.0 | −19.0…+19.0 | 0…2.0; screw pad to 3.5 | 64.0 × 38.0, R3 corners; forms the rear R3 edge up to z 2.0; screw pad Ø7.6; cell recess 0.4 deep, x 9.5…62.5, y ±17.75 | screw at x 5.5, y −12.0 | — | section 8 |
 | AD1 | Chestpiece adapter | — | column 69.0; flange 64.5…81.5; neck 64.5…79.0 | column 0; flange ±10.0, ±13.0 at x 75.5…81.5; neck ±6.0 | column 0…13.25; flange −2.0…0; neck −14.5…−2.0 | column Ø9.0 | section 9 | — | [der] |
@@ -216,7 +216,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Antenna | antenna area x 116.0…122.0, y ±9.0, z 15.6…16.4, plus 15.0 in every direction | no metal part, screw, insert, copper or cell inside; the plastic front wall and top are allowed. Espressif asks for at least 15 mm between the antenna and metal in the housing [2]; the radiated RF test of the assembled device in its housing verifies the antenna in place | [2] |
 | Antenna below | the steel chestpiece lies 16.6 below the antenna area | ≥ 15.0 | [2], [der] |
 | Cell swelling | x 9.5…62.5, y ±17.75, z 11.6…12.6 | nothing but the cell | [18] |
-| Under the PCB over the cell bay | x 9.5…62.5, y ±17.75, z 12.6…14.0 | nothing below the PCB bottom: no part, lead, peg, test point or label. The one exception is U14 inside its zone x 20.0…55.0, y ±15.0, at most 0.6 below the PCB bottom with its solder (z ≥ 13.4) | [der] |
+| Under the PCB over the cell bay | x 9.5…62.5, y ±17.75, z 12.6…14.0 | nothing below the PCB bottom: no part, lead, peg, screw head, test point or label. The one exception is U14 inside its zone x 20.0…55.0, y ±15.0, at most 0.6 below the PCB bottom with its solder (z ≥ 13.4) and at least 0.2 from the display screw countersinks; the display screw heads lie flush in their countersinks | [der] |
 | PCB bottom side | whole board | only J3 and U14 as parts; the through-hole leads of SW1 (≤ 1.5), the J3 pins and the USB-C stakes (ending inside the board [9]) lie outside the cell bay | [der] |
 | Adapter seal land | Ø10.0 around the acoustic hole on the PCB bottom | flat solder mask, no vias, no parts, no silkscreen | [der] |
 | Cell NTC and its wires | NTC taped to the rear face of the cell beside its leads, x 8.0…10.0, y +3.5…+7.5, z 4.0…9.0; wires in x 2.5…10.0, y +3.0…+8.0, z 2.3…14.0 | free; nothing presses on the cell, so the NTC touches every cell whatever its thickness | [der] |
@@ -224,8 +224,8 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Top general | whole top side | parts ≤ 6.0 high, except the fixed parts of section 6 | [der] |
 | Bosses | Ø7.4 at H1…H5, both sides; Ø7.4 at BC, bottom side only | no parts; at H2…H5 also no copper on any layer within Ø8.0 | section 4 |
 | Status light shroud | annulus Ø3.6…Ø6.4 around D1 (x 12.0, y 0), from z 19.3 up | top-side parts in the annulus ≤ 3.5 high; the shroud of the top shell keeps the status light out of the cavity and ends 0.4 above J2 | [der] |
-| Under the display | the board Ø37.5 at x 51.0, y 0 and its tab to x 72.7, y ±8.5 | top-side parts ≤ 5.0 high; under the harness, x 39.5…47.5, y ±10.0, ≤ 3.0; under the guide cross bar, x 41.9…43.4, y ±13.35, ≤ 1.5; free of parts: pads Ø5.0 under the four posts at x 41.7 and 60.3, y ±13.35, and a pad 1.5 × 3.0 under the guide leg at x 41.9…43.4, y ±1.5 | [der] |
-| Display connection and harness rise | J4 x 31.7…38.3, y −6.0…+5.8, z 15.6…17.1; rise x 38.3…41.9, y ±6.0, from the PCB top | J4 only in its zone; the rise free of parts | [der] |
+| Under the display | the board Ø37.5 at x 51.0, y 0 and its tab to x 72.7, y ±8.5 | top-side parts ≤ 4.5 high; under the harness, x 32.25…45.0, y ±10.0, ≤ 2.2; under the guide cross bar, x 40.5…42.0, y ±13.35, ≤ 1.0; free of parts: pads Ø5.0 around the four screw holes at x 41.7 and 60.3, y ±13.35 | [der] |
+| Display connection and harness drop | J4 x 30.8…32.2, y ±6.0, z 15.6…17.1; drop x 32.2…36.2, y ±6.0, from the PCB top | J4 only in its zone; the drop free of parts | [der] |
 
 **Gap between the cell and U14.** The PCB bottom rests on the boss tops of the
 bottom shell, so the PCB thickness tolerance acts upwards and does not reduce the gap. The cell
@@ -254,9 +254,9 @@ printed heights.
   to the PCB top at x 6.0, clear of D2. The cell's PHR-2 plug enters
   from below; with the cover off the operator lifts the cell out and pulls the plug down without
   tools, gripping it from the +y and +x sides, which stay free down to the cover opening.
-- **Wire path:** from the cell's rear end (x 10.0) the two wires run up into the plug at z 5.4.
+- **Wire path:** from the cell's rear end (x 10.0) the two wires run up into the plug at z 6.0.
   The plug lies 2 to 8 mm behind the cell's rear end, so the 70 mm leads leave slack, folded in the
-  rear zone (x 2.0…9.5, y −8.0…+10.0, z 2.0…5.4), which lets the cell come out before the plug
+  rear zone (x 2.0…9.5, y −8.0…+10.0, z 2.0…6.0), which lets the cell come out before the plug
   is pulled.
 - **Battery cover:** a 2.0 plate that forms the rear underside, x 0…64.0, y ±19.0, R3 corners; at the rear it forms the R3 edge up to z 2.0, so the rear wall of the bottom shell above it ends at its full thickness.
   Two 45° tabs at its front edge, at y ±10.5…16.5, hook under the bottom wall in front of the
@@ -300,7 +300,7 @@ dielectric-strength and patient-leakage tests.
 | Air clearance | 5.0 (Table 12 as quoted) | as creepage: the distances are straight lines between conductors, which no air or surface path undercuts |
 | Metal parts on no net | the gaps on either side of a part, and along a chain of parts, add; a gap under 1.5 counts as zero, which is not smaller than the narrow-gap widths quoted for the standard | the H1 screw and all inserts sit in non-plated holes; the H2 to H5 screws are polyamide 66 |
 | Board copper | no copper on any layer within Ø8.0 around H2, H3, H4 and H5 | section 13; it keeps the target if a steel screw replaces a polyamide one |
-| Display, harness and controls | as creepage | the display module, the harness with its solder joints, J4 and the SW2 terminals count as conductors of the electronics; 13.0 counted at the shortest, through the H2 insert |
+| Display, harness and controls | as creepage | the display module, its screws, the harness with its solder joints, J4 and the SW2 terminals count as conductors of the electronics; 13.0 counted at the shortest, through the H2 insert |
 | Acoustic bore and shell seam, dry | as creepage | 25.5 along the centre line of the channel from the stem tip to the PCB, 23.4 along its wall round the inner corner of the elbow; 10.7 + 0.9 through the shell seam |
 | Wet paths after cleaning or condensation, solid insulation, dielectric strength 4000 V for 1 min (Table 6 as quoted), patient leakage 100 µA in normal condition and 500 µA in single fault (Table 3 as quoted) | — | shown only by tests on the assembled device |
 
@@ -385,9 +385,9 @@ least 3 thick serves when no nest is at hand.
 | 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±10.5 | — |
 | 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up; the support ring broken out of the lens pocket and the lens LENS1 bonded into it | along −z |
 | 3 | Top shell laid face down into the assembly nest | — |
-| 4 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside; display module DSP1, with the harness soldered to its former connector pads and taped flat beside them, the guide DSPG on its rear posts with the harness over the cross bar and the two feet DSPF on its front posts, face down into its locating arcs | along +z |
+| 4 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside | along +z |
 | 5 | Wheels W1 and W2, hex shaft up, laid onto their bearing collars; the rim enters the slot from the open split side | along +z |
-| 6 | PCB with its parts: laid face up beside the top shell, a long edge against it, and the harness soldered to the J4 pads and taped flat beside them; then turned over about that edge and laid in face down, the harness folding above J4 and in the rise. The jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
+| 6 | PCB with its parts and the display module mounted on it. Before: the harness soldered to the former connector pads of the module and taped flat beside them; the module screwed onto the PCB top with the guide DSPG and the spacers DSPF and four M2 × 6 countersunk screws from the PCB bottom; the harness laid over the guide cross bar, soldered to the J4 pads behind the module and taped flat beside them. The PCB goes in face down; the jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
 | 7 | Bottom shell with its cover-screw and adapter inserts, its tongues entering the jack notch and the wheel slots | along +z |
 | 8 | Five M2.5 × 16 screws from the underside, steel at H1 and polyamide 66 at H2 to H5; then the USB check: with a USB-C cable connected, the device runs and Start/Stop, the filter knob in its three positions and both wheels act through the housing | along +z |
 | 9 | Charge light pipe LP2 pressed in horizontally from the rear; the housing stays upside down | along +x |
@@ -409,7 +409,7 @@ The PCB layout meets these items in addition to the outline, the holes and the p
 
 | Item | Requirement | Section |
 |---|---|---|
-| PCB bottom over the cell bay, x 9.5…62.5, y ±17.75 (u 7.8…60.8, v 0.25…35.75) | No part, through-hole lead, peg, test point or label, except U14 inside x 20.0…55.0, y ±15.0 (u 18.3…53.3, v 3.0…33.0), at most 0.6 below the PCB bottom with its solder | 7 |
+| PCB bottom over the cell bay, x 9.5…62.5, y ±17.75 (u 7.8…60.8, v 0.25…35.75) | No part, through-hole lead, peg, screw head, test point or label, except U14 inside x 20.0…55.0, y ±15.0 (u 18.3…53.3, v 3.0…33.0), at most 0.6 below the PCB bottom with its solder; the display screw heads lie flush in their countersinks | 7 |
 | J3, JST B2B-PH-K-S, bottom side, through hole, hand-soldered | Body x 4.3…8.8, y −6.88…−0.98 (u 2.6…7.1, v 11.12…17.02); pins at x 6.0, y −4.93 and −2.93 (u 4.3, v 13.07 and 15.07), holes Ø0.7 +0.1 [14]. Mated height 8.0, plug down to z 6.0. The bottom of the board under the body and the plug is free of other parts, so the plug comes out downwards; on the top side the pins with their solder stay 1.0 from D2 | 6, 7, 8 |
 | J3 to J2 | The J3 body and pin pads keep ≥ 0.3 copper clearance to the J2 shell-stake pads, which start at y +0.63 (v 18.63) | 8 |
 | J2, GCT USB4105-GF-A, top side | Footprint origin u 5.12, v 23.5; shell front x 1.85 (u 0.15), 0.15 behind the PCB edge and 0.35 from the rear wall; opening centre y +5.5. Standard 0.95 shell stakes (no 060 or 120 option), so the stakes end inside the board | 6 |
@@ -422,11 +422,11 @@ The PCB layout meets these items in addition to the outline, the holes and the p
 | Antenna | No copper, part or mounting hole in the antenna area beyond the PCB front edge; the PCB panel keeps 7 mm free in front of that edge | 3, 7 |
 | Mounting holes H2, H3, H4, H5 | No copper on any layer within Ø8.0 of the hole axis (u, v as section 4) | 9 |
 | Cell NTC | Two solder pads on the PCB bottom within x 2.5…10.0, y +3.0…+8.0 (u 0.8…8.3, v 21.0…26.0), for the leads of the Murata NXFT15XH103FEAB050 on the cell [32] | 7 |
-| E1, E2 | Shaft axes at x 84.0, y ±15.5 (u 82.3, v 33.5 and 2.5) | 6 |
+| E1, E2 | Shaft axes at x 84.0, y ±15.5 (u 82.3, v 33.5 and 2.5). The encoder bodies then reach the PCB edge at y ±18.0, so a courtyard check reports them at the outline | 6 |
 | D1 | Centre x 12.0, y 0 (u 10.3, v 18.0) | 6 |
 | MK1, TDK T5848 | Sound port on the acoustic hole at x 69.0, y 0 (u 67.3, v 18.0); hole Ø0.8, inside the pin 3 seal ring, within the 0.5…1 the maker recommends [5] | 6, 9 |
-| U14 | On the PCB bottom inside x 20.0…55.0, y ±15.0 (u 18.3…53.3, v 3.0…33.0), at most 0.6 below the PCB bottom with its solder | 7 |
-| Display | J4: eight SMD pads at 1.5 pitch in x 31.7…38.3, y −6.0…+5.8 (u 30.0…36.6, v 12.0…23.8), for the harness soldered on, joints at most 1.5 high; the wires leave towards +x. Harness rise x 38.3…41.9, y ±6.0 (u 36.6…40.2, v 12.0…24.0) free of parts. Under the display module (Ø37.5 at x 51.0, y 0, and its tab to x 72.7, y ±8.5): top-side parts ≤ 5.0 high; under the harness, x 39.5…47.5, y ±10.0 (u 37.8…45.8, v 8.0…28.0), ≤ 3.0; under the guide cross bar, x 41.9…43.4 (u 40.2…41.7), ≤ 1.5; free of parts: pads Ø5.0 at x 41.7 and 60.3, y ±13.35 (u 40.0 and 58.6, v 4.65 and 31.35) and a pad 1.5 × 3.0 at x 41.9…43.4, y ±1.5 (u 40.2…41.7, v 16.5…19.5) | 6, 7 |
+| U14 | On the PCB bottom inside x 20.0…55.0, y ±15.0 (u 18.3…53.3, v 3.0…33.0), at most 0.6 below the PCB bottom with its solder, and at least 0.2 from the countersinks of the display screws | 7 |
+| Display | Four holes Ø2.2 without plating at x 41.7 and 60.3, y ±13.35 (u 40.0 and 58.6, v 4.65 and 31.35), each with a 90° countersink to Ø4.0 on the bottom side [36], for the countersunk M2 display screws; pads Ø5.0 around them free of parts on the top. J4: eight SMD pads at 1.5 pitch in a row along y in x 30.8…32.2, y ±6.0 (u 29.1…30.5, v 12.0…24.0), joints at most 1.5 high, the wires arriving from +x. Harness drop x 32.2…36.2, y ±6.0 (u 30.5…34.5, v 12.0…24.0) free of parts. Under the display module (Ø37.5 at x 51.0, y 0, and its tab to x 72.7, y ±8.5): top-side parts ≤ 4.5 high; under the harness, x 32.25…45.0, y ±10.0 (u 30.55…43.3, v 8.0…28.0), ≤ 2.2; under the guide cross bar, x 40.5…42.0 (u 38.8…40.3), ≤ 1.0 | 6, 7 |
 
 The PCB outline, its z position, the mounting holes and the encoder, jack, microphone and LED
 positions are given in sections 3, 4 and 6.
@@ -463,11 +463,13 @@ positions are given in sections 3, 4 and 6.
 28. Fastenright, *Plastic Phillips pan head screws, DIN 7985 / ISO 7045, PNFS14* (polyamide 66; M2.5 head Ø5.0 max × 2.12 max). https://www.fastenright.com/general-fixings/plastic-phillips-pan-screws-din-7985/pnfs14, accessed 2026-12-03.
 29. Biersach, B., *IEC 60601-1:2012 (Ed 3.1) MECA Evaluation Package*, beta, Medical Equipment Compliance Associates, 2018-11-24, p. 3 (Tables 3, 6 and 12) and pp. 29–30 (subclause 8.8.2). https://60601-1.com/wp-content/uploads/2019/04/meca-60601-1-ed3.1-evaluation-package-beta-2018-11-24.pdf, accessed 2026-12-03.
 30. Marwat, S., *Distance Through Insulation: How Digital Isolators Meet Certification Requirements*, Texas Instruments, SLLA563, June 2021, Tables 5-2 and 5-3. https://www.ti.com/lit/pdf/slla563, accessed 2026-12-03.
-31. Waveshare, *1.28inch LCD Module*, wiki page (display Φ32.4, module 40.4 × 37.5, GC9A01, 8-pin interface) and its 3D drawing 0508.stp (board Ø37.5 with a tab to 21.7, glass Ø35.5, four posts 3.5 square × 2.5 at ±9.3, ±13.35, overall stacking height 9.2). https://www.waveshare.com/wiki/1.28inch_LCD_Module and https://files.waveshare.com/upload/4/49/1.28inch_LCD_Module_3D_Drawing.zip, accessed 2026-12-03.
+31. Waveshare, *1.28inch LCD Module*, wiki page (display Φ32.4, module 40.4 × 37.5, GC9A01, 8-pin interface; FAQ: standoff thread M2) and its 3D drawing 0508.stp of 2021-05-08 (board Ø37.5 × 1.6 with a tab to 21.7, glass Ø35.5 × 2.0, four standoffs 3.5 × 2.5 with Ø1.7 bores at ±9.3, ±13.35, overall stacking height 9.2). https://www.waveshare.com/wiki/1.28inch_LCD_Module and https://files.waveshare.com/upload/4/49/1.28inch_LCD_Module_3D_Drawing.zip, accessed 2026-12-03.
 32. Murata, *Thermo String Type NTC Thermistor Specification, NXFT15 EAB series*, JEWB01BN-1000 (R25 10 kΩ ±1 %, B25/50 3380 K ±1 %, epoxy head 1.2 ± 0.4, length 50 ± 2, leads Ø0.30). https://pim.murata.com/asset/pim4/ntcForTemperatureSensor/SPEC_NXFT15_EAB_PDF_NTCFORTEMPERATURESENSOR, accessed 2026-12-03.
 33. 3M, *467MP Adhesive Transfer Tape*, technical data sheet, June 2024 (thickness 0.06, service temperature −40 to 149 °C for days or weeks). https://www.customfabricate.com/media/asset/s/p/spec_sheet_-_3m467mp_adhesive_transfer_tape.pdf, accessed 2026-12-03.
-34. 3M, *.050" 28 AWG Stranded, PVC, 3365 Series*, technical data sheet TS-0080-15, 12 December 2006 (28 AWG 7 × 36 tinned copper, grey PVC, thickness 0.89 ± 0.08, pitch 1.27, width 10.16 for eight conductors, 300 V, −20 to +105 °C, UL AWM style 2651). Copy: https://datasheet.octopart.com/3365-16-INCHES-3M-datasheet-155274.pdf, accessed 2026-12-03.
+34. Cooner Wire, *Silicone Wire – AS155*, product data (AS155-30: 30 AWG, 41 strands 46 AWG silver-plated copper, silicone wall 0.010 in, outer diameter 0.032 in = 0.81 mm, 600 V, −75 to +200 °C; no bend radius published). https://www.coonerwire.com/silicone-wire-as/, accessed 2026-12-03.
 35. IPC, *IPC-A-610E, Acceptability of Electronic Assemblies*, 2010, section 7.3.3, Table 7-3 (protrusion in supported holes: lead end discernible in the solder; at most 2.5 for class 2) and its Note 2 (connector leads exempt from the maximum). Redline copy: https://datasheet.datasheetarchive.com/originals/crawler/acdi.com/4fa15157e5b81fef1873e725a900d3e8.pdf, accessed 2026-12-03.
+36. JLCPCB, *Countersink Hole Process*, help article, updated 2026-11-16 (FR4, 90° or 135°, drilled from the side the order names, board thickness minus countersink depth over 0.2). https://jlcpcb.com/help/article/countersink-hole-process, accessed 2026-12-03.
+37. ISO 7046-1:2011, *Countersunk flat head screws (common head style) with type H or type Z cross recess — Product grade A — Part 1: Steel screws of property class 4.8*, Table 1 (M2: dk max 3.8, k max 1.2, lengths 4 to 20). Preview: https://cdn.standards.iteh.ai/samples/57373/eec1f81ca47845038a18aa4c66b91e22/ISO-7046-1-2011.pdf, accessed 2026-12-03.
 
 ---
 

@@ -29,7 +29,7 @@ REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1",
 DISPLAY_STEP = parts.MECHANICAL_DIRECTORY / "vendor" / "waveshare-1.28inch-lcd-module" / "0508.stp"
 # The vertical PH2.0 connector on the back of the module, in the coordinates of the vendor model; it is
 # removed and replaced by the harness.
-DISPLAY_STEP_CONNECTOR = (-11.3, -3.7, -10.1, 10.1, 0.5, 6.2)
+DISPLAY_STEP_CONNECTOR = (-11.3, -3.7, -10.1, 10.1, 0.45, 6.2)
 PCB_MOUNTED_PARTS = set(contract.PCB_MOUNTED_PARTS)
 METAL_PARTS = {"U1", "SW1", "SW1-LEADS", "SW2", "J1", "J1-NOSE", "J2", "J2-STAKES", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
 
@@ -78,7 +78,7 @@ def chestpiece_model(parameters: dict[str, float] | None = None) -> list[Part]:
 
 
 def display_module() -> Part:
-    """The vendor model of the display module without its connector, display face up against the top wall."""
+    """The vendor model of the display module without its connector, display face up at DISPLAY_FRONT_Z."""
     from build123d import Rot, import_step
 
     module = import_step(str(DISPLAY_STEP))
