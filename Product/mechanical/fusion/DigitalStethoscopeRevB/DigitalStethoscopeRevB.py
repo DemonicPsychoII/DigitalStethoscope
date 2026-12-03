@@ -43,14 +43,14 @@ COLUMN_TOP_Z = 13.25
 SEAL_RIM_INNER_DIAMETER = 7.4
 SEAL_RIM_HEIGHT = 0.4
 FLANGE = (64.5, 81.5, 10.0)  # x range and half width
-FLANGE_EARS = (75.5, 12.5)  # x start and half width
+FLANGE_EARS = (75.5, 13.0)  # x start and half width
 FLANGE_THICKNESS = 2.0
 NECK_REAR_X = 64.5
 NECK_HALF_WIDTH = 6.0
 NECK_FRONT_GAP = 0.5
 WALL_BELOW_BORE = 1.6
 CHANNEL_DIAMETER = 2.1  # 2.0 nominal plus the print allowance
-INSERT_POSITIONS = [(79.0, 8.0), (79.0, -8.0)]
+INSERT_POSITIONS = [(79.0, 10.5), (79.0, -10.5)]
 SCREW_CLEARANCE = 2.4
 SCREW_HEAD_RECESS = 4.4
 

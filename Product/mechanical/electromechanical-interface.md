@@ -59,7 +59,7 @@ comfortably.
 | Volume wheel slots | both side walls, x 75.9…92.1, z 12.0…22.2; the bottom-shell tongue closes z 12.0…17.7 | 16.2 × 4.5 open window above the tongue | [der]: wheel chord at the inner wall face (2 × 7.62) + 0.5 per end; 0.5 above the wheel; below it 1.0: the wheel sags 0.5 on its hex until the shaft end meets the PCB, the thinnest board (−0.16) and the lowest printed boss (−0.15) lower it further against the bottom shell, and 0.2 remain |
 | Wheel guard ribs | both side walls, along the upper and lower edge of each wheel window, x 75.9…92.1 | 2.1 beyond the side wall, 0.2 beyond the wheel rim. Upper rib of the top shell: underside z 22.2, tip face up to z 23.1, outer face at 45° up to z 26.1, where it merges into the R3 edge tangentially. Lower rib of the bottom-shell tongue: top face z 17.7, tip face down to z 16.5, underside at 45° back to the wall | [der]: a flat object or the palm against the side wall rests on the ribs and does not reach the rim; the thumb reaches the rim between them |
 | Adapter column | bottom wall, x 69.0, y 0 | Ø9.4 | [der]: Ø9.0 column + 0.2 per side |
-| Adapter screws | bottom wall, x 79.0, y ±8.0 | insert hole Ø3.2 × 5.0 from the underside, through the 2.0 wall into a Ø5.8 boss (z 2.0…7.0) | [16] |
+| Adapter screws | bottom wall, x 79.0, y ±10.5 | insert hole Ø3.2 × 5.0 from the underside, through the 2.0 wall into a Ø5.8 boss (z 2.0…7.0) | [16] |
 | Battery bay | bottom, under the cover | x 0…64.0, y −19.0…+19.0; at the rear the cover forms the lower 2.0 of the R3 edge; the cell lies in a 0.4 recess of the cover's inside face, x 9.5…62.5, y ±17.75 | section 8 |
 
 ## 3. PCB
@@ -81,15 +81,16 @@ a free zone of at least 7 mm in front of that edge.
 ## 4. Fastening
 
 Five M2.5 screws clamp the PCB between the bottom-shell and top-shell bosses and join the shells.
-H1 to H3 are steel; H4 and H5, whose heads lie over the chestpiece, are polyamide 66, so that no
-metal stands between the chestpiece and the PCB (section 9). The mounting holes are non-plated.
+H1, at the rear end and outside every path from the chestpiece, is steel; H2 to H5, near the
+chestpiece and the adapter, are polyamide 66, so that no screw bridges a path from the chestpiece to
+the PCB (section 9). The mounting holes are non-plated.
 Each screw enters from below through a bottom-shell boss and the PCB into a ruthex RX-M2.5x5.7
 insert in a top-shell boss.
 
 | Ref | Position x, y (u, v) | Bottom-shell boss | Top-shell boss | Screw | Source |
 |---|---|---|---|---|---|
 | H1 | 5.5, +14.5 (3.8, 32.5) | Ø7.2, z 3.0…14.0, under the battery cover, counterbore Ø5.6 × 2.4 from below (head at z 5.4) | Ø7.2, z 15.6…25.0, insert hole Ø4.0 × 6.7 | ISO 7045 M2.5 × 16, 5.7 engaged | [16][17], [der] |
-| H2 | 70.0, +13.5 (68.3, 31.5) | Ø7.2, z 2.0…14.0, counterbore Ø5.6 × 4.4 from the underside | as H1 | ISO 7045 M2.5 × 16, 4.8 engaged | [16][17], [der] |
+| H2 | 70.0, +13.5 (68.3, 31.5) | Ø7.2, z 2.0…14.0, counterbore Ø5.6 × 4.4 from the underside | as H1 | M2.5 × 16 pan head, polyamide 66, 4.8 engaged | [16][28], [der] |
 | H3 | 70.0, −13.5 (68.3, 4.5) | as H2 | as H1 | as H2 | |
 | H4 | 97.5, +13.5 (95.8, 31.5) | as H2 | as H1 | M2.5 × 16 pan head, polyamide 66 | [28] |
 | H5 | 97.5, −13.5 (95.8, 4.5) | as H2 | as H1 | as H4 | |
@@ -98,8 +99,9 @@ insert in a top-shell boss.
 The H1 and BC bottom-shell bosses stand above the battery cover and are carried by 2.0 ribs from
 the rear wall and the nearer side wall, clear of the cell and the plug path.
 
-PCB keep-out at H1…H5: Ø7.4, both sides, no parts and no copper other than the ground ring the
-PCB engineer chooses. The BC boss touches only the PCB bottom; the PCB has no hole there, and its
+PCB keep-out at H1…H5: Ø7.4, both sides, no parts. At H2…H5 no copper on any layer within Ø8.0
+of the hole axis (section 9); at H1 no copper within Ø7.4 on either side other than a ground ring
+the PCB engineer chooses. The BC boss touches only the PCB bottom; the PCB has no hole there, and its
 Ø7.4 keep-out applies to the bottom side only, so J1 stands on the top side above it.
 
 Insert boss rule: hole Ø4.0, wall ≥ 1.6, hole depth ≥ insert length + 1 [16]. The Ø7.2 boss gives
@@ -174,8 +176,8 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | J3 | Cell connector JST B2B-PH-SM4-TB (LCSC C160352) | **bottom** | wafer 2.43…7.83; contact-tail pads 4.7…10.7 | wafer −7.93…+0.08 | 5.4…14.0 mated | footprint 7.5 deep: 5.0 wafer and 2.0 tails; 8.6 mated height | plug enters from below; contact tails towards +x | footprint origin 4.84, 14.08 | [14] |
 | BT1 | Cell Jauch LP103450JH+PCM+PTC, 2 wires 70 mm | — | 10.0…62.0 | −17.25…+17.25 | 1.6…11.6, 1.6…12.6 after cycling | 52.0 × 34.5 × 10.0, 11.0 after cycling | flat, leads at the rear end | — | [18] |
 | BC1 | Battery cover | — | 0…64.0 | −19.0…+19.0 | 0…2.0; screw pad to 3.5 | 64.0 × 38.0, R3 corners; forms the rear R3 edge up to z 2.0; screw pad Ø7.6; cell recess 0.4 deep, x 9.5…62.5, y ±17.75 | screw at x 5.5, y −12.0 | — | section 8 |
-| AD1 | Chestpiece adapter | — | column 69.0; flange 64.5…81.5; neck 64.5…79.0 | column 0; flange ±10.0, ±12.5 at x 75.5…81.5; neck ±6.0 | column 0…13.25; flange −2.0…0; neck −14.5…−2.0 | column Ø9.0 | section 9 | — | [der] |
-| PAD1 | Chestpiece support pad, elastomer | — | 103.0 | 0 | −1.8…0 | Ø39.0 × 1.0, widened to Ø42.0 over the rear half; half ring 0.8 high around the rear half of the bell, 0.2 from its flank | bonded to the housing underside; the Ø38 bell rim rests on it; the half ring takes side and rearward loads on the head, and the open front half lets the head slide on along its stem | — | [der] |
+| AD1 | Chestpiece adapter | — | column 69.0; flange 64.5…81.5; neck 64.5…79.0 | column 0; flange ±10.0, ±13.0 at x 75.5…81.5; neck ±6.0 | column 0…13.25; flange −2.0…0; neck −14.5…−2.0 | column Ø9.0 | section 9 | — | [der] |
+| PAD1 | Chestpiece support pad, elastomer | — | 103.0 | 0 | −1.8…0 | Ø39.0 × 1.0, widened to Ø42.0 over the rear half; half ring 0.8 high around the rear half of the bell, 0.2 from its flank; all of it trimmed to the flat underside, 0.1 inside the start of the R3 edge (\|y\| ≤ 18.9, x ≤ 121.9) | bonded to the housing underside; the Ø38 bell rim rests on it; the half ring takes side and rearward loads on the head, and the open front half lets the head slide on along its stem | — | [der] |
 | CP1 | Chestpiece Riester 13231 | — | axis 103.0 | 0 | −23.0…−1.0 | rim Ø52.0, bell rim Ø38.0 | diaphragm down, stem radial towards −x, tip at x 70.0 | — | [19]; height and stem [prov] |
 
 ### Volume wheels
@@ -205,7 +207,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Cell NTC and its wires | NTC taped to the rear face of the cell beside its leads, x 8.0…10.0, y +3.5…+7.5, z 4.0…9.0; wires in x 2.5…10.0, y +3.0…+8.0, z 2.3…14.0 | free; nothing presses on the cell, so the NTC touches every cell whatever its thickness | [der] |
 | Wheel footprints | circles R9.5 around x 84.0, y ±14.5 | top-side parts ≤ 2.5 high, except E1 and E2 | [der] |
 | Top general | whole top side | parts ≤ 6.0 high, except the fixed parts of section 6 | [der] |
-| Bosses | Ø7.4 at H1…H5, both sides; Ø7.4 at BC, bottom side only | no parts | section 4 |
+| Bosses | Ø7.4 at H1…H5, both sides; Ø7.4 at BC, bottom side only | no parts; at H2…H5 also no copper on any layer within Ø8.0 | section 4 |
 | Status light shroud | annulus Ø3.6…Ø6.4 around D1 (x 64.0, y 0), from z 18.6 up | top-side parts in the annulus ≤ 2.8 high; the shroud of the top shell keeps the status light out of the cavity | [der] |
 
 **Gap between the cell and the J3 contact tails.** The PCB bottom rests on the boss tops of the
@@ -262,8 +264,8 @@ bore and turns the sound path up to the microphone.
 | Acoustic hole and microphone port | x 69.0, y 0 |
 | Seal | gasket Ø6.0 / Ø2.5, 1.0 thick, compressed to 0.75 between the column top (z 13.25) and the PCB bottom |
 | Column | Ø9.0 through the Ø9.4 bottom-wall opening, z 0…13.25, with a Ø2.0 channel up to the gasket |
-| Flange | x 64.5…81.5, y ±10.0, widened to ±12.5 at x 75.5…81.5 around the screws, with a 45° widening from x 73.0, z −2.0…0, against the housing underside |
-| Fixing | 2 × ISO 7045 M2 × 6 from below through Ø2.4 holes in the flange into ruthex RX-M2x4 inserts at x 79.0, y ±8.0. The inserts are pressed in flush from the underside into Ø3.2 × 5.0 holes through the bottom wall into Ø5.8 bosses (z 2.0…7.0) [16], so they sit at z 0…4.0 and the screw, from its head under the flange at z −2.0 to its end at z 4.0, engages their full 4.0. The heads (Ø4.0 × 1.6 [17]) sit in Ø4.4 recesses under the flange |
+| Flange | x 64.5…81.5, y ±10.0, widened to ±13.0 at x 75.5…81.5 around the screws, with a 45° widening from x 73.0, z −2.0…0, against the housing underside |
+| Fixing | 2 × ISO 7045 M2 × 6 from below through Ø2.4 holes in the flange into ruthex RX-M2x4 inserts at x 79.0, y ±10.5. The inserts are pressed in flush from the underside into Ø3.2 × 5.0 holes through the bottom wall into Ø5.8 bosses (z 2.0…7.0) [16], so they sit at z 0…4.0 and the screw, from its head under the flange at z −2.0 to its end at z 4.0, engages their full 4.0. The heads (Ø4.0 × 1.6 [17]) sit in Ø4.4 recesses under the flange |
 | Chestpiece axis | x 103.0, y 0; Ø38 bell rim on a Ø39 × 1.0 elastomer support pad under the housing, with a half ring around the rear half of the bell |
 | Load path | thumb force → top shell → H4/H5 and walls → bottom shell → pad → head; the stem only locates the head |
 
@@ -277,11 +279,11 @@ dielectric-strength and patient-leakage tests.
 
 | Item | Target | Design |
 |---|---|---|
-| Creepage | 8.0 (Table 12 as quoted [29][30]) | 8.15 at the shortest, with a board that meets section 13: adapter insert to the H3 screw 6.4, H3 insert to the copper 1.7. The adapter screws and inserts count with the chestpiece |
+| Creepage | 8.0 (Table 12 as quoted [29][30]) | 9.8 at the shortest, adapter insert to the SW1 leads; 9.45 with every gap 0.35 shorter for the screw play in the PCB holes (0.1), the print tolerance (0.15) and the seat of an insert in its hole (0.1). The adapter screws and inserts count with the chestpiece, the inserts at their knurl diameter |
 | Air clearance | 5.0 (Table 12 as quoted) | as creepage: the distances are straight lines between conductors, which no air or surface path undercuts |
-| Metal parts on no net | the gaps on either side of a part, and along a chain of parts, add; a gap under 1.5 counts as zero, which is not smaller than the narrow-gap widths quoted for the standard | H1 to H3 screws and all inserts sit in non-plated holes; the H4 and H5 screws are polyamide 66 |
-| Board copper | no copper on any layer within Ø8.0 around H2, H3, H4 and H5 | section 13 |
-| Acoustic bore and shell seam, dry | as creepage | 25.5 along the centre line of the channel from the stem tip to the PCB; 12.5 + 0.9 through the shell seam |
+| Metal parts on no net | the gaps on either side of a part, and along a chain of parts, add; a gap under 1.5 counts as zero, which is not smaller than the narrow-gap widths quoted for the standard | the H1 screw and all inserts sit in non-plated holes; the H2 to H5 screws are polyamide 66 |
+| Board copper | no copper on any layer within Ø8.0 around H2, H3, H4 and H5 | section 13; it keeps the target if a steel screw replaces a polyamide one |
+| Acoustic bore and shell seam, dry | as creepage | 25.5 along the centre line of the channel from the stem tip to the PCB, 23.4 along its wall round the inner corner of the elbow; 10.7 + 0.9 through the shell seam |
 | Wet paths after cleaning or condensation, solid insulation, dielectric strength 4000 V for 1 min (Table 6 as quoted), patient leakage 100 µA in normal condition and 500 µA in single fault (Table 3 as quoted) | — | shown only by tests on the assembled device |
 
 **Provisional geometry** (from the catalogue and the patent; measured on the sample and then
@@ -362,19 +364,19 @@ least 3 thick serves when no nest is at hand.
 | Step | Parts | Path (housing coordinates) |
 |---|---|---|
 | 0 | PCB with its parts, before the housing: firmware flashed over USB-C and the function test passed on the open board, where BOOT and RESET are reachable | — |
-| 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±8.0 | — |
+| 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±10.5 | — |
 | 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up | along −z |
 | 3 | Top shell laid face down into the assembly nest | — |
 | 4 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside | along +z |
 | 5 | Wheels W1 and W2, hex shaft up, laid onto their bearing collars; the rim enters the slot from the open split side | along +z |
 | 6 | PCB with its parts, face down; the jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
 | 7 | Bottom shell with its cover-screw and adapter inserts, its tongues entering the jack notch and the wheel slots | along +z |
-| 8 | Five M2.5 × 16 screws from the underside, polyamide 66 at H4 and H5; then the USB check: with a USB-C cable connected, the device runs and Start/Stop, the filter knob in its three positions and both wheels act through the housing | along +z |
+| 8 | Five M2.5 × 16 screws from the underside, steel at H1 and polyamide 66 at H2 to H5; then the USB check: with a USB-C cable connected, the device runs and Start/Stop, the filter knob in its three positions and both wheels act through the housing | along +z |
 | 9 | Charge light pipe LP2 pressed in horizontally from the rear; the housing stays upside down | along +x |
 | 10 | Gasket bonded into the seal rim of the chestpiece adapter AD1; AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
 | 11 | Support pad PAD1 bonded under the front end | along +z |
 | 12 | Chestpiece stem pushed into the adapter | along −x |
-| 13 | Cell plugged into J3 and laid into the bay; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
+| 13 | Leaded NTC taped with polyimide tape to the rear face of the cell beside its leads and plugged into its 2-pin header; cell plugged into J3 and laid into the bay; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
 | 14 | Battery cover hooked in at the front and swung up | along +z |
 | 15 | Battery cover screw ISO 7045 M2.5 × 6 | along +z |
 
@@ -422,7 +424,7 @@ positions are given in sections 3, 4 and 6.
 13. Mouser, *Bivar PLP2-375* (body length 9.53). https://www.mouser.com/ProductDetail/Bivar/PLP2-375?qs=6qR8IwHvvodyTpQCS4DCvQ%3D%3D, accessed 2026-12-01.
 14. J.S.T. Mfg., *PH connector* catalogue, p. 1 (SM4 top entry: 8.6 mated height, footprint depth 7.5 min from the 5.0 wafer and the 2.0 contact tails) and p. 3 (B2B-PH-SM4-TB: B 7.95, height 6.6, depth 5.0), LCSC copy; LCSC C160352. https://datasheet.lcsc.com/datasheet/pdf/2474e9261ed7c5f86b55d373e724589d.pdf?productCode=C295747, accessed 2026-12-01.
 15. XKB Connection, *TS-1187A-B-A-B* (5.1 × 5.1 × 1.5), LCSC C318884. https://www.lcsc.com/product-detail/C318884.html, accessed 2026-12-01.
-16. ruthex, *RX-M2.5x5.7* and *RX-M2x4* threaded inserts (Ø4.6 × 5.7, hole Ø4.0, wall ≥ 1.6, depth ≥ L + 1; M2: hole Ø3.2, wall ≥ 1.3, depth ≥ 5.0). https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-5-70-stuck-rx-m2-5x5-7-messing-gewindebuchsen, accessed 2026-11-30; values as listed in [chestpiece-and-mechanical-parts.md](../requirements/chestpiece-and-mechanical-parts.md).
+16. ruthex, *RX-M2.5x5.7* and *RX-M2x4* threaded inserts (RX-M2x4 knurl Ø3.6, 3DJake dimension table, https://www.3djake.com/ruthex/threaded-insert-m2-70-pieces, accessed 2026-12-03; Ø4.6 × 5.7, hole Ø4.0, wall ≥ 1.6, depth ≥ L + 1; M2: hole Ø3.2, wall ≥ 1.3, depth ≥ 5.0). https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-5-70-stuck-rx-m2-5x5-7-messing-gewindebuchsen, accessed 2026-11-30; values as listed in [chestpiece-and-mechanical-parts.md](../requirements/chestpiece-and-mechanical-parts.md).
 17. ISO 7045:2011, *Pan head screws with type H or type Z cross recess* (M2.5 head Ø5.0 max × 2.1 max; M2 head Ø4.0 max × 1.6 max).
 18. Jauch Quartz, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520 Rev. 1.1, 2024-08 (length 52.0 max, width 34.5 max, thickness 10.0 max as delivered and 11.0 max after cycling). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-11-30.
 19. Rudolf Riester GmbH, *Stethoscopes: cardiophon 2.0, duplex® 2.0* catalogue (double chest-piece 13231, diaphragm Ø44, non-chill rims 13240 Ø52 and 13241 Ø38). https://www.ecomed.com.au/wp-content/uploads/wpallimport/files/documents/riester-stethoscopes.pdf, accessed 2026-11-30.

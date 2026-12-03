@@ -22,7 +22,7 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | clearance | knob extender to slide-switch body | KNOB1–SW2 0.50 mm (≥ 0.3) |
 | pass | clearance | status light pipe in its hole | LP1–HSG-T 0.00 mm (≥ 0.0) |
 | pass | clearance | jack nose to the rear opening | J1-NOSE–HSG-T 0.20 mm (≥ 0.15) |
-| pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.20 mm (≥ 0.15) |
+| pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.41 mm (≥ 0.15) |
 | pass | clearance | USB-C receptacle to the rear wall | J2–HSG-T 0.35 mm (≥ 0.3) |
 | pass | clearance | PCB outline to the bottom shell, bosses apart | PCB–HSG-B~bosses 0.36 mm (≥ 0.2) |
 | pass | clearance | PCB outline to the top shell, bosses apart | PCB–HSG-T~bosses 0.36 mm (≥ 0.2) |
@@ -46,6 +46,8 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | clearance | PCB outline +0.2 and shifted 0.1 to the right, to the shells | 0.17 mm (≥ 0.05) |
 | pass | clearance | shell split with the thinnest board and both bosses 0.15 short | split open 0.04 mm, shell overlap 0.000 mm³ |
 | pass | clearance | shell split with the thickest board and both bosses 0.15 long | split open 0.96 mm, shell overlap 0.000 mm³ |
+| pass | clearance | 20 parts on the PCB against both shells, board ±0.16 and bosses ±0.15, high and low | no overlap |
+| pass | clearance | support pad and its half ring on the flat underside, inside the R3 edge | 0.000 mm³ outside |
 | pass | cell temperature | leaded NTC on the rear face of the cell | free |
 | pass | cell temperature | its wire channel, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |
 | pass | clearance | filter knob at x 50 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
@@ -97,12 +99,12 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | plugs | 3.5 mm plug fully inserted: Ø8.0 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 6.07 mm to the USB-C overmould |
 | pass | plugs | 3.5 mm plug fully inserted: Ø9.5 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 5.32 mm to the USB-C overmould |
 | pass | patient protection | no copper within Ø8.0 at H2, H3, H4, H5 (interface requirement) | H1 Ø2.70, H2 Ø8.00, H3 Ø8.00, H4 Ø8.00, H5 Ø8.00 |
-| pass | patient protection | chestpiece metal to the PCB copper, target 2 × MOPP ≥ 8.0 | 12.10 mm counted; path CP1-STEM 10.4 SCR-H2 0.0 INS-H2 1.7 electronics (gaps under 1.5 count as zero) |
-| pass | patient protection | chestpiece metal to the microphone, target 2 × MOPP ≥ 8.0 | 16.60 mm counted; path CP1 16.6 MK1 (gaps under 1.5 count as zero) |
-| pass | patient protection | adapter screws and inserts to the electronics, target 2 × MOPP ≥ 8.0 | 8.15 mm counted; path INS-AD2 6.4 SCR-H3 0.0 INS-H3 1.7 electronics (gaps under 1.5 count as zero) |
-| pass | patient protection | any part of the chestpiece side to any conductor of the electronics, target 2 × MOPP ≥ 8.0 | 8.15 mm counted; path INS-AD2 6.4 SCR-H3 0.0 INS-H3 1.7 electronics (gaps under 1.5 count as zero) |
-| pass | patient protection | acoustic bore from the stem tip to the PCB, dry, target ≥ 8.0 | 25.5 mm along the channel centre line, nominal |
-| pass | patient protection | shell seam, outside to the split and inside to the electronics, dry, target ≥ 8.0 | 12.5 mm from the chestpiece side to the seam + 0.9 mm from the seam to the electronics, nominal |
+| pass | patient protection | chestpiece metal to the PCB copper, target 2 × MOPP ≥ 8.0 at the worst case | 14.65 mm counted with every gap 0.35 shorter; path CP1 15.0 PCB (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | chestpiece metal to the microphone, target 2 × MOPP ≥ 8.0 at the worst case | 16.25 mm counted with every gap 0.35 shorter; path CP1 16.6 MK1 (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | adapter screws and inserts to the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.61 mm counted with every gap 0.35 shorter; path INS-AD1 10.0 SW1-LEADS (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | any part of the chestpiece side to any conductor of the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.61 mm counted with every gap 0.35 shorter; path INS-AD1 10.0 SW1-LEADS (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | acoustic bore from the stem tip to the PCB, dry, target ≥ 8.0 | 25.5 mm along the channel centre line, 23.4 mm along its wall round the inner corner, nominal |
+| pass | patient protection | shell seam, outside to the split and inside to the electronics, dry, target ≥ 8.0 | 10.7 mm from the chestpiece side to the seam + 0.9 mm from the seam to the electronics, nominal |
 | pass | print | HSG-T fits the P1S build volume | 125.0 × 48.2 × 15.0 mm |
 | pass | print | HSG-T walls ≥ 1.2 mm | none |
 | pass | print | HSG-T overhangs ≤ 45° or bridged | 265.5 mm² at print (40.5, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate); 90.7 mm² at print (0.0, -0.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 14.5 mm² at print (17.5, -0.0, 0.4), 90°, width 0.4 mm (designed support below); 7.6 mm² at print (-61.6, -5.5, 11.1), 75°, width 0.8 mm (narrow ceiling carried on both sides); 5.3 mm² at print (-62.3, -5.5, 13.4), 90°, width 0.4 mm (ledge of one extrusion width); 4.5 mm² at print (-61.1, -2.8, 13.3), 90°, width 0.2 mm (ledge of one extrusion width); 3.6 mm² at print (-10.5, -5.0, 0.6), 90°, width 0.4 mm (narrow ceiling carried on both sides); 3.1 mm² at print (-61.9, 3.0, 12.5), 64°, width 0.8 mm (narrow ceiling carried on both sides); 5 more accepted |
@@ -124,12 +126,12 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | KNOB1 fits the P1S build volume | 13.0 × 6.0 × 9.4 mm |
 | pass | print | KNOB1 walls ≥ 1.2 mm | none |
 | pass | print | KNOB1 overhangs ≤ 45° or bridged | 2.7 mm² at print (0.0, 0.0, 1.5), 90°, width 0.8 mm (narrow ceiling carried on both sides) |
-| pass | print | PAD1 fits the P1S build volume | 40.5 × 42.0 × 1.8 mm |
-| pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (104.0, -0.0, -0.5), 1067.00 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
+| pass | print | PAD1 fits the P1S build volume | 39.9 × 37.8 × 1.8 mm |
+| pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (103.9, -0.0, -0.5), 1069.36 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
 | pass | print | PAD1 overhangs ≤ 45° or bridged | none |
-| pass | print | AD1 fits the P1S build volume | 28.1 × 25.0 × 17.0 mm |
+| pass | print | AD1 fits the P1S build volume | 28.1 × 26.0 × 17.0 mm |
 | pass | print | AD1 walls ≥ 1.2 mm | none |
-| pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling carried on both sides); 6.1 mm² at print (-7.3, -0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 6.1 mm² at print (-7.3, 0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 3.8 mm² at print (0.6, 8.0, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.8 mm² at print (0.6, -8.0, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.0 mm² at print (-5.0, 3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 3.0 mm² at print (-5.0, -3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling carried on both sides) |
+| pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling carried on both sides); 6.1 mm² at print (-7.3, -0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 6.1 mm² at print (-7.3, 0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 3.8 mm² at print (0.6, -10.5, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.8 mm² at print (0.6, 10.5, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.0 mm² at print (-5.0, 3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 3.0 mm² at print (-5.0, -3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling carried on both sides) |
 | pass | print | FIX1 fits the P1S build volume | 130.8 × 49.8 × 8.5 mm |
 | pass | print | FIX1 walls ≥ 1.2 mm | none |
 | pass | print | FIX1 overhangs ≤ 45° or bridged | none |
@@ -143,4 +145,4 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-138 of 138 checks passed.
+140 of 140 checks passed.

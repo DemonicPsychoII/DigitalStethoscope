@@ -31,8 +31,8 @@ and the print files are generated from it. Fusion opens the STEP files and the `
 | TST2 | Thumb dish bridge test section, cut from the top shell | PETG | as the top shell | 6 |
 | TST3 | Label recess bridge test section, cut from the battery cover | PETG | as the battery cover | 6 |
 
-Purchased parts: 3 × ISO 7045 M2.5 × 16 (A2) at H1 to H3, 2 × M2.5 × 16 pan head in polyamide 66
-at H4 and H5, 1 × ISO 7045 M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 6 × ruthex
+Purchased parts: 1 × ISO 7045 M2.5 × 16 (A2) at H1, 4 × M2.5 × 16 pan head in polyamide 66 at
+H2 to H5, 1 × ISO 7045 M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 6 × ruthex
 RX-M2.5x5.7, 2 × ruthex RX-M2x4, Bivar PLP2-375 and PLP2-100-D light pipes, Loctite 406 instant
 adhesive with Loctite SF 770 primer, polyimide tape. The
 [ordering list](../production/ordering-list.md) names the shops.
@@ -177,20 +177,27 @@ is connected.
 
 | Path from the patient to the electronics | Distance or barrier | Shown by |
 |---|---|---|
-| Chestpiece metal to the PCB copper | 12.1, through the H2 screw and insert | CAD, fit check |
+| Chestpiece metal to the PCB copper | 15.0 | CAD, fit check |
 | Chestpiece metal to the microphone | 16.6 | CAD, fit check |
-| Adapter screws and inserts, counted with the chestpiece, to the electronics | 8.15: adapter insert to the H3 screw 6.4, H3 insert to the copper 1.7 | CAD, fit check, with a board that keeps Ø8.0 free of copper around H2 to H5 |
-| Screws and inserts on no net | each part bridges a path; the gaps along a chain add, a gap under 1.5 counts as zero. The standard's rule for such parts is not confirmed from its text | CAD, fit check; non-plated holes from the board drill file |
+| Adapter screws and inserts, counted with the chestpiece, to the electronics | 9.8 nominal, adapter insert to the SW1 leads; 9.45 with every gap 0.35 shorter: screw play in the PCB holes 0.1, print tolerance 0.15, insert seat 0.1. The inserts are modelled at their knurl diameter, Ø3.6 for RX-M2x4 and Ø4.6 for RX-M2.5x5.7 [5] | CAD, fit check |
+| Screws and inserts on no net | the H2 to H5 screws are polyamide 66, the H1 screw is steel and lies outside every path; each metal part bridges a path, the gaps along a chain add, and a gap under 1.5 after the tolerance counts as zero. The standard's rule for such parts is not confirmed from its text | CAD, fit check; non-plated holes from the board drill file |
 | Copper around the mounting holes | read from the Gerber files beside the board STEP, all four layers | fit check |
-| Acoustic bore, dry | 25.5 along the centre line of the channel, nominal | CAD, fit check |
-| Shell seam, dry | 12.5 to the seam and 0.9 from the seam inside, nominal | CAD, fit check |
+| Acoustic bore, dry | 25.5 along the centre line of the channel, 23.4 along its wall round the inner corner, nominal | CAD, fit check |
+| Shell seam, dry | 10.7 to the seam and 0.9 from the seam inside, nominal | CAD, fit check |
 | Acoustic bore and shell seam wet after cleaning or condensation | no barrier other than their length | test |
 | Solid insulation, dielectric strength, leakage current | the printed adapter, bottom wall and pad in series with the air paths; FDM porosity unknown | test on the assembled device with the intended supply |
 
 The fit check measures straight lines between conductors, which no air or surface path undercuts;
-it shows the dry, nominal geometry only. With the board release rev B the check fails: its inner
-layers have copper 1.55 from every mounting-hole axis, so the shortest path is 6.45. A board that
-keeps Ø8.0 free of copper on every layer around H2 to H5 passes.
+it shows the dry geometry only, nominal and with the tolerances above. The interface also asks for
+no copper on any layer within Ø8.0 around H2 to H5, so that the target holds if a steel screw
+replaces a polyamide one. The board release rev B fails that requirement: its inner layers have
+copper 1.55 from every mounting-hole axis. With the polyamide screws its shortest path is still 9.45.
+
+The four polyamide 66 screws clamp the PCB and join the shells with the steel one at H1. The thumb
+force reaches the support pad through the bosses in compression; a drop on the chestpiece pulls the
+shells apart and loads the screws in tension. No clamp force, tensile strength or creep figure for
+M2.5 polyamide 66 screws has been found from a supplier, so the clamp and a drop test on the
+assembled device show whether they hold.
 
 [2] Biersach, B., *IEC 60601-1:2012 (Ed 3.1) MECA Evaluation Package*, beta, Medical Equipment
 Compliance Associates, 2018-11-24, p. 3 (Tables 3, 6 and 12) and pp. 29–30 (subclause 8.8.2).
@@ -202,6 +209,10 @@ accessed 2026-12-03.
 [4] Delta Electronics, *Leakage Current Considerations for Medical Power Supplies*, 2026.
 https://psu.deltaww.com/uploads_delta/698ec66eab0aaLeakageCurrentConsiderationsforMedicalPowerSupplies.pdf,
 accessed 2026-12-03.
+[5] 3DJake, *ruthex Threaded Insert M2 (70 pieces)* and *ruthex Threaded Insert M2.5 (70 pieces)*,
+dimension tables (M2: D1 3.6, D3 3.2, L 4.0; M2.5: D1 4.6, D3 4.0, L 5.7).
+https://www.3djake.com/ruthex/threaded-insert-m2-70-pieces and
+https://www.3djake.com/ruthex/threaded-insert-m25-70-pieces, accessed 2026-12-03.
 
 ## Cell temperature
 
@@ -241,7 +252,7 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
 6. Set the filter slide to its middle position and lay the PCB in face down; turn each wheel until
    its hex enters the encoder.
 7. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
-   M2.5 × 16 screws from the underside, the polyamide 66 screws at the front holes H4 and H5.
+   M2.5 × 16 screws from the underside: steel at H1, polyamide 66 at H2 to H5.
 8. USB check: connect a USB-C cable. The device runs, and Start/Stop, the filter knob in its three
    positions and both wheels act through the housing.
 9. Leave the housing upside down and press the charge light pipe PLP2-100-D horizontally into the
@@ -251,7 +262,10 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     M2 × 6.
 11. Bond the support pad under the front end with Loctite 406; press the chestpiece stem into the
     adapter with the diaphragm down.
-12. Plug the cell and lay it into the bay with its leads to the rear, on the polyimide pull tab.
+12. Tape the leaded NTC to the rear face of the cell beside its leads with polyimide tape and plug
+    it into its 2-pin header; plug the cell and lay it into the bay with its leads to the rear, on
+    the polyimide pull tab. To change the cell, unplug the NTC, peel it off the old cell, tape it to
+    the new one and plug it in again; it stays with the device.
     Cell check: without the USB-C cable the device starts from the cell; with the cable the charge
     light comes on.
 13. Hook the cover in at the front, swing it up and fasten the screw.
@@ -275,7 +289,7 @@ their designed supports. Elephant-foot compensation 0.15; thick bridges on. The 
 | [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 48 min | 45.3 g |
 | [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 38 min | 4.5 g |
 | [plate-3-start-stop-cap](exports/rev-B/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 8 min | 0.5 g |
-| [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 4 min | 1.7 g |
+| [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 4 min | 1.6 g |
 | [plate-5-assembly-nest](exports/rev-B/print/plate-5-assembly-nest.gcode.3mf) | FIX1 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 30 min | 20.0 g |
 | [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 20 min | 6.3 g |
 
@@ -327,8 +341,8 @@ files. The adapter archive is fully parametric either way.
 | Board clamp | The screws clamp the PCB between the bosses of both shells; the bottom shell ends 0.5 below the split, so the split stays open from 0.04 to 0.96 for a 1.6 ± 0.16 board and boss heights ± 0.15 | One stop only: the board, not the split, sets how far the shells close. After the board is measured, `SPLIT_GAP` in the interface model sets the gap for the next print |
 | PCB edge | The walls have a 0.4 relief around the board edge, 0.2 deep into the rear wall | A board at the maximum outline tolerance, shifted by the screw play, still clears the walls without preload |
 | Cell seat | The cell lies in a 0.4 recess of the cover's inside face; 1.6 of cover remains under it | The cell after cycling keeps 1.0 to the PCB and 0.4 to the J3 tails at the worst case of the printed heights |
-| Chestpiece support | The pad is widened to Ø42 over the rear half and carries a 0.8 high half ring around the rear half of the bell, 0.2 from its flank; the front half is open | A side or rearward blow on the head goes into the pad and the housing instead of the stem and the adapter neck; the head still slides onto the pad along its stem. The pad is reprinted to fit the measured head |
-| Patient protection | Polyamide 66 screws at H4 and H5, whose heads lie 3.3 above the bell face; non-plated mounting holes, with no copper within Ø8.0 around H2 to H5 on the board | The design target is 8.0 from the chestpiece to every conductor of the electronics; the tests on the assembled device decide whether it may be used on a patient while USB-C is connected |
+| Chestpiece support | The pad is widened to Ø42 over the rear half and carries a 0.8 high half ring around the rear half of the bell, 0.2 from its flank; the front half is open. Pad and ring are trimmed to the flat underside, so all of them are bonded | A side or rearward blow on the head goes into the pad and the housing instead of the stem and the adapter neck; the head still slides onto the pad along its stem. The pad is reprinted to fit the measured head |
+| Patient protection | Polyamide 66 screws at H2 to H5; adapter inserts at y ±10.5, clear of the SW1 leads; non-plated mounting holes, with no copper within Ø8.0 around H2 to H5 on the board | The design target is 8.0 from the chestpiece to every conductor of the electronics; the tests on the assembled device decide whether it may be used on a patient while USB-C is connected |
 | Test sections | Plate 6: the rear wall with the jack and USB-C openings and stand-ins at the board positions of the jack nose and the receptacle face; the thumb dish and the label recess cut from their parts | Printed before the shells with the shells' settings: real plugs show whether they seat fully, and the two long bridges show their surface |
 | Split seal | The lip is a labyrinth: liquid running along the joint meets the lip before the PCB | The cleaning requirement is wiping, not immersion, so a labyrinth suffices and keeps the shells screw-only |
 | Alignment | 1.5 lip of the bottom shell inside the top-shell wall, five through-screws into inserts | Lip and screws locate the shells; separate pins add nothing |

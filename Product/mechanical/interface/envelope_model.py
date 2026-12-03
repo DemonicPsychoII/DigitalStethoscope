@@ -118,11 +118,13 @@ ACOUSTIC_HOLE = (69.0, 0.0)
 ACOUSTIC_HOLE_DIAMETER = 0.8
 ADAPTER_COLUMN_DIAMETER = 9.0
 GASKET_COMPRESSED = 0.75
-ADAPTER_INSERTS = [(79.0, 8.0), (79.0, -8.0)]
+ADAPTER_INSERTS = [(79.0, 10.5), (79.0, -10.5)]  # 10.5 off the centre line, clear of the SW1 leads for patient protection
 ADAPTER_BOSS_DIAMETER = 5.8
 ADAPTER_BOSS_TOP_Z = 7.0
 ADAPTER_INSERT_HOLE = (3.2, 5.0)  # diameter, depth from the housing underside
 ADAPTER_INSERT_LENGTH = 4.0  # ruthex RX-M2x4, pressed in flush with the underside
+ADAPTER_INSERT_OUTER_DIAMETER = 3.6  # ruthex RX-M2x4, knurl D1
+INSERT_OUTER_DIAMETER = 4.6  # ruthex RX-M2.5x5.7, knurl D1
 ADAPTER_FLANGE_THICKNESS = 2.0
 ADAPTER_SCREW_LENGTH = 6.0  # ISO 7045 M2 x 6: from the head under the flange to the insert's upper end
 ADAPTER_SCREW_HEAD = (4.0, 1.6)  # ISO 7045 M2 head diameter and height
@@ -391,7 +393,9 @@ def bottom_shell_tongues(shell: Solid) -> Solid:
     jack_y, jack_z = JACK_AXIS
     jack_half = JACK_OPENING_DIAMETER / 2
     gap = TONGUE_CLEARANCE
-    tongues = shell & box(-1.0, WALL_REAR + 0.01, jack_y - jack_half + gap, jack_y + jack_half - gap, SHELL_SPLIT_Z - 0.5, jack_z - jack_half)
+    # The jack tongue ends below the jack nose with the thinnest board on the lowest printed boss.
+    jack_tongue_top = min(jack_z - jack_half, PCB_TOP_Z - PCB_THICKNESS_TOLERANCE - PRINTED_HEIGHT_TOLERANCE - 0.1)
+    tongues = shell & box(-1.0, WALL_REAR + 0.01, jack_y - jack_half + gap, jack_y + jack_half - gap, SHELL_SPLIT_Z - 0.5, jack_tongue_top)
     tongues -= jack_counterbore()
     for side in (1, -1):
         tongues += shell & side_wall_region(side, WHEEL_SLOT_X[0] + gap, WHEEL_SLOT_X[1] - gap, SHELL_SPLIT_Z - 0.5, WHEEL_SLOT_Z[0])
@@ -472,7 +476,7 @@ def housing_parts() -> list[Part]:
                 f"INS-{reference}",
                 f"ruthex RX-M2.5x5.7 insert {reference}",
                 "component",
-                cylinder_z(hole_x, hole_y, 4.6, PCB_TOP_Z, PCB_TOP_Z + 5.7),
+                cylinder_z(hole_x, hole_y, INSERT_OUTER_DIAMETER, PCB_TOP_Z, PCB_TOP_Z + 5.7),
                 metal=True,
                 tags={"in-boss", reference},
             )
@@ -497,7 +501,7 @@ def housing_parts() -> list[Part]:
             "INS-BC",
             "ruthex RX-M2.5x5.7 insert, cover screw",
             "component",
-            cylinder_z(*COVER_SCREW, 4.6, COVER_PAD_TOP_Z, COVER_PAD_TOP_Z + 5.7),
+            cylinder_z(*COVER_SCREW, INSERT_OUTER_DIAMETER, COVER_PAD_TOP_Z, COVER_PAD_TOP_Z + 5.7),
             metal=True,
             tags={"in-boss", "BC"},
         )
@@ -511,9 +515,9 @@ def housing_parts() -> list[Part]:
         parts.append(
             Part(
                 f"INS-AD{index}",
-                f"ruthex RX-M2x4 insert {index}, pressed in from the underside (envelope: the Ø3.2 hole it fills)",
+                f"ruthex RX-M2x4 insert {index}, pressed in from the underside, at its knurl diameter",
                 "component",
-                cylinder_z(insert_x, insert_y, hole_diameter, 0.0, ADAPTER_INSERT_LENGTH),
+                cylinder_z(insert_x, insert_y, ADAPTER_INSERT_OUTER_DIAMETER, 0.0, ADAPTER_INSERT_LENGTH),
                 metal=True,
                 tags={"in-boss", f"AD{index}"},
             )

@@ -278,6 +278,55 @@ def check_cell_ntc(report: Report, by_reference: dict[str, Part]) -> None:
         report.record(not blockers, "cell temperature", label, "free" if not blockers else "blocked: " + "; ".join(blockers))
 
 
+def check_board_stack(report: Report, bodies_by_reference: dict[str, "Body"], derived: dict[str, Solid], pcb_from_step: bool) -> None:
+    """Every part on the PCB, and the cap and knob that ride on its switches, against both shells with the
+    board 1.6 ± 0.16 and the printed boss heights ± 0.15, board high and board low.
+
+    The bottom shell carries the PCB bottom on its bosses, the top shell rests on the PCB top. A part on
+    the PCB top therefore moves by the board and the bottom boss against the bottom shell and by the top
+    boss against the top shell; a part on the PCB bottom the other way round.
+    """
+    board_and_boss = contract.PCB_THICKNESS_TOLERANCE + contract.PRINTED_HEIGHT_TOLERANCE
+    boss = contract.PRINTED_HEIGHT_TOLERANCE
+    shells = {"HSG-B": Body(Part("HSG-B~bosses", "bottom shell without the PCB bosses", derived["HSG-B~bosses"])),
+              "HSG-T": Body(Part("HSG-T~bosses", "top shell without the PCB bosses", derived["HSG-T~bosses"]))}
+    if pcb_from_step:
+        movers = [body for body in bodies_by_reference.values() if assembly.BOARD_STEP_TAG in body.part.tags]
+    else:
+        movers = [bodies_by_reference[reference] for reference in contract.PCB_MOUNTED_PARTS if reference in bodies_by_reference]
+    movers += [bodies_by_reference[reference] for reference in ("PCB", "CAP1", "KNOB1") if reference in bodies_by_reference and bodies_by_reference[reference] not in movers]
+    worst = []
+    for body in movers:
+        on_bottom = body.bounds[1][2] <= contract.PCB_BOTTOM_Z + 0.05
+        if body.reference == "PCB":
+            limits = {"HSG-B": boss, "HSG-T": boss}
+        elif on_bottom:
+            limits = {"HSG-B": boss, "HSG-T": board_and_boss}
+        else:
+            limits = {"HSG-B": board_and_boss, "HSG-T": boss}
+        for shell_name, limit in limits.items():
+            shell = shells[shell_name]
+            for shift in (-limit, limit):
+                moved_bounds = body.bounds + np.array([0, 0, shift])
+                if not bounds_overlap(moved_bounds, shell.bounds):
+                    continue
+                volume = overlap_volume(body.moved((0, 0, shift)), shell.manifold)
+                if volume > INTERFERENCE_TOLERANCE:
+                    worst.append(f"{body.reference} {shift:+.2f} against {shell_name} {volume:.3f} mm³")
+    report.record(
+        not worst,
+        "clearance",
+        f"{len(movers)} parts on the PCB against both shells, board ±{contract.PCB_THICKNESS_TOLERANCE} and bosses ±{boss}, high and low",
+        "no overlap" if not worst else "; ".join(worst[:12]),
+    )
+
+
+def check_support_pad(report: Report, pad: Part) -> None:
+    outside = pad.solid - parts.flat_underside(-10, 10)
+    volume = outside.volume if outside else 0.0
+    report.record(volume <= INTERFERENCE_TOLERANCE, "clearance", "support pad and its half ring on the flat underside, inside the R3 edge", f"{volume:.3f} mm³ outside")
+
+
 def check_split_gap(report: Report, by_reference: dict[str, Part]) -> None:
     """The bosses clamp the PCB; the split stays open with the board and both boss heights at either end of their tolerances."""
     top, bottom = by_reference["HSG-T"].solid, by_reference["HSG-B"].solid
@@ -310,11 +359,16 @@ def check_split_gap(report: Report, by_reference: dict[str, Part]) -> None:
 CREEPAGE_TWO_MOPP = 8.0
 NARROW_GAP = 1.5
 APPLIED_PART = ("CP1", "CP1-STEM", "SCR-AD1", "SCR-AD2", "INS-AD1", "INS-AD2")
-INSULATING_SCREWS = ("SCR-H4", "SCR-H5")  # PA66
+INSULATING_SCREWS = ("SCR-H2", "SCR-H3", "SCR-H4", "SCR-H5")  # PA66; H1 stays steel, far from every path
+# Every gap shrinks by this much at the worst case: the board shifts by the screw play in its holes,
+# a printed boss or hole lies off by the print tolerance, and an insert sits off-centre in its hole.
+INSERT_SEATING_TOLERANCE = 0.1
+GAP_TOLERANCE = contract.PCB_HOLE_PLAY + contract.PRINTED_HEIGHT_TOLERANCE + INSERT_SEATING_TOLERANCE
 NON_CONDUCTORS = ("LP1", "LP2", "GASKET1")
 
 
-def nearest(first: Solid, second: Solid, limit: float = CREEPAGE_TWO_MOPP) -> float:
+def nearest(first: Solid, second: Solid, limit: float = CREEPAGE_TWO_MOPP + 2.0) -> float:
+    """Distance between two solids; beyond ``limit`` the gap between their bounding boxes, a lower bound, suffices."""
     a, b = first.bounding_box(), second.bounding_box()
     gap = max(a.min.X - b.max.X, b.min.X - a.max.X, a.min.Y - b.max.Y, b.min.Y - a.max.Y, a.min.Z - b.max.Z, b.min.Z - a.max.Z, 0.0)
     if gap >= limit:
@@ -322,7 +376,8 @@ def nearest(first: Solid, second: Solid, limit: float = CREEPAGE_TWO_MOPP) -> fl
     return first.distance_to(second)
 
 
-def counted(gap: float) -> float:
+def counted(gap: float, worst: bool = True) -> float:
+    gap = max(0.0, gap - GAP_TOLERANCE) if worst else gap
     return 0.0 if gap < NARROW_GAP else gap
 
 
@@ -412,13 +467,15 @@ def check_patient_insulation(report: Report, by_reference: dict[str, Part], copp
     ]
     for label, sources, targets in groups:
         distance, route = shortest(sources, targets)
-        report.record(distance >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"{label}, target 2 × MOPP ≥ {CREEPAGE_TWO_MOPP}",
-                      f"{distance:.2f} mm counted; path {route} (gaps under {NARROW_GAP} count as zero)")
+        report.record(distance >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"{label}, target 2 × MOPP ≥ {CREEPAGE_TWO_MOPP} at the worst case",
+                      f"{distance:.2f} mm counted with every gap {GAP_TOLERANCE:.2f} shorter; path {route} (nominal gaps; under {NARROW_GAP} after the tolerance count as zero)")
 
     # Through the acoustic bore, dry: from the stem tip along the channel and up the column to the PCB.
     geometry = parts.adapter_geometry(parts.load_chestpiece_parameters())
     bore = (geometry.stem_tip_x - contract.ACOUSTIC_HOLE[0]) + (contract.PCB_BOTTOM_Z - geometry.stem_axis_z)
-    report.record(bore >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"acoustic bore from the stem tip to the PCB, dry, target ≥ {CREEPAGE_TWO_MOPP}", f"{bore:.1f} mm along the channel centre line, nominal")
+    inner_corner = bore - (parts.ADAPTER_CHANNEL_DIAMETER + parts.HOLE_ALLOWANCE)  # along the channel wall around the inside of the elbow
+    report.record(inner_corner >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"acoustic bore from the stem tip to the PCB, dry, target ≥ {CREEPAGE_TWO_MOPP}",
+                  f"{bore:.1f} mm along the channel centre line, {inner_corner:.1f} mm along its wall round the inner corner, nominal")
 
     # Through the shell seam, dry: outside to the split, then inside to the electronics.
     seam = parts.outer_body() & parts.box(-1, contract.BODY_LENGTH + 1, -contract.BODY_WIDTH, contract.BODY_WIDTH, parts.BOTTOM_SHELL_TOP_Z, contract.SHELL_SPLIT_Z)
@@ -1093,6 +1150,8 @@ def main() -> int:
     check_clearances(report, by_reference, arguments.pcb_step is not None)
     check_board_tolerance(report, by_reference, arguments.pcb_step is not None)
     check_split_gap(report, by_reference)
+    check_board_stack(report, bodies_by_reference, derived_solids(by_reference, arguments.pcb_step is not None), arguments.pcb_step is not None)
+    check_support_pad(report, by_reference["PAD1"])
     check_cell_ntc(report, by_reference)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"])
     check_wheels(report, by_reference, arguments.pcb_step is not None)

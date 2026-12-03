@@ -207,7 +207,7 @@ NEST_WHEEL_GAP_MARGIN = 1.0  # rim left open beside the wheel guard ribs
 
 # Chestpiece adapter
 ADAPTER_FLANGE = (64.5, 81.5, -10.0, 10.0)
-ADAPTER_FLANGE_EARS = (75.5, 81.5, 12.5)  # x range and |y| of the ears around the M2 screws
+ADAPTER_FLANGE_EARS = (75.5, 81.5, 13.0)  # x range and |y| of the ears around the M2 screws
 # The ears widen at 45° from the flange towards the rear, so that they print without support with
 # the adapter standing on its rear face.
 ADAPTER_FLANGE_THICKNESS = 2.0
@@ -832,6 +832,12 @@ def knob_extender() -> Part:
     )
 
 
+def flat_underside(z_min: float, z_max: float) -> Solid:
+    """Prism over the flat part of the housing underside, 0.1 inside the start of the R3 outer edge."""
+    inset = contract.RADIUS_EDGE + 0.1
+    return rounded_box(inset, contract.BODY_LENGTH - inset, -contract.BODY_WIDTH / 2 + inset, contract.BODY_WIDTH / 2 - inset, z_min, z_max, contract.RADIUS_PLAN_CORNER - inset)
+
+
 def support_pad() -> Part:
     axis_x, axis_y = contract.CHESTPIECE_AXIS
     rear_half = box(axis_x - PAD_RING_OUTER_DIAMETER, axis_x, -PAD_RING_OUTER_DIAMETER, PAD_RING_OUTER_DIAMETER, -10, 10)
@@ -848,6 +854,8 @@ def support_pad() -> Part:
     pad += ring & rear_half
     for reference in ("H4", "H5"):
         pad -= cylinder_z(*contract.MOUNTING_HOLES[reference], PAD_SCREW_ACCESS_DIAMETER, -2 - PAD_RING_HEIGHT, 1)
+    # The pad and its ring stay on the flat underside, inside the R3 outer edge, so all of it is bonded.
+    pad &= flat_underside(-5.0, 1.0)
     return Part(
         "PAD1",
         "Chestpiece support pad",
