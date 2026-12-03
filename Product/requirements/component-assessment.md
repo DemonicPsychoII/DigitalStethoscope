@@ -140,7 +140,7 @@ slot in the side wall.
   [electromechanical interface](../mechanical/electromechanical-interface.md), section 10, gives
   the sign of each wheel. The 12 detents per revolution give a step that the operator can feel.
 
-**Recommendation:** 2 × EC05E1220401 with Ø18 mm knurled wheels parallel to the PCB, whose rims
+**Recommendation:** 2 × EC05E1220401 with Ø18.8 mm knurled wheels parallel to the PCB, whose rims
 leave the side walls. The EC10E's 9.0 mm shaft height does not fit above the PCB in the 27 mm
 body; the [electromechanical interface](../mechanical/electromechanical-interface.md), section 11,
 gives the geometry.

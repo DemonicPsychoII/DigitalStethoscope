@@ -1,4 +1,4 @@
-"""Assembly of the revision A parts with the purchased parts, the PCB and the chestpiece.
+"""Assembly of the revision B parts with the purchased parts, the PCB and the chestpiece.
 
 The purchased parts and the PCB come from the interface envelope model. Two of them get more
 detail here because a printed part fits onto them: the TL1240RQ has a rectangular plunger above
@@ -30,7 +30,7 @@ PCB_MOUNTED_PARTS = set(contract.PCB_MOUNTED_PARTS)
 METAL_PARTS = {"U1", "SW1", "SW1-LEADS", "SW2", "J1", "J1-NOSE", "J2", "J2-STAKES", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
 
 START_STOP_BODY_HEIGHT = 4.8
-START_STOP_PLUNGER = (4.5, 5.5)
+START_STOP_PLUNGER = parts.CAP_PLUNGER
 FILTER_BODY_HEIGHT = contract.FILTER_SWITCH_BODY[2]
 FILTER_ACTUATOR = contract.FILTER_SWITCH_ACTUATOR
 FILTER_POSITIONS = (-contract.FILTER_SWITCH_TRAVEL, 0.0, contract.FILTER_SWITCH_TRAVEL)

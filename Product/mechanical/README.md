@@ -4,11 +4,10 @@
 |---|---|
 | [electromechanical-interface.md](electromechanical-interface.md) | Interface between the PCB and the housing: coordinate system, envelope, PCB outline, fastening, stack-up and part positions |
 | [interface/](interface/README.md) | Envelope model of that interface and its checks |
-| [cad/](cad/) | Parametric CAD source of revision A (build123d): every part, the fit check, the exports and the slicing |
+| [cad/](cad/) | Parametric CAD source of revision B (build123d): every part, the fit check, the exports and the slicing |
 | [chestpiece-adapter/](chestpiece-adapter/) | Chestpiece values the adapter is built from ([chestpiece-parameters.json](chestpiece-adapter/chestpiece-parameters.json)) and the Fusion archive of the adapter |
-| [housing/](housing/) | Fusion archive of the housing assembly |
-| [fusion/](fusion/DigitalStethoscopeRevA/DigitalStethoscopeRevA.py) | Fusion script that builds both Fusion designs |
-| [exports/rev-A/](exports/rev-A/) | STEP of every part and of the assembly, STL and 3MF per part in print orientation, print plates and sliced print files |
+| [fusion/](fusion/DigitalStethoscopeRevB/DigitalStethoscopeRevB.py) | Fusion script that builds both Fusion designs |
+| [exports/rev-B/](exports/rev-B/) | STEP of every part and of the assembly, STL and 3MF per part in print orientation, print plates and sliced print files |
 | [concept/](concept/) | [Concept render](concept/concept-render.html) of the target device ([image](concept/concept-render.png)) |
 
 The CAD source in `cad/` is the source of truth. The Fusion archives, the STEP, STL and 3MF files
@@ -47,8 +46,8 @@ build123d on Python 3.12 in a virtual environment outside the repository (see
 ```sh
 uv pip install --python ~/venvs/build123d build123d trimesh manifold3d scipy shapely networkx rtree
 cd cad
-~/venvs/build123d/Scripts/python fit_check.py --report ../exports/rev-A/fit-check.md   # exit code 1 if a check fails
-~/venvs/build123d/Scripts/python export.py           # STEP, STL, 3MF and plates into exports/rev-A
+~/venvs/build123d/Scripts/python fit_check.py --report ../exports/rev-B/fit-check.md   # exit code 1 if a check fails
+~/venvs/build123d/Scripts/python export.py           # STEP, STL, 3MF and plates into exports/rev-B
 ~/venvs/build123d/Scripts/python slice_plates.py     # Bambu Studio command line, .gcode.3mf per plate
 ```
 
@@ -57,10 +56,10 @@ bottom at z 0) instead of the envelope PCB. Then run the Fusion script (below) t
 `.f3d` archives.
 
 ```sh
-~/venvs/build123d/Scripts/python fit_check.py --pcb-step <board>.step --report ../exports/rev-A/fit-check-board.md
+~/venvs/build123d/Scripts/python fit_check.py --pcb-step <board>.step --report ../exports/rev-B/fit-check-board.md
 ```
 
-The part STEP files carry the debossed markings; `assembly_rev-A.step` leaves them out, because
+The part STEP files carry the debossed markings; `assembly_rev-B.step` leaves them out, because
 the glyph outlines would double its size, and adds the purchased parts, the envelope PCB and the
 chestpiece.
 
@@ -108,6 +107,12 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   the cell and its plug out through the cover opening and the battery cover swung out about its
   hooks;
 - the open acoustic channel from the stem tip to the acoustic hole;
+- the plugs in the rear openings: a 12.85 × 7.0 USB-C overmould, the largest of the USB Type-C
+  specification (Release 2.5, Figure 3-3), mated with its front 1.85 in front of the receptacle
+  face (GCT USB4105 drawing), and a Ø9.5 3.5 mm plug body seated on the jack nose, each 0.05 or more
+  from the housing (Figure 3-82 of the specification);
+- the controls: the wheel rims 1.0 to 2.0 beyond the side wall and 0.2 inside their guard ribs,
+  the cap and knob heights, and the knob skirt covering the filter slot in all three positions;
 - the assembly nest: the top shell rests on it, no other part enters it, and the cap, the knob in
   its three positions and the status light pipe keep 0.5 to it, seated and while still loose;
 - the build volume, the wall thickness (voxel analysis, 1.2 minimum) and the overhangs of every
@@ -116,7 +121,7 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   a ceiling up to 2 mm wide between two walls, or a ledge of one extrusion width (0.5). A low
   sloped face that does not reach the plate fails: the part would start in the air.
 
-Results: [exports/rev-A/fit-check.md](exports/rev-A/fit-check.md).
+Results: [exports/rev-B/fit-check.md](exports/rev-B/fit-check.md).
 
 With a board STEP, every footprint instance becomes a part of its reference designator, and the
 unnamed instance becomes the PCB. Each clearance then measures against the board part it names:
@@ -126,8 +131,8 @@ board STEP does not contain. The microphone is U10 on the board. The Start/Stop 
 on the plunger, so it is seated on the plunger top of SW1 in the STEP. A board STEP also models
 the encoder bore, so the check measures that the bore of E1 and E2 lies on the wheel axis.
 
-Results against the revision A board STEP:
-[exports/rev-A/fit-check-board.md](exports/rev-A/fit-check-board.md).
+Results against the board STEP:
+[exports/rev-B/fit-check-board.md](exports/rev-B/fit-check-board.md).
 
 - The footprint of the EC05E1220401 matches the land pattern of Alps drawing No. 3: the shaft
   axis runs through the centres of the two mounting-tab lands, 2.7 from the two Ø0.62 locating
@@ -146,8 +151,9 @@ https://tech.alpsalpine.com/cms.media/product_catalog_ec_03_ec05e_en_2ceb5ed543.
 
 The housing goes together upside down, so that the cap, the knob and the wheels rest in the top
 shell until the PCB holds them; the order is that of the interface, section 12. Face down, the
-top shell lies in the assembly nest FIX1 (plate 5). Its pockets keep the bench off the Start/Stop
-cap, the status light pipe and the filter knob, which sit on their switches; on a flat bench the
+top shell lies in the assembly nest FIX1 (plate 5). Its rim leaves the wheel guard ribs free. Its
+pockets keep the bench off the Start/Stop cap, the status light pipe and the filter knob, which
+sit on their switches; on a flat bench the
 force of the shell screws would go into the TL1240RQ's end stop (0.25 travel) and push the slide
 actuator. A foam mat at least 3 thick serves when no nest is at hand.
 
@@ -163,8 +169,8 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    top shell face down into the nest.
 4. Put the Start/Stop cap and the knob extender, in its middle position, into their openings from
    inside.
-5. Lay the wheels, hex shaft up, onto their bearing pins; the rims drop into the slots from the
-   open split side.
+5. Lay the wheels, hex shaft up, onto their bearing collars; the rims drop into the slots from
+   the open split side.
 6. Set the filter slide to its middle position and lay the PCB in face down; turn each wheel until
    its hex enters the encoder.
 7. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
@@ -191,7 +197,7 @@ PHR-2 plug already crimped on, so changing the cell needs only the cover screwdr
 ## Print settings
 
 [slice_plates.py](cad/slice_plates.py) resolves the Bambu Studio system profiles and writes the
-complete settings it uses into [exports/rev-A/print/profiles/](exports/rev-A/print/profiles/).
+complete settings it uses into [exports/rev-B/print/profiles/](exports/rev-B/print/profiles/).
 Bambu Lab P1S, 0.4 mm nozzle, textured PEI plate. Slicer supports are off; the models carry
 their designed supports. Elephant-foot compensation 0.15; thick bridges on. The PETG Basic profile
 (Bambu's system profile for the P1S 0.4 nozzle) runs with the overhang fan at 100 % instead of its
@@ -199,44 +205,46 @@ their designed supports. Elephant-foot compensation 0.15; thick bridges on. The 
 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
-| [plate-1-shells](exports/rev-A/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 48 min | 45.9 g |
-| [plate-2-small-parts](exports/rev-A/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 37 min | 4.3 g |
-| [plate-3-start-stop-cap](exports/rev-A/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 7 min | 0.5 g |
-| [plate-4-support-pad](exports/rev-A/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.5 g |
-| [plate-5-assembly-nest](exports/rev-A/print/plate-5-assembly-nest.gcode.3mf) | FIX1 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 30 min | 20.4 g |
+| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 50 min | 46.3 g |
+| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 38 min | 4.5 g |
+| [plate-3-start-stop-cap](exports/rev-B/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 8 min | 0.5 g |
+| [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.5 g |
+| [plate-5-assembly-nest](exports/rev-B/print/plate-5-assembly-nest.gcode.3mf) | FIX1 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 30 min | 20.0 g |
 
 Times and weights are the slicer's estimates in the sliced files. TPU prints from the external
 spool holder, not through the AMS. The plate models without slicing are in
-[exports/rev-A/plates/](exports/rev-A/plates/).
+[exports/rev-B/plates/](exports/rev-B/plates/).
 
 ## Fusion
 
-The [Fusion script](fusion/DigitalStethoscopeRevA/DigitalStethoscopeRevA.py) builds two designs:
+The [Fusion script](fusion/DigitalStethoscopeRevB/DigitalStethoscopeRevB.py) builds two designs:
 
 - **Chestpiece adapter:** rebuilt from Fusion features. The chestpiece values are user
   parameters (Modify > Change Parameters); the bore, the neck and the channel follow them. The
   flange, the column and the screw positions are the fixed interface.
-- **Housing:** the STEP files of `exports/rev-A/step` as components in their assembly position;
+- **Housing:** the STEP files of `exports/rev-B/step` as components in their assembly position;
   the second wheel is the first one moved to y −14.5.
 
-Run it under Utilities > Add-Ins > Scripts and Add-Ins: add the folder `fusion/DigitalStethoscopeRevA`
-with +, select it, Run. It saves `housing/housing-rev-A.f3d` and
-`chestpiece-adapter/chestpiece-adapter-rev-A.f3d`.
+Run it under Utilities > Add-Ins > Scripts and Add-Ins: add the folder `fusion/DigitalStethoscopeRevB`
+with +, select it, Run. It saves `housing/housing-rev-B.f3d` and
+`chestpiece-adapter/chestpiece-adapter-rev-B.f3d`.
 
 The Fusion adapter has the same geometry as the CAD source apart from the R1 flange corners, the
 bore chamfer and the debossed bore mark (5.4 mm³ of 3491 mm³); with `stem_outer_diameter` 5.2
 and `head_height` 20 both give the same neck and a volume within the same 5 mm³.
 
-The archived `housing-rev-A.f3d` holds the parts as mesh bodies, because the Fusion installation
-it was built with runs without an active subscription and refuses STEP import. Running the script
-in Fusion with an active subscription replaces them with solid bodies from the STEP files. The
-adapter archive is fully parametric either way.
+With an active Fusion subscription the housing parts come in as solid bodies from the STEP
+files; without one, Fusion refuses STEP import and the script adds them as mesh bodies from the STL
+files. The adapter archive is fully parametric either way.
 
 ## Product details
 
 | Detail | Design | Reason |
 |---|---|---|
 | Filter positions | R, M, B (Raw, Murmur, BPM) debossed 0.4 beside the slot with a tick at each knob position, rear to front | The position reads without the app; the interface, section 10, maps the positions to the switch terminals in the same order |
+| Filter knob | Stem 4.0 × 3.6, 2.0 proud, 0.4 top chamfer, in an 8.5 × 4.0 slot; a 13.0 × 6.0 skirt under the top wall covers the slot in every position | The side faces give the fingertip a 1.6 high push face against the detent of the switch; a taller knob would sit under the palm and switch by accident. The skirt keeps liquid and dust that pass the slot off the switch and the PCB |
+| Wheel guards | Ribs along the upper and lower edge of each wheel window, 0.2 beyond the rim; a 4.0 high channel between them | A flat surface or the palm against the side wall rests on the ribs, so it does not turn a wheel whose detent holds with as little as 0.03 N at the rim; the thumb pad reaches the rim between the ribs. In a fall on the side the ribs take the impact instead of the rim |
+| Rear openings | Jack in a Ø10.0 × 0.4 counterbore, USB-C in a 13.2 × 7.4 × 0.4 recess | A plug body up to Ø9.9 reaches the jack nose, and the largest USB-C overmould of the specification stays clear of the housing, so both plugs mate fully |
 | Volume direction | "+" at the front end and "–" at the rear end of each wheel slot, debossed 0.4 | Rolling the rim forwards raises the volume on either side; the two encoders then turn in opposite senses, and the interface, section 10, gives the sign of each |
 | Rear symbols | "USB" and a headphone pictogram debossed under the openings | Jack and USB-C sit side by side on the rear face |
 | Cell orientation | "CELL LEADS" and an arrow to the rear debossed inside the cover | Shows how the cell goes in; the keyed JST PH plug fixes the polarity, so no polarity mark is needed |
@@ -246,12 +254,12 @@ adapter archive is fully parametric either way.
 | Cell lead | The leads fold in the rear zone; a strip of polyimide tape under the cell serves as pull tab | The bay floor is the removable cover, so a printed lead clip would leave with it; the tab keeps hands off the leads |
 | Cover screw | ISO 7045 pan head flush in a counterbore; held captive by a Ø2.2 ring in the cover that the M2.5 thread passes once | The screw does not get lost when the cell is changed; a Phillips driver opens it |
 | Rear edge over the cell bay | The battery cover forms the rear R3 edge up to the bottom-wall top; four feet of the bottom shell come down to the underside through notches in the cover's rear edge, at y −19.5…−16.3, −7.7…+0.5, +9.45…+11.1 and +17.9…+19.5. The foot at y −7.7…+0.5 lies under the cell connector and ends at x 2.0, under the rear wall, so the plug comes out downwards past it; the others reach x 4.5. The nail notch for opening the cover sits between two feet, at y +1…+9 | The rear wall of the bottom shell ends 1.4 thick above the cover instead of in a feather edge, and it stands on the print plate at the feet, so it spans at most 9 mm in the air; the gaps between the feet keep the cell plug, the cover-screw pad and the support tubes free |
-| Edges | R3 on all outer edges, R8 plan corners; 0.4 chamfers on the cap hole, the knob slot, the wheel windows, the jack opening and the screw counterbores; 0.5 chamfer on the cap, 0.4 on the knob, 0.3 on the wheel rims | No sharp edge under the hand; chamfered openings wipe clean |
+| Edges | R3 on all outer edges, R8 plan corners; 0.4 chamfers on the cap hole, the knob slot, the wheel windows, the jack counterbore and the screw counterbores; 0.5 chamfer on the cap, 0.4 on the knob, 0.3 on the wheel rims | No sharp edge under the hand; chamfered openings wipe clean |
 | Crevices | The shell split is a flush 0.15 joint over a 1.5 lip; no grooves, no lanyard hole | Wipe disinfection reaches every outer face |
 | Split seal | The lip is a labyrinth: liquid running along the joint meets the lip before the PCB | The cleaning requirement is wiping, not immersion, so a labyrinth suffices and keeps the shells screw-only |
 | Alignment | 1.5 lip of the bottom shell inside the top-shell wall, five through-screws into inserts | Lip and screws locate the shells; separate pins add nothing |
-| Wheels | 36 knurl grooves, encoder detents (12 per turn); Ø11.0 × 0.3 relief in the underside over the encoder, the hex shaft rising from its floor | Grip with a wet glove and a defined step per detent; the relief keeps 0.6 between the wheel and the 2.8 encoder top |
-| Start/Stop | Ø7 × 0.3 tactile dish in the cap, cap 0.6 proud; the 20 mm thumb dish over the chestpiece is larger and flat | The thumb tells button and thumb rest apart without looking |
+| Wheels | Ø18.8, rim 1.9 beyond the side wall; 36 knurl grooves, encoder detents (12 per turn); Ø11.0 × 0.3 relief in the underside over the encoder, the hex shaft rising from its floor; the wheel turns on the Ø5.0 collar of the top shell | Grip with a wet glove and a defined step per detent; the relief keeps 0.6 between the wheel and the 2.8 encoder top; the Ø5.0 collar takes side load on the rim with about 15 times the bending strength of a Ø2.0 pin |
+| Start/Stop | Ø7 × 0.3 tactile dish in the cap, cap 0.6 proud; the 20 mm thumb dish over the chestpiece is larger and flat; socket 4.7 × 6.2 × 1.4 over the plunger prongs and their snap hooks | The thumb tells button and thumb rest apart without looking; the rectangular socket keeps the round cap from turning |
 | Light pipes | PLP2 press fit with crush ribs; Ø6 shroud from the top wall down to 3.0 above the PCB around the status LED | The panel hole holds the pipe; the shroud keeps the RGB light out of the slots and the cap ring |
 | Adapter mounting | Column free in its opening, flange screwed to the underside, gasket at the PCB | The microphone sits on the PCB, which the housing clamps; a soft adapter mount would not break that path. The acoustic test of each adapter revision measures handling noise |
 | Lanyard | None | A lanyard and its eyelet are hard to disinfect |
