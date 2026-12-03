@@ -260,41 +260,29 @@ SLOT_COVER_OVERLAP = 0.25  # the knob skirt reaches this far beyond each end and
 BOARD_TOLERANCE_CLEARANCE = 0.05
 
 
-THERMAL_PAD_MINIMUM_COMPRESSION = 0.10  # on the thickest new cell, so that the pad touches every cell
-THERMAL_PAD_PRESSURE_LIMIT = 40.0  # kPa on the cell at the worst gap; set for this design, the cell data sheet gives no limit
-
-
-def check_thermal_pads(report: Report, by_reference: dict[str, Part]) -> None:
-    """Each pad covers its sensor, stays over the cell and is compressed within its limit by the cell."""
-    length, width, free = contract.THERMAL_PAD
-    tolerance = contract.PRINTED_HEIGHT_TOLERANCE
-    delivered_gap = contract.PCB_BOTTOM_Z - contract.CELL[5]
-    cycled_gap = contract.PCB_BOTTOM_Z - contract.CELL_SWOLLEN_TOP_Z
-    worst_gap = cycled_gap - 2 * tolerance
-    compression = {label: (free - gap) / free for label, gap in (("delivered", delivered_gap), ("cycled", cycled_gap), ("cycled, worst", worst_gap))}
-    pressure = contract.THERMAL_PAD_MODULUS * compression["cycled, worst"]  # linear, as the data sheet derives its deflection chart
-    for (reference, (sensor_x, sensor_y)), (_, (centre_x, centre_y)) in zip(contract.CELL_SENSORS.items(), contract.thermal_pad_centres().items()):
-        covers = abs(sensor_x - centre_x) <= length / 2 - 1.0 and abs(sensor_y - centre_y) <= width / 2 - 1.0
-        report.record(
-            covers and compression["delivered"] >= THERMAL_PAD_MINIMUM_COMPRESSION and pressure <= THERMAL_PAD_PRESSURE_LIMIT,
-            "cell temperature",
-            f"gap pad under {reference}: {length:.0f} × {width:.0f} × {free:.1f} at x {centre_x:.1f}, y {centre_y:.1f}",
-            f"sensor 1.0 or more inside the pad: {'yes' if covers else 'no'}; compression {compression['delivered']:.0%} on the cell as delivered, "
-            f"{compression['cycled']:.0%} after cycling, {compression['cycled, worst']:.0%} at the worst printed heights; "
-            f"{pressure:.0f} kPa on the cell there from the pad modulus, {pressure * length * width / 1000:.1f} N (≤ {THERMAL_PAD_PRESSURE_LIMIT:.0f} kPa)",
-        )
+def check_cell_ntc(report: Report, by_reference: dict[str, Part]) -> None:
+    """The leaded NTC on the rear face of the cell and its wire channel are free of every other part."""
     x_min, x_max, y_min, y_max = contract.NTC_WIRE_CHANNEL
-    channel = parts.box(x_min, x_max, y_min, y_max, contract.WALL_BOTTOM + 0.3, contract.PCB_BOTTOM_Z - 0.05)
-    blockers = [f"{reference} {(channel & part.solid).volume:.2f} mm³" for reference, part in by_reference.items()
-                if reference != "BT1" and part.solid.bounding_box().overlaps(channel.bounding_box()) and (channel & part.solid) and (channel & part.solid).volume > INTERFERENCE_TOLERANCE]
-    report.record(not blockers, "cell temperature", f"wire channel for a leaded cell NTC, x {x_min}…{x_max}, y {y_min}…{y_max}, cover to PCB", "free" if not blockers else "blocked: " + "; ".join(blockers))
+    regions = (
+        ("leaded NTC on the rear face of the cell", parts.box(*contract.CELL_NTC)),
+        (f"its wire channel, x {x_min}…{x_max}, y {y_min}…{y_max}, cover to PCB", parts.box(x_min, x_max, y_min, y_max, contract.WALL_BOTTOM + 0.3, contract.PCB_BOTTOM_Z - 0.05)),
+    )
+    for label, region in regions:
+        blockers = []
+        for reference, part in by_reference.items():
+            if reference == "BT1" or not part.solid.bounding_box().overlaps(region.bounding_box()):
+                continue
+            common = region & part.solid
+            if common and common.volume > INTERFERENCE_TOLERANCE:
+                blockers.append(f"{reference} {common.volume:.2f} mm³")
+        report.record(not blockers, "cell temperature", label, "free" if not blockers else "blocked: " + "; ".join(blockers))
 
 
 def check_split_gap(report: Report, by_reference: dict[str, Part]) -> None:
-    """The bosses clamp the PCB; the split stays open for a board at either end of its thickness tolerance."""
+    """The bosses clamp the PCB; the split stays open with the board and both boss heights at either end of their tolerances."""
     top, bottom = by_reference["HSG-T"].solid, by_reference["HSG-B"].solid
-    tolerance = contract.PCB_THICKNESS_TOLERANCE
-    for label, shift in (("thinnest", -tolerance), ("thickest", tolerance)):
+    tolerance = contract.PCB_THICKNESS_TOLERANCE + 2 * contract.PRINTED_HEIGHT_TOLERANCE
+    for label, shift in (("thinnest board and both bosses 0.15 short", -tolerance), ("thickest board and both bosses 0.15 long", tolerance)):
         moved = Pos(0, 0, shift) * top
         overlap = moved & bottom
         volume = overlap.volume if overlap else 0.0
@@ -302,33 +290,73 @@ def check_split_gap(report: Report, by_reference: dict[str, Part]) -> None:
         report.record(
             volume <= INTERFERENCE_TOLERANCE and gap >= 0.02 - 1e-3,
             "clearance",
-            f"shell split with the {label} board, {contract.PCB_THICKNESS + shift:.2f}",
+            f"shell split with the {label}",
             f"split open {gap:.2f} mm, shell overlap {volume:.3f} mm³",
         )
 
 
-# Patient protection. The metal chestpiece is the applied part; with USB-C connected to a supply whose
-# output can reach mains potential in a single fault, the barrier between the chestpiece and every
-# conductor of the electronics is two means of patient protection for a 250 V rms working voltage:
-# IEC 60601-1:2005+AMD1:2012+AMD2:2020, Table 12, creepage 8.0 and air clearance 5.0. A straight line is
-# never longer than an air or surface path, so 8.0 between the conductors meets both. Metal parts on
-# no net (the screws and inserts in the non-plated mounting holes) split a path; their two segments add.
+# Patient protection, as a design target. The metal chestpiece is the applied part; with USB-C
+# connected to a supply whose output can reach mains potential in a single fault, the target is two
+# means of patient protection for a 250 V rms working voltage between the chestpiece and every
+# conductor of the electronics: creepage 8.0 and air clearance 5.0, the values that published
+# summaries quote from IEC 60601-1, Table 12 (the standard's text is not the source here). A straight
+# line is never longer than an air or surface path, so 8.0 between two conductors meets both.
+#
+# Metal parts on no net (screws and inserts in the non-plated mounting holes) bridge a path: the
+# gaps on either side add, and a chain of such parts adds all its gaps. A gap narrower than
+# NARROW_GAP counts as zero. The standard does not count segments narrower than a width set by the
+# pollution degree; that rule and its widths are not confirmed from the standard's text here, and
+# 1.5 is used because it is not smaller than any width quoted for pollution degrees 1 to 3.
 CREEPAGE_TWO_MOPP = 8.0
+NARROW_GAP = 1.5
 APPLIED_PART = ("CP1", "CP1-STEM", "SCR-AD1", "SCR-AD2", "INS-AD1", "INS-AD2")
 INSULATING_SCREWS = ("SCR-H4", "SCR-H5")  # PA66
-NON_CONDUCTORS = ("LP1", "LP2", "GASKET1", "GAP1", "GAP2")
-COPPER_KEEPOUT_DIAMETER = 7.4  # around every mounting hole, both sides of the PCB
+NON_CONDUCTORS = ("LP1", "LP2", "GASKET1")
 
 
-def nearest(first: Solid, second: Solid) -> float:
+def nearest(first: Solid, second: Solid, limit: float = CREEPAGE_TWO_MOPP) -> float:
     a, b = first.bounding_box(), second.bounding_box()
     gap = max(a.min.X - b.max.X, b.min.X - a.max.X, a.min.Y - b.max.Y, b.min.Y - a.max.Y, a.min.Z - b.max.Z, b.min.Z - a.max.Z, 0.0)
-    if gap >= CREEPAGE_TWO_MOPP:
+    if gap >= limit:
         return gap
     return first.distance_to(second)
 
 
-def check_patient_insulation(report: Report, by_reference: dict[str, Part]) -> None:
+def counted(gap: float) -> float:
+    return 0.0 if gap < NARROW_GAP else gap
+
+
+def requirement_copper_radii() -> dict[str, float]:
+    """Copper-free radius around each mounting hole that the interface requires; elsewhere copper may reach the hole wall."""
+    radii = {}
+    for reference in contract.MOUNTING_HOLES:
+        if reference in contract.PCB_COPPER_KEEPOUT_HOLES:
+            radii[reference] = contract.PCB_COPPER_KEEPOUT_DIAMETER / 2
+        else:
+            radii[reference] = contract.MOUNTING_HOLE_DIAMETER / 2
+    return radii
+
+
+def released_copper_radii(gerber_folder: Path) -> dict[str, float]:
+    """Copper-free radius around each mounting hole of a board release: the nearest copper on any layer."""
+    import board_copper
+
+    points = {reference: (x - contract.PCB_X_MIN, y + contract.PCB_Y_HALF) for reference, (x, y) in contract.MOUNTING_HOLES.items()}
+    distances = board_copper.copper_distances(gerber_folder, points)
+    return {reference: min(layers.values()) for reference, layers in distances.items()}
+
+
+def check_patient_insulation(report: Report, by_reference: dict[str, Part], copper_radii: dict[str, float] | None, copper_source: str) -> None:
+    if copper_radii is None:
+        report.record(False, "patient protection", "copper around the mounting holes", copper_source)
+        return
+    keepout = {reference: radius for reference, radius in copper_radii.items()}
+    report.record(
+        all(keepout[reference] >= contract.PCB_COPPER_KEEPOUT_DIAMETER / 2 - 1e-3 for reference in contract.PCB_COPPER_KEEPOUT_HOLES),
+        "patient protection",
+        f"no copper within Ø{contract.PCB_COPPER_KEEPOUT_DIAMETER} at {', '.join(contract.PCB_COPPER_KEEPOUT_HOLES)} ({copper_source})",
+        ", ".join(f"{reference} Ø{2 * radius:.2f}" for reference, radius in keepout.items()),
+    )
     applied = {reference: by_reference[reference].solid for reference in APPLIED_PART if reference in by_reference}
     floating, circuit = {}, {}
     for reference, part in by_reference.items():
@@ -338,23 +366,39 @@ def check_patient_insulation(report: Report, by_reference: dict[str, Part]) -> N
             floating[reference] = part.solid
         else:
             circuit[reference] = part.solid
-    keepouts = None
-    for hole_x, hole_y in contract.MOUNTING_HOLES.values():
-        cylinder = parts.cylinder_z(hole_x, hole_y, COPPER_KEEPOUT_DIAMETER, contract.PCB_BOTTOM_Z - 1, contract.PCB_TOP_Z + 1)
-        keepouts = cylinder if keepouts is None else keepouts + cylinder
-    circuit["PCB"] = circuit["PCB"] - keepouts
-    to_circuit = {reference: min(nearest(solid, circuit_solid) for circuit_solid in circuit.values()) for reference, solid in floating.items()}
+    # The PCB counts as copper through its whole thickness, except inside the copper-free radius of each hole.
+    copper = circuit["PCB"]
+    for reference, (hole_x, hole_y) in contract.MOUNTING_HOLES.items():
+        copper = copper - parts.cylinder_z(hole_x, hole_y, 2 * keepout[reference], contract.PCB_BOTTOM_Z - 1, contract.PCB_TOP_Z + 1)
+    circuit["PCB"] = copper
+
+    between_floating = {}
+    for first, second in itertools.combinations(floating, 2):
+        gap = nearest(floating[first], floating[second])
+        between_floating[first, second] = between_floating[second, first] = gap
 
     def shortest(sources: list[str], targets: list[str]) -> tuple[float, str]:
+        """Shortest counted path from a source to a target, through any chain of floating parts."""
+        to_target = {reference: min(nearest(solid, circuit[target]) for target in targets) for reference, solid in floating.items()}
+        best = {reference: (math.inf, "") for reference in floating}
+        for source in sources:
+            for reference, solid in floating.items():
+                gap = nearest(applied[source], solid)
+                if counted(gap) < best[reference][0]:
+                    best[reference] = (counted(gap), f"{source} {gap:.1f} {reference}")
+        for _ in range(len(floating)):
+            for (first, second), gap in between_floating.items():
+                length = best[first][0] + counted(gap)
+                if length < best[second][0]:
+                    best[second] = (length, f"{best[first][1]} {gap:.1f} {second}")
         paths = []
         for source in sources:
             for target in targets:
-                paths.append((nearest(applied[source], circuit[target]), f"{source}–{target}"))
-            if targets == list(circuit):
-                for floating_reference, floating_solid in floating.items():
-                    first = nearest(applied[source], floating_solid)
-                    if first < CREEPAGE_TWO_MOPP:
-                        paths.append((first + to_circuit[floating_reference], f"{source}–{floating_reference} {first:.1f} + {to_circuit[floating_reference]:.1f} to the electronics"))
+                gap = nearest(applied[source], circuit[target])
+                paths.append((counted(gap), f"{source} {gap:.1f} {target}"))
+        for reference, (length, route) in best.items():
+            if math.isfinite(length):
+                paths.append((length + counted(to_target[reference]), f"{route} {to_target[reference]:.1f} electronics"))
         return min(paths)
 
     chestpiece = [reference for reference in ("CP1", "CP1-STEM") if reference in applied]
@@ -367,24 +411,25 @@ def check_patient_insulation(report: Report, by_reference: dict[str, Part]) -> N
         ("any part of the chestpiece side to any conductor of the electronics", list(applied), list(circuit)),
     ]
     for label, sources, targets in groups:
-        distance, pair = shortest(sources, targets)
-        report.record(distance >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"{label}, 2 × MOPP ≥ {CREEPAGE_TWO_MOPP} (IEC 60601-1 Table 12, 250 V)", f"{distance:.2f} mm, {pair}")
+        distance, route = shortest(sources, targets)
+        report.record(distance >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"{label}, target 2 × MOPP ≥ {CREEPAGE_TWO_MOPP}",
+                      f"{distance:.2f} mm counted; path {route} (gaps under {NARROW_GAP} count as zero)")
 
-    # Through the acoustic bore: from the stem tip along the channel and up the column to the PCB.
+    # Through the acoustic bore, dry: from the stem tip along the channel and up the column to the PCB.
     geometry = parts.adapter_geometry(parts.load_chestpiece_parameters())
     bore = (geometry.stem_tip_x - contract.ACOUSTIC_HOLE[0]) + (contract.PCB_BOTTOM_Z - geometry.stem_axis_z)
-    report.record(bore >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"acoustic bore from the stem tip to the PCB, dry, 2 × MOPP ≥ {CREEPAGE_TWO_MOPP}", f"{bore:.1f} mm along the channel")
+    report.record(bore >= CREEPAGE_TWO_MOPP - 1e-3, "patient protection", f"acoustic bore from the stem tip to the PCB, dry, target ≥ {CREEPAGE_TWO_MOPP}", f"{bore:.1f} mm along the channel centre line, nominal")
 
-    # Through the shell seam: outside to the split, then inside to the electronics.
+    # Through the shell seam, dry: outside to the split, then inside to the electronics.
     seam = parts.outer_body() & parts.box(-1, contract.BODY_LENGTH + 1, -contract.BODY_WIDTH, contract.BODY_WIDTH, parts.BOTTOM_SHELL_TOP_Z, contract.SHELL_SPLIT_Z)
     seam -= parts.inner_cavity()
-    to_seam = min(nearest(solid, seam) for solid in applied.values())
+    to_seam = min(nearest(solid, seam, math.inf) for solid in applied.values())
     seam_to_circuit = min(nearest(seam, solid) for solid in circuit.values())
     report.record(
         to_seam + seam_to_circuit >= CREEPAGE_TWO_MOPP - 1e-3,
         "patient protection",
-        f"shell seam, outside to the split and inside to the electronics, 2 × MOPP ≥ {CREEPAGE_TWO_MOPP}",
-        f"{to_seam:.1f} mm from the chestpiece side to the seam + {seam_to_circuit:.1f} mm from the seam to the electronics",
+        f"shell seam, outside to the split and inside to the electronics, dry, target ≥ {CREEPAGE_TWO_MOPP}",
+        f"{to_seam:.1f} mm from the chestpiece side to the seam + {seam_to_circuit:.1f} mm from the seam to the electronics, nominal",
     )
 
 
@@ -517,13 +562,17 @@ def check_wheels(report: Report, by_reference: dict[str, Part], pcb_from_step: b
             wheel_body = by_reference[reference].solid - shaft
             gap = wheel_body.distance_to(encoder.solid)
             report.record(gap >= 0.3, "controls", f"{reference} disc above its encoder", f"{gap:.2f} mm")
+            # Against the bottom shell the wheel also drops with the thinnest board on the lowest printed boss;
+            # it moves with the top shell, which rests on the board.
+            board_drop = contract.PCB_THICKNESS_TOLERANCE + contract.PRINTED_HEIGHT_TOLERANCE
             sagged = Pos(0, 0, -contract.WHEEL_SAG) * by_reference[reference].solid
-            to_shells = min(sagged.distance_to(by_reference["HSG-B"].solid), sagged.distance_to(by_reference["HSG-T"].solid - derived_pins(side)))
+            to_bottom = (Pos(0, 0, -board_drop) * sagged).distance_to(by_reference["HSG-B"].solid)
+            to_shells = min(to_bottom, sagged.distance_to(by_reference["HSG-T"].solid - derived_pins(side)))
             to_encoder = (Pos(0, 0, -contract.WHEEL_SAG) * wheel_body).distance_to(encoder.solid)
             report.record(
                 to_shells >= 0.2 - 1e-3 and to_encoder >= 0.05 - 1e-3,
                 "controls",
-                f"{reference} sagged {contract.WHEEL_SAG} on its hex until the shaft end meets the PCB",
+                f"{reference} sagged {contract.WHEEL_SAG} on its hex until the shaft end meets the PCB, thinnest board on the lowest boss",
                 f"{to_shells:.2f} mm to the window and the guard ribs (≥ 0.2), {to_encoder:.2f} mm to the encoder (≥ 0.05)",
             )
             if pcb_from_step:
@@ -1044,7 +1093,7 @@ def main() -> int:
     check_clearances(report, by_reference, arguments.pcb_step is not None)
     check_board_tolerance(report, by_reference, arguments.pcb_step is not None)
     check_split_gap(report, by_reference)
-    check_thermal_pads(report, by_reference)
+    check_cell_ntc(report, by_reference)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"])
     check_wheels(report, by_reference, arguments.pcb_step is not None)
     fixtures = parts.fixture_parts()
@@ -1054,7 +1103,15 @@ def main() -> int:
     check_cover_swing(report, bodies_by_reference["BC1"], bodies_by_reference["HSG-B"])
     check_acoustic_channel(report, by_reference["AD1"], by_reference["GASKET1"])
     check_plugs(report, by_reference)
-    check_patient_insulation(report, by_reference)
+    if arguments.pcb_step is None:
+        copper_radii, copper_source = requirement_copper_radii(), "interface requirement"
+    else:
+        gerber_folder = arguments.pcb_step.parent / "gerber"
+        if gerber_folder.is_dir():
+            copper_radii, copper_source = released_copper_radii(gerber_folder), f"Gerber files of {gerber_folder.parent.name}"
+        else:
+            copper_radii, copper_source = None, f"no Gerber folder beside {arguments.pcb_step.name}, copper unknown"
+    check_patient_insulation(report, by_reference, copper_radii, copper_source)
     tests = parts.test_section_parts(by_reference["HSG-T"].solid, by_reference["HSG-B"].solid, by_reference["BC1"].solid)
     check_printability(report, [part for part in designed + fixtures + tests if part.printed], arguments.quick)
 

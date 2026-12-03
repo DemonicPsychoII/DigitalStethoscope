@@ -34,12 +34,12 @@ box, seen from the top side: u = x − 1.7, v = y + 18.0. The PCB top side faces
 |---|---|---|
 | Length × width × height | 125.0 × 44.0 × 27.0 | [der]: length and width of the concept; height from the stack-up in section 5 |
 | Plan corners (vertical edges) | R8 | [der] |
-| All other outer edges | R3 | [der]: the side wall stays flat from z 3 to 24, so the wheel slots (z 17.9 to 22.2) and the lower guard ribs lie in the flat; the outer face of the upper guard rib runs into the R3 edge |
+| All other outer edges | R3 | [der]: the side wall stays flat from z 3 to 24, so the wheel slots (z 17.7 to 22.2) and the lower guard ribs lie in the flat; the outer face of the upper guard rib runs into the R3 edge |
 | Side, top, bottom and front walls | 2.0 | [der]: ≥ 1.6 around the ruthex inserts [16]; 1.2 remains under the light pipe counterbore, inside the 1.19 to 2.36 panel range [12] |
 | Rear wall | 1.5 | [der]: puts the USB-C receptacle face (x 1.85) 1.45 behind the floor of the 0.4 recess, inside the 1.85 the plug allows [9] |
 | PCB edge relief | walls along the PCB outline, z 13.7…15.9: 0.4 outside the outline, which cuts 0.2 into the rear wall | [der]: a board 0.2 larger on every edge [21], shifted 0.1 towards the wall by the play of the M2.5 screws in the Ø2.7 holes, keeps 0.1 to the wall |
 | Inner cavity | x 1.5…123.0, y −20.0…+20.0, z 2.0…25.0 | from the walls |
-| Shell split | horizontal plane z = 12.0; the bottom shell ends at z 11.8 | [der]: the screws clamp the PCB between the bosses of both shells, and the split stays open 0.2 for a 1.6 board, 0.04 to 0.36 for 1.6 ± 0.16 [21]. Every opening of the rear, top and sides lies in the top shell; the bottom shell carries the PCB bosses, the bulkhead, the adapter and the battery cover. The jack opening and the wheel slots stay open down to the split, because the jack nose and the wheel rims stand in the wall when the PCB goes in; a tongue of the bottom shell closes each of them up to its lower edge, 0.15 inside its edges |
+| Shell split | horizontal plane z = 12.0; the bottom shell ends at z 11.5 | [der]: the screws clamp the PCB between the bosses of both shells, and the split stays open 0.5 for a 1.6 board and nominal bosses; with the board at 1.6 ± 0.16 [21] and both printed boss heights ± 0.15 it stays open 0.04 to 0.96. Every opening of the rear, top and sides lies in the top shell; the bottom shell carries the PCB bosses, the bulkhead, the adapter and the battery cover. The jack opening and the wheel slots stay open down to the split, because the jack nose and the wheel rims stand in the wall when the PCB goes in; a tongue of the bottom shell closes each of them up to its lower edge, 0.15 inside its edges |
 
 The body keeps the 125 × 44 × 27 mm of the concept. The flat side wall needs smaller edge
 radii than the concept's soft edges; a hand still grips a 44 × 27 mm section with R3 edges
@@ -56,8 +56,8 @@ comfortably.
 | Status light pipe | top, x 64.0, y 0 | Ø2.92 through, counterbore Ø3.6 × 0.8 for the flange | [12] |
 | Filter slide | top, x 52.0, y 0 | slot 8.5 (x) × 4.0 (y) | [der]: 4.0 extender stem + 4.0 travel [22] + 0.5 |
 | Thumb rest | top, x 103.0, y 0 (over the chestpiece axis) | dish Ø20, 0.8 deep, no opening | [der] |
-| Volume wheel slots | both side walls, x 75.9…92.1, z 12.0…22.2; the bottom-shell tongue closes z 12.0…17.9 | 16.2 × 4.3 open window above the tongue | [der]: wheel chord at the inner wall face (2 × 7.62) + 0.5 per end; 0.5 above the wheel, 0.8 below it, where the wheel sags 0.5 on its hex until the shaft end meets the PCB |
-| Wheel guard ribs | both side walls, along the upper and lower edge of each wheel window, x 75.9…92.1 | 2.1 beyond the side wall, 0.2 beyond the wheel rim. Upper rib of the top shell: underside z 22.2, tip face up to z 23.1, outer face at 45° up to z 26.1, where it merges into the R3 edge tangentially. Lower rib of the bottom-shell tongue: top face z 17.9, tip face down to z 16.7, underside at 45° back to the wall | [der]: a flat object or the palm against the side wall rests on the ribs and does not reach the rim; the thumb reaches the rim between them |
+| Volume wheel slots | both side walls, x 75.9…92.1, z 12.0…22.2; the bottom-shell tongue closes z 12.0…17.7 | 16.2 × 4.5 open window above the tongue | [der]: wheel chord at the inner wall face (2 × 7.62) + 0.5 per end; 0.5 above the wheel; below it 1.0: the wheel sags 0.5 on its hex until the shaft end meets the PCB, the thinnest board (−0.16) and the lowest printed boss (−0.15) lower it further against the bottom shell, and 0.2 remain |
+| Wheel guard ribs | both side walls, along the upper and lower edge of each wheel window, x 75.9…92.1 | 2.1 beyond the side wall, 0.2 beyond the wheel rim. Upper rib of the top shell: underside z 22.2, tip face up to z 23.1, outer face at 45° up to z 26.1, where it merges into the R3 edge tangentially. Lower rib of the bottom-shell tongue: top face z 17.7, tip face down to z 16.5, underside at 45° back to the wall | [der]: a flat object or the palm against the side wall rests on the ribs and does not reach the rim; the thumb reaches the rim between them |
 | Adapter column | bottom wall, x 69.0, y 0 | Ø9.4 | [der]: Ø9.0 column + 0.2 per side |
 | Adapter screws | bottom wall, x 79.0, y ±8.0 | insert hole Ø3.2 × 5.0 from the underside, through the 2.0 wall into a Ø5.8 boss (z 2.0…7.0) | [16] |
 | Battery bay | bottom, under the cover | x 0…64.0, y −19.0…+19.0; at the rear the cover forms the lower 2.0 of the R3 edge; the cell lies in a 0.4 recess of the cover's inside face, x 9.5…62.5, y ±17.75 | section 8 |
@@ -119,7 +119,7 @@ a 1.6 wall around the Ø4.0 hole.
 | 2.0 | Bottom wall and cover inside | wall 2.0 |
 | 11.6 | Cell top as delivered | 1.6 + 10.0, the maximum thickness as delivered [18] |
 | 11.6…12.6 | Cell swelling space | 1.6 + 11.0, the maximum thickness after cycling [18] |
-| 11.8 | Top of the bottom shell | section 2 |
+| 11.5 | Top of the bottom shell | section 2 |
 | 12.0 | Shell split plane, underside of the top shell | section 2 |
 | 12.6…13.4 | Free space between the cell after cycling and the J3 contact tails, 0.50 at the worst case of the printed heights | section 7 |
 | 13.4 | Lowest point over the cell bay: J3 contact tails over x 9.5…10.7 | 14.0 − 0.6 tail with solder (section 7) |
@@ -190,7 +190,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Shaft | hex 1.70 across flats, 2.6 long, into the encoder hole (hex 1.72 to 1.73 across flats, 2.7 long), inserted from the top face; ends 0.5 above the PCB; no PCB hole | [3] |
 | Upper bearing | Ø5.0 collar of the top shell, z 20.5…25.0; its lower end runs in a Ø5.1 × 1.4 bore in the wheel's top face, 1.2 engaged; 0.2 axial play between the collar end and the bore floor | [der] |
 | Underside relief | Ø11.0 × 0.3 around the shaft, over the 5.7 × 6.2 encoder body | [der] from [3] |
-| Clearances | 0.6 to the encoder top under the relief, 0.41 to the ends of the window, 0.5 to its upper edge and the upper rib, 0.8 to the bottom-shell tongue and the lower rib, 0.54 to the H4/H5 top bosses. Sagged 0.5 on its hex: 0.3 to the tongue and the lower rib, 0.09 to the encoder | envelope check |
+| Clearances | 0.6 to the encoder top under the relief, 0.41 to the ends of the window, 0.5 to its upper edge and the upper rib, 1.0 to the bottom-shell tongue and the lower rib, 0.54 to the H4/H5 top bosses. Sagged 0.5 on its hex with the thinnest board on the lowest boss: 0.2 to the tongue and the lower rib, 0.09 to the encoder | envelope check |
 
 ## 7. Keep-outs
 
@@ -202,8 +202,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Under the PCB over the cell bay | x 9.5…62.5, y ±17.75, z 12.6…14.0 | nothing below the PCB bottom: no part, lead, peg, test point or label. The one exception is the strip x 9.5…10.7, where the two SMT contact tails of J3 end with their solder at most 0.6 below the PCB bottom (z ≥ 13.4) | [der] |
 | PCB bottom side | whole board | only J3 as a part; the through-hole leads of SW1 (≤ 1.5) and the USB-C stakes (ending inside the board [9]) lie outside the cell bay | [der] |
 | Adapter seal land | Ø10.0 around the acoustic hole on the PCB bottom | flat solder mask, no vias, no parts, no silkscreen | [der] |
-| Thermal gap pads | Bergquist Gap Pad TGP 1000VOUS, 3.175 free, adhesive one side [29]; 12.0 × 12.0 under RT1 at x 41.7, y −2.0 and under U14 at x 55.5, y −8.4 (moved 3.8 rearward to stay over the cell), between the PCB bottom and the cell | the only parts below the PCB over the cell bay besides the J3 tails; compliant (55 kPa modulus), so they do not count against the cell clearances: 24 % compressed by a new cell, 65 % and about 36 kPa by a cell after cycling at the worst printed heights | [29], [der] |
-| Cell NTC wire channel | x 2.5…10.0, y +3.0…+8.0, z 2.3…14.0 | free for two wires from the cell to a 2-pin footprint on the PCB bottom | [der] |
+| Cell NTC and its wires | NTC taped to the rear face of the cell beside its leads, x 8.0…10.0, y +3.5…+7.5, z 4.0…9.0; wires in x 2.5…10.0, y +3.0…+8.0, z 2.3…14.0 | free; nothing presses on the cell, so the NTC touches every cell whatever its thickness | [der] |
 | Wheel footprints | circles R9.5 around x 84.0, y ±14.5 | top-side parts ≤ 2.5 high, except E1 and E2 | [der] |
 | Top general | whole top side | parts ≤ 6.0 high, except the fixed parts of section 6 | [der] |
 | Bosses | Ø7.4 at H1…H5, both sides; Ø7.4 at BC, bottom side only | no parts | section 4 |
@@ -268,19 +267,22 @@ bore and turns the sound path up to the microphone.
 | Chestpiece axis | x 103.0, y 0; Ø38 bell rim on a Ø39 × 1.0 elastomer support pad under the housing, with a half ring around the rear half of the bell |
 | Load path | thumb force → top shell → H4/H5 and walls → bottom shell → pad → head; the stem only locates the head |
 
-**Patient protection.** The metal chestpiece is the only part that touches the patient and is a
-type BF applied part. The device is used on the patient while a USB-C supply charges it, and the
-supply's output can reach mains potential in a single fault, so two means of patient protection
-(2 × MOPP) for a working voltage of 250 V rms separate the chestpiece from every conductor of the
-electronics [27]:
+**Patient protection, design target.** The metal chestpiece is the only part that touches the
+patient; it is a type BF applied part. The housing is designed so that two means of patient
+protection (2 × MOPP) for a working voltage of 250 V rms separate the chestpiece from every
+conductor of the electronics while a USB-C supply charges the device. The values are those that
+published summaries quote from IEC 60601-1 [27][29][30], not values read from the standard's text.
+Patient use while USB-C is connected is released only after the assembled device passes the
+dielectric-strength and patient-leakage tests.
 
-| Item | Requirement | Design |
+| Item | Target | Design |
 |---|---|---|
-| Creepage | 8.0 [27, Table 12] | 8.2 at the shortest: adapter insert at x 79.0, y ±8.0 to the SW1 leads. The adapter screws and inserts count as part of the chestpiece |
-| Air clearance | 5.0 [27, Table 12] | as creepage; every straight line from the chestpiece to the electronics is 8.2 or longer, and no air or surface path is shorter than the straight line |
-| Metal parts on no net | the two segments on either side add up to the creepage [27] | H1 to H3 screws and all inserts sit in non-plated holes with no copper within Ø7.4 of the hole axis; H4 and H5 are polyamide 66 |
-| Acoustic bore and shell seam | as creepage | 25.5 along the channel from the stem tip to the PCB; 13.7 from the chestpiece through the shell seam to the electronics |
-| Dielectric strength | 4000 V for 1 min between the chestpiece and the electronics joined together [27, Table 6] | the printed adapter, bottom wall and pad lie in series with the air paths; no barrier relies on printed material alone |
+| Creepage | 8.0 (Table 12 as quoted [29][30]) | 8.15 at the shortest, with a board that meets section 13: adapter insert to the H3 screw 6.4, H3 insert to the copper 1.7. The adapter screws and inserts count with the chestpiece |
+| Air clearance | 5.0 (Table 12 as quoted) | as creepage: the distances are straight lines between conductors, which no air or surface path undercuts |
+| Metal parts on no net | the gaps on either side of a part, and along a chain of parts, add; a gap under 1.5 counts as zero, which is not smaller than the narrow-gap widths quoted for the standard | H1 to H3 screws and all inserts sit in non-plated holes; the H4 and H5 screws are polyamide 66 |
+| Board copper | no copper on any layer within Ø8.0 around H2, H3, H4 and H5 | section 13 |
+| Acoustic bore and shell seam, dry | as creepage | 25.5 along the centre line of the channel from the stem tip to the PCB; 12.5 + 0.9 through the shell seam |
+| Wet paths after cleaning or condensation, solid insulation, dielectric strength 4000 V for 1 min (Table 6 as quoted), patient leakage 100 µA in normal condition and 500 µA in single fault (Table 3 as quoted) | — | shown only by tests on the assembled device |
 
 **Provisional geometry** (from the catalogue and the patent; measured on the sample and then
 replaced in the adapter only):
@@ -397,6 +399,8 @@ The PCB layout meets these items in addition to the outline, the holes and the p
 | E1, E2 signals | Volume-up direction of each encoder | 10 |
 | BC boss keep-out | Bottom side only; the top side above it is free for J1 | 4, 7 |
 | Antenna | No copper, part or mounting hole in the antenna area beyond the PCB front edge; the PCB panel keeps 7 mm free in front of that edge | 3, 7 |
+| Mounting holes H2, H3, H4, H5 | No copper on any layer within Ø8.0 of the hole axis (u, v as section 4) | 9 |
+| Cell NTC | 2-pin footprint on the PCB bottom within x 2.5…10.0, y +3.0…+8.0 (u 0.8…8.3, v 21.0…26.0), for the leaded NTC on the cell | 7 |
 
 The PCB outline, its z position, the mounting holes and the encoder, jack, microphone and LED
 positions are given in sections 3, 4 and 6.
@@ -429,9 +433,10 @@ positions are given in sections 3, 4 and 6.
 24. Henkel, *Technical Data Sheet LOCTITE 406*, February 2012 (ethyl cyanoacrylate for bonding plastics and elastomeric materials) and *Technical Data Sheet LOCTITE SF 770*, May 2021 (primer for low-energy surfaces before LOCTITE cyanoacrylates). https://datasheets.tdx.henkel.com/LOCTITE-406-en_GL.pdf and https://datasheets.tdx.henkel.com/LOCTITE-SF-770-en_GL.pdf, both accessed 2026-12-01.
 25. USB Implementers Forum, *Universal Serial Bus Type-C Cable and Connector Specification*, Release 2.5, March 2026, Figure 3-3 (plug overmould 12.85 × 7.0 maximum, starting 6.65 behind the plug front) and Figure 3-82 (recommended minimum plug overmould clearance, 0.05 to the product surface). https://www.usb.org/sites/default/files/USB%20Type-C%202.5%20Release%20202603.zip, accessed 2026-12-03.
 26. E-Switch, *TL1240RQ*, drawing P010361 rev E (body 6.00 square, plunger 4.50 across two prongs with snap hooks at the top and an LED lens between them, 7.20 above the board, travel 0.25 +0.2/−0.1, 160 ± 50 gf). https://configured-product-images.s3.amazonaws.com/2D/specs/TL1240RQ.pdf, accessed 2026-12-03.
-27. IEC 60601-1:2005+AMD1:2012+AMD2:2020, *Medical electrical equipment, Part 1: General requirements for basic safety and essential performance*, Table 12 (means of patient protection, 250 V rms working voltage: 2 × MOPP creepage 8.0, air clearance 5.0), Table 6 (test voltage for 2 × MOPP at 250 V rms: 4000 V) and subclause 8.8.2 (solid insulation forming supplementary or reinforced insulation above 71 V peak: 0.4 thick at least).
+27. IEC 60601-1:2005+AMD1:2012+AMD2:2020, *Medical electrical equipment, Part 1: General requirements for basic safety and essential performance*. The values of its Tables 3, 6 and 12 used here are quoted from [29] and [30].
 28. Fastenright, *Plastic Phillips pan head screws, DIN 7985 / ISO 7045, PNFS14* (polyamide 66; M2.5 head Ø5.0 max × 2.12 max). https://www.fastenright.com/general-fixings/plastic-phillips-pan-screws-din-7985/pnfs14, accessed 2026-12-03.
-29. Henkel, *Technical Data Sheet BERGQUIST GAP PAD TGP 1000VOUS*, July 2020 (Shore 00 5, Young's modulus 55 kPa, 1.0 W/m·K, 6000 V AC breakdown, natural tack one side; 0.125 in thickness with pressure-sensitive adhesive as GPVOUS-0.125-AC-0816). https://datasheets.tdx.henkel.com/BERGQUIST-GAP-PAD-TGP-1000VOUS-en_GL.pdf, accessed 2026-12-03.
+29. Biersach, B., *IEC 60601-1:2012 (Ed 3.1) MECA Evaluation Package*, beta, Medical Equipment Compliance Associates, 2018-11-24, p. 3 (Tables 3, 6 and 12) and pp. 29–30 (subclause 8.8.2). https://60601-1.com/wp-content/uploads/2019/04/meca-60601-1-ed3.1-evaluation-package-beta-2018-11-24.pdf, accessed 2026-12-03.
+30. Marwat, S., *Distance Through Insulation: How Digital Isolators Meet Certification Requirements*, Texas Instruments, SLLA563, June 2021, Tables 5-2 and 5-3. https://www.ti.com/lit/pdf/slla563, accessed 2026-12-03.
 
 ---
 

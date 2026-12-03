@@ -144,17 +144,7 @@ def assembly(pcb_step: Path | None = None, parameters: dict[str, float] | None =
     purchased = purchased_parts(pcb_step)
     if pcb_step is not None:
         designed = seat_cap_on_plunger(designed, purchased)
-    return designed, purchased + thermal_pads() + chestpiece_model(parameters)
-
-
-def thermal_pads() -> list[Part]:
-    """Gap pads bonded to the PCB bottom under the charge-temperature sensors, shown on the cell as delivered."""
-    length, width, _ = contract.THERMAL_PAD
-    pads = []
-    for number, (reference, (centre_x, centre_y)) in enumerate(contract.thermal_pad_centres().items(), start=1):
-        solid = box(centre_x - length / 2, centre_x + length / 2, centre_y - width / 2, centre_y + width / 2, contract.CELL[5], contract.PCB_BOTTOM_Z)
-        pads.append(Part(f"GAP{number}", f"Thermal gap pad under {reference}", solid, printed=False, tags={"thermal pad"}))
-    return pads
+    return designed, purchased + chestpiece_model(parameters)
 
 
 def seat_cap_on_plunger(designed: list[Part], purchased: list[Part]) -> list[Part]:

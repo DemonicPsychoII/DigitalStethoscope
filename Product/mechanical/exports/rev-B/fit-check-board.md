@@ -9,8 +9,8 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | clearance | right wheel to the top shell and its slot | W2–HSG-T~pins 0.41 mm (≥ 0.3) |
 | pass | clearance | left wheel on its bearing collar | W1–HSG-T 0.15 mm (≥ 0.1) |
 | pass | clearance | right wheel on its bearing collar | W2–HSG-T 0.15 mm (≥ 0.1) |
-| pass | clearance | left wheel to the bottom-shell tongue | W1–HSG-B 0.80 mm (≥ 0.3) |
-| pass | clearance | right wheel to the bottom-shell tongue | W2–HSG-B 0.80 mm (≥ 0.3) |
+| pass | clearance | left wheel to the bottom-shell tongue | W1–HSG-B 1.01 mm (≥ 0.3) |
+| pass | clearance | right wheel to the bottom-shell tongue | W2–HSG-B 1.01 mm (≥ 0.3) |
 | pass | clearance | left wheel to the H4 insert | W1–INS-H4 1.84 mm (≥ 0.5) |
 | pass | clearance | right wheel to the H5 insert | W2–INS-H5 1.84 mm (≥ 0.5) |
 | pass | clearance | left wheel to the module | W1–U1 4.99 mm (≥ 0.5) |
@@ -44,11 +44,10 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | clearance | PCB outline +0.2 and shifted 0.1 to the front, to the shells | 0.30 mm (≥ 0.05) |
 | pass | clearance | PCB outline +0.2 and shifted 0.1 to the left, to the shells | 0.17 mm (≥ 0.05) |
 | pass | clearance | PCB outline +0.2 and shifted 0.1 to the right, to the shells | 0.17 mm (≥ 0.05) |
-| pass | clearance | shell split with the thinnest board, 1.44 | split open 0.04 mm, shell overlap 0.000 mm³ |
-| pass | clearance | shell split with the thickest board, 1.76 | split open 0.36 mm, shell overlap 0.000 mm³ |
-| pass | cell temperature | gap pad under RT1: 12 × 12 × 3.2 at x 41.7, y -2.0 | sensor 1.0 or more inside the pad: yes; compression 24% on the cell as delivered, 56% after cycling, 65% at the worst printed heights; 36 kPa on the cell there from the pad modulus, 5.2 N (≤ 40 kPa) |
-| pass | cell temperature | gap pad under U14: 12 × 12 × 3.2 at x 55.5, y -8.4 | sensor 1.0 or more inside the pad: yes; compression 24% on the cell as delivered, 56% after cycling, 65% at the worst printed heights; 36 kPa on the cell there from the pad modulus, 5.2 N (≤ 40 kPa) |
-| pass | cell temperature | wire channel for a leaded cell NTC, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |
+| pass | clearance | shell split with the thinnest board and both bosses 0.15 short | split open 0.04 mm, shell overlap 0.000 mm³ |
+| pass | clearance | shell split with the thickest board and both bosses 0.15 long | split open 0.96 mm, shell overlap 0.000 mm³ |
+| pass | cell temperature | leaded NTC on the rear face of the cell | free |
+| pass | cell temperature | its wire channel, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |
 | pass | clearance | filter knob at x 50 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | knob skirt covers the filter slot at x 50 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
 | pass | clearance | filter knob at x 52 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
@@ -58,12 +57,12 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | controls | W1 rim beyond the side wall | 1.89 mm |
 | pass | controls | W1 rim inside its guard ribs | ribs 2.10 (top shell) and 2.10 (bottom shell) beyond the side wall, rim 1.89 |
 | pass | controls | W1 disc above its encoder | 0.59 mm |
-| pass | controls | W1 sagged 0.5 on its hex until the shaft end meets the PCB | 0.30 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
+| pass | controls | W1 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
 | pass | controls | E1 shaft bore on the W1 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
 | pass | controls | W2 rim beyond the side wall | 1.89 mm |
 | pass | controls | W2 rim inside its guard ribs | ribs 2.10 (top shell) and 2.10 (bottom shell) beyond the side wall, rim 1.89 |
 | pass | controls | W2 disc above its encoder | 0.59 mm |
-| pass | controls | W2 sagged 0.5 on its hex until the shaft end meets the PCB | 0.30 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
+| pass | controls | W2 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
 | pass | controls | E2 shaft bore on the W2 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 2.00 mm |
@@ -99,18 +98,19 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | plugs | 3.5 mm plug fully inserted: Ø6.0 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 7.07 mm to the USB-C overmould |
 | pass | plugs | 3.5 mm plug fully inserted: Ø8.0 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 6.07 mm to the USB-C overmould |
 | pass | plugs | 3.5 mm plug fully inserted: Ø9.5 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 5.32 mm to the USB-C overmould |
-| pass | patient protection | chestpiece metal to the PCB copper, 2 × MOPP ≥ 8.0 (IEC 60601-1 Table 12, 250 V) | 15.00 mm, CP1–PCB |
-| pass | patient protection | chestpiece metal to the microphone, 2 × MOPP ≥ 8.0 (IEC 60601-1 Table 12, 250 V) | 16.58 mm, CP1–U10 |
-| pass | patient protection | adapter screws and inserts to the electronics, 2 × MOPP ≥ 8.0 (IEC 60601-1 Table 12, 250 V) | 8.20 mm, INS-AD1–SW1 |
-| pass | patient protection | any part of the chestpiece side to any conductor of the electronics, 2 × MOPP ≥ 8.0 (IEC 60601-1 Table 12, 250 V) | 8.20 mm, INS-AD1–SW1 |
-| pass | patient protection | acoustic bore from the stem tip to the PCB, dry, 2 × MOPP ≥ 8.0 | 25.5 mm along the channel |
-| pass | patient protection | shell seam, outside to the split and inside to the electronics, 2 × MOPP ≥ 8.0 | 12.8 mm from the chestpiece side to the seam + 0.9 mm from the seam to the electronics |
+| **fail** | patient protection | no copper within Ø8.0 at H2, H3, H4, H5 (Gerber files of rev-B) | H1 Ø3.10, H2 Ø3.10, H3 Ø3.10, H4 Ø3.10, H5 Ø3.10 |
+| pass | patient protection | chestpiece metal to the PCB copper, target 2 × MOPP ≥ 8.0 | 10.40 mm counted; path CP1-STEM 10.4 SCR-H2 0.0 INS-H2 0.1 electronics (gaps under 1.5 count as zero) |
+| pass | patient protection | chestpiece metal to the microphone, target 2 × MOPP ≥ 8.0 | 16.58 mm counted; path CP1 16.6 U10 (gaps under 1.5 count as zero) |
+| **fail** | patient protection | adapter screws and inserts to the electronics, target 2 × MOPP ≥ 8.0 | 6.45 mm counted; path INS-AD2 6.4 SCR-H3 0.0 INS-H3 0.1 electronics (gaps under 1.5 count as zero) |
+| **fail** | patient protection | any part of the chestpiece side to any conductor of the electronics, target 2 × MOPP ≥ 8.0 | 6.45 mm counted; path INS-AD2 6.4 SCR-H3 0.0 INS-H3 0.1 electronics (gaps under 1.5 count as zero) |
+| pass | patient protection | acoustic bore from the stem tip to the PCB, dry, target ≥ 8.0 | 25.5 mm along the channel centre line, nominal |
+| pass | patient protection | shell seam, outside to the split and inside to the electronics, dry, target ≥ 8.0 | 12.5 mm from the chestpiece side to the seam + 0.9 mm from the seam to the electronics, nominal |
 | pass | print | HSG-T fits the P1S build volume | 125.0 × 48.2 × 15.0 mm |
 | pass | print | HSG-T walls ≥ 1.2 mm | none |
 | pass | print | HSG-T overhangs ≤ 45° or bridged | 265.5 mm² at print (40.5, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate); 90.7 mm² at print (0.0, -0.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 14.5 mm² at print (17.5, -0.0, 0.4), 90°, width 0.4 mm (designed support below); 7.6 mm² at print (-61.6, -5.5, 11.1), 75°, width 0.8 mm (narrow ceiling carried on both sides); 5.3 mm² at print (-62.3, -5.5, 13.4), 90°, width 0.4 mm (ledge of one extrusion width); 4.5 mm² at print (-61.1, -2.8, 13.3), 90°, width 0.2 mm (ledge of one extrusion width); 3.6 mm² at print (-10.5, -5.0, 0.6), 90°, width 0.4 mm (narrow ceiling carried on both sides); 3.1 mm² at print (-61.9, 3.0, 12.5), 64°, width 0.8 mm (narrow ceiling carried on both sides); 5 more accepted |
-| pass | print | HSG-B fits the P1S build volume | 125.0 × 48.2 × 17.9 mm |
+| pass | print | HSG-B fits the P1S build volume | 125.0 × 48.2 × 17.7 mm |
 | pass | print | HSG-B walls ≥ 1.2 mm | none |
-| pass | print | HSG-B overhangs ≤ 45° or bridged | 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 15.7 mm² at print (-18.5, -19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 15.6 mm² at print (-18.3, 19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 16 more accepted |
+| pass | print | HSG-B overhangs ≤ 45° or bridged | 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 18.4 mm² at print (7.5, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 15.7 mm² at print (-18.5, -19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 15.6 mm² at print (-18.3, 19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 16 more accepted |
 | pass | print | BC1 fits the P1S build volume | 65.2 × 38.0 × 3.5 mm |
 | pass | print | BC1 walls ≥ 1.2 mm | none |
 | pass | print | BC1 overhangs ≤ 45° or bridged | 858.0 mm² at print (5.2, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate); 18.4 mm² at print (-27.3, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling carried on both sides); 6.7 mm² at print (-31.4, 5.0, 0.8), 90°, width 0.8 mm (narrow ceiling carried on both sides); 5.8 mm² at print (-30.2, -0.7, 0.0), 81°, width 0.3 mm (ledge of one extrusion width); 2.4 mm² at print (-27.3, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2.0 mm² at print (-29.9, 14.6, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 1.8 mm² at print (-30.7, -11.6, 0.1), 73°, width 0.3 mm (starts above the plate between plate contacts 6.3 mm apart) |
@@ -145,4 +145,4 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-140 of 140 checks passed.
+137 of 140 checks passed.
