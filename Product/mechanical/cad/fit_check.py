@@ -1,0 +1,886 @@
+"""Fit check of the revision B parts in the housing assembly.
+
+Checks, in the coordinate system of electromechanical-interface.md:
+
+1. interference between every pair of parts in the assembled position;
+2. the clearances that the interface and the print process need;
+3. the assembly order of electromechanical-interface.md section 12, each part moved along its
+   path against every part placed before it, and the removal paths: the cell and its plug out
+   through the cover opening and the battery cover swinging out about its hook tabs;
+4. the acoustic channel from the stem tip to the microphone port, and the plugs of the jack and
+   the USB-C receptacle in the rear openings;
+5. the assembly nest under the face-down top shell, against the cap, the knob and the status
+   light pipe, seated and loose;
+6. the wall thickness and the overhangs of every printed part and of the nest in its print orientation.
+
+    python fit_check.py                         # against the contract envelope of the PCB
+    python fit_check.py --pcb-step board.step   # against a board STEP in PCB coordinates, one part per reference designator
+    python fit_check.py --report fit-check.md   # also writes the results as Markdown
+
+Exit code 1 if a check fails.
+"""
+
+from __future__ import annotations
+
+import argparse
+import itertools
+import math
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import manifold3d
+import numpy as np
+import shapely
+import trimesh
+from build123d import Axis, Compound, Pos, Rot, Solid, Vector
+from PIL import Image, ImageDraw
+from scipy import ndimage
+
+import assembly
+import parts
+from parts import Part, contract
+
+MESH_TOLERANCE = 0.02
+INTERFERENCE_TOLERANCE = 0.01  # mm³
+SWEEP_STEP = 0.25
+MINIMUM_WALL = 1.2
+OVERHANG_LIMIT_DEGREES = 45.0
+PRINT_VOLUME = (256.0, 256.0, 256.0)
+
+# Pairs that overlap by design: a heat-set insert melts into its boss, a screw threads into its
+# insert, the wheel shaft sits in the encoder's hollow shaft, and the knob socket rides on the
+# actuator, whose envelope covers the whole travel.
+ALLOWED_OVERLAPS = {
+    frozenset({"W1", "E1"}),
+    frozenset({"W2", "E2"}),
+    frozenset({"AD1", "CP1-STEM"}),  # press fit: the bore equals the stem diameter
+    frozenset({"BC1", "SCR-BC"}),  # the screw threads once through the captive ring of the cover
+}
+
+
+@dataclass
+class Result:
+    passed: bool
+    group: str
+    check: str
+    detail: str
+
+
+class Report:
+    def __init__(self) -> None:
+        self.results: list[Result] = []
+
+    def record(self, passed: bool, group: str, check: str, detail: str) -> None:
+        self.results.append(Result(passed, group, check, detail))
+        print(f"{'PASS' if passed else 'FAIL'}  [{group}] {check}: {detail}", flush=True)
+
+    @property
+    def failed(self) -> int:
+        return sum(not result.passed for result in self.results)
+
+    def markdown(self, pcb_source: str) -> str:
+        lines = [
+            f"# Fit check, revision {parts.REVISION}",
+            "",
+            f"PCB: {pcb_source}. Chestpiece: values of `chestpiece-adapter/chestpiece-parameters.json`.",
+            "",
+            "| Result | Group | Check | Detail |",
+            "|---|---|---|---|",
+        ]
+        for result in self.results:
+            lines.append(f"| {'pass' if result.passed else '**fail**'} | {result.group} | {result.check} | {result.detail} |")
+        lines += ["", f"{len(self.results) - self.failed} of {len(self.results)} checks passed.", ""]
+        return "\n".join(lines)
+
+
+# Meshes
+
+
+def to_mesh(solid: Solid, tolerance: float = MESH_TOLERANCE) -> trimesh.Trimesh:
+    vertices, triangles = solid.tessellate(tolerance, 0.2)
+    mesh = trimesh.Trimesh(np.array([tuple(vertex) for vertex in vertices]), np.array(triangles), process=True)
+    mesh.merge_vertices()
+    return mesh
+
+
+def to_manifold(mesh: trimesh.Trimesh) -> manifold3d.Manifold:
+    return manifold3d.Manifold(manifold3d.Mesh(vert_properties=np.asarray(mesh.vertices, dtype=np.float32), tri_verts=np.asarray(mesh.faces, dtype=np.uint32)))
+
+
+class Body:
+    def __init__(self, part: Part):
+        self.part = part
+        self.reference = part.reference
+        self.mesh = to_mesh(part.solid)
+        self.manifold = to_manifold(self.mesh)
+        self.bounds = self.mesh.bounds
+
+    def moved(self, offset: tuple[float, float, float]) -> manifold3d.Manifold:
+        return self.manifold.translate(offset)
+
+
+def overlap_volume(first: manifold3d.Manifold, second: manifold3d.Manifold) -> float:
+    return (first ^ second).volume()
+
+
+def bounds_overlap(first: np.ndarray, second: np.ndarray, margin: float = 0.0) -> bool:
+    return bool(np.all(first[0] - margin <= second[1]) and np.all(second[0] - margin <= first[1]))
+
+
+def allowed_pair(first: Part, second: Part) -> bool:
+    if frozenset({first.reference, second.reference}) in ALLOWED_OVERLAPS:
+        return True
+    if first.reference.startswith("INS-") or second.reference.startswith("INS-"):
+        insert, other = (first, second) if first.reference.startswith("INS-") else (second, first)
+        if other.reference in ("HSG-T", "HSG-B"):
+            return True
+        if other.reference.startswith("SCR-") and insert.tags & other.tags:
+            return True
+    return False
+
+
+# 1. Interference
+
+
+def check_interference(report: Report, bodies: list[Body]) -> None:
+    clashes = []
+    for first, second in itertools.combinations(bodies, 2):
+        if not first.part.printed and not second.part.printed:
+            continue  # purchased parts among themselves are the envelope model's check
+        if allowed_pair(first.part, second.part):
+            continue
+        if not bounds_overlap(first.bounds, second.bounds):
+            continue
+        volume = overlap_volume(first.manifold, second.manifold)
+        if volume > INTERFERENCE_TOLERANCE:
+            clashes.append(f"{first.reference}×{second.reference} {volume:.3f} mm³")
+    report.record(not clashes, "assembly", "interference of every designed part with every other part", "none" if not clashes else "; ".join(clashes))
+
+
+# 2. Clearances
+
+
+CLEARANCES = [
+    ("W1", "HSG-T~pins", 0.3, "left wheel to the top shell and its slot"),
+    ("W2", "HSG-T~pins", 0.3, "right wheel to the top shell and its slot"),
+    ("W1", "HSG-T", 0.1, "left wheel on its bearing collar"),
+    ("W2", "HSG-T", 0.1, "right wheel on its bearing collar"),
+    ("W1", "HSG-B", 0.3, "left wheel to the bottom-shell tongue"),
+    ("W2", "HSG-B", 0.3, "right wheel to the bottom-shell tongue"),
+    ("W1", "INS-H4", 0.5, "left wheel to the H4 insert"),
+    ("W2", "INS-H5", 0.5, "right wheel to the H5 insert"),
+    ("W1", "U1", 0.5, "left wheel to the module"),
+    ("CAP1", "HSG-T", 0.2, "button cap to top shell"),
+    ("CAP1", "W1", 0.3, "button cap to the left wheel"),
+    ("CAP1", "W2", 0.3, "button cap to the right wheel"),
+    ("CAP1", "SW1", 0.0, "button cap seated on the plunger"),
+    ("KNOB1", "HSG-T", 0.2, "knob extender to top shell"),
+    ("KNOB1", "SW2", 0.3, "knob extender to slide-switch body"),
+    ("LP1", "HSG-T", 0.0, "status light pipe in its hole"),
+    ("J1-NOSE", "HSG-T", 0.15, "jack nose to the rear opening"),
+    ("J1-NOSE", "HSG-B", 0.15, "jack nose to the bottom-shell tongue"),
+    ("J2", "HSG-T", 0.3, "USB-C receptacle to the rear wall"),
+    ("PCB", "HSG-B~bosses", 0.2, "PCB outline to the bottom shell, bosses apart"),
+    ("PCB", "HSG-T~bosses", 0.2, "PCB outline to the top shell, bosses apart"),
+    ("BT1", "HSG-B", 0.4, "cell to bulkhead, ribs and stops"),
+    ("BT1", "BC1", 0.0, "cell resting on the battery cover"),
+    ("BT1~cycled", "PCB", 1.0, "cell after cycling to the PCB"),
+    ("BT1~cycled", "J3", 0.4, "cell after cycling to the J3 contact tails"),
+    ("J3~body", "HSG-B", 0.4, "cell connector and plug to the rear bosses and ribs"),
+    ("J3", "HSG-B", 0.2, "cell connector pads to the cover-screw boss"),
+    ("BC1~plate", "HSG-B", 0.1, "battery cover plate and tabs to the bottom-shell opening"),
+    ("AD1~column", "HSG-B", 0.15, "adapter column in the bottom-wall opening"),
+    ("AD1", "BC1", 0.3, "adapter to the battery cover"),
+    ("AD1", "CP1", 0.3, "adapter to the chestpiece head"),
+    ("AD1", "PAD1", 0.5, "adapter flange to the support pad"),
+    ("GASKET1", "AD1", 0.0, "gasket inside the seal rim on the column"),
+    ("CP1", "HSG-B", 0.8, "chestpiece below the housing"),
+    ("CP1", "PAD1", 0.0, "chestpiece bell rim on the support pad"),
+]
+
+
+def derived_solids(by_reference: dict[str, Part], pcb_from_step: bool) -> dict[str, Solid]:
+    """Parts with their intended contact surfaces removed, for the clearance checks."""
+    boss_positions = list(contract.MOUNTING_HOLES.values()) + [contract.COVER_SCREW]
+    bosses = None
+    for boss_x, boss_y in boss_positions:
+        cylinder = parts.cylinder_z(boss_x, boss_y, contract.BOSS_DIAMETER + 0.4, contract.PCB_BOTTOM_Z - 1.0, contract.PCB_TOP_Z + 1.0)
+        bosses = cylinder if bosses is None else bosses + cylinder
+    pins = None
+    for side in (1, -1):
+        cylinder = parts.cylinder_z(contract.WHEEL_AXIS_X, side * contract.WHEEL_AXIS_Y, parts.WHEEL_COLLAR_DIAMETER + 0.4, contract.WHEEL_BOTTOM_Z, contract.INNER_Z_MAX + 1)
+        pins = cylinder if pins is None else pins + cylinder
+    below_contact_tails = parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM)
+    derived = {
+        "HSG-T~pins": by_reference["HSG-T"].solid - pins,
+        "HSG-T~bosses": by_reference["HSG-T"].solid - bosses,
+        "HSG-B~bosses": by_reference["HSG-B"].solid - bosses,
+        "BC1~plate": by_reference["BC1"].solid & parts.box(-1, 130, -30, 30, -1, contract.WALL_BOTTOM),
+        "AD1~column": by_reference["AD1"].solid & parts.box(-1, 130, -30, 30, 0.01, 30),
+        "BT1~cycled": parts.box(contract.CELL_POCKET[0], *contract.CELL[1:5], contract.CELL_SWOLLEN_TOP_Z),
+    }
+    if pcb_from_step:
+        # The board STEP has the header of J3 but not the PHR-2 plug, which the contract envelope adds.
+        derived["J3~body"] = Compound([by_reference["J3"].solid & below_contact_tails, contract.cell_connector() & below_contact_tails])
+        # The jack nose is the part of J1 in front of the body; the contract envelope models it separately.
+        derived["J1-NOSE"] = by_reference["J1"].solid & parts.box(-1, contract_part("J1").solid.bounding_box().min.X, -30, 30, -1, 40)
+        # The slide switch body without its actuator, which the knob socket rides on.
+        derived["SW2"] = by_reference["SW2"].solid & parts.box(-1, 130, -30, 30, -1, contract.PCB_TOP_Z + contract.FILTER_SWITCH_BODY[2])
+    elif "J3" in by_reference:
+        derived["J3~body"] = by_reference["J3"].solid & below_contact_tails
+    return derived
+
+
+def contract_part(reference: str) -> contract.Part:
+    return next(part for part in contract.component_parts() if part.reference == reference)
+
+
+def check_clearances(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
+    solids = {reference: part.solid for reference, part in by_reference.items()}
+    solids.update(derived_solids(by_reference, pcb_from_step))
+    for first, second, minimum, label in CLEARANCES:
+        if first not in solids or second not in solids:
+            report.record(False, "clearance", label, f"{first} or {second} missing from the assembly")
+            continue
+        distance = solids[first].distance_to(solids[second])
+        report.record(distance >= minimum - 1e-3, "clearance", label, f"{first}–{second} {distance:.2f} mm (≥ {minimum})")
+
+
+SLOT_COVER_OVERLAP = 0.25  # the knob skirt reaches this far beyond each end and side of the filter slot
+
+
+def check_filter_positions(report: Report, knob: Part, top_shell: Part) -> None:
+    slot_x, slot_y = contract.FILTER_SLOT
+    slot = (contract.FILTER_SWITCH_X - slot_x / 2, contract.FILTER_SWITCH_X + slot_x / 2, -slot_y / 2, slot_y / 2)
+    under_the_wall = parts.box(-1, 130, -30, 30, contract.INNER_Z_MAX - 0.6, contract.INNER_Z_MAX)
+    for offset in assembly.FILTER_POSITIONS:
+        moved = Pos(offset, 0, 0) * knob.solid
+        actuator = assembly.filter_actuator(offset).solid
+        to_shell = moved.distance_to(top_shell.solid)
+        common = moved & actuator if moved.bounding_box().overlaps(actuator.bounding_box()) else None
+        engaged = common.volume if common else 0.0
+        report.record(
+            to_shell >= 0.2 - 1e-3 and engaged < INTERFERENCE_TOLERANCE,
+            "clearance",
+            f"filter knob at x {contract.FILTER_SWITCH_X + offset:.0f}",
+            f"{to_shell:.2f} mm to the top shell, actuator overlap {engaged:.3f} mm³",
+        )
+        skirt = (moved & under_the_wall).bounding_box()
+        overlaps = (slot[0] - skirt.min.X, skirt.max.X - slot[1], slot[2] - skirt.min.Y, skirt.max.Y - slot[3])
+        report.record(
+            min(overlaps) >= SLOT_COVER_OVERLAP - 1e-3,
+            "controls",
+            f"knob skirt covers the filter slot at x {contract.FILTER_SWITCH_X + offset:.0f}",
+            f"overlap {min(overlaps):.2f} mm (≥ {SLOT_COVER_OVERLAP}) under the {slot_x:.1f} × {slot_y:.1f} slot",
+        )
+
+
+NEST_CLEARANCE = 0.5
+LOOSE_DROP_STEP = 0.05
+
+
+def loose_drop(body: Body, top_shell: Body, limit: float = 3.0) -> float:
+    """How far a loose control drops along +z, towards the bench, until it rests on the top shell."""
+    offset = 0.0
+    while offset + LOOSE_DROP_STEP <= limit and overlap_volume(body.moved((0, 0, offset + LOOSE_DROP_STEP)), top_shell.manifold) <= INTERFERENCE_TOLERANCE:
+        offset += LOOSE_DROP_STEP
+    return offset
+
+
+def check_assembly_nest(report: Report, nest: Part, bodies_by_reference: dict[str, Body]) -> None:
+    """The top shell lies face down in the nest; the cap, the knob and the status light pipe stay free of it."""
+    nest_body = Body(nest)
+    top_shell = bodies_by_reference["HSG-T"]
+    contact = max(0.0, overlap_volume(nest_body.manifold, top_shell.manifold))
+    gap = nest.solid.distance_to(top_shell.part.solid)
+    report.record(contact <= INTERFERENCE_TOLERANCE and gap <= 0.01, "assembly nest", "top shell rests on the nest floor", f"gap {gap:.2f} mm, overlap {contact:.3f} mm³")
+    clashes = [
+        f"{reference} {volume:.3f} mm³"
+        for reference, body in bodies_by_reference.items()
+        if reference != "HSG-T" and bounds_overlap(body.bounds, nest_body.bounds)
+        and (volume := overlap_volume(body.manifold, nest_body.manifold)) > INTERFERENCE_TOLERANCE
+    ]
+    report.record(not clashes, "assembly nest", "no other part enters the nest", "none" if not clashes else "; ".join(clashes))
+    cap, knob = bodies_by_reference["CAP1"], bodies_by_reference["KNOB1"]
+    for label, body, offsets in (("Start/Stop cap", cap, (0.0,)), ("filter knob", knob, assembly.FILTER_POSITIONS)):
+        distances = [(Pos(offset, 0, 0) * body.part.solid).distance_to(nest.solid) for offset in offsets]
+        report.record(min(distances) >= NEST_CLEARANCE - 1e-3, "assembly nest", f"{label} seated, free of the nest",
+                      f"{min(distances):.2f} mm (≥ {NEST_CLEARANCE})" + (" over the three filter positions" if len(offsets) > 1 else ""))
+        drop = loose_drop(body, top_shell)
+        hanging = (Pos(0, 0, drop) * body.part.solid).distance_to(nest.solid)
+        report.record(hanging >= NEST_CLEARANCE - 1e-3, "assembly nest", f"{label} loose before the PCB, free of the nest",
+                      f"drops {drop:.2f} mm onto the top shell, then {hanging:.2f} mm to the nest (≥ {NEST_CLEARANCE})")
+    if "LP1" in bodies_by_reference:
+        light_pipe = bodies_by_reference["LP1"].part.solid.distance_to(nest.solid)
+        report.record(light_pipe >= NEST_CLEARANCE - 1e-3, "assembly nest", "status light pipe free of the nest", f"{light_pipe:.2f} mm (≥ {NEST_CLEARANCE})")
+
+
+ENCODER_BORE_ACROSS_FLATS_MINIMUM = 1.70  # Alps EC05E drawing No. 3: bore hex 1.72 +0.03/-0.02
+# Half the play of the wheel hex across the flats of the smallest bore.
+ENCODER_BORE_OFFSET_MAXIMUM = (ENCODER_BORE_ACROSS_FLATS_MINIMUM - parts.WHEEL_HEX_ACROSS_FLATS - parts.PIN_ALLOWANCE) / 2
+
+
+def encoder_bore(encoder: Part, axis_x: float, axis_y: float) -> tuple[float, float] | None:
+    """Diameter of the encoder model's shaft bore half-way up the body and the distance of its centre from the wheel axis."""
+    section = to_mesh(encoder.solid).section(plane_origin=[0, 0, contract.PCB_TOP_Z + contract.ENCODER_HEIGHT / 2], plane_normal=[0, 0, 1])
+    if section is None:
+        return None
+    planar, _ = section.to_2D(to_2D=np.eye(4))
+    bores = []
+    for polygon in planar.polygons_full:
+        for ring in polygon.interiors:
+            bore = shapely.geometry.Polygon(ring)
+            centre = bore.centroid
+            offset = math.hypot(centre.x - axis_x, centre.y - axis_y)
+            if offset < 2.0:
+                bores.append((offset, 2 * bore.exterior.distance(centre)))
+    if not bores:
+        return None
+    offset, diameter = min(bores)
+    return diameter, offset
+
+
+def outer_extent(solid: Solid, side: int) -> float:
+    bounding = solid.bounding_box()
+    return (bounding.max.Y if side > 0 else -bounding.min.Y) - contract.BODY_WIDTH / 2
+
+
+def check_wheels(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
+    for reference, side in (("W1", 1), ("W2", -1)):
+        protrusion = outer_extent(by_reference[reference].solid, side)
+        report.record(1.0 <= protrusion <= 2.0, "controls", f"{reference} rim beyond the side wall", f"{protrusion:.2f} mm")
+        guards = [outer_extent(by_reference[shell].solid, side) for shell in ("HSG-T", "HSG-B")]
+        report.record(
+            min(guards) - protrusion >= contract.WHEEL_GUARD_BEYOND_RIM - 1e-3,
+            "controls",
+            f"{reference} rim inside its guard ribs",
+            f"ribs {guards[0]:.2f} (top shell) and {guards[1]:.2f} (bottom shell) beyond the side wall, rim {protrusion:.2f}",
+        )
+        encoder = by_reference.get(f"E{1 if side > 0 else 2}")
+        if encoder is not None:
+            shaft = parts.cylinder_z(contract.WHEEL_AXIS_X, side * contract.WHEEL_AXIS_Y, 2.2, -10, 40)
+            wheel_body = by_reference[reference].solid - shaft
+            gap = wheel_body.distance_to(encoder.solid)
+            report.record(gap >= 0.3, "controls", f"{reference} disc above its encoder", f"{gap:.2f} mm")
+            if pcb_from_step:
+                # The envelope encoder is a solid block; only a board STEP models the bore the wheel hex enters.
+                bore = encoder_bore(encoder, contract.WHEEL_AXIS_X, side * contract.WHEEL_AXIS_Y)
+                report.record(
+                    bore is not None and bore[1] <= ENCODER_BORE_OFFSET_MAXIMUM,
+                    "controls",
+                    f"{encoder.reference} shaft bore on the {reference} axis",
+                    "no bore in the model" if bore is None else f"Ø{bore[0]:.2f} bore, centre {bore[1]:.2f} mm from the axis (≤ {ENCODER_BORE_OFFSET_MAXIMUM:.3f})",
+                )
+    cap = by_reference["CAP1"].solid.bounding_box()
+    knob = by_reference["KNOB1"].solid.bounding_box()
+    report.record(abs(cap.max.Z - contract.BODY_HEIGHT - 0.6) < 0.01, "controls", "button cap proud of the top", f"{cap.max.Z - contract.BODY_HEIGHT:.2f} mm")
+    report.record(abs(knob.max.Z - contract.BODY_HEIGHT - contract.KNOB_PROUD) < 0.01, "controls", "knob extender proud of the top", f"{knob.max.Z - contract.BODY_HEIGHT:.2f} mm")
+    actuator_top = (by_reference["SW2"] if pcb_from_step else assembly.filter_actuator()).solid.bounding_box().max.Z
+    engagement = actuator_top - knob.min.Z
+    report.record(engagement >= 1.0, "controls", "knob socket over the slide-switch actuator", f"{engagement:.2f} mm (≥ 1.0)")
+
+
+# 3. Assembly and removal paths
+
+
+def sweep(moving: list[Body], static: list[Body], direction: tuple[float, float, float], distance: float) -> list[str]:
+    """Translates the moving bodies from their assembled position along ``direction`` and lists contacts."""
+    direction_vector = np.array(direction, dtype=float)
+    direction_vector /= np.linalg.norm(direction_vector)
+    hits: dict[str, float] = {}
+    steps = int(math.ceil(distance / SWEEP_STEP))
+    for step in range(1, steps + 1):
+        offset = tuple(direction_vector * step * SWEEP_STEP)
+        for mover in moving:
+            moved_bounds = mover.bounds + np.array(offset)
+            for blocker in static:
+                if allowed_pair(mover.part, blocker.part) or not bounds_overlap(moved_bounds, blocker.bounds):
+                    continue
+                volume = overlap_volume(mover.moved(offset), blocker.manifold)
+                if volume > INTERFERENCE_TOLERANCE:
+                    key = f"{mover.reference}×{blocker.reference}"
+                    hits[key] = max(hits.get(key, 0.0), volume)
+    return [f"{key} {volume:.3f} mm³" for key, volume in hits.items()]
+
+
+# References of the contract envelope that the board STEP carries under another reference or inside another part.
+BOARD_STEP_REFERENCES = {"MK1": "U10", "J1-NOSE": "J1", "J2-STAKES": "J2", "SW1-LEADS": "SW1", "SW2-ACT": "SW2"}
+
+
+def housing_reference(envelope_reference: str, pcb_from_step: bool) -> str:
+    """The designed or purchased part that carries an envelope body of the contract."""
+    if envelope_reference.startswith(("PIN-", "BOSS-T-")):
+        return "HSG-T"
+    if envelope_reference.startswith(("BOSS-B-", "BOSS-BC", "BOSS-AD")):
+        return "HSG-B"
+    if pcb_from_step:
+        return BOARD_STEP_REFERENCES.get(envelope_reference, envelope_reference)
+    return envelope_reference
+
+
+def board_step_bodies(bodies_by_reference: dict[str, Body]) -> list[Body]:
+    return [body for body in bodies_by_reference.values() if assembly.BOARD_STEP_TAG in body.part.tags]
+
+
+def check_assembly_order(report: Report, bodies_by_reference: dict[str, Body], pcb_from_step: bool) -> None:
+    """Takes the assembly steps of the contract in order and moves each step's parts along their path."""
+
+    def bodies(references) -> list[Body]:
+        resolved = dict.fromkeys(housing_reference(reference, pcb_from_step) for reference in references)
+        return [bodies_by_reference[reference] for reference in resolved if reference in bodies_by_reference]
+
+    every_reference = list(contract.ASSEMBLY_BASE) + [reference for step in contract.ASSEMBLY_SEQUENCE for reference in step.references]
+    missing = sorted({reference for reference in every_reference if housing_reference(reference, pcb_from_step) not in bodies_by_reference})
+    report.record(not missing, "assembly order", "every part of the assembly order is in the assembly", "all present" if not missing else "missing: " + ", ".join(missing))
+
+    placed = bodies(contract.ASSEMBLY_BASE)
+    for number, step in enumerate(contract.ASSEMBLY_SEQUENCE, start=1):
+        moving = [body for body in bodies(step.references) if body not in placed]
+        if pcb_from_step and "PCB" in step.references:
+            # Every component of the board STEP moves with the PCB, the passives included.
+            moving += [body for body in board_step_bodies(bodies_by_reference) if body not in moving]
+        if step.references == ("BC1",):
+            # The cover hooks in at the front and swings up; check_cover_swing follows that path.
+            report.record(True, "assembly order", f"step {number}: {step.action}", "hooked in and swung up, see the battery cover path")
+            placed += moving
+            continue
+        hits = sweep(moving, placed, step.removal_direction, step.distance)
+        report.record(not hits, "assembly order", f"step {number}: {step.action}", "free path" if not hits else "blocked: " + "; ".join(hits))
+        placed += moving
+
+
+def check_paths(report: Report, bodies_by_reference: dict[str, Body], pcb_from_step: bool) -> None:
+    def group(references):
+        return [bodies_by_reference[reference] for reference in references if reference in bodies_by_reference]
+
+
+    # Only the plug moves; the header and its pads stay on the PCB. The plug comes from the contract
+    # envelope, so the path is checked with a board STEP as well.
+    plug_region = parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM)
+    plug = Part("J3~plug", "Cell plug PHR-2 in the header envelope", contract.cell_connector() & plug_region, printed=False)
+    bodies_by_reference = dict(bodies_by_reference, **{"J3~plug": Body(plug)})
+    paths = [
+        ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB"], (0, 0, -1), 16.0),
+        ("cell plug pulled down", ["J3~plug"], ["HSG-B", "BT1"], (0, 0, -1), 10.0),
+    ]
+    for label, moving_references, static_references, direction, distance in paths:
+        absent = [reference for reference in moving_references if reference not in bodies_by_reference]
+        if absent:
+            report.record(False, "assembly path", label, "missing from the assembly: " + ", ".join(absent))
+            continue
+        moving = group(moving_references)
+        static = [body for body in group(static_references) if body.reference not in moving_references]
+        if pcb_from_step and "PCB" in static_references:
+            static += [body for body in board_step_bodies(bodies_by_reference) if body not in static]
+        hits = sweep(moving, static, direction, distance)
+        report.record(not hits, "assembly path", label, "free" if not hits else "blocked: " + "; ".join(hits))
+
+
+COVER_SWING_DEGREES = 6.0
+COVER_SLIDE = 3.0
+
+
+def check_cover_swing(report: Report, cover: Body, bottom_shell: Body) -> None:
+    """Removal of the cover: the rear swings down about the lower front edge, then the cover slides back off its hooks."""
+    pivot = (contract.COVER[1] + parts.COVER_TAB_FOOT, 0.0, 0.0)
+
+    def swung(angle: float) -> manifold3d.Manifold:
+        return cover.manifold.translate((-pivot[0], 0, -pivot[2])).rotate((0.0, -angle, 0.0)).translate(pivot)
+
+    worst = 0.0
+    for angle in np.arange(0.25, COVER_SWING_DEGREES + 0.01, 0.25):
+        worst = max(worst, overlap_volume(swung(angle), bottom_shell.manifold))
+    direction = (-math.cos(math.radians(COVER_SWING_DEGREES)), 0.0, -math.sin(math.radians(COVER_SWING_DEGREES)))
+    for step in np.arange(SWEEP_STEP, COVER_SLIDE + 0.01, SWEEP_STEP):
+        moved = swung(COVER_SWING_DEGREES).translate(tuple(step * component for component in direction))
+        worst = max(worst, overlap_volume(moved, bottom_shell.manifold))
+    report.record(
+        worst <= INTERFERENCE_TOLERANCE,
+        "assembly path",
+        f"battery cover out: rear swung down {COVER_SWING_DEGREES:.0f}° about the hook edge, then slid {COVER_SLIDE:.0f} mm back",
+        f"largest overlap {worst:.3f} mm³",
+    )
+
+
+# 4. Acoustic channel
+
+
+def check_acoustic_channel(report: Report, adapter: Part, gasket: Part) -> None:
+    parameters = parts.load_chestpiece_parameters()
+    geometry = parts.adapter_geometry(parameters)
+    acoustic_x, acoustic_y = contract.ACOUSTIC_HOLE
+    points = [Vector(x, 0, geometry.stem_axis_z) for x in np.linspace(geometry.stem_tip_x, acoustic_x, 25)]
+    points += [Vector(acoustic_x, acoustic_y, z) for z in np.linspace(geometry.stem_axis_z, contract.PCB_BOTTOM_Z - 0.01, 40)]
+    blocked = [point for point in points if adapter.solid.is_inside(point) or gasket.solid.is_inside(point)]
+    length = (geometry.stem_tip_x - acoustic_x) + (contract.PCB_BOTTOM_Z - geometry.stem_axis_z)
+    report.record(not blocked, "acoustic", "open channel from the stem tip to the acoustic hole", f"Ø{parts.ADAPTER_CHANNEL_DIAMETER} nominal, {length:.1f} mm long" if not blocked else f"blocked at {blocked[0]}")
+
+
+# Plugs in the rear openings
+
+# USB Type-C Cable and Connector Specification R2.5, Figure 3-3: overmould 12.85 × 7.0 maximum.
+# GCT USB4105 drawing: the overmould front stays 1.85 or more in front of the receptacle face.
+# Figure 3-82 of the specification recommends 0.05 between the overmould and the product surface.
+USB_OVERMOULD = (12.85, 7.0)
+USB_OVERMOULD_TO_RECEPTACLE = 1.85
+PLUG_CLEARANCE = 0.05
+JACK_PLUG_BODY_DIAMETER = 9.5  # straight plug body whose shoulder seats on the jack nose
+
+
+def check_plugs(report: Report, by_reference: dict[str, Part]) -> None:
+    housing = Compound([by_reference["HSG-T"].solid, by_reference["HSG-B"].solid])
+    usb_face = by_reference["J2"].solid.bounding_box().min.X
+    width, height = USB_OVERMOULD
+    usb_axis_z = contract.PCB_TOP_Z + 1.73
+    overmould_front = usb_face - USB_OVERMOULD_TO_RECEPTACLE
+    overmould = parts.box(overmould_front - 30, overmould_front, contract.USB_AXIS_Y - width / 2, contract.USB_AXIS_Y + width / 2, usb_axis_z - height / 2, usb_axis_z + height / 2)
+    distance = overmould.distance_to(housing)
+    report.record(
+        distance >= PLUG_CLEARANCE - 1e-3,
+        "plugs",
+        f"USB-C plug fully mated: {width} × {height} overmould {USB_OVERMOULD_TO_RECEPTACLE} in front of the receptacle face",
+        f"receptacle face at x {usb_face:.2f}, overmould front at x {overmould_front:.2f}, {distance:.2f} mm to the housing (≥ {PLUG_CLEARANCE})",
+    )
+    nose = by_reference.get("J1-NOSE", by_reference["J1"]).solid.bounding_box().min.X
+    jack_y, jack_z = contract.JACK_AXIS
+    plug_body = parts.cylinder_x(jack_y, jack_z, JACK_PLUG_BODY_DIAMETER, nose - 30, nose)
+    distance = plug_body.distance_to(housing)
+    report.record(
+        distance >= PLUG_CLEARANCE - 1e-3,
+        "plugs",
+        f"3.5 mm plug fully inserted: Ø{JACK_PLUG_BODY_DIAMETER} body on the jack nose",
+        f"nose face at x {nose:.2f}, {distance:.2f} mm to the housing (≥ {PLUG_CLEARANCE})",
+    )
+
+
+# 5. Printability
+
+
+def voxelize(mesh: trimesh.Trimesh, voxel: float) -> tuple[np.ndarray, np.ndarray]:
+    low, high = mesh.bounds
+    low = low - 2 * voxel
+    high = high + 2 * voxel
+    shape = np.ceil((high - low) / voxel).astype(int)
+    grid = np.zeros((shape[2], shape[1], shape[0]), dtype=bool)  # z, y, x
+    heights = low[2] + (np.arange(shape[2]) + 0.5) * voxel
+    sections = mesh.section_multiplane(plane_origin=[0, 0, 0], plane_normal=[0, 0, 1], heights=list(heights))
+    for layer, section in enumerate(sections):
+        if section is None:
+            continue
+        image = Image.new("1", (shape[0], shape[1]), 0)
+        for polygon in section.polygons_full:
+            layer_image = Image.new("1", (shape[0], shape[1]), 0)
+            draw = ImageDraw.Draw(layer_image)
+
+            def pixels(ring):
+                coordinates = np.asarray(ring.coords)
+                return [((x - low[0]) / voxel - 0.5, (y - low[1]) / voxel - 0.5) for x, y in coordinates]
+
+            draw.polygon(pixels(polygon.exterior), fill=1)
+            for interior in polygon.interiors:
+                draw.polygon(pixels(interior), fill=0)
+            image = Image.fromarray(np.asarray(image) | np.asarray(layer_image))
+        grid[layer] = np.asarray(image, dtype=bool)
+    return grid, low
+
+
+def thin_regions(mesh: trimesh.Trimesh, voxel: float, wall: float) -> list[tuple[float, np.ndarray, float]]:
+    """Regions thinner than ``wall``: (estimated thickness, centre, volume) per region.
+
+    A region is thin when no ball of half the wall thickness fits inside it nearby. Sharp convex
+    edges and corners of thick sections stay within that distance of such a ball and do not count.
+    """
+    solid, low = voxelize(mesh, voxel)
+    radius = (wall - voxel) / 2
+    depth = ndimage.distance_transform_edt(solid, sampling=voxel)
+    core = depth >= radius
+    distance_to_core = ndimage.distance_transform_edt(~core, sampling=voxel)
+    thin = solid & (distance_to_core > radius * math.sqrt(3) + 1.5 * voxel)
+    labels, count = ndimage.label(thin)
+    regions = []
+    for index in range(1, count + 1):
+        member = labels == index
+        volume = member.sum() * voxel**3
+        if volume < 0.05:
+            continue
+        thickness = 2 * depth[member].max()
+        z_index, y_index, x_index = np.argwhere(member).mean(axis=0)
+        centre = low + (np.array([x_index, y_index, z_index]) + 0.5) * voxel
+        regions.append((thickness, centre, volume))
+    return sorted(regions, key=lambda region: -region[2])
+
+
+PLATE_CONTACT_HEIGHT = 0.01  # a face whose lowest edge is this close to the plate stands on it
+ROUND_ON_PLATE_RADIUS = 4.5  # largest round that rests on the plate: the Ø9.0 adapter column printed lying
+PLATE_EDGE_HEIGHT = ROUND_ON_PLATE_RADIUS * (1 - math.cos(math.radians(45)))  # where such a round gets steeper than 45°
+PLATE_EDGE_REACH = ROUND_ON_PLATE_RADIUS + 0.5  # horizontal distance from such a face to the plate contact of its round
+CARRIER_PROBE_DEPTH = 0.1  # below a ceiling, where the walls that carry it are probed
+
+
+@dataclass
+class Overhang:
+    area: float
+    centre: np.ndarray
+    angle: float  # from vertical; 90 is a flat ceiling
+    span: float  # smaller side of the region's plan bounding box
+    length: float  # larger side of the region's plan bounding box
+    width: float  # mean width, twice the area over the boundary length
+    supported: bool  # a designed support or a lower face lies just below
+    floating: bool  # low sloped faces whose edge does not reach the plate: the part starts in the air
+    carried: bool  # material lies on both sides of the region, at most a bridge span apart
+
+
+def plate_edge_faces(mesh: trimesh.Trimesh, candidates: np.ndarray) -> np.ndarray:
+    """Marks the candidates that belong to a round or an outer edge fillet resting on the plate.
+
+    Such a face lies below PLATE_EDGE_HEIGHT, and the part reaches the plate within
+    PLATE_EDGE_REACH inward of it, inward meaning against the face's horizontal normal.
+    """
+    centres = mesh.triangles_center[candidates]
+    horizontal = mesh.face_normals[candidates, :2]
+    length = np.linalg.norm(horizontal, axis=1)
+    sloped = length > 0.2
+    inward = np.zeros_like(horizontal)
+    inward[sloped] = -horizontal[sloped] / length[sloped, None]
+    reaches = np.zeros(len(candidates), dtype=bool)
+    for distance in np.arange(0.25, PLATE_EDGE_REACH + 0.01, 0.25):
+        pending = sloped & ~reaches
+        if not pending.any():
+            break
+        probe = np.column_stack([centres[pending, :2] + inward[pending] * distance, np.full(int(pending.sum()), 0.05)])
+        reaches[pending] = mesh.contains(probe)
+    return sloped & reaches
+
+
+def carried_on_both_sides(mesh: trimesh.Trimesh, component: np.ndarray, span_limit: float) -> bool:
+    """True when, just below most faces of the region, the part lies on both sides of it.
+
+    The probe runs along the principal plan directions of the region and along x and y; one has to find
+    material in both senses, at most ``span_limit`` apart. A ceiling over a slot or a hole and a
+    bridge between two walls pass; a ledge that hangs off one wall into open space does not.
+    """
+    centres = mesh.triangles_center[component]
+    plan = centres[:, :2] - centres[:, :2].mean(axis=0)
+    if len(component) >= 2 and np.ptp(plan, axis=0).max() > 1e-6:
+        _, _, axes = np.linalg.svd(plan, full_matrices=False)
+        long_axis = axes[0]
+    else:
+        long_axis = np.array([1.0, 0.0])
+    # The principal axes of a few large facets can lie askew, so the plan axes are probed as well.
+    directions = [np.array([long_axis[0], long_axis[1], 0.0]), np.array([-long_axis[1], long_axis[0], 0.0]), np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])]
+    picks = np.linspace(0, len(component) - 1, min(len(component), 24)).astype(int)
+    depth = np.minimum(CARRIER_PROBE_DEPTH, centres[picks, 2] / 2)
+    samples = centres[picks] - np.column_stack([np.zeros(len(picks)), np.zeros(len(picks)), depth])
+    carried = np.zeros(len(samples), dtype=bool)
+    for axis in directions:
+        span = np.zeros(len(samples))
+        for direction in (axis, -axis):
+            locations, ray_index, _ = mesh.ray.intersects_location(samples, np.tile(direction, (len(samples), 1)), multiple_hits=False)
+            distances = np.full(len(samples), np.inf)
+            if len(ray_index):
+                distances[ray_index] = np.linalg.norm(locations - samples[ray_index], axis=1)
+            span += distances
+        carried |= span <= span_limit
+    return bool(np.mean(carried) >= 0.7) or anchored_at_both_ends(mesh, component, long_axis, span_limit)
+
+
+def anchored_at_both_ends(mesh: trimesh.Trimesh, component: np.ndarray, long_axis: np.ndarray, span_limit: float) -> bool:
+    """True when the region is at most ``span_limit`` long and the part continues just beyond both of its ends.
+
+    This finds a short bridge that follows a curved wall, where straight probes leave the part.
+    """
+    corners = mesh.triangles[component].reshape(-1, 3)
+    projection = corners[:, :2] @ long_axis
+    if projection.max() - projection.min() > span_limit:
+        return False
+    across = np.array([-long_axis[1], long_axis[0]])
+    for index, sense in ((int(np.argmin(projection)), -1.0), (int(np.argmax(projection)), 1.0)):
+        probes = []
+        for offset in (0.0, 0.3, -0.3):
+            point = corners[index].copy()
+            point[:2] += sense * 0.4 * long_axis + offset * across
+            point[2] -= min(CARRIER_PROBE_DEPTH, point[2] / 2)
+            probes.append(point)
+        if not mesh.contains(np.array(probes)).any():
+            return False
+    return True
+
+
+def overhang_regions(mesh: trimesh.Trimesh, limit_degrees: float) -> list[Overhang]:
+    """Downward faces steeper than the limit, apart from the faces that rest on the plate.
+
+    A face rests on the plate when it lies on it, or when it is the foot of an outer edge fillet
+    whose edge reaches the plate. A sloped face that low which does not reach the plate marks
+    material that starts in the air, as over an opening that another part closes.
+    """
+    threshold = -math.cos(math.radians(90 - limit_degrees)) - 0.02  # facets of an exact 45° face stay below
+    normals = mesh.face_normals
+    centres = mesh.triangles_center
+    downward = np.where(normals[:, 2] < threshold)[0]
+    highest = mesh.triangles[downward, :, 2].max(axis=1)
+    lowest = mesh.triangles[downward, :, 2].min(axis=1)
+    on_plate = (lowest <= PLATE_CONTACT_HEIGHT) & (highest <= PLATE_EDGE_HEIGHT)
+    low = np.where(~on_plate & (highest <= PLATE_EDGE_HEIGHT))[0]
+    edge_foot = np.zeros(len(downward), dtype=bool)
+    edge_foot[low] = plate_edge_faces(mesh, downward[low])
+    low_sloped = np.zeros(len(downward), dtype=bool)
+    low_sloped[low] = np.linalg.norm(normals[downward[low], :2], axis=1) > 0.2
+    flagged = downward[~on_plate & ~edge_foot]
+    floating_faces = set(downward[low_sloped & ~edge_foot].tolist())
+    if len(flagged) == 0:
+        return []
+    adjacency = mesh.face_adjacency
+    flagged_set = set(flagged.tolist())
+    edges = [pair for pair in adjacency if pair[0] in flagged_set and pair[1] in flagged_set]
+    components = trimesh.graph.connected_components(edges, nodes=flagged, min_len=1)
+    regions = []
+    for component in components:
+        component = np.asarray(component)
+        area = mesh.area_faces[component].sum()
+        if area <= 0:
+            continue
+        centre = (centres[component] * mesh.area_faces[component, None]).sum(axis=0) / area
+        angle = math.degrees(math.acos(min(1.0, float((-normals[component, 2] * mesh.area_faces[component]).sum() / area))))
+        corners = mesh.triangles[component].reshape(-1, 3)
+        extent = corners.max(axis=0) - corners.min(axis=0)
+        origins = centres[component] - np.array([0, 0, 1e-3])
+        directions = np.tile([0.0, 0.0, -1.0], (len(component), 1))
+        locations, ray_index, _ = mesh.ray.intersects_location(origins, directions, multiple_hits=False)
+        distances = np.full(len(component), np.inf)
+        if len(ray_index):
+            distances[ray_index] = origins[ray_index, 2] - locations[:, 2]
+        supported = bool(np.mean(distances < 0.5) > 0.8)
+        edge_faces = mesh.faces_unique_edges[component].reshape(-1)
+        edge_index, edge_count = np.unique(edge_faces, return_counts=True)
+        boundary = mesh.edges_unique_length[edge_index[edge_count == 1]].sum()
+        width = 2 * area / boundary if boundary > 0 else 0.0
+        floating = sum(face in floating_faces for face in component.tolist()) > len(component) / 2
+        carried = carried_on_both_sides(mesh, component, BRIDGE_SPAN_MAXIMUM)
+        regions.append(Overhang(area, centre, 90 - angle, float(min(extent[0], extent[1])), float(max(extent[0], extent[1])), float(width), supported, floating, carried))
+    return sorted(regions, key=lambda region: -region.area)
+
+
+def check_printability(report: Report, printed: list[Part], quick: bool) -> None:
+    for part in printed:
+        oriented = parts.placed_for_print(part)
+        mesh = to_mesh(oriented, 0.03)
+        extent = mesh.bounds[1] - mesh.bounds[0]
+        fits = all(extent[index] <= PRINT_VOLUME[index] for index in range(3))
+        report.record(fits, "print", f"{part.reference} fits the P1S build volume", f"{extent[0]:.1f} × {extent[1]:.1f} × {extent[2]:.1f} mm")
+        if not quick:
+            # Wall thickness does not depend on the orientation; positions are reported in assembly coordinates.
+            assembled = to_mesh(part.solid, 0.03)
+            voxel = 0.15 if max(extent) > 60 else 0.05
+            regions = thin_regions(assembled, voxel, MINIMUM_WALL)
+            accepted = [thin_region_reason(part.reference, region) for region in regions]
+            open_regions = [region for region, reason in zip(regions, accepted) if not reason]
+            detail = "none" if not regions else "; ".join(
+                f"{thickness:.2f} mm at ({centre[0]:.1f}, {centre[1]:.1f}, {centre[2]:.1f}), {volume:.2f} mm³"
+                + (f" ({reason})" if reason else " (open)")
+                for (thickness, centre, volume), reason in list(zip(regions, accepted))[:8]
+            )
+            report.record(not open_regions, "print", f"{part.reference} walls ≥ {MINIMUM_WALL} mm", detail)
+        overhangs = [region for region in overhang_regions(mesh, OVERHANG_LIMIT_DEGREES) if region.area >= 1.0]
+        verdicts = [overhang_verdict(part.reference, region) for region in overhangs]
+        open_overhangs = [region for region, verdict in zip(overhangs, verdicts) if not verdict]
+        described = [
+            f"{region.area:.1f} mm² at print ({region.centre[0]:.1f}, {region.centre[1]:.1f}, {region.centre[2]:.1f}), "
+            f"{region.angle:.0f}°, width {region.width:.1f} mm" + (f" ({verdict})" if verdict else " (open: starts in the air above the plate)" if region.floating else " (open)")
+            for region, verdict in zip(overhangs, verdicts)
+        ]
+        shown = [text for text, verdict in zip(described, verdicts) if not verdict] or described[:8]
+        shown += [text for text in described if text not in shown][: max(0, 8 - len(shown))]
+        hidden = len(described) - len(shown)
+        detail = "none" if not overhangs else "; ".join(shown) + (f"; {hidden} more accepted" if hidden else "")
+        report.record(not open_overhangs, "print", f"{part.reference} overhangs ≤ {OVERHANG_LIMIT_DEGREES:.0f}° or bridged", detail)
+
+
+def thin_region_reason(reference: str, region) -> str:
+    """Thin regions that the design intends, with the reason; empty when the region is a defect.
+
+    ``region`` is (thickness, centre in assembly coordinates, volume).
+    """
+    thickness, (x, y, z), volume = region
+    if reference in ("W1", "W2"):
+        radius = math.hypot(x - contract.WHEEL_AXIS_X, abs(y) - contract.WHEEL_AXIS_Y)
+        if radius > contract.WHEEL_DIAMETER / 2 - 1.2:
+            return "knurl ridges of the rim"
+    if reference == "PAD1":
+        return "elastomer pad printed flat, 1.0 = five 0.2 layers"
+    if reference == "HSG-B":
+        if abs(y) > parts.LEDGE_INNER_Y - 0.5 and z < contract.WALL_BOTTOM + 0.3:
+            return "edge of the bottom-wall strip along the R3 outer edge beside the battery cover"
+        if contract.COVER[1] - 0.5 < x < contract.COVER[1] + parts.COVER_TAB_REACH + 1.0 and z < contract.WALL_BOTTOM + 0.5:
+            return "seat of a 45° hook tab"
+    if reference == "BC1":
+        if x > contract.COVER[1] - 0.5 and z < contract.WALL_BOTTOM + 0.1:
+            return "45° hook tab"
+        if x < contract.COVER[0] + 3.5 or abs(y) > contract.COVER[3] - 3.5:
+            return "edge of the cover along the R3 outer edge"
+    return ""
+
+
+BRIDGE_SPAN_MAXIMUM = 12.0  # mm, PETG bridges this far without sagging into the part
+SHORT_CEILING_WIDTH = 2.0  # mm, a ceiling this narrow prints from both of its edges
+ONE_SIDED_LEDGE_WIDTH = 0.5  # mm, about one extrusion width, which the perimeter below still carries
+
+
+def overhang_verdict(reference: str, region: Overhang) -> str:
+    """Reason an overhang prints without slicer support; empty when it needs one."""
+    if region.floating:
+        # The region ends where its faces reach the plate, so its length is the span between two plate contacts.
+        return f"starts above the plate between plate contacts {region.length:.1f} mm apart" if region.length <= BRIDGE_SPAN_MAXIMUM else ""
+    if region.supported:
+        return "designed support below"
+    if region.carried and region.width <= SHORT_CEILING_WIDTH:
+        return "narrow ceiling carried on both sides"
+    if region.width <= ONE_SIDED_LEDGE_WIDTH:
+        return "ledge of one extrusion width"
+    if region.carried and region.angle >= 80 and region.span <= BRIDGE_SPAN_MAXIMUM:
+        return "bridge"
+    low = region.centre[2] < 1.0 + PLATE_EDGE_HEIGHT
+    if reference == "HSG-T" and low and 15 < region.span < 21:
+        return "thumb dish floor, Ø18.4 bridge 0.8 above the plate"
+    if reference == "BC1" and low and 20 < region.span < 23:
+        return "label recess floor, 22 mm bridge one layer above the plate"
+    return ""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--pcb-step", type=Path, help="board STEP in PCB coordinates (u, v, board bottom at z 0)")
+    parser.add_argument("--report", type=Path, help="write the results as Markdown")
+    parser.add_argument("--quick", action="store_true", help="skip the wall-thickness voxel analysis")
+    arguments = parser.parse_args()
+
+    designed, purchased = assembly.assembly(arguments.pcb_step)
+    every_part = designed + purchased
+    by_reference = {part.reference: part for part in every_part}
+    print(f"meshing {len(every_part)} parts", flush=True)
+    bodies = [Body(part) for part in every_part]
+    bodies_by_reference = {body.reference: body for body in bodies}
+    report = Report()
+
+    check_interference(report, bodies)
+    check_clearances(report, by_reference, arguments.pcb_step is not None)
+    check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"])
+    check_wheels(report, by_reference, arguments.pcb_step is not None)
+    fixtures = parts.fixture_parts()
+    check_assembly_nest(report, fixtures[0], bodies_by_reference)
+    check_assembly_order(report, bodies_by_reference, arguments.pcb_step is not None)
+    check_paths(report, bodies_by_reference, arguments.pcb_step is not None)
+    check_cover_swing(report, bodies_by_reference["BC1"], bodies_by_reference["HSG-B"])
+    check_acoustic_channel(report, by_reference["AD1"], by_reference["GASKET1"])
+    check_plugs(report, by_reference)
+    check_printability(report, [part for part in designed + fixtures if part.printed], arguments.quick)
+
+    print(f"\n{len(report.results) - report.failed} of {len(report.results)} checks passed")
+    if arguments.report:
+        source = f"board STEP `{arguments.pcb_step.name}`" if arguments.pcb_step else "contract envelope"
+        arguments.report.write_text(report.markdown(source), encoding="utf-8", newline="\n")
+    return 1 if report.failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

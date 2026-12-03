@@ -85,7 +85,7 @@ CELL_POCKET = (9.5, 62.5, -17.75, 17.75)
 J3_TAIL_STRIP_X = (9.5, 10.7)
 J3_TAIL_PROTRUSION_MAXIMUM = 0.6  # contact tail with its solder below the PCB bottom
 PRINTED_HEIGHT_TOLERANCE = 0.15  # on every printed height that sets the PCB bottom or the cell seat
-COVER = (WALL_REAR, 64.0, -19.0, 19.0)
+COVER = (0.0, 64.0, -19.0, 19.0)  # the cover forms the rear R3 edge below the bottom-wall top
 BULKHEAD_X = (62.5, 64.0)
 
 # Acoustic path and chestpiece (provisional head geometry)
@@ -110,7 +110,7 @@ BELL_RIM_DIAMETER = 38.0
 STEM_DIAMETER = 4.8
 STEM_AXIS_Z = -10.5
 STEM_TIP_X = 70.0
-SUPPORT_PAD_DIAMETER = 30.0
+SUPPORT_PAD_DIAMETER = 39.0  # covers the Ø38 bell rim
 
 # Top controls
 START_STOP_X = 80.0
@@ -121,11 +121,17 @@ FILTER_SWITCH_ACTUATOR = (1.5, 1.5, 2.0)  # on top of the body
 FILTER_SWITCH_TRAVEL = 2.0  # per position; positions at x 50, 52 and 54
 FILTER_SWITCH_TERMINAL_SPAN = (9.2, 7.5)  # gull-wing terminals: outer pad edges in x, lead span in y
 KNOB_SOCKET_DEPTH = 1.5  # the knob extender takes this much of the actuator
+KNOB_PROUD = 2.0  # knob extender top above the top face
+KNOB_STEM = (4.0, 3.6)  # x along the travel, y across it; the part through the top-wall slot
+FILTER_SLOT = (KNOB_STEM[0] + 2 * FILTER_SWITCH_TRAVEL + 0.5, 4.0)  # x, y
+# Skirt of the knob under the top wall: in every position it covers the slot with 0.25 overlap.
+KNOB_SKIRT = (FILTER_SLOT[0] + 2 * FILTER_SWITCH_TRAVEL + 0.5, 6.0)  # x, y
+KNOB_SKIRT_TOP_Z = INNER_Z_MAX - 0.3
 
 # Wheels
 WHEEL_AXIS_X = 84.0
 WHEEL_AXIS_Y = 14.5
-WHEEL_DIAMETER = 18.0
+WHEEL_DIAMETER = 18.8  # the largest wheel that keeps 0.5 to the H4 and H5 top bosses
 WHEEL_THICKNESS = 3.0
 ENCODER_HEIGHT = 2.8  # 2.7 body and the 0.1 step beyond it; the drawing gives no tolerance on either
 WHEEL_BOTTOM_Z = PCB_TOP_Z + ENCODER_HEIGHT + 0.3
@@ -134,23 +140,34 @@ WHEEL_BOTTOM_Z = PCB_TOP_Z + ENCODER_HEIGHT + 0.3
 WHEEL_RELIEF_DIAMETER = 11.0
 WHEEL_RELIEF_DEPTH = 0.3
 WHEEL_TOP_Z = WHEEL_BOTTOM_Z + WHEEL_THICKNESS
-WHEEL_SLOT_X = (WHEEL_AXIS_X - 7.6, WHEEL_AXIS_X + 7.6)
+# Wheel chord at the inner wall face and 0.5 at each end.
+WHEEL_SLOT_HALF_LENGTH = math.sqrt((WHEEL_DIAMETER / 2) ** 2 - (INNER_Y_HALF - WHEEL_AXIS_Y) ** 2) + 0.5
+WHEEL_SLOT_X = (WHEEL_AXIS_X - WHEEL_SLOT_HALF_LENGTH, WHEEL_AXIS_X + WHEEL_SLOT_HALF_LENGTH)
 WHEEL_SLOT_Z = (WHEEL_BOTTOM_Z - 0.5, WHEEL_TOP_Z + 0.5)
-WHEEL_BORE_DIAMETER = 2.1
-WHEEL_BORE_DEPTH = 1.6
-WHEEL_PIN_DIAMETER = 2.0
+# The wheel turns on the lower end of the Ø5.0 collar of the top shell, in a bore in its top face.
+WHEEL_BORE_DIAMETER = 5.1
+WHEEL_BORE_DEPTH = 1.4
+WHEEL_PIN_DIAMETER = 5.0
 WHEEL_COLLAR_DIAMETER = 5.0
+# Guard ribs above and below each wheel window stand this far beyond the wheel rim.
+WHEEL_GUARD_BEYOND_RIM = 0.2
 WHEEL_AXIAL_PLAY = 0.2
 TONGUE_CLEARANCE = 0.15  # between a bottom-shell tongue and the edges of the top-shell opening it closes
 
 # Rear openings (y, z of the axis)
 JACK_AXIS = (-11.0, PCB_TOP_Z + 2.5)
 JACK_OPENING_DIAMETER = 5.4
+# Counterbore around the jack opening: its floor lies behind the jack nose face (x 0.2), so a plug
+# body up to Ø9.9 seats on the nose.
+JACK_COUNTERBORE = (10.0, 0.4)  # diameter, depth
 
 # Rear connectors
 USB_FRONT_X = 1.85  # shell front of J2
 USB_AXIS_Y = 5.5
 USB_SHELL = (7.35, 8.94, 3.31)  # x, y, z
+# Recess around the USB-C opening, larger than the 12.85 × 7.0 plug overmould of the USB Type-C
+# specification by more than 0.05 per side.
+USB_RECESS = (13.2, 7.4, 0.4)  # y, z, depth
 # J2 shell stakes, plated through holes with pads on both sides: x ranges and y ranges of the pads
 # relative to the shell front and the axis
 USB_STAKE_PADS_X = ((1.70, 3.50), (5.23, 7.33))
@@ -211,7 +228,7 @@ ASSEMBLY_SEQUENCE = (
     AssemblyStep("status light pipe pressed into the top shell from outside, before the shell lies face down", ("LP1",), (0.0, 0.0, 1.0), 12.0),
     AssemblyStep("Start/Stop cap laid into its hole from inside", ("CAP1",), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("filter knob extender laid into its slot from inside", ("KNOB1",), (0.0, 0.0, -1.0), 15.0),
-    AssemblyStep("volume wheels put onto their bearing pins", ("W1", "W2"), (0.0, 0.0, -1.0), 15.0),
+    AssemblyStep("volume wheels put onto their bearing collars", ("W1", "W2"), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("PCB laid in face down, encoder shafts onto the wheel hexes", ("PCB",) + PCB_MOUNTED_PARTS, (0.0, 0.0, -1.0), 20.0),
     AssemblyStep(
         "bottom shell laid on with its cover-screw and adapter inserts",
@@ -287,13 +304,14 @@ def housing_openings() -> list[Solid]:
         cylinder_x(jack_y, jack_z, JACK_OPENING_DIAMETER, rear_outer, rear_inner),
         box(rear_outer, rear_inner, jack_y - jack_half, jack_y + jack_half, SHELL_SPLIT_Z, jack_z),
         stadium_x(5.5, PCB_TOP_Z + 1.73, 8.8, 3.0, rear_outer, rear_inner),
-        box(rear_outer, 0.4, 5.5 - 6.5, 5.5 + 6.5, PCB_TOP_Z + 1.73 - 3.5, PCB_TOP_Z + 1.73 + 3.5),
+        usb_recess(),
+        jack_counterbore(),
         cylinder_x(-3.0, PCB_TOP_Z + 0.3, 2.92, rear_outer, rear_inner),
         # Top: Start/Stop cap, status light pipe with flange counterbore, filter slide slot, thumb rest
         cylinder_z(START_STOP_X, 0.0, 10.6, top_inner, top_outer),
         cylinder_z(STATUS_LIGHT_X, 0.0, 2.92, top_inner, top_outer),
         cylinder_z(STATUS_LIGHT_X, 0.0, 3.6, BODY_HEIGHT - 0.8, top_outer),
-        box(FILTER_SWITCH_X - 4.75, FILTER_SWITCH_X + 4.75, -2.0, 2.0, top_inner, top_outer),
+        box(FILTER_SWITCH_X - FILTER_SLOT[0] / 2, FILTER_SWITCH_X + FILTER_SLOT[0] / 2, -FILTER_SLOT[1] / 2, FILTER_SLOT[1] / 2, top_inner, top_outer),
         cylinder_z(*CHESTPIECE_AXIS, 20.0, BODY_HEIGHT - 0.8, top_outer),
         # Bottom: adapter column
         cylinder_z(*ACOUSTIC_HOLE, ADAPTER_COLUMN_DIAMETER + 0.4, -1.0, WALL_BOTTOM + 0.01),
@@ -302,6 +320,18 @@ def housing_openings() -> list[Solid]:
         # The wheel rim stands out of the side wall, so its slot is open down to the split.
         openings.append(side_wall_region(side, *WHEEL_SLOT_X, SHELL_SPLIT_Z, WHEEL_SLOT_Z[1]))
     return openings
+
+
+def jack_counterbore() -> Solid:
+    jack_y, jack_z = JACK_AXIS
+    diameter, depth = JACK_COUNTERBORE
+    return cylinder_x(jack_y, jack_z, diameter, -1.0, depth)
+
+
+def usb_recess() -> Solid:
+    width, height, depth = USB_RECESS
+    axis_z = PCB_TOP_Z + 1.73
+    return box(-1.0, depth, USB_AXIS_Y - width / 2, USB_AXIS_Y + width / 2, axis_z - height / 2, axis_z + height / 2)
 
 
 def side_wall_region(side: int, x_min: float, x_max: float, z_min: float, z_max: float) -> Solid:
@@ -318,6 +348,7 @@ def bottom_shell_tongues(shell: Solid) -> Solid:
     jack_half = JACK_OPENING_DIAMETER / 2
     gap = TONGUE_CLEARANCE
     tongues = shell & box(-1.0, WALL_REAR + 0.01, jack_y - jack_half + gap, jack_y + jack_half - gap, SHELL_SPLIT_Z - 0.5, jack_z - jack_half)
+    tongues -= jack_counterbore()
     for side in (1, -1):
         tongues += shell & side_wall_region(side, WHEEL_SLOT_X[0] + gap, WHEEL_SLOT_X[1] - gap, SHELL_SPLIT_Z - 0.5, WHEEL_SLOT_Z[0])
     return tongues
@@ -460,7 +491,7 @@ def housing_parts() -> list[Part]:
         collar_bottom = WHEEL_TOP_Z + WHEEL_AXIAL_PLAY
         pin = cylinder_z(WHEEL_AXIS_X, side * WHEEL_AXIS_Y, WHEEL_PIN_DIAMETER, WHEEL_TOP_Z - WHEEL_BORE_DEPTH + WHEEL_AXIAL_PLAY, collar_bottom)
         pin += cylinder_z(WHEEL_AXIS_X, side * WHEEL_AXIS_Y, WHEEL_COLLAR_DIAMETER, collar_bottom, INNER_Z_MAX)
-        parts.append(Part(reference, "Wheel bearing pin and collar (top shell)", "housing", pin, tags={"pin", f"W{1 if side > 0 else 2}"}))
+        parts.append(Part(reference, "Wheel bearing collar (top shell)", "housing", pin, tags={"pin", f"W{1 if side > 0 else 2}"}))
     return [
         Part("HSG-T", "Top shell", "housing", top_shell, source="contract §2"),
         Part("HSG-B", "Bottom shell", "housing", bottom_shell, source="contract §2"),
@@ -471,6 +502,8 @@ def housing_parts() -> list[Part]:
 def component_parts() -> list[Part]:
     top = PCB_TOP_Z
     bottom = PCB_BOTTOM_Z
+    stem_reach = KNOB_STEM[0] / 2 + FILTER_SWITCH_TRAVEL  # the knob's travel envelope
+    skirt_reach = KNOB_SKIRT[0] / 2 + FILTER_SWITCH_TRAVEL
     acoustic_x, acoustic_y = ACOUSTIC_HOLE
     parts = [
         Part(
@@ -671,8 +704,9 @@ def component_parts() -> list[Part]:
             "KNOB1",
             "Filter knob extender, travel envelope",
             "component",
-            box(FILTER_SWITCH_X - 4.5, FILTER_SWITCH_X + 4.5, -1.8, 1.8, filter_switch_actuator_top_z() - KNOB_SOCKET_DEPTH, BODY_HEIGHT + 0.8)
-            + box(FILTER_SWITCH_X - 6.0, FILTER_SWITCH_X + 6.0, -3.0, 3.0, INNER_Z_MAX - 1.4, INNER_Z_MAX - 0.6),
+            box(FILTER_SWITCH_X - stem_reach, FILTER_SWITCH_X + stem_reach, -KNOB_STEM[1] / 2, KNOB_STEM[1] / 2, INNER_Z_MAX - 1.5, BODY_HEIGHT + KNOB_PROUD)
+            + box(FILTER_SWITCH_X - stem_reach - 0.5, FILTER_SWITCH_X + stem_reach + 0.5, -2.1, 2.1, filter_switch_actuator_top_z() - KNOB_SOCKET_DEPTH, INNER_Z_MAX - 1.4)
+            + box(FILTER_SWITCH_X - skirt_reach, FILTER_SWITCH_X + skirt_reach, -KNOB_SKIRT[1] / 2, KNOB_SKIRT[1] / 2, INNER_Z_MAX - 1.4, KNOB_SKIRT_TOP_Z),
             orientation="slides along x with the actuator",
             source="derived",
             protrudes=True,
@@ -725,7 +759,7 @@ def component_parts() -> list[Part]:
                 cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_DIAMETER, WHEEL_BOTTOM_Z, WHEEL_TOP_Z)
                 - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_BORE_DIAMETER, WHEEL_TOP_Z - WHEEL_BORE_DEPTH, WHEEL_TOP_Z + 1.0)
                 - cylinder_z(WHEEL_AXIS_X, axis_y, WHEEL_RELIEF_DIAMETER, WHEEL_BOTTOM_Z - 1.0, WHEEL_BOTTOM_Z + WHEEL_RELIEF_DEPTH),
-                orientation="parallel to the PCB, rim through the side slot, bore on the bearing pin",
+                orientation="parallel to the PCB, rim through the side slot, bore on the bearing collar",
                 source="derived",
                 protrudes=True,
                 contract_point=(WHEEL_AXIS_X, axis_y),
@@ -779,7 +813,7 @@ def cell_connector() -> Solid:
 def adapter_solid() -> Solid:
     acoustic_x, acoustic_y = ACOUSTIC_HOLE
     column = cylinder_z(acoustic_x, acoustic_y, ADAPTER_COLUMN_DIAMETER, 0.0, PCB_BOTTOM_Z - GASKET_COMPRESSED)
-    flange = box(64.5, 81.5, -10.0, 10.0, -2.0, 0.0)
+    flange = box(64.5, 81.5, -10.0, 10.0, -2.0, 0.0) + box(75.5, 81.5, -12.5, 12.5, -2.0, 0.0)
     neck = box(64.5, 79.0, -6.0, 6.0, -14.5, -2.0)
     adapter = column + flange + neck
     adapter -= cylinder_x(0.0, STEM_AXIS_Z, STEM_DIAMETER, STEM_TIP_X - 0.5, CHESTPIECE_AXIS[0] - HEAD_BODY_DIAMETER / 2 + 0.5)
