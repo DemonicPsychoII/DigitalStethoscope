@@ -5589,8 +5589,8 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "fb96001a-735a-5c39-8d51-b1309d12cd4f")
-		(property "Reference" "J4"
+		(uuid "6d56a4b7-64b3-585c-b18c-389e0ceada16")
+		(property "Reference" "J5"
 			(at 335.28 25.98 0)
 			(effects
 				(font
@@ -5670,27 +5670,27 @@
 			)
 		)
 		(pin "1"
-			(uuid "3c9c9cf6-6ada-52ea-8930-a61da9c8bc6b")
+			(uuid "5567f1aa-7d13-5dc1-9dbf-4b14dcce91d4")
 		)
 		(pin "3"
-			(uuid "13fb5128-541e-5018-b416-64c8acaff149")
+			(uuid "37861949-2fd4-5676-9e0c-15714bbf1f67")
 		)
 		(pin "5"
-			(uuid "38288d92-ddb4-54d7-a66b-07f1949e15d6")
+			(uuid "eb1fe8ce-dfd7-5b53-a311-405c6a90b9d3")
 		)
 		(pin "2"
-			(uuid "2f17438e-a453-5f3c-bf0c-aa87682143a4")
+			(uuid "e1477f08-864c-5636-96a1-5c73da4c98c0")
 		)
 		(pin "4"
-			(uuid "14ab1c1d-f660-545f-894b-a11b0f9a02da")
+			(uuid "25fc5c5d-1b2e-527c-a659-9d8500d406d4")
 		)
 		(pin "6"
-			(uuid "24c43007-6845-5750-95b0-4fbf8e89f87f")
+			(uuid "fd5dda4c-84d2-5788-a956-fe3e4929d2a0")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/9f60116c-9cfd-5e13-85e3-1f0e09ca53cd"
-					(reference "J4")
+					(reference "J5")
 					(unit 1)
 				)
 			)
@@ -5705,7 +5705,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4241424f-e622-5255-878f-5ab4fa690711")
+		(uuid "e238d154-5366-5938-8355-9a6b4649aaa5")
 	)
 	(global_label "3V3"
 		(shape passive)
@@ -5717,7 +5717,7 @@
 			)
 			(justify right)
 		)
-		(uuid "a2ec8100-ce1b-5f86-b887-c025cd995af0")
+		(uuid "4722827c-6c88-5ccf-bb70-ddede5869c35")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 327.66 30.48 0)
 			(effects
@@ -5737,7 +5737,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "19818833-d8d7-56a1-83ec-9b57e4a3a954")
+		(uuid "a6239d0c-82f4-5296-aa82-4cbbfd6ccf63")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -5749,7 +5749,7 @@
 			)
 			(justify right)
 		)
-		(uuid "1cfc28d9-890b-596b-8a1e-b35103538042")
+		(uuid "f82fbf5e-dd8c-5fe7-8a71-cc7bffe985c3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 327.66 33.02 0)
 			(effects
@@ -5769,7 +5769,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "94143f83-9631-5094-95f3-b9cb6a5c59ed")
+		(uuid "e2fd417d-c13d-5ebc-ab6b-dad20330ddb3")
 	)
 	(global_label "UART_TRANSMIT"
 		(shape passive)
@@ -5781,7 +5781,7 @@
 			)
 			(justify right)
 		)
-		(uuid "c52dacb7-6bb9-5b78-aa7e-4c51398eb60b")
+		(uuid "e415884f-2bda-5459-b324-f622f4780997")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 327.66 35.56 0)
 			(effects
@@ -5801,7 +5801,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dacaac65-83a7-5923-ba14-caf9bf917e28")
+		(uuid "1f0c81ad-d98d-51df-960b-a2778f233710")
 	)
 	(global_label "MODULE_ENABLE"
 		(shape passive)
@@ -5813,7 +5813,7 @@
 			)
 			(justify left)
 		)
-		(uuid "93d7c9d8-a764-5011-bafc-6efe2cb88854")
+		(uuid "364d37e1-91a2-5f96-bc46-b52d4a405744")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 345.44 30.48 0)
 			(effects
@@ -5833,7 +5833,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4761c152-f99e-5436-96d4-2f4555770ee1")
+		(uuid "658f3089-8aa0-5c1a-85be-8aed71341ec0")
 	)
 	(global_label "BOOT"
 		(shape passive)
@@ -5845,7 +5845,7 @@
 			)
 			(justify left)
 		)
-		(uuid "56dfa0a5-f09d-56f7-8a1f-26b6271b9645")
+		(uuid "af0352d5-3d39-5a0f-a611-51025d52304e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 345.44 33.02 0)
 			(effects
@@ -5865,7 +5865,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e5e7ba4b-83a0-5173-8119-c735d6a40b1e")
+		(uuid "6c17cefd-774c-5c84-8d73-861c19583cde")
 	)
 	(global_label "UART_RECEIVE"
 		(shape passive)
@@ -5877,7 +5877,7 @@
 			)
 			(justify left)
 		)
-		(uuid "26d1624f-5169-5a9a-968c-f07a87089390")
+		(uuid "abcea12c-8019-530f-b1eb-82f0ad0aec5c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 345.44 35.56 0)
 			(effects

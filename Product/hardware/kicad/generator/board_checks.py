@@ -9,7 +9,8 @@ Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" board_checks.py [board.kica
 - No copper on any layer, planes included, lies within design.INSULATION_KEEPOUT_DIAMETER around a
   mounting hole whose screw belongs to the insulation path (design.INSULATED_HOLES), and every mounting
   hole is non-plated.
-- The planes and supply nets meet plane_checks.py.
+- The planes and supply nets meet plane_checks.py, and every supply pin has its capacitor within the
+  distance of decoupling_checks.py.
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import pcbnew
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board as board_builder  # noqa: E402
+import decoupling_checks  # noqa: E402
 import plane_checks  # noqa: E402
 import silkscreen  # noqa: E402
 
@@ -151,6 +153,7 @@ def main():
     board = pcbnew.LoadBoard(path)
     violations = track_angle_violations(board) + silkscreen_violations(board) + hole_insulation_violations(board, report=True)
     violations += plane_checks.plane_violations(board, report=True)
+    violations += decoupling_checks.decoupling_violations(board, report=True)
     for violation in violations:
         print(violation)
     print(f"board checks: {len(violations)} violations")

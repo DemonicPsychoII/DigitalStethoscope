@@ -230,6 +230,10 @@ def keepouts(board):
             u, v = item.place[0], item.place[1]
             rule_area(board, f"crystal {item.reference}", [(u - 0.75, v - 0.9), (u + 0.75, v - 0.9), (u + 0.75, v + 0.9), (u - 0.75, v + 0.9)],
                       [pcbnew.F_Cu], footprints=False)
+    for index, centre in enumerate(design.DISPLAY_FOOT_PADS, start=1):
+        # The TPU feet of the display posts stand here: no part and no test point.
+        rule_area(board, f"display foot {index}", circle_points(centre, design.DISPLAY_FOOT_PAD_DIAMETER / 2),
+                  [pcbnew.F_Cu], tracks=False, vias=False, footprints=True, pour=False)
     u_min, u_max = design.CELL_BAY_RULE_START, design.CELL_BAY[1]
     top = design.BOARD_WIDTH + 1
     # The cell swelling space keeps parts off the bottom, except the window of the TMP390 under the cell.

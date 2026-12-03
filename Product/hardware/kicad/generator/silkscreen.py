@@ -11,7 +11,7 @@ Run with KiCad's Python after finish.py:  "<KiCad 9>/bin/python.exe" silkscreen.
   vias, which are then deleted.
 - A filled dot marks pin 1 of every diode, transistor and IC.
 - Board texts: the labels of design.SILKSCREEN_LABELS (name and revision, serial-number field,
-  function labels), the pin-1 mark of J4 and the "+" of the cell connector J3. Other board texts are
+  function labels), the pin-1 mark of J5 and the "+" of the cell connector J3. Other board texts are
   deleted.
 - Texts read from the bottom edge (0 degrees) or from the right edge (90 degrees), the two reading
   directions IPC-7351B allows for reference designators, and keep clear of solder-mask openings, vias,
@@ -349,7 +349,7 @@ def label_layers():
 
 
 def is_kept_text(text, layer_name):
-    """A board text that stays: a label on its side, a Tag-Connect pin legend, the pin-1 mark of J4 or
+    """A board text that stays: a label on its side, a Tag-Connect pin legend, the pin-1 mark of J5 or
     the cell connector's "+"."""
     label_layer = label_layers()
     return (text in label_layer and layer_name == LAYER_NAMES[label_layer[text]] or text in PIN_LEGENDS
@@ -394,11 +394,11 @@ def delete_stale_texts(board_file):
 
 
 def board_texts(silk, board):
-    """Puts the labels of design.SILKSCREEN_LABELS at their anchors, adds the pin-1 mark of J4 and
+    """Puts the labels of design.SILKSCREEN_LABELS at their anchors, adds the pin-1 mark of J5 and
     moves each text to the nearest free place. delete_stale_texts() has removed every other text."""
     labels = {text: (u, v, size, bold, near, side) for text, u, v, size, bold, near, side in design.SILKSCREEN_LABELS}
     label_layer = label_layers()
-    programming = board.FindFootprintByReference("J4")
+    programming = board.FindFootprintByReference("J5")
     cell = board.FindFootprintByReference("J3")
     existing = {drawing.GetText() for drawing in board.GetDrawings() if drawing.GetClass() == "PCB_TEXT"}
     for text, (u, v, size, bold, _near, _side) in labels.items():
