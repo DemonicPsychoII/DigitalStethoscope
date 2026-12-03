@@ -4,7 +4,8 @@ Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" plane_checks.py [board.kica
 board_checks.py runs the same checks.
 
 - In1: one GND island covering at least 85 % of the board, and no track.
-- In2: one copper island per supply region (design.VSYS_PLANE and the 3V3 rest), and no signal track.
+- In2: one copper island per supply region (design.VSYS_PLANE and the 3V3 rest). Tracks on In2 belong
+  only to the nets of design.IN2_CORRIDORS and lie inside their corridor rectangles.
 - The wide supply nets (net class Supply) have no track narrower than 0.5 mm, except neck-downs: pieces
   shorter than 1 mm that end on a pad.
 - 3V3 reaches its loads through the In2 region: its tracks are stubs from pads to vias, none longer than
@@ -63,6 +64,8 @@ def plane_violations(board, report=False):
                 islands[(layer, zone.GetNetname())] += fill.OutlineCount()
                 filled[(layer, zone.GetNetname())] += fill.Area() / 1e12
     lengths = defaultdict(float)
+    corridor_lengths = defaultdict(float)
+    stray = []
     narrow = []
     three_volt_longest = 0.0
     three_volt_total = 0.0
@@ -74,6 +77,16 @@ def plane_violations(board, report=False):
         length = millimetres(track.GetLength())
         lengths[track.GetLayer()] += length
         net = track.GetNetname()
+        if track.GetLayer() == pcbnew.In2_Cu:
+            inside = False
+            for (u0, v0, u1, v1), nets in board_builder.design.IN2_CORRIDORS:
+                ends = [(millimetres(point.x) - board_builder.ORIGIN_X, board_builder.ORIGIN_Y - millimetres(point.y))
+                        for point in (track.GetStart(), track.GetEnd())]
+                if net in nets and all(u0 - 1e-3 <= u <= u1 + 1e-3 and v0 - 1e-3 <= v <= v1 + 1e-3 for u, v in ends):
+                    inside = True
+                    corridor_lengths[net] += length
+            if not inside:
+                stray.append((net, length))
         width = millimetres(track.GetWidth())
         if net in wide_nets and width < WIDE_MINIMUM - 1e-6:
             if not (length < NECK_LIMIT and ends_on_pad(track, pads[net])):
@@ -89,7 +102,8 @@ def plane_violations(board, report=False):
               f"{lengths[pcbnew.In1_Cu]:.1f} mm of track")
         print("In2: " + ", ".join(f"{net} {count} island(s) {filled[(pcbnew.In2_Cu, net)]:.0f} mm2"
                                   for (layer, net), count in sorted(islands.items(), key=str) if layer == pcbnew.In2_Cu)
-              + f"; {lengths[pcbnew.In2_Cu]:.1f} mm of track")
+              + f"; {lengths[pcbnew.In2_Cu]:.1f} mm of track, all in corridors: "
+              + ", ".join(f"{net} {length:.1f} mm" for net, length in sorted(corridor_lengths.items())))
         print(f"supply nets: {len(narrow)} track piece(s) narrower than {WIDE_MINIMUM} mm outside neck-downs")
         print(f"3V3 tracks: {three_volt_total:.1f} mm in total, longest piece {three_volt_longest:.2f} mm")
     if ground_islands != 1:
@@ -100,8 +114,8 @@ def plane_violations(board, report=False):
         violations.append(f"In1 carries {lengths[pcbnew.In1_Cu]:.1f} mm of track")
     if supply_islands != SUPPLY_REGIONS:
         violations.append(f"In2 has {supply_islands} copper islands for {SUPPLY_REGIONS} supply regions")
-    if lengths[pcbnew.In2_Cu] > 0:
-        violations.append(f"In2 carries {lengths[pcbnew.In2_Cu]:.1f} mm of track")
+    for net, length in stray:
+        violations.append(f"In2 carries a {length:.2f} mm track of {net} outside the corridors of its net")
     for net, width, length in narrow:
         violations.append(f"{net} has a {width:.2f} mm wide, {length:.2f} mm long track piece")
     if three_volt_longest > STUB_LIMIT:

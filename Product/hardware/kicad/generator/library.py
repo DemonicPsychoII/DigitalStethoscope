@@ -105,7 +105,6 @@ FOOTPRINTS = {
     "SN74AXC4T774_UQFN-16": ("easyeda", "UQFN-16_L2.6-W1.8-P0.40-BL", "UQFN-16_L2.6-W1.8-H0.5-P0.40-BL"),
     "TCA6416A_WQFN-24": ("easyeda", "WQFN-24_L4.0-W4.0-P0.50-TL-EP2.5", "WQFN-24_L4.0-W4.0-H0.8-P0.50"),
     "TPS3420_SON-6": ("easyeda", "SON-6_L1.5-W1.0-P0.50-BL", "SON-6_L1.5-W1.0-H0.5-P0.50"),
-    "SM08B-SRSS-TB": ("kicad", "Connector_JST.pretty/JST_SH_SM08B-SRSS-TB_1x08-1MP_P1.00mm_Horizontal", "JST_SH_SM08B-SRSS-TB_1x08-1MP_P1.00mm_Horizontal"),
     "B2B-PH-K-S": ("kicad", "Connector_JST.pretty/JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"),
     "SolderJumper_2": ("kicad", "Jumper.pretty/SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm", None),
     "SolderJumper_3": ("kicad", "Jumper.pretty/SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm", None),
@@ -308,6 +307,25 @@ def mic_footprint() -> str:
     ])
 
 
+def display_wire_pads_footprint() -> str:
+    """Eight 0.9 x 2.4 mm wire pads at 1.5 mm pitch in one row for the soldered display cable. Surface
+    pads keep the cell bay below free of leads. The 3D body stands for the soldered wire ends."""
+    lines = [
+        '(footprint "Display_WirePads" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
+        '	(descr "Solder pads for the eight wires of the display cable, pin 1 at the top")',
+        '	(attr smd exclude_from_pos_files)',
+        '	(property "Reference" "REF**" (at 0 -7.0 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        '	(property "Value" "Display cable" (at 0 7.0 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        '	(fp_rect (start -1.5 -6.25) (end 1.5 6.25) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+    ]
+    for index in range(8):
+        lines.append(f'	(pad "{index + 1}" smd roundrect (at 0 {-5.25 + 1.5 * index:.2f}) (size 2.4 0.9) '
+                     f'(roundrect_rratio 0.15) (layers "F.Cu" "F.Mask"))')
+    lines.append('	(model "${KIPRJMOD}/3dmodels/Display_WirePads.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
+    lines.append(")")
+    return "\n".join(lines)
+
+
 def ntc_wire_pads_footprint() -> str:
     """Two 1.5 × 3.0 mm wire pads, 2.54 mm apart, for the leads of an NTC taped to the cell."""
     lines = [
@@ -408,6 +426,7 @@ def build_footprints(easyeda: pathlib.Path, kicad: pathlib.Path, models: pathlib
     (pretty / "T5848.kicad_mod").write_text(mic_footprint() + "\n", encoding="utf-8")
     shutil.copy(easyeda / "DS.3dshapes" / "MIC-SMD_6P-L3.5-W2.7-P0.90-BL.step", model_folder / "MIC-SMD_6P-L3.5-W2.7-P0.90-BL.step")
     (pretty / "TL1240.kicad_mod").write_text(tl1240_footprint() + "\n", encoding="utf-8")
+    (pretty / "Display_WirePads.kicad_mod").write_text(display_wire_pads_footprint() + "\n", encoding="utf-8")
     (pretty / "NTC_WirePads.kicad_mod").write_text(ntc_wire_pads_footprint() + "\n", encoding="utf-8")
     shutil.copy(models / "TL1240.step", model_folder / "TL1240.step")
 

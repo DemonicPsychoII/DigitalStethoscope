@@ -1,0 +1,6 @@
+[
+ {
+  "nets": ["STATUS_RED", "BOOT", "DAC_WORD_CLOCK", "DAC_MASTER_CLOCK", "DISPLAY_CLOCK", "DISPLAY_DATA", "DISPLAY_DATA_COMMAND"],
+  "layers": ["F.Cu", "In2.Cu", "B.Cu"]
+ }
+]

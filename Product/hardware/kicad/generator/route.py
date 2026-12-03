@@ -26,8 +26,11 @@ def main() -> None:
             track.SetLocked(True)
         # The Specctra export turns every rule area into a full keep-out; rule areas that only keep parts
         # out (the cell swelling space on the bottom) must not stop tracks and vias.
+        # The In2 track limits concern only the plane layer, which the router does not use; exported, they
+        # would stop every via.
         for zone in list(board.Zones()):
-            if zone.GetIsRuleArea() and not zone.GetDoNotAllowTracks() and not zone.GetDoNotAllowVias():
+            in2_only = zone.GetLayerSet().Seq() and all(layer == pcbnew.In2_Cu for layer in zone.GetLayerSet().Seq())
+            if zone.GetIsRuleArea() and (in2_only or (not zone.GetDoNotAllowTracks() and not zone.GetDoNotAllowVias())):
                 board.Remove(zone)
         if not pcbnew.ExportSpecctraDSN(board, path):
             raise SystemExit("DSN export failed")

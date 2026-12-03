@@ -191,6 +191,26 @@ def supply_planes(board):
                                                        (u0, v0), (u0, edge_v), (-1, edge_v)])
 
 
+def in2_corridors(board):
+    """In2 carries tracks only inside the corridors of design.IN2_CORRIDORS; the supply pours leave them free."""
+    edge_u, edge_v = design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1
+    corridors = sorted((box for box, _ in design.IN2_CORRIDORS), key=lambda box: box[1])
+    bands = []
+    v = -1
+    for u0, v0, u1, v1 in corridors:
+        bands.append((-1, v, edge_u, v0))
+        bands.append((-1, v0, u0, v1))
+        bands.append((u1, v0, edge_u, v1))
+        v = v1
+    bands.append((-1, v, edge_u, edge_v))
+    for index, (u0, v0, u1, v1) in enumerate(bands, start=1):
+        rule_area(board, f"In2 without tracks {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [pcbnew.In2_Cu],
+                  tracks=True, vias=False, footprints=False, pour=False)
+    for index, (u0, v0, u1, v1) in enumerate(corridors, start=1):
+        rule_area(board, f"In2 corridor {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [pcbnew.In2_Cu],
+                  tracks=False, vias=False, footprints=False, pour=True)
+
+
 def copper_zone(board, net_name, layer, priority=0, outline=None):
     zone = pcbnew.ZONE(board)
     zone.SetLayer(layer)
@@ -230,6 +250,10 @@ def keepouts(board):
             u, v = item.place[0], item.place[1]
             rule_area(board, f"crystal {item.reference}", [(u - 0.75, v - 0.9), (u + 0.75, v - 0.9), (u + 0.75, v + 0.9), (u - 0.75, v + 0.9)],
                       [pcbnew.F_Cu], footprints=False)
+    in2_corridors(board)
+    for index, (u0, v0, u1, v1) in enumerate(design.DISPLAY_PART_FREE, start=1):
+        rule_area(board, f"display part-free {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)],
+                  [pcbnew.F_Cu], tracks=False, vias=False, footprints=True, pour=False)
     for index, centre in enumerate(design.DISPLAY_FOOT_PADS, start=1):
         # The TPU feet of the display posts stand here: no part and no test point.
         rule_area(board, f"display foot {index}", circle_points(centre, design.DISPLAY_FOOT_PAD_DIAMETER / 2),
