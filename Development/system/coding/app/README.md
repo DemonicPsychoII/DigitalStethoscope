@@ -58,7 +58,9 @@ input mutes the audio. The 30 ms debounce also applies to slow switch
 slides: a pause of 30 ms or more between positions is reported FAILED; `L2_CONTROL` evaluates the
 position at Start and while listening. J7 is fitted, so
 `CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED` is on by default and the ADC is read; with
-the option off, the ADC is not read and the volume is reported ABSENT once.
+the option off, the ADC is not read and the volume is reported ABSENT once. The option exists only
+when the `zephyr,user` node of the devicetree has an `io-channels` property; a board overlay
+without a potentiometer leaves the property out, which turns the option off.
 
 `L2_CONTROL` passes the volume to `L2_AUDIO`, which applies it as a linear gain of 0–100 % with
 saturation to every block; a failed or absent reading gives 0 %.
@@ -71,7 +73,9 @@ reading also latches CONTROL_INPUT_FAILURE.
 ### Indication and errors
 
 `physicalinterface_showFeedback()` takes one catalogue code and drives both lights from
-one table row: the RGB status light on GPIO48 and the red button light on GPIO17 (J6, active high through the 330 Ω series resistor R12). The red light is steady during the lamp test, repeats an error's
+one table row: the RGB status light on GPIO48 (a WS2812 through the LED strip API, or, when the
+`status_light` node is a `pwm-leds` node with the children `status_red`, `status_green` and
+`status_blue`, one PWM channel per colour through the LED API) and the red button light on GPIO17 (J6, active high through the 330 Ω series resistor R12). The red light is steady during the lamp test, repeats an error's
 blink code ([P22](../../design/FEEDBACK/parameters.md): 250 ms on and off, 2 s pause) and gives one 1 s flash for
 ERROR_ACKNOWLEDGED. `L2_CONTROL` decides which code is shown. It latches every catalogue error
 in `control_error_policy.c`, shows the highest priority, then the first latched, and lists every
@@ -111,8 +115,11 @@ on the shell are not retained. Raw memory access is disabled.
 
 `prj.conf` selects values for options already defined by Zephyr and its modules.
 The application `Kconfig` includes `Kconfig.zephyr` as its configuration entry point.
-The application `Kconfig` defines one option,
-`CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED` (default on), which tells `L1_PHYSICALINTERFACE` whether J7 is fitted.
+The application `Kconfig` defines
+`CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED` (default on when the devicetree names the
+potentiometer's ADC channel), which tells `L1_PHYSICALINTERFACE` whether J7 is fitted, and the
+hidden `CONFIG_PHYSICALINTERFACE_STATUS_LIGHT_PWM_LEDS`, which follows the devicetree and enables
+the LED drivers for a `pwm-leds` status light.
 
 ### Manual build
 

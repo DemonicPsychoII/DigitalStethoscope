@@ -1,13 +1,28 @@
 mainmenu "DigitalStethoscope"
 
+# The comma inside the node name would split the arguments of a Kconfig function call.
+ZEPHYR_USER := zephyr,user
+
 config PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED
 	bool "Volume potentiometer J7 fitted"
 	depends on ADC
+	depends on $(dt_node_has_prop,/$(ZEPHYR_USER),io-channels)
 	default y
 	help
-	  Read the volume potentiometer on GPIO1, ADC1 channel 0. Turn this off
-	  only for a carrier without J7: L1_PHYSICALINTERFACE then does not read
-	  the ADC and reports the volume as absent, because an unfitted wiper
-	  floats and its readings mean nothing.
+	  Read the volume potentiometer on the ADC channel that the io-channels
+	  property of the devicetree node zephyr,user names. A board without a
+	  potentiometer has no such property, and the option is then off. With
+	  the option off, L1_PHYSICALINTERFACE does not read the ADC and reports
+	  the volume as absent, because an unfitted wiper floats and its readings
+	  mean nothing.
+
+config PHYSICALINTERFACE_STATUS_LIGHT_PWM_LEDS
+	bool
+	default $(dt_nodelabel_has_compat,status_light,pwm-leds)
+	select LED
+	help
+	  The status light is a discrete RGB LED with one PWM channel per colour
+	  (compatible pwm-leds) instead of an addressable LED. L1_PHYSICALINTERFACE
+	  then drives it through the LED API.
 
 source "Kconfig.zephyr"

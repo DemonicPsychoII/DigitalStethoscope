@@ -6,21 +6,24 @@ is the firmware of the product as well. Improvements that the MVP also needs are
 
 This folder holds only what the custom PCB adds:
 
-| Folder | Content |
+| File | Content |
 |---|---|
-| `boards/` | Zephyr board definition of the custom PCB (board YAML, devicetree, Kconfig defaults, pin control) |
-| `product.conf` | Kconfig overlay for product builds, such as the release log level and security settings |
+| [boards/digital_stethoscope_rev_b.overlay](boards/digital_stethoscope_rev_b.overlay) | Devicetree overlay of main board revision B: pin map, status light, volume wheels, DAC, fuel gauge, power hold |
 
-A product build selects the board and adds the overlay on top of the application:
+Main board revision B carries the same ESP32-S3-WROOM-1-N16R8 module as the MVP's
+ESP32-S3-DevKitC-1, so a product build uses the Zephyr board target of the DevKitC and adds the
+overlay on top of the application's own overlay `boards/esp32s3_devkitc_procpu.overlay`. Run from
+the repository root in the pinned Zephyr environment:
 
 ```sh
-west build -b <product-board> Development/system/coding/app -- \
-  -DBOARD_ROOT=$PWD/Product/firmware \
-  -DEXTRA_CONF_FILE=$PWD/Product/firmware/product.conf
+west build --pristine=always -b esp32s3_devkitc/esp32s3/procpu Development/system/coding/app \
+  -d build-rev-b -- \
+  -DEXTRA_DTC_OVERLAY_FILE=$PWD/Product/firmware/boards/digital_stethoscope_rev_b.overlay
 ```
 
-Product-only modules that do not belong in the MVP application, such as battery monitoring or
-the serial console on the USB port, start here and move into the application once `integration` takes them.
+The application derives its hardware options from the devicetree: without `io-channels` in
+`zephyr,user` it reads no volume potentiometer, and a `pwm-leds` status light enables the LED
+drivers. The overlay therefore needs no Kconfig fragment of its own.
 
 Firmware updates use the USB-C port and the ESP32-S3's built-in USB-Serial-JTAG, as on the
 MVP. The product has no update over the air.

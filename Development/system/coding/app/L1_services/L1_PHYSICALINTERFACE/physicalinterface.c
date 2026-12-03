@@ -24,6 +24,7 @@
 #include <zephyr/device.h>
 #include <zephyr/drivers/adc.h>
 #include <zephyr/drivers/gpio.h>
+#include <zephyr/drivers/led.h>
 #include <zephyr/drivers/led_strip.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
@@ -36,6 +37,13 @@
 #define PHYSICALINTERFACE_RENDER_PERIOD_MILLISECONDS 20
 
 #define PHYSICALINTERFACE_STATUS_LIGHT_NODE DT_NODELABEL(status_light)
+
+/** LED API channel per colour of a pwm-leds status light: the position of its child node. */
+#define PHYSICALINTERFACE_STATUS_LIGHT_RED_CHANNEL   DT_NODE_CHILD_IDX(DT_NODELABEL(status_red))
+#define PHYSICALINTERFACE_STATUS_LIGHT_GREEN_CHANNEL DT_NODE_CHILD_IDX(DT_NODELABEL(status_green))
+#define PHYSICALINTERFACE_STATUS_LIGHT_BLUE_CHANNEL  DT_NODE_CHILD_IDX(DT_NODELABEL(status_blue))
+
+#define PHYSICALINTERFACE_FULL_COLOUR_COMPONENT 255 /**< Largest value of a struct led_rgb component. */
 
 #define PHYSICALINTERFACE_BUTTON_LONG_PRESS_MILLISECONDS 2000 /**< Long press: at least 2 s. */
 
@@ -77,7 +85,9 @@ static const struct gpio_dt_spec physicalinterface_rawContact = GPIO_DT_SPEC_GET
 static const struct gpio_dt_spec physicalinterface_murmurContact = GPIO_DT_SPEC_GET_BY_IDX(PHYSICALINTERFACE_USER_NODE, listening_filter_switch_gpios, 1);
 static const struct gpio_dt_spec physicalinterface_bpmContact = GPIO_DT_SPEC_GET_BY_IDX(PHYSICALINTERFACE_USER_NODE, listening_filter_switch_gpios, 2);
 
+#if defined(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED)
 static const struct adc_dt_spec physicalinterface_potentiometer = ADC_DT_SPEC_GET(PHYSICALINTERFACE_USER_NODE);
+#endif
 
 /***********************************************************************/
 /* GLOBAL VARIABLES                                                    */
@@ -132,6 +142,15 @@ static void physicalinterface_updateLights(struct k_work *work);
 static void physicalinterface_writeStatusLight(enum physicalinterface_colour colour, uint32_t brightnessPercent);
 
 /**
+ * @brief Send one pixel to the status light.
+ *
+ * @param[in] pixel Colour components, 0 to PHYSICALINTERFACE_FULL_COLOUR_COMPONENT each.
+ *
+ * @return 0 on success, or the LED or LED strip driver error.
+ */
+static int physicalinterface_sendStatusLightPixel(struct led_rgb *pixel);
+
+/**
  * @brief Set the red button light, if its level changed.
  *
  * @param[in] isOn True to switch the light on.
@@ -141,7 +160,7 @@ static void physicalinterface_writeButtonLight(bool isOn);
 /**
  * @brief Initialize the status light.
  *
- * @return 0 on success, -ENODEV if the LED strip driver is not ready.
+ * @return 0 on success, -ENODEV if the LED or LED strip driver is not ready.
  */
 static int physicalinterface_initStatusLight(void);
 
@@ -553,29 +572,26 @@ static int physicalinterface_initPotentiometer(void)
     physicalinterface_resetVolumeTracker(&physicalinterface_volumeTracker);
     k_work_init_delayable(&physicalinterface_volumePollWork, physicalinterface_pollVolume);
 
-    if(!IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED))
+#if defined(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED)
+    const bool isADCReady = adc_is_ready_dt(&physicalinterface_potentiometer);
+
+    if(!isADCReady)
     {
-        LOG_INF("Volume potentiometer not fitted; reporting it absent");
+        LOG_ERR("Potentiometer ADC %s is not ready", physicalinterface_potentiometer.dev->name);
+        result = -ENODEV;
     }
     else
     {
-        const bool isADCReady = adc_is_ready_dt(&physicalinterface_potentiometer);
+        result = adc_channel_setup_dt(&physicalinterface_potentiometer);
 
-        if(!isADCReady)
+        if(result != 0)
         {
-            LOG_ERR("Potentiometer ADC %s is not ready", physicalinterface_potentiometer.dev->name);
-            result = -ENODEV;
-        }
-        else
-        {
-            result = adc_channel_setup_dt(&physicalinterface_potentiometer);
-
-            if(result != 0)
-            {
-                LOG_ERR("Potentiometer ADC channel setup failed: %d", result);
-            }
+            LOG_ERR("Potentiometer ADC channel setup failed: %d", result);
         }
     }
+#else
+    LOG_INF("Volume potentiometer not fitted; reporting it absent");
+#endif
 
     physicalinterface_isPotentiometerReady = (IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED) && (result == 0));
     (void)k_work_schedule(&physicalinterface_volumePollWork, K_NO_WAIT);
@@ -624,6 +640,7 @@ static void physicalinterface_pollVolume(struct k_work *work)
 
 static int physicalinterface_readPotentiometerMillivolts(int32_t *millivolts)
 {
+#if defined(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED)
     int16_t sample = 0;
     struct adc_sequence sequence = {.buffer = &sample, .buffer_size = sizeof(sample)};
     int result = (physicalinterface_isPotentiometerReady ? 0 : -ENODEV);
@@ -645,6 +662,11 @@ static int physicalinterface_readPotentiometerMillivolts(int32_t *millivolts)
     }
 
     return result;
+#else
+    ARG_UNUSED(millivolts);
+
+    return -ENODEV;
+#endif
 }
 
 static void physicalinterface_updateLights(struct k_work *work)
@@ -684,7 +706,7 @@ static void physicalinterface_writeStatusLight(enum physicalinterface_colour col
 
     if(isPixelChanged)
     {
-        int result = led_strip_update_rgb(physicalinterface_statusLightDevice, &pixel, 1);
+        int result = physicalinterface_sendStatusLightPixel(&pixel);
 
         if(result == 0)
         {
@@ -696,6 +718,34 @@ static void physicalinterface_writeStatusLight(enum physicalinterface_colour col
             LOG_WRN("Status light update failed: %d", result);
         }
     }
+}
+
+static int physicalinterface_sendStatusLightPixel(struct led_rgb *pixel)
+{
+#if DT_NODE_HAS_COMPAT(PHYSICALINTERFACE_STATUS_LIGHT_NODE, pwm_leds)
+    const struct
+    {
+        uint32_t channel;
+        uint8_t component;
+    } colourChannels[] = {
+        {PHYSICALINTERFACE_STATUS_LIGHT_RED_CHANNEL, pixel->r},
+        {PHYSICALINTERFACE_STATUS_LIGHT_GREEN_CHANNEL, pixel->g},
+        {PHYSICALINTERFACE_STATUS_LIGHT_BLUE_CHANNEL, pixel->b},
+    };
+
+    int result = 0;
+
+    for(size_t index = 0; (index < ARRAY_SIZE(colourChannels)) && (result == 0); index++)
+    {
+        const uint8_t brightness = (uint8_t)((colourChannels[index].component * LED_BRIGHTNESS_MAX) / PHYSICALINTERFACE_FULL_COLOUR_COMPONENT);
+
+        result = led_set_brightness(physicalinterface_statusLightDevice, colourChannels[index].channel, brightness);
+    }
+
+    return result;
+#else
+    return led_strip_update_rgb(physicalinterface_statusLightDevice, pixel, 1);
+#endif
 }
 
 static void physicalinterface_writeButtonLight(bool isOn)
