@@ -5,7 +5,7 @@ Product\hardware\releases\rev-B\altium-outputs\Assembly\Pick Place\Pick Place fo
 File Design Information:
 
 Date:       03.12.26
-Time:       10:18
+Time:       13:27
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
@@ -25,6 +25,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1732.284      1031.496      100k                   ""          R11        R_0402                TopLayer    90       
 897.638       771.654       "10uF 10V"             ""          C15        C_0603                TopLayer    0        
 3110.236      417.323       10k                    ""          R37        R_0402                TopLayer    90       
+2267.716      377.953       TMP390A2DRLR           ""          U14        TMP390_SOT-563        TopLayer    180      
 1433.071      401.575       TLV75518PDBVR          ""          U6         TLV75518_SOT-23-5     TopLayer    0        
 3240.157      1198.032      EC05E1220401           ""          E1         EC05E1220401          TopLayer    0        
 3082.677      708.661       TL1240RQ               ""          SW1        TL1240                TopLayer    0        
@@ -38,23 +39,28 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1968.504      1318.898      MICROPHONE_WORD_SELECT ""          TP14       TestPoint_D1.0        TopLayer    0        
 511.811       1322.835      VBAT                   ""          TP3        TestPoint_D1.0        TopLayer    0        
 1181.102      996.063       91k                    ""          R9         R_0402                TopLayer    0        
+2377.953      275.591       100k                   ""          R44        R_0402                TopLayer    0        
 4017.716      1275.591      "18pF C0G"             ""          C33        C_0402                TopLayer    90       
 1574.803      78.740        Fiducial               ""          FID3       Fiducial_1.0          TopLayer    0        
+2377.953      330.709       10k                    ""          R43        R_0402                TopLayer    0        
 779.528       429.134       15k                    ""          R38        R_0402                TopLayer    0        
 582.677       78.740        TPD1E10B06DPYR         ""          U8         TPD1E10B06_X1SON-2    TopLayer    90       
+2271.653      271.654       AO3400A                ""          Q4         AO3400A_SOT-23        TopLayer    0        
 1007.874      771.654       100nF                  ""          C20        C_0402                TopLayer    0        
 2440.945      472.441       "1uF 25V"              ""          C28        C_0402                TopLayer    90       
 1614.173      295.276       HEADPHONE_LEFT         ""          TP27       TestPoint_D1.0        TopLayer    0        
 1555.118      1283.465      GND                    ""          TP7        TestPoint_D1.0        TopLayer    0        
 299.213       503.937       TPD1E10B06DPYR         ""          U9         TPD1E10B06_X1SON-2    TopLayer    0        
+2181.102      354.331       90.9k                  ""          R42        R_0402                TopLayer    180      
 1929.134      984.252       SRV05-4                ""          U12        SRV05-4_SOT-23-6      TopLayer    0        
 354.331       1090.551      5.1k                   ""          R1         R_0402                TopLayer    0        
 1614.173      1133.858      10k                    ""          R10        R_0402                TopLayer    0        
 1456.693      1283.465      3V3                    ""          TP5        TestPoint_D1.0        TopLayer    0        
 685.039       417.323       10k                    ""          R22        R_0402                TopLayer    0        
 2165.354      1220.472      UART_RECEIVE           ""          TP25       TestPoint_D1.0        TopLayer    0        
+2362.205      377.953       100nF                  ""          C35        C_0402                TopLayer    0        
 2362.205      1318.898      DAC_DATA               ""          TP18       TestPoint_D1.0        TopLayer    0        
-2106.299      314.961       CHARGE_LED_CATHODE     ""          TP34       TestPoint_D1.0        TopLayer    0        
+2070.866      299.213       CHARGE_LED_CATHODE     ""          TP34       TestPoint_D1.0        TopLayer    0        
 322.835       55.118        Fiducial               ""          FID1       Fiducial_1.0          TopLayer    0        
 4116.142      1275.591      "18pF C0G"             ""          C34        C_0402                TopLayer    90       
 393.701       503.937       10k                    ""          R21        R_0402                TopLayer    0        
@@ -64,6 +70,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1062.992      535.433       TLV320DAC3100IRHBR     ""          U7         TLV320DAC3100_VQFN-32 TopLayer    0        
 409.449       1299.213      VBUS                   ""          TP1        TestPoint_D1.0        TopLayer    0        
 488.189       732.283       MAX17048G+T10          ""          U4         MAX17048_TDFN-8       TopLayer    0        
+1535.433      535.433       1.37k                  ""          R40        R_0402                TopLayer    0        
 2452.756      708.661       LTST-C19HE1WT          ""          D1         LTST-C19HE1WT         TopLayer    0        
 1118.110      771.654       "10uF 10V"             ""          C21        C_0603                TopLayer    0        
 4090.945      708.661       ESP32-S3-WROOM-1-N16R8 ""          U1         ESP32-S3-WROOM-1      TopLayer    270      
@@ -88,6 +95,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 3956.693      78.740        GND                    ""          TP29       TestPoint_D1.0        TopLayer    0        
 818.898       334.646       BAT54C                 ""          D5         BAT54C_SOT-23         TopLayer    0        
 2137.795      905.512       10k                    ""          R33        R_0402                TopLayer    0        
+2181.102      397.638       1.87k                  ""          R41        R_0402                TopLayer    180      
 1440.945      716.535       4.7k                   ""          R23        R_0402                TopLayer    0        
 850.394       129.921       1k                     ""          R20        R_0402                TopLayer    90       
 3157.480      417.323       10nF                   ""          C32        C_0402                TopLayer    90       
@@ -120,6 +128,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1771.653      413.386       BUCK_ENABLE            ""          TP30       TestPoint_D1.0        TopLayer    0        
 3370.079      417.323       10k                    ""          R36        R_0402                TopLayer    90       
 488.189       535.433       CELL_POSITIVE          ""          TP4        TestPoint_D1.0        TopLayer    0        
+2165.354      244.095       100k                   ""          R45        R_0402                TopLayer    0        
 649.606       1244.094      "10uF 25V"             ""          C2         C_0805                TopLayer    0        
 1425.197      519.685       "1uF 25V"              ""          C9         C_0402                TopLayer    0        
 787.402       1322.835      VSYS                   ""          TP2        TestPoint_D1.0        TopLayer    0        
@@ -148,6 +157,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 2263.780      1318.898      DAC_WORD_CLOCK         ""          TP17       TestPoint_D1.0        TopLayer    0        
 1771.653      1318.898      I2C_CLOCK              ""          TP12       TestPoint_D1.0        TopLayer    0        
 700.787       921.260       10k                    ""          R5         R_0402                TopLayer    90       
+2464.567      370.079       CHARGE_HOT_SET         ""          TP35       TestPoint_D1.0        TopLayer    0        
 2913.386      889.764       10k                    ""          R27        R_0402                TopLayer    90       
 3110.236      1000.000      10k                    ""          R34        R_0402                TopLayer    90       
 2377.953      905.512       100k                   ""          R25        R_0402                TopLayer    90       
