@@ -84,7 +84,9 @@ USB_AXIS = (5.5, contract.PCB_TOP_Z + 1.73)  # y, z
 THUMB_DISH_DIAMETER = 20.0
 THUMB_DISH_DEPTH = 0.8
 LIGHT_PIPE_HOLE = 2.92
-LIGHT_SHROUD = (3.6, 6.0, contract.PCB_TOP_Z + 3.0)  # inner and outer diameter, lower end
+# Inner and outer diameter and lower end of the status light shroud; the lower end stays 0.4 above the
+# USB-C receptacle J2 beside it.
+LIGHT_SHROUD = (3.6, 6.0, contract.PCB_TOP_Z + contract.USB_SHELL[2] + 0.4)
 INSERT_HOLE_M2_5 = 4.0
 INSERT_HOLE_DEPTH_M2_5 = 6.7
 INSERT_HOLE_M2 = 3.2
@@ -181,6 +183,16 @@ FILTER_LABEL_HEIGHT = 3.2
 FILTER_LABEL_OFFSET_Y = 5.0
 FILTER_TICK = (1.2, 0.6, 3.2)  # across the slot, along it, centre distance from the slot axis
 VOLUME_MARK_HEIGHT = 4.0
+
+# Display seat: a ring on the underside of the top wall locates the glass; four TPU feet on the module
+# posts stand on the PCB and hold the module against the top wall when the shells close.
+DISPLAY_RING_CLEARANCE = 0.2
+DISPLAY_RING_WALL = 1.2
+DISPLAY_RING_HEIGHT = 1.0
+DISPLAY_RING_REAR_OPENING = 14.0  # the arcs end this far behind the display centre, clear of the knob skirt
+DISPLAY_FOOT_DIAMETER = 3.4
+DISPLAY_FOOT_PIN = (1.5, 1.2)  # diameter and length of the pin in the Ø1.7 post hole
+DISPLAY_FOOT_PRELOAD = 0.3  # the feet are this much taller than the gap
 
 # Support pad under the chestpiece bell rim
 PAD_DIAMETER = 39.0
@@ -345,6 +357,8 @@ def top_shell_openings() -> list[Solid]:
         contract.jack_counterbore(),
         cylinder_x(-3.0, charge_pipe_axis_z, LIGHT_PIPE_HOLE + HOLE_ALLOWANCE, rear_outer, rear_inner),
         cylinder_z(contract.START_STOP_X, 0.0, 10.6, top_inner, top_outer),
+        cylinder_z(*contract.DISPLAY_CENTRE, contract.DISPLAY_WINDOW_DIAMETER, top_inner, top_outer),
+        cylinder_z(*contract.DISPLAY_CENTRE, contract.LENS_POCKET[0], contract.BODY_HEIGHT - contract.LENS_POCKET[1], top_outer),
         cylinder_z(contract.STATUS_LIGHT_X, 0.0, LIGHT_PIPE_HOLE + HOLE_ALLOWANCE, LIGHT_SHROUD[2] - 1, top_outer),
         cylinder_z(contract.STATUS_LIGHT_X, 0.0, 3.6, contract.BODY_HEIGHT - 0.8, top_outer),
         box(contract.FILTER_SWITCH_X - slot_x / 2, contract.FILTER_SWITCH_X + slot_x / 2, -slot_y / 2, slot_y / 2, top_inner, top_outer),
@@ -408,7 +422,14 @@ def wheel_guard_rib(side: int, upper: bool) -> Solid:
         edge_centre_y, edge_centre_z = wall - contract.RADIUS_EDGE, contract.BODY_HEIGHT - contract.RADIUS_EDGE
         tangent = (edge_centre_y + contract.RADIUS_EDGE / math.sqrt(2), edge_centre_z + contract.RADIUS_EDGE / math.sqrt(2))
         tip_top = tangent[0] + tangent[1] - tip
-        points = [(root, face), (tip, face), (tip, tip_top), tangent, (root, tangent[1])]
+        if tip_top >= face + WHEEL_GUARD_TIP_HEIGHT:
+            points = [(root, face), (tip, face), (tip, tip_top), tangent, (root, tangent[1])]
+        else:
+            # A rib this far out cannot meet the R3 edge tangentially: its 45° face runs up to the top
+            # face instead and replaces the R3 edge over the window length.
+            tip_top = face + WHEEL_GUARD_TIP_HEIGHT
+            top_face_y = tip + tip_top - contract.BODY_HEIGHT
+            points = [(root, face), (tip, face), (tip, tip_top), (top_face_y, contract.BODY_HEIGHT), (root, contract.BODY_HEIGHT)]
         x_min, x_max = WHEEL_SLOT_X
     else:
         face = WHEEL_SLOT_Z[0]
@@ -437,8 +458,8 @@ def housing_marks_top_shell() -> list[Solid]:
         mark_distance = 1.0 + VOLUME_MARK_HEIGHT / 2  # from the window end to the mark centre
         tools.append(deboss(text_sketch("+", VOLUME_MARK_HEIGHT), surface_plane((WHEEL_SLOT_X[1] + mark_distance, wall_y, center_z), reading_side, (0, side, 0)), LEGEND_DEPTH))
         tools.append(deboss(text_sketch("–", VOLUME_MARK_HEIGHT), surface_plane((WHEEL_SLOT_X[0] - mark_distance, wall_y, center_z), reading_side, (0, side, 0)), LEGEND_DEPTH))
-    inner_top = surface_plane((30.0, 0.0, contract.INNER_Z_MAX), (1, 0, 0), (0, 0, -1))
-    tools.append(deboss(text_sketch(f"DS HSG-T REV {REVISION}", 3.0), inner_top, MARK_DEPTH_INSIDE))
+    inner_top = surface_plane((21.0, -10.0, contract.INNER_Z_MAX), (1, 0, 0), (0, 0, -1))
+    tools.append(deboss(text_sketch(f"DS HSG-T REV {REVISION}", 2.5), inner_top, MARK_DEPTH_INSIDE))
     return tools
 
 
@@ -479,6 +500,7 @@ def top_shell() -> Part:
     shell -= contract.pcb_edge_relief()
     for side in (1, -1):
         shell += wheel_guard_rib(side, upper=True)
+    shell += display_locating_ring()
     for hole_x, hole_y in contract.MOUNTING_HOLES.values():
         shell -= cylinder_z(hole_x, hole_y, INSERT_HOLE_M2_5, contract.PCB_TOP_Z - 1.0, contract.PCB_TOP_Z + INSERT_HOLE_DEPTH_M2_5)
         shell -= cone_z(hole_x, hole_y, INSERT_HOLE_M2_5 + 2 * LEAD_IN_CHAMFER, INSERT_HOLE_M2_5, contract.PCB_TOP_Z - 0.01, contract.PCB_TOP_Z + LEAD_IN_CHAMFER)
@@ -488,8 +510,17 @@ def top_shell() -> Part:
         shell,
         material="PETG",
         print_rotation=(180.0, 0.0, 0.0),
-        print_note="outer top face on the plate; the dish, the cap hole and the slots print as first layers",
+        print_note="outer top face on the plate; the dish, the cap hole and the slots print as first layers; a designed ring in the lens pocket carries its floor and breaks out after printing",
+        print_helpers=[lens_pocket_support()],
     )
+
+
+def lens_pocket_support() -> Solid:
+    """Ring in the lens pocket, printed with the top shell, that carries the pocket floor around the window."""
+    centre_x, centre_y = contract.DISPLAY_CENTRE
+    pocket_diameter, pocket_depth = contract.LENS_POCKET
+    ring = cylinder_z(centre_x, centre_y, pocket_diameter - 0.4, contract.BODY_HEIGHT - pocket_depth + SUPPORT_GAP, contract.BODY_HEIGHT)
+    return ring - cylinder_z(centre_x, centre_y, contract.DISPLAY_WINDOW_DIAMETER + 0.4, contract.BODY_HEIGHT - pocket_depth, contract.BODY_HEIGHT + 1)
 
 
 def battery_cover_shape(clearance: float = 0.0, tab_headroom: float = 0.0) -> Solid:
@@ -1069,8 +1100,41 @@ def gasket(parameters: dict[str, float] | None = None) -> Part:
     )
 
 
+def display_locating_ring() -> Solid:
+    """Two arcs on the underside of the top wall around the display glass. They leave the front open for
+    the glass tab and the FPC fold and the rear open for the filter knob skirt, and locate the glass in
+    every direction between them."""
+    centre_x, centre_y = contract.DISPLAY_CENTRE
+    inner = contract.DISPLAY_GLASS[0] + 2 * DISPLAY_RING_CLEARANCE
+    ring = cylinder_z(centre_x, centre_y, inner + 2 * DISPLAY_RING_WALL, contract.INNER_Z_MAX - DISPLAY_RING_HEIGHT, contract.INNER_Z_MAX + 0.1)
+    ring -= cylinder_z(centre_x, centre_y, inner, contract.INNER_Z_MAX - DISPLAY_RING_HEIGHT - 1, contract.INNER_Z_MAX + 1)
+    half_width = contract.DISPLAY_BOARD_TAB[1] + 0.5
+    ring -= box(centre_x, centre_x + 30, centre_y - half_width, centre_y + half_width, 0, 40)
+    ring -= box(centre_x - 30, centre_x - DISPLAY_RING_REAR_OPENING, centre_y - 30, centre_y + 30, 0, 40)
+    return ring
+
+
+def display_feet() -> Part:
+    """Four TPU feet: each stands on the PCB and carries a post of the display module with a pin in its hole."""
+    _, _, post_bottom = contract.display_heights()
+    free_height = post_bottom - contract.PCB_TOP_Z + DISPLAY_FOOT_PRELOAD
+    feet = None
+    for post_x, post_y in contract.display_post_centres():
+        foot = cylinder_z(post_x, post_y, DISPLAY_FOOT_DIAMETER, post_bottom - free_height, post_bottom)
+        foot += cylinder_z(post_x, post_y, DISPLAY_FOOT_PIN[0], post_bottom - 0.1, post_bottom + DISPLAY_FOOT_PIN[1])
+        feet = foot if feet is None else feet + foot
+    return Part(
+        "DSPF",
+        "Display feet (four)",
+        feet,
+        material="TPU 95A",
+        print_note="standing, pins up; the feet press the display against the top wall, compressed by DISPLAY_FOOT_PRELOAD",
+        tags={"display"},
+    )
+
+
 def housing_parts() -> list[Part]:
-    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad()]
+    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_feet()]
 
 
 def adapter_parts(parameters: dict[str, float] | None = None) -> list[Part]:

@@ -29,11 +29,11 @@
         0.0,
         0.0
       ],
-      "print_note": "outer top face on the plate; the dish, the cap hole and the slots print as first layers",
-      "designed_supports": 0,
+      "print_note": "outer top face on the plate; the dish, the cap hole and the slots print as first layers; a designed ring in the lens pocket carries its floor and breaks out after printing",
+      "designed_supports": 1,
       "print_size": [
         125.0,
-        48.2,
+        50.2,
         15.0
       ]
     },
@@ -55,7 +55,7 @@
       "designed_supports": 2,
       "print_size": [
         125.0,
-        48.2,
+        50.2,
         17.69
       ]
     },
@@ -167,6 +167,28 @@
         39.9,
         37.8,
         1.8
+      ]
+    },
+    {
+      "reference": "DSPF",
+      "name": "Display feet (four)",
+      "material": "TPU 95A",
+      "printed": true,
+      "step": "step/DSPF_display-feet.step",
+      "copies": 1,
+      "stl": "stl/DSPF_display-feet.stl",
+      "3mf": "3mf/DSPF_display-feet.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "standing, pins up; the feet press the display against the top wall, compressed by DISPLAY_FOOT_PRELOAD",
+      "designed_supports": 0,
+      "print_size": [
+        22.0,
+        30.1,
+        4.75
       ]
     },
     {
@@ -329,7 +351,8 @@
       "filament_profile": "Bambu TPU 95A HF @BBL P1S",
       "process_profile": "0.20mm Standard @BBL X1C",
       "parts": [
-        "PAD1 × 1"
+        "PAD1 × 1",
+        "DSPF × 1"
       ],
       "model": "plates/plate-4-support-pad.3mf"
     },

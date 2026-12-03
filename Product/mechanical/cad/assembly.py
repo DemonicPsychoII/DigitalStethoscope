@@ -25,7 +25,7 @@ from OCP.XCAFDoc import XCAFDoc_DocumentTool
 import parts
 from parts import Part, box, contract, cylinder_x, cylinder_z
 
-REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1", "SW2-ACT"}
+REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1", "SW2-ACT", "DSPF"}
 PCB_MOUNTED_PARTS = set(contract.PCB_MOUNTED_PARTS)
 METAL_PARTS = {"U1", "SW1", "SW1-LEADS", "SW2", "J1", "J1-NOSE", "J2", "J2-STAKES", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
 

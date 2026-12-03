@@ -98,24 +98,27 @@ CELL_SEAT_Z = INNER_Z_MIN - CELL_SEAT_RECESS
 CELL = (10.0, 62.0, -17.25, 17.25, CELL_SEAT_Z, CELL_SEAT_Z + CELL_THICKNESS_DELIVERED)
 CELL_SWOLLEN_TOP_Z = CELL_SEAT_Z + CELL_THICKNESS_AFTER_CYCLING
 CELL_POCKET = (9.5, 62.5, -17.75, 17.75)
-# Over the cell bay nothing reaches below the PCB bottom except the SMT contact tails of J3 at the
-# rear edge of the bay.
-J3_TAIL_STRIP_X = (9.5, 10.7)
-J3_TAIL_PROTRUSION_MAXIMUM = 0.6  # contact tail with its solder below the PCB bottom
+# Over the cell bay nothing reaches below the PCB bottom except the overheat switch U14, which sits
+# inside this zone (x and y ranges), no more than CELL_BAY_PART_PROTRUSION_MAXIMUM below the PCB
+# bottom with its solder; the board places it.
+CELL_BAY_PART_PROTRUSION_MAXIMUM = 0.6
+CELL_SENSOR_ZONE = (20.0, 55.0, -15.0, 15.0)
 PRINTED_HEIGHT_TOLERANCE = 0.15  # on every printed height that sets the PCB bottom or the cell seat
 # Cell temperature: a leaded NTC taped to the rear face of the cell, beside its leads, where nothing
 # presses on the cell. Its wires run in the rear zone, between the J3 wafer and the USB-C stake pads,
 # up to a 2-pin footprint on the PCB bottom.
-CELL_NTC = (8.0, 10.0, 3.5, 7.5, 4.0, 9.0)  # bead and tape: x, y, z ranges, against the rear face at x 10.0
+# Murata NXFT15XH103FEAB050: epoxy head 1.2 ± 0.4, 50 mm leads; head and tape on the rear face at x 10.0.
+CELL_NTC = (8.0, 10.0, 3.5, 7.5, 4.0, 9.0)  # x, y, z ranges
 NTC_WIRE_CHANNEL = (2.5, 10.0, 3.0, 8.0)  # x range, y range; from the cover up to the PCB bottom
 CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
-CELL_TO_TAILS_WORST_MINIMUM = 0.4  # cell after cycling to the J3 contact tails, the same
+CELL_TO_BAY_PARTS_WORST_MINIMUM = 0.4  # cell after cycling to U14 under the PCB, the same
 COVER = (0.0, 64.0, -19.0, 19.0)  # the cover forms the rear R3 edge below the bottom-wall top
 BULKHEAD_X = (62.5, 64.0)
 
 # Acoustic path and chestpiece (provisional head geometry)
 ACOUSTIC_HOLE = (69.0, 0.0)
 ACOUSTIC_HOLE_DIAMETER = 0.8
+MICROPHONE_PORT_OFFSET = 0.708  # T5848 sound port from the package centre along its length
 ADAPTER_COLUMN_DIAMETER = 9.0
 GASKET_COMPRESSED = 0.75
 ADAPTER_INSERTS = [(79.0, 10.5), (79.0, -10.5)]  # 10.5 off the centre line, clear of the SW1 leads for patient protection
@@ -141,13 +144,47 @@ SUPPORT_PAD_DIAMETER = 39.0  # covers the Ø38 bell rim
 
 # Top controls
 START_STOP_X = 80.0
-STATUS_LIGHT_X = 64.0
-FILTER_SWITCH_X = 52.0
+STATUS_LIGHT_X = 12.0
+FILTER_SWITCH_X = 24.0
 FILTER_SWITCH_BODY = (13.0, 3.6, 3.5)  # C&K JS203011SCQN, x along the travel
 FILTER_SWITCH_ACTUATOR = (1.5, 1.5, 2.0)  # on top of the body
-FILTER_SWITCH_TRAVEL = 2.0  # per position; positions at x 50, 52 and 54
+FILTER_SWITCH_TRAVEL = 2.0  # per position; positions at x 22, 24 and 26
 FILTER_SWITCH_TERMINAL_SPAN = (9.2, 7.5)  # gull-wing terminals: outer pad edges in x, lead span in y
 KNOB_SOCKET_DEPTH = 1.5  # the knob extender takes this much of the actuator
+
+# Round display: Waveshare 1.28inch LCD Module (SKU 19192), its display face up against the underside of
+# the top wall, behind Start/Stop and the wheels. The outline is taken from Waveshare's 3D model of the
+# module: a Ø37.5 board with a tab towards +x, the Ø35.5 display glass in front of it and four posts
+# behind it. The module's vertical PH2.0 connector is removed; a cable soldered to its pads runs to J4.
+# At x 51.0 the board keeps 0.8 to the H2 and H3 top bosses and to the Start/Stop cap.
+DISPLAY_CENTRE = (51.0, 0.0)
+DISPLAY_WINDOW_DIAMETER = 33.0  # active area Ø32.4 and 0.3 per side
+DISPLAY_GLASS = (35.5, 1.95)  # diameter, thickness
+DISPLAY_GLASS_TAB = (20.7, 6.3)  # reach from the centre towards +x, half width
+DISPLAY_BOARD = (37.5, 1.7)  # diameter, thickness
+DISPLAY_BOARD_TAB = (21.7, 8.5)
+DISPLAY_POSTS = (9.3, 13.35, 3.5, 2.5, 1.7)  # |x| and |y| from the centre, square size, height, hole diameter
+DISPLAY_FRONT_Z = INNER_Z_MAX
+# Cover lens flush with the top face: glass bonded into a pocket with a ring of transfer adhesive.
+LENS = (35.8, 0.7, 0.06)  # diameter, glass thickness, adhesive thickness
+LENS_POCKET = (LENS[0] + 0.2, LENS[1] + LENS[2])  # diameter, depth
+# Display connector J4 on the PCB top, side entry with its mating face towards +x.
+DISPLAY_CONNECTOR_ZONE = (32.0, 38.0, -6.0, 6.0, 3.0)  # x range, y range, height
+DISPLAY_FOOT_PAD_DIAMETER = 4.4  # part-free pads on the PCB top under the module posts
+DISPLAY_UNDER_HEIGHT = 5.0  # PCB top-side parts under the module footprint stay this low
+
+
+def display_post_centres() -> list[tuple[float, float]]:
+    centre_x, centre_y = DISPLAY_CENTRE
+    post_x, post_y = DISPLAY_POSTS[:2]
+    return [(centre_x + sign_x * post_x, centre_y + sign_y * post_y) for sign_x in (-1, 1) for sign_y in (-1, 1)]
+
+
+def display_heights() -> tuple[float, float, float]:
+    """Glass bottom, board bottom and post bottom of the display module."""
+    glass_bottom = DISPLAY_FRONT_Z - DISPLAY_GLASS[1]
+    board_bottom = glass_bottom - DISPLAY_BOARD[1]
+    return glass_bottom, board_bottom, board_bottom - DISPLAY_POSTS[3]
 KNOB_PROUD = 2.0  # knob extender top above the top face
 KNOB_STEM = (4.0, 3.6)  # x along the travel, y across it; the part through the top-wall slot
 FILTER_SLOT = (KNOB_STEM[0] + 2 * FILTER_SWITCH_TRAVEL + 0.5, 4.0)  # x, y
@@ -157,7 +194,7 @@ KNOB_SKIRT_TOP_Z = INNER_Z_MAX - 0.3
 
 # Wheels
 WHEEL_AXIS_X = 84.0
-WHEEL_AXIS_Y = 14.5
+WHEEL_AXIS_Y = 15.5
 WHEEL_DIAMETER = 18.8  # the largest wheel that keeps 0.5 to the H4 and H5 top bosses
 WHEEL_THICKNESS = 3.0
 ENCODER_HEIGHT = 2.8  # 2.7 body and the 0.1 step beyond it; the drawing gives no tolerance on either
@@ -203,11 +240,13 @@ USB_RECESS = (13.2, 7.4, 0.4)  # y, z, depth
 USB_STAKE_PADS_X = ((1.70, 3.50), (5.23, 7.33))
 USB_STAKE_PADS_Y = (4.87, 3.82)  # outer and inner |y| of the pads from the axis
 USB_STAKE_PROTRUSION = 0.1  # the 0.95 ± 0.15 stakes end inside the 1.6 board; bottom pad with its solder
-CELL_CONNECTOR_WAFER = (2.43, 7.83, -7.93, 0.08)  # x_min, x_max, y_min, y_max of J3 on the PCB bottom
-CELL_CONNECTOR_MATED_HEIGHT = 8.6  # JST PH SM4 top entry, header with the PHR-2 plug
-CELL_CONNECTOR_TAB_PADS = ((3.68, 7.08, -8.17, -6.38), (3.68, 7.08, -1.47, 0.33))
-CELL_CONNECTOR_TAIL_PADS = (4.70, 10.70, -5.42, -2.42)  # both contact tails
-CELL_CONNECTOR_TAB_THICKNESS = 0.3
+# J3, JST B2B-PH-K-S, through hole, hand-soldered, on the PCB bottom: body 5.9 along the pin row and
+# 4.5 across it, the pin row 1.7 from one face; with the PHR-2 plug 8.0 below the PCB.
+CELL_CONNECTOR_BODY = (4.3, 8.8, -6.88, -0.98)  # x_min, x_max, y_min, y_max on the PCB bottom
+CELL_CONNECTOR_MATED_HEIGHT = 8.0
+CELL_CONNECTOR_PINS = ((6.0, -4.93), (6.0, -2.93))
+CELL_CONNECTOR_PIN_PROTRUSION = 1.8  # 0.5 square pins, 3.4 below the seating plane, above the 1.6 PCB top
+CELL_CONNECTOR_PIN_ENVELOPE = 1.6  # diameter of each pin with its pad and hand-soldered fillet on the PCB top
 
 # Antenna
 MODULE_X = (96.5, 122.0)
@@ -232,6 +271,7 @@ class Part:
 
 PCB_MOUNTED_PARTS = (
     "U1", "MK1", "SW1", "SW1-LEADS", "D1", "SW2", "SW2-ACT", "J1", "J1-NOSE", "J2", "J2-STAKES", "D2", "S3", "S4", "J3", "E1", "E2",
+    "J4", "U14",
 )
 
 
@@ -256,8 +296,10 @@ class AssemblyStep:
 ASSEMBLY_BASE = ("HSG-T", "PIN-W1", "PIN-W2") + tuple(f"BOSS-T-{hole}" for hole in MOUNTING_HOLES) + tuple(f"INS-{hole}" for hole in MOUNTING_HOLES)
 ASSEMBLY_SEQUENCE = (
     AssemblyStep("status light pipe pressed into the top shell from outside, before the shell lies face down", ("LP1",), (0.0, 0.0, 1.0), 12.0),
+    AssemblyStep("cover lens bonded into its pocket from outside", ("LENS1",), (0.0, 0.0, 1.0), 5.0),
     AssemblyStep("Start/Stop cap laid into its hole from inside", ("CAP1",), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("filter knob extender laid into its slot from inside", ("KNOB1",), (0.0, 0.0, -1.0), 15.0),
+    AssemblyStep("display module laid face down into its locating ring, its feet on the posts", ("DSP1", "DSPF"), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("volume wheels put onto their bearing collars", ("W1", "W2"), (0.0, 0.0, -1.0), 15.0),
     AssemblyStep("PCB laid in face down, encoder shafts onto the wheel hexes", ("PCB",) + PCB_MOUNTED_PARTS, (0.0, 0.0, -1.0), 20.0),
     AssemblyStep(
@@ -336,6 +378,8 @@ def pcb_outline() -> Solid:
     for hole_x, hole_y in MOUNTING_HOLES.values():
         board -= cylinder_z(hole_x, hole_y, MOUNTING_HOLE_DIAMETER, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1)
     board -= cylinder_z(*ACOUSTIC_HOLE, ACOUSTIC_HOLE_DIAMETER, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1)
+    for pin_x, pin_y in CELL_CONNECTOR_PINS:
+        board -= cylinder_z(pin_x, pin_y, CELL_CONNECTOR_PIN_ENVELOPE, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1)  # J3 pins with their pads
     return board
 
 
@@ -359,6 +403,9 @@ def housing_openings() -> list[Solid]:
         cylinder_z(STATUS_LIGHT_X, 0.0, 3.6, BODY_HEIGHT - 0.8, top_outer),
         box(FILTER_SWITCH_X - FILTER_SLOT[0] / 2, FILTER_SWITCH_X + FILTER_SLOT[0] / 2, -FILTER_SLOT[1] / 2, FILTER_SLOT[1] / 2, top_inner, top_outer),
         cylinder_z(*CHESTPIECE_AXIS, 20.0, BODY_HEIGHT - 0.8, top_outer),
+        # Display: window through the top wall and the pocket of the cover lens
+        cylinder_z(*DISPLAY_CENTRE, DISPLAY_WINDOW_DIAMETER, top_inner, top_outer),
+        cylinder_z(*DISPLAY_CENTRE, LENS_POCKET[0], BODY_HEIGHT - LENS_POCKET[1], top_outer),
         # Bottom: adapter column
         cylinder_z(*ACOUSTIC_HOLE, ADAPTER_COLUMN_DIAMETER + 0.4, -1.0, WALL_BOTTOM + 0.01),
     ]
@@ -566,12 +613,13 @@ def component_parts() -> list[Part]:
         ),
         Part(
             "MK1",
-            "ICS-43434 microphone",
+            "T5848 microphone, bottom port",
             "component",
-            box(acoustic_x - 1.75, acoustic_x + 1.75, acoustic_y - 1.325, acoustic_y + 1.325, top, top + 0.98),
+            # The port lies 0.71 off the package centre along its 3.50 length; either orientation along x.
+            box(acoustic_x - 1.75 - MICROPHONE_PORT_OFFSET, acoustic_x + 1.75 + MICROPHONE_PORT_OFFSET, acoustic_y - 1.325, acoustic_y + 1.325, top, top + 0.98),
             side="top",
             orientation="sound port down over the acoustic hole",
-            source="TDK DS-000069 v1.2, Fig. 13, 15",
+            source="TDK DS-000479 v1.1, Fig. 37, 39",
             contract_point=ACOUSTIC_HOLE,
         ),
         Part(
@@ -582,6 +630,51 @@ def component_parts() -> list[Part]:
             side="top",
             orientation="plunger up",
             source="E-Switch TL1240 catalogue p. 42",
+            metal=True,
+        ),
+        Part(
+            "DSP1",
+            "Display Waveshare 1.28inch LCD Module (SKU 19192), PH2.0 connector removed",
+            "component",
+            display_module(),
+            orientation="display face up against the top wall, board tab towards +x",
+            source="Waveshare, 1.28inch LCD Module 3D drawing (0508.stp)",
+            metal=True,
+        ),
+        Part(
+            "DSPF",
+            "Display feet, four, between the module posts and the PCB",
+            "component",
+            display_feet(),
+            orientation="vertical, pins in the post holes",
+            source="derived",
+        ),
+        Part(
+            "LENS1",
+            "Cover lens, glass, bonded flush into the top face",
+            "component",
+            cylinder_z(*DISPLAY_CENTRE, LENS[0], BODY_HEIGHT - LENS[1], BODY_HEIGHT),
+            orientation="flush with the top face",
+            source="derived",
+        ),
+        Part(
+            "J4",
+            "Display connector zone on the PCB top, side entry towards +x",
+            "component",
+            box(*DISPLAY_CONNECTOR_ZONE[:4], top, top + DISPLAY_CONNECTOR_ZONE[4]),
+            side="top",
+            orientation="mating face towards +x",
+            source="derived",
+            metal=True,
+        ),
+        Part(
+            "U14",
+            "Overheat switch zone on the PCB bottom over the cell bay",
+            "component",
+            box(*CELL_SENSOR_ZONE, bottom - CELL_BAY_PART_PROTRUSION_MAXIMUM, bottom),
+            side="bottom",
+            orientation="towards the cell",
+            source="derived",
             metal=True,
         ),
         Part(
@@ -702,12 +795,12 @@ def component_parts() -> list[Part]:
         ),
         Part(
             "J3",
-            "Cell connector B2B-PH-SM4-TB, mated with PHR-2, with its tab and contact-tail pads",
+            "Cell connector B2B-PH-K-S, through hole, mated with PHR-2, with its pins above the PCB",
             "component",
             cell_connector(),
             side="bottom",
-            orientation="plug enters from below (-z), contact tails towards +x",
-            source="JST PH catalogue p. 1; LCSC C160352",
+            orientation="plug enters from below (-z)",
+            source="JST PH catalogue TSSC017.01, pp. 1-2",
         ),
         Part(
             "BT1",
@@ -847,14 +940,35 @@ def usb_stake_pads() -> Solid:
     return solid
 
 
+def display_module() -> Solid:
+    glass_bottom, board_bottom, post_bottom = display_heights()
+    centre_x, centre_y = DISPLAY_CENTRE
+    module = cylinder_z(centre_x, centre_y, DISPLAY_GLASS[0], glass_bottom, DISPLAY_FRONT_Z)
+    module += box(centre_x, centre_x + DISPLAY_GLASS_TAB[0], centre_y - DISPLAY_GLASS_TAB[1], centre_y + DISPLAY_GLASS_TAB[1], glass_bottom, DISPLAY_FRONT_Z)
+    module += cylinder_z(centre_x, centre_y, DISPLAY_BOARD[0], board_bottom, glass_bottom + 0.01)
+    module += box(centre_x, centre_x + DISPLAY_BOARD_TAB[0], centre_y - DISPLAY_BOARD_TAB[1], centre_y + DISPLAY_BOARD_TAB[1], board_bottom, glass_bottom + 0.01)
+    size, height = DISPLAY_POSTS[2], DISPLAY_POSTS[3]
+    for post_x, post_y in display_post_centres():
+        module += box(post_x - size / 2, post_x + size / 2, post_y - size / 2, post_y + size / 2, post_bottom, board_bottom + 0.01)
+    return module
+
+
+def display_feet() -> Solid:
+    """Feet from the PCB top up to the post ends, shown at their assembled, compressed height."""
+    _, _, post_bottom = display_heights()
+    feet = None
+    for post_x, post_y in display_post_centres():
+        foot = cylinder_z(post_x, post_y, DISPLAY_POSTS[2] - 0.1, PCB_TOP_Z, post_bottom)
+        feet = foot if feet is None else feet + foot
+    return feet
+
+
 def cell_connector() -> Solid:
-    x_min, x_max, y_min, y_max = CELL_CONNECTOR_WAFER
-    bottom = PCB_BOTTOM_Z
-    connector = box(x_min, x_max, y_min, y_max, bottom - CELL_CONNECTOR_MATED_HEIGHT, bottom)
-    for pad in CELL_CONNECTOR_TAB_PADS:
-        connector += box(*pad, bottom - CELL_CONNECTOR_TAB_THICKNESS, bottom)
-    tail_x_min, tail_x_max, tail_y_min, tail_y_max = CELL_CONNECTOR_TAIL_PADS
-    connector += box(tail_x_min, tail_x_max, tail_y_min, tail_y_max, bottom - J3_TAIL_PROTRUSION_MAXIMUM, bottom)
+    """J3 with the PHR-2 plug below the PCB and its two pins with their solder fillets above it."""
+    x_min, x_max, y_min, y_max = CELL_CONNECTOR_BODY
+    connector = box(x_min, x_max, y_min, y_max, PCB_BOTTOM_Z - CELL_CONNECTOR_MATED_HEIGHT, PCB_BOTTOM_Z)
+    for pin_x, pin_y in CELL_CONNECTOR_PINS:
+        connector += cylinder_z(pin_x, pin_y, CELL_CONNECTOR_PIN_ENVELOPE, PCB_BOTTOM_Z - 0.01, PCB_TOP_Z + CELL_CONNECTOR_PIN_PROTRUSION)
     return connector
 
 

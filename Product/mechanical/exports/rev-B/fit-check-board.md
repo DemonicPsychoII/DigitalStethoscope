@@ -4,22 +4,22 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 
 | Result | Group | Check | Detail |
 |---|---|---|---|
-| pass | assembly | interference of every designed part with every other part | none |
-| pass | clearance | left wheel to the top shell and its slot | W1–HSG-T~pins 0.41 mm (≥ 0.3) |
-| pass | clearance | right wheel to the top shell and its slot | W2–HSG-T~pins 0.41 mm (≥ 0.3) |
+| **fail** | assembly | interference of every designed part with every other part | DSPF×Q4 0.701 mm³ |
+| pass | clearance | left wheel to the top shell and its slot | W1–HSG-T~pins 0.44 mm (≥ 0.3) |
+| pass | clearance | right wheel to the top shell and its slot | W2–HSG-T~pins 0.44 mm (≥ 0.3) |
 | pass | clearance | left wheel on its bearing collar | W1–HSG-T 0.15 mm (≥ 0.1) |
 | pass | clearance | right wheel on its bearing collar | W2–HSG-T 0.15 mm (≥ 0.1) |
 | pass | clearance | left wheel to the bottom-shell tongue | W1–HSG-B 1.01 mm (≥ 0.3) |
 | pass | clearance | right wheel to the bottom-shell tongue | W2–HSG-B 1.01 mm (≥ 0.3) |
-| pass | clearance | left wheel to the H4 insert | W1–INS-H4 1.84 mm (≥ 0.5) |
-| pass | clearance | right wheel to the H5 insert | W2–INS-H5 1.84 mm (≥ 0.5) |
-| pass | clearance | left wheel to the module | W1–U1 4.99 mm (≥ 0.5) |
+| pass | clearance | left wheel to the H4 insert | W1–INS-H4 1.95 mm (≥ 0.5) |
+| pass | clearance | right wheel to the H5 insert | W2–INS-H5 1.95 mm (≥ 0.5) |
+| pass | clearance | left wheel to the module | W1–U1 5.36 mm (≥ 0.5) |
 | pass | clearance | button cap to top shell | CAP1–HSG-T 0.23 mm (≥ 0.2) |
-| pass | clearance | button cap to the left wheel | CAP1–W1 0.81 mm (≥ 0.3) |
-| pass | clearance | button cap to the right wheel | CAP1–W2 0.81 mm (≥ 0.3) |
+| pass | clearance | button cap to the left wheel | CAP1–W1 1.17 mm (≥ 0.3) |
+| pass | clearance | button cap to the right wheel | CAP1–W2 1.17 mm (≥ 0.3) |
 | pass | clearance | button cap seated on the plunger | CAP1–SW1 0.00 mm (≥ 0.0) |
 | pass | clearance | knob extender to top shell | KNOB1–HSG-T 0.20 mm (≥ 0.2) |
-| pass | clearance | knob extender to slide-switch body | KNOB1–SW2 0.50 mm (≥ 0.3) |
+| pass | clearance | knob extender to slide-switch body | KNOB1–SW2 15.78 mm (≥ 0.3) |
 | pass | clearance | status light pipe in its hole | LP1–HSG-T 0.00 mm (≥ 0.0) |
 | pass | clearance | jack nose to the rear opening | J1-NOSE–HSG-T 0.20 mm (≥ 0.15) |
 | pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.41 mm (≥ 0.15) |
@@ -29,8 +29,8 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | clearance | cell to bulkhead, ribs and stops | BT1–HSG-B 0.50 mm (≥ 0.4) |
 | pass | clearance | cell resting on the battery cover | BT1–BC1 0.00 mm (≥ 0.0) |
 | pass | clearance | cell after cycling to the PCB, 1.0 with both printed heights at their worst | BT1~cycled–PCB 1.40 mm (≥ 1.3) |
-| pass | clearance | cell after cycling to the J3 contact tails, 0.4 with both printed heights at their worst | BT1~cycled–J3 0.83 mm (≥ 0.7) |
-| pass | clearance | cell connector and plug to the rear bosses and ribs | J3~body–HSG-B 0.47 mm (≥ 0.4) |
+| pass | clearance | cell after cycling to U14 under the PCB, 0.4 with both printed heights at their worst | BT1~cycled–U14 3.00 mm (≥ 0.7) |
+| pass | clearance | cell connector and plug to the rear bosses and ribs | J3~body–HSG-B 0.62 mm (≥ 0.4) |
 | pass | clearance | cell connector pads to the cover-screw boss | J3–HSG-B 0.54 mm (≥ 0.2) |
 | pass | clearance | battery cover plate and tabs to the bottom-shell opening | BC1~plate–HSG-B 0.15 mm (≥ 0.1) |
 | pass | clearance | adapter column in the bottom-wall opening | AD1~column–HSG-B 0.20 mm (≥ 0.15) |
@@ -50,22 +50,30 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | clearance | support pad and its half ring on the flat underside, inside the R3 edge | 0.000 mm³ outside |
 | pass | cell temperature | leaded NTC on the rear face of the cell | free |
 | pass | cell temperature | its wire channel, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |
-| pass | clearance | filter knob at x 50 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
-| pass | controls | knob skirt covers the filter slot at x 50 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
-| pass | clearance | filter knob at x 52 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
-| pass | controls | knob skirt covers the filter slot at x 52 | overlap 1.00 mm (≥ 0.25) under the 8.5 × 4.0 slot |
-| pass | clearance | filter knob at x 54 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
-| pass | controls | knob skirt covers the filter slot at x 54 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
-| pass | controls | W1 rim beyond the side wall | 1.89 mm |
-| pass | controls | W1 rim inside its guard ribs | ribs 2.10 (top shell) and 2.10 (bottom shell) beyond the side wall, rim 1.89 |
-| pass | controls | W1 disc above its encoder | 0.59 mm |
+| pass | clearance | filter knob at x 22 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
+| pass | controls | knob skirt covers the filter slot at x 22 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
+| pass | clearance | filter knob at x 24 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
+| pass | controls | knob skirt covers the filter slot at x 24 | overlap 1.00 mm (≥ 0.25) under the 8.5 × 4.0 slot |
+| pass | clearance | filter knob at x 26 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
+| pass | controls | knob skirt covers the filter slot at x 26 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
+| pass | display | display module to the top shell, its seat apart (bosses, ribs, collars) | 0.96 mm (≥ 0.3) |
+| pass | display | display glass in its locating ring | 0.20 mm radial play |
+| pass | display | display module to CAP1 | 0.80 mm (≥ 0.3) |
+| pass | display | display module to W1 | 3.90 mm (≥ 0.3) |
+| pass | display | display module to W2 | 3.90 mm (≥ 0.3) |
+| pass | display | display module to LP1 | 18.85 mm (≥ 0.3) |
+| **fail** | display | display module to the parts on the PCB (≥ 0.3) | SW2 0.25 |
+| pass | display | display feet compressed between the posts and the PCB | gap 3.25, feet 3.55 free, compressed 0.15…0.45 with the top boss ±0.15 |
+| pass | controls | W1 rim beyond the side wall | 2.89 mm |
+| pass | controls | W1 rim inside its guard ribs | ribs 3.10 (top shell) and 3.10 (bottom shell) beyond the side wall, rim 2.89 |
+| pass | controls | W1 disc above its encoder | 0.47 mm |
 | pass | controls | W1 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
-| pass | controls | E1 shaft bore on the W1 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
-| pass | controls | W2 rim beyond the side wall | 1.89 mm |
-| pass | controls | W2 rim inside its guard ribs | ribs 2.10 (top shell) and 2.10 (bottom shell) beyond the side wall, rim 1.89 |
-| pass | controls | W2 disc above its encoder | 0.59 mm |
+| **fail** | controls | E1 shaft bore on the W1 axis | Ø2.20 bore, centre 1.00 mm from the axis (≤ 0.025) |
+| pass | controls | W2 rim beyond the side wall | 2.89 mm |
+| pass | controls | W2 rim inside its guard ribs | ribs 3.10 (top shell) and 3.10 (bottom shell) beyond the side wall, rim 2.89 |
+| pass | controls | W2 disc above its encoder | 0.47 mm |
 | pass | controls | W2 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
-| pass | controls | E2 shaft bore on the W2 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
+| **fail** | controls | E2 shaft bore on the W2 axis | Ø2.20 bore, centre 1.00 mm from the axis (≤ 0.025) |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 2.00 mm |
 | pass | controls | knob socket over the slide-switch actuator | 1.50 mm (≥ 1.0) |
@@ -76,22 +84,24 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | assembly nest | filter knob seated, free of the nest | 1.00 mm (≥ 0.5) over the three filter positions |
 | pass | assembly nest | filter knob loose before the PCB, free of the nest | drops 0.30 mm onto the top shell, then 0.70 mm to the nest (≥ 0.5) |
 | pass | assembly nest | status light pipe free of the nest | 1.50 mm (≥ 0.5) |
-| pass | assembly order | every part of the assembly order is in the assembly | all present |
+| **fail** | assembly order | every part of the assembly order is in the assembly | missing: J4 |
 | pass | assembly order | step 1: status light pipe pressed into the top shell from outside, before the shell lies face down | free path |
-| pass | assembly order | step 2: Start/Stop cap laid into its hole from inside | free path |
-| pass | assembly order | step 3: filter knob extender laid into its slot from inside | free path |
-| pass | assembly order | step 4: volume wheels put onto their bearing collars | free path |
-| pass | assembly order | step 5: PCB laid in face down, encoder shafts onto the wheel hexes | free path |
-| pass | assembly order | step 6: bottom shell laid on with its cover-screw and adapter inserts | free path |
-| pass | assembly order | step 7: five M2.5 x 16 screws driven in from the underside | free path |
-| pass | assembly order | step 8: charge light pipe pressed in horizontally from the rear, the housing still upside down | free path |
-| pass | assembly order | step 9: gasket and chestpiece adapter fitted from below | free path |
-| pass | assembly order | step 10: two M2 x 6 adapter screws driven in from below | free path |
-| pass | assembly order | step 11: support pad bonded under the front end | free path |
-| pass | assembly order | step 12: chestpiece stem pushed into the adapter | free path |
-| pass | assembly order | step 13: cell plugged in and laid into the bay | free path |
-| pass | assembly order | step 14: battery cover laid on | hooked in and swung up, see the battery cover path |
-| pass | assembly order | step 15: battery cover screw driven in | free path |
+| pass | assembly order | step 2: cover lens bonded into its pocket from outside | free path |
+| pass | assembly order | step 3: Start/Stop cap laid into its hole from inside | free path |
+| pass | assembly order | step 4: filter knob extender laid into its slot from inside | free path |
+| pass | assembly order | step 5: display module laid face down into its locating ring, its feet on the posts | free path |
+| pass | assembly order | step 6: volume wheels put onto their bearing collars | free path |
+| **fail** | assembly order | step 7: PCB laid in face down, encoder shafts onto the wheel hexes | blocked: Q4×DSPF 0.701 mm³ |
+| pass | assembly order | step 8: bottom shell laid on with its cover-screw and adapter inserts | free path |
+| pass | assembly order | step 9: five M2.5 x 16 screws driven in from the underside | free path |
+| pass | assembly order | step 10: charge light pipe pressed in horizontally from the rear, the housing still upside down | free path |
+| pass | assembly order | step 11: gasket and chestpiece adapter fitted from below | free path |
+| pass | assembly order | step 12: two M2 x 6 adapter screws driven in from below | free path |
+| pass | assembly order | step 13: support pad bonded under the front end | free path |
+| pass | assembly order | step 14: chestpiece stem pushed into the adapter | free path |
+| pass | assembly order | step 15: cell plugged in and laid into the bay | free path |
+| pass | assembly order | step 16: battery cover laid on | hooked in and swung up, see the battery cover path |
+| pass | assembly order | step 17: battery cover screw driven in | free path |
 | pass | assembly path | cell out through the cover opening | free |
 | pass | assembly path | cell plug pulled down | free |
 | pass | assembly path | battery cover out: rear swung down 6° about the hook edge, then slid 3 mm back | largest overlap 0.000 mm³ |
@@ -107,10 +117,10 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | patient protection | any part of the chestpiece side to any conductor of the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.45 mm counted with every gap 0.35 shorter; path INS-AD1 9.8 SW1 (nominal gaps; under 1.5 after the tolerance count as zero) |
 | pass | patient protection | acoustic bore from the stem tip to the PCB, dry, target ≥ 8.0 | 25.5 mm along the channel centre line, 23.4 mm along its wall round the inner corner, nominal |
 | pass | patient protection | shell seam, outside to the split and inside to the electronics, dry, target ≥ 8.0 | 10.7 mm from the chestpiece side to the seam + 0.9 mm from the seam to the electronics, nominal |
-| pass | print | HSG-T fits the P1S build volume | 125.0 × 48.2 × 15.0 mm |
+| pass | print | HSG-T fits the P1S build volume | 125.0 × 50.2 × 15.0 mm |
 | pass | print | HSG-T walls ≥ 1.2 mm | none |
-| pass | print | HSG-T overhangs ≤ 45° or bridged | 265.5 mm² at print (40.5, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate); 90.7 mm² at print (0.0, -0.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 14.5 mm² at print (17.5, -0.0, 0.4), 90°, width 0.4 mm (designed support below); 7.6 mm² at print (-61.6, -5.5, 11.1), 75°, width 0.8 mm (narrow ceiling carried on both sides); 5.3 mm² at print (-62.3, -5.5, 13.4), 90°, width 0.4 mm (ledge of one extrusion width); 4.5 mm² at print (-61.1, -2.8, 13.3), 90°, width 0.2 mm (ledge of one extrusion width); 3.6 mm² at print (-10.5, -5.0, 0.6), 90°, width 0.4 mm (narrow ceiling carried on both sides); 3.1 mm² at print (-61.9, 3.0, 12.5), 64°, width 0.8 mm (narrow ceiling carried on both sides); 5 more accepted |
-| pass | print | HSG-B fits the P1S build volume | 125.0 × 48.2 × 17.7 mm |
+| pass | print | HSG-T overhangs ≤ 45° or bridged | 265.5 mm² at print (40.5, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate); 162.3 mm² at print (-11.5, 0.0, 0.8), 90°, width 1.5 mm (designed support below); 90.7 mm² at print (0.0, -0.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 14.5 mm² at print (17.5, -0.0, 0.4), 90°, width 0.4 mm (designed support below); 7.6 mm² at print (-61.6, -5.5, 11.1), 75°, width 0.8 mm (narrow ceiling carried on both sides); 5.3 mm² at print (-62.3, -5.5, 13.4), 90°, width 0.4 mm (ledge of one extrusion width); 4.5 mm² at print (-61.1, -2.8, 13.3), 90°, width 0.2 mm (ledge of one extrusion width); 3.6 mm² at print (-38.5, -5.0, 0.6), 90°, width 0.4 mm (narrow ceiling carried on both sides); 6 more accepted |
+| pass | print | HSG-B fits the P1S build volume | 125.0 × 50.2 × 17.7 mm |
 | pass | print | HSG-B walls ≥ 1.2 mm | none |
 | pass | print | HSG-B overhangs ≤ 45° or bridged | 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 18.4 mm² at print (7.5, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 15.7 mm² at print (-18.5, -19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 15.6 mm² at print (-18.3, 19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 16 more accepted |
 | pass | print | BC1 fits the P1S build volume | 65.2 × 38.0 × 3.5 mm |
@@ -131,6 +141,9 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | print | PAD1 fits the P1S build volume | 39.9 × 37.8 × 1.8 mm |
 | pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (103.9, -0.0, -0.5), 1069.36 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
 | pass | print | PAD1 overhangs ≤ 45° or bridged | none |
+| pass | print | DSPF fits the P1S build volume | 22.0 × 30.1 × 4.7 mm |
+| pass | print | DSPF walls ≥ 1.2 mm | none |
+| pass | print | DSPF overhangs ≤ 45° or bridged | none |
 | pass | print | AD1 fits the P1S build volume | 28.1 × 26.0 × 17.0 mm |
 | pass | print | AD1 walls ≥ 1.2 mm | none |
 | pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling carried on both sides); 6.1 mm² at print (-7.3, -0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 6.1 mm² at print (-7.3, 0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 3.8 mm² at print (0.6, -10.5, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.8 mm² at print (0.6, 10.5, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.0 mm² at print (-5.0, 3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 3.0 mm² at print (-5.0, -3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling carried on both sides) |
@@ -147,4 +160,4 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-141 of 142 checks passed.
+148 of 155 checks passed.
