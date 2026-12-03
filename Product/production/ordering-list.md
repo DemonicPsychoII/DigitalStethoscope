@@ -76,8 +76,8 @@ everything else.
   each length cover the prototypes until the housing fixes one.
 - The PLP2 has one verified source: TME and DigiKey did not load in the browser (bot check).
 - Loctite 406 bonds the TPU pad and the PETG directly. On the silicone gasket it needs the SF 770
-  primer: Henkel measures about three times the shear strength on silicone rubber with the primer
-  ([Henkel LT-2662A](https://dm.henkel-dam.com/is/content/henkel/lt-2662a-brochure-design-guide-for-bonding-rubber-and-thermoplastic-elastomers-volume-3-2011), pp. 62–63).
+  primer: for Loctite 401 on silicone rubber, Henkel measures about three times the shear strength
+  with the primer, and rates primed instant adhesives high on silicone ([Henkel LT-2662A](https://dm.henkel-dam.com/is/content/henkel/lt-2662a-brochure-design-guide-for-bonding-rubber-and-thermoplastic-elastomers-volume-3-2011), pp. 62–63).
 
 ## Printing
 
@@ -110,7 +110,7 @@ everything else.
 | Item | MPN | Per device | 3 prototypes | Shop links (verified) | Price | Availability | Verified |
 |---|---|---|---|---|---|---|---|
 | Illuminated tactile switch, red LED, 6 × 6 mm, through hole: Start/Stop | E-Switch TL1240RQ | 1 | 5 | [Mouser 612-TL1240RQ](https://www.mouser.de/en/ProductDetail/E-Switch/TL1240RQ?qs=QtyuwXswaQjd0wNrraqViw%3D%3D) | 1.82 € (1.57 € from 10) | 925 in stock | 2026-12-01, Part-DB API |
-| Rotary encoder, 12 detents, vertical, through-shaft: volume wheels E1 and E2 | Alps Alpine EC05E1220401 | 2 | 6 | [Mouser 688-EC05E1220401](https://www.mouser.com/ProductDetail/Alps-Alpine/EC05E1220401) | not read | JLCPCB lists C116648 with stock 0 | 2026-12-01, JLCPCB parts API; the Mouser link comes from the interface sources, its page, price and stock were not read |
+| Rotary encoder, 12 detents, vertical, through-shaft: volume wheels E1 and E2 | Alps Alpine EC05E1220401 | 2 | 6 | [Mouser 688-EC05E1220401](https://www.mouser.de/en/ProductDetail/Alps-Alpine/EC05E1220401?qs=4nKZKRgDHlnz4tg9Nkc0sQ%3D%3D) | not reported by the Part-DB API | JLCPCB lists C116648 with stock 0 | 2026-12-01, Part-DB API (Mouser), JLCPCB parts API |
 
 - JLCPCB's part library does not list TL1240RQ (LCSC C6881018), and the capped variant
   TL1240RQ1JCLR (C6284896) has stock 0. The switch is soldered by hand after assembly.
@@ -123,8 +123,7 @@ everything else.
 
 The main PCB parts of [component-assessment.md](../requirements/component-assessment.md) below are
 in JLCPCB's part library with stock for the PCBA order (JLCPCB parts API, 2026-12-01; TMP390A2DRLR
-2026-12-03), except the
-encoders, listed above. All of them are surface-mount parts.
+2026-12-03), except the encoders, listed above. All of them are surface-mount parts.
 
 | MPN | JLCPCB part | Library | JLCPCB stock | Assembly |
 |---|---|---|---|---|

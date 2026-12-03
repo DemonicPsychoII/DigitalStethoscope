@@ -12,3 +12,4 @@ how it was tested.
 | Packaging | Instructions for use in German, packaging registered under VerpackG |
 | Suppliers | Approved supplier list for PCB assembly, housing and cells |
 | Ordering list | [Parts bought beside the PCB assembly](ordering-list.md), with verified shop links |
+| Assembly plan | [Interactive 3D assembly plan](assembly-plan/README.md) of revision A with the pre-check of the assembly order |
