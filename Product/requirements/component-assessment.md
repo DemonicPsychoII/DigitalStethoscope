@@ -112,7 +112,7 @@ The PCM5102A line output is specified for loads ≥1 kΩ and 2.1 Vrms [25]. It c
 
 ## 8. Also needed
 
-- **Battery:** a 1S Li-ion/LiPo pack with its own protection board, on a keyed JST-PH (S2B-PH-K-S in Part-DB), and a 10 kΩ NTC wired to TS [6]. On-board protection (DW01A + FS8205A) only if the pack has none.
+- **Battery:** a 1S Li-ion/LiPo pack with its own protection board, on a keyed JST-PH header (B2B-PH-SM4-TB), and a 10 kΩ NTC wired to TS [6]. On-board protection (DW01A + FS8205A) only if the pack has none.
 - **ESD** on the USB, the jack, every user button, the switch and the volume wheels (TPD1E10B06). Espressif also asks for ESD at the power entrance [3].
 - **Test points:** VBUS, VSYS, VBAT, 3V3, 1V8, GND, EN, GPIO0, UART0 TX/RX, I2C, I2S lines.
 - **Unique ID:** not needed. The ESP32-S3 eFuse holds the factory MAC and 1792 user bits [2].

@@ -155,8 +155,8 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     light comes on.
 13. Hook the cover in at the front, swing it up and fasten the screw.
 
-Loctite 406 bonds the TPU pad and the PETG directly; on the silicone gasket the SF 770 primer
-raises the bond strength about threefold (Henkel, *Design Guide for Bonding Rubber and
+Loctite 406 bonds the TPU pad and the PETG directly; the silicone gasket gets the SF 770 primer,
+which for Loctite 401 on silicone rubber raises the shear strength about threefold (Henkel, *Design Guide for Bonding Rubber and
 Thermoplastic Elastomers*, LT-2662A, 2011, pp. 62–63). A spare cell is a service part with its
 PHR-2 plug already crimped on, so changing the cell needs only the cover screwdriver.
 

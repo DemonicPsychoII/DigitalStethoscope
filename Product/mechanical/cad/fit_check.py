@@ -207,24 +207,31 @@ def derived_solids(by_reference: dict[str, Part]) -> dict[str, Solid]:
     for side in (1, -1):
         cylinder = parts.cylinder_z(contract.WHEEL_AXIS_X, side * contract.WHEEL_AXIS_Y, parts.WHEEL_COLLAR_DIAMETER + 0.4, contract.WHEEL_BOTTOM_Z, contract.INNER_Z_MAX + 1)
         pins = cylinder if pins is None else pins + cylinder
-    return {
+    derived = {
         "HSG-T~pins": by_reference["HSG-T"].solid - pins,
         "HSG-T~bosses": by_reference["HSG-T"].solid - bosses,
         "HSG-B~bosses": by_reference["HSG-B"].solid - bosses,
         "BC1~plate": by_reference["BC1"].solid & parts.box(-1, 130, -30, 30, -1, contract.WALL_BOTTOM),
         "AD1~column": by_reference["AD1"].solid & parts.box(-1, 130, -30, 30, 0.01, 30),
         "BT1~cycled": parts.box(contract.CELL_POCKET[0], *contract.CELL[1:5], contract.CELL_SWOLLEN_TOP_Z),
-        "J3~body": by_reference["J3"].solid & parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM),
     }
+    if "J3" in by_reference:
+        derived["J3~body"] = by_reference["J3"].solid & parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM)
+    return derived
+
+
+def on_board(reference: str) -> bool:
+    """A board part, or a region derived from one such as J3~body, which the board STEP replaces."""
+    return reference.split("~")[0] in assembly.PCB_MOUNTED_PARTS | {"PCB"}
 
 
 def check_clearances(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
     solids = {reference: part.solid for reference, part in by_reference.items()}
     solids.update(derived_solids(by_reference))
     for first, second, minimum, label in CLEARANCES:
-        if pcb_from_step and (first in assembly.PCB_MOUNTED_PARTS | {"PCB"} or second in assembly.PCB_MOUNTED_PARTS | {"PCB"}):
-            first = "PCB-STEP" if first in assembly.PCB_MOUNTED_PARTS | {"PCB"} else first
-            second = "PCB-STEP" if second in assembly.PCB_MOUNTED_PARTS | {"PCB"} else second
+        if pcb_from_step:
+            first = "PCB-STEP" if on_board(first) else first
+            second = "PCB-STEP" if on_board(second) else second
         if first not in solids or second not in solids:
             report.record(False, "clearance", label, f"{first} or {second} missing from the assembly")
             continue

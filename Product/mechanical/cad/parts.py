@@ -132,7 +132,7 @@ COVER_REAR_CORNER_RELIEF_Y = (11.1, 17.9)
 
 # Volume wheel
 WHEEL_HEX_ACROSS_FLATS = 1.70
-WHEEL_HEX_LENGTH = 2.6  # ends 0.45 above the PCB; the Alps drawing gives the 1.72 hex only over the lower 1.0 of the rotor
+WHEEL_HEX_LENGTH = 2.6  # ends 0.5 above the PCB; the Alps drawing gives the 1.72 hex only over the lower 1.0 of the rotor
 WHEEL_BORE_DIAMETER = contract.WHEEL_BORE_DIAMETER
 WHEEL_BORE_DEPTH = contract.WHEEL_BORE_DEPTH
 WHEEL_KNURL_COUNT = 36

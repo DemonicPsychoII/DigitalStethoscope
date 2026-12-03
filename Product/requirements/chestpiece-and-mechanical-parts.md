@@ -102,7 +102,7 @@ came up in the searches.
 | **Cell, option A: protected LiPo pack** | Jauch **LP103450JH+PCM+PTC+2 WIRES 70MM** (Jauch no. 246520) | DigiKey; Endrich (EU). Price [unv] | 3.7 V, 1900 mAh min. Built-in PCM (overcharge 4.28 V, overdischarge 3.00 V in the current revision). UN 38.3: yes. IEC 62133-2:2017: compliant. 35 g. Three datasheet revisions with different PCM thresholds exist, so order a fixed revision | [27][28][29] |
 | **Cell, option B: 18650** | Molicel **INR-18650-P28A** | NKON (NL), Akkuteile (DE). Mouser and LCSC do not list bare 18650 cells | 2800 mAh typ., 3.6 V. NKON provides the datasheet, MSDS, UL 1642 certificate and UN 38.3 report. IEC 62133-2: [unv]. **Unprotected**: protection needs to be on the PCB | [30][31] |
 | Battery holder (option B) | Keystone **1042** (SMD) / **1043** (THT) | Mouser 534-1042, 534-1043; Reichelt | Nylon 46, UL 94V-0. Length 86 mm (1042) vs 77 mm (1043), which likely includes the SMD tabs [dist] | [32][33] |
-| Pack connector (option A) | JST **S2B-PH-K-S(LF)(SN)** | LCSC C173752, $0.032 @ 200 | 2-pin, 2 mm pitch, right angle, 2 A | [34] |
+| Pack connector (option A) | JST **B2B-PH-SM4-TB(LF)(SN)** | LCSC C160352 | 2-pin, 2 mm pitch, vertical SMD top entry on the PCB bottom, mates with the PHR-2 plug of the pack | [34] |
 | **3.5 mm jack with tip switch** | Same Sky (CUI) **SJ-3524-SMT-TR** | LCSC C20182907, $0.84 @ 10, stock 1106. Mouser 490-SJ-3524-SMT-TR | Stereo, right angle SMT, tip switch on pin 4, 1 A 12 V, 5000 cycles | [35][36] |
 | (not recommended) | SHOU HAN **PJ-313D** | LCSC C668608, $0.08 @ 50 | **Its drawing shows only 3 terminals (A, B, C) and no detect switch.** | [37] |
 | **USB-C 16-position receptacle** | GCT **USB4105-GF-A** | Mouser 640-USB4105-GF-A. LCSC C3020560 (stock 0) | USB 2.0, SMT top mount, 5 A VBUS, 20,000 cycles | [38] |
@@ -162,7 +162,7 @@ came up in the searches.
 | Jauch LP103450JH+PCM pack | 52.0 max × 34.5 max × 10.0 max as delivered, 11.0 max after cycling [src]. Lead length 70 mm (name) | Pouch: the housing leaves room for the 11.0 thickness after cycling | [27] |
 | Molicel INR-18650-P28A | Ø18.6 max × 65.2 max [src]. Nominal Ø18.30 ± 0.30 × 65.05 ± 0.15 | — | [30][31] |
 | Keystone 1042 holder (18650) | 86 × 20.65 × 14.86 [dist] (1043 THT: 77 × 20.65 × 14.86) | SMD tabs; height 14.86 above board | [32][33] |
-| JST S2B-PH-K-S | Board-edge width 5.9 [dist]. Height, depth [unv] | THT right angle, 2 mm pitch | [34] |
+| JST B2B-PH-SM4-TB | 7.95 wide × 5.0 deep × 6.6 high; 8.6 mated height; footprint 7.5 deep [src] | SMD top entry, 2 mm pitch; the plug enters from below the PCB | [34] |
 | SJ-3524-SMT-TR jack | 14.5 body + 2.5 nose (17.0 total) × 6.0 × 5.0 [src]. Plug opening Ø3.6, nose Ø5.0 [src] | SMT, plug axis parallel to the PCB at the board edge | [35] |
 | GCT USB4105-GF-A | 8.94 × 7.35 × 3.31 [src]. Opening 8.34 × 2.56 [src] | SMT top mount. Mating plug overmould up to 6.5 high, needs 1.85 min insertion [src] | [38] |
 | HRO TYPE-C-31-M-12 | 8.94 × 7.35 × 3.26 [src] | SMD; check offset to PCB in drawing | [39] |
@@ -223,7 +223,7 @@ came up in the searches.
 31. 18650 Battery Store, "Molicel P28A" (quotes Molicel product data sheet v1.3). https://www.18650batterystore.com/products/molicel-p28a, accessed 2026-11-30 (search snippet).
 32. Conrad, "Keystone Electronics 1042 battery tray 1x 18650 SMD (L x W x H) 86 x 20.65 x 14.86 mm". https://www.conrad.com/en/p/keystone-electronics-1042-battery-tray-1x-18650-smd-l-x-w-x-h-86-x-20-65-x-14-86-mm-651326.html, accessed 2026-11-30 (search snippet).
 33. Mouser, Keystone 1042 / 1042P / 1043 search results via Part-DB `searchSuppliers`, accessed 2026-11-30. Future Electronics, "1042P". https://www.futureelectronics.com/p/electromechanical--battery-holders-accessories/1042p-keystone-6068466 (search snippet).
-34. LCSC, "JST S2B-PH-K-S(LF)(SN)", C173752, product API. https://www.lcsc.com/product-detail/C173752.html, accessed 2026-11-30.
+34. J.S.T. Mfg., *PH connector* catalogue, p. 1 (SM4 top entry: 8.6 mated height, footprint depth 7.5) and p. 3 (B2B-PH-SM4-TB: B 7.95, height 6.6, depth 5.0), LCSC copy; LCSC C160352. https://datasheet.lcsc.com/datasheet/pdf/2474e9261ed7c5f86b55d373e724589d.pdf?productCode=C295747, accessed 2026-12-01.
 35. Same Sky (CUI Devices), *SJ-352X-SMT Audio Jack*, datasheet dated 2025-04-15. https://www.sameskydevices.com/product/resource/sj-352x-smt.pdf, accessed 2026-11-30.
 36. LCSC, "SJ-3524-SMT-TR", C20182907, product API. https://www.lcsc.com/product-detail/C20182907.html, accessed 2026-11-30.
 37. Shenzhen Shouhan Technology, *PJ-313D* drawing (2020-08-24), LCSC copy, and LCSC product API C668608. https://datasheet.lcsc.com/datasheet/pdf/4db06f4710100142f95009097243e291.pdf?productCode=C668608, accessed 2026-11-30.
