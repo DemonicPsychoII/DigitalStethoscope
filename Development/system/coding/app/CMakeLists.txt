@@ -34,15 +34,24 @@ target_sources(app PRIVATE
     L1_services/L1_PHYSICALINTERFACE/physicalinterface_indication.c
     L1_services/L1_PHYSICALINTERFACE/physicalinterface_input.c
     L1_services/L1_FILTER/filter.c
+    L1_services/L1_FILTER/filter_coefficients.c
     L1_services/L1_BPM/bpm.c
     L1_services/L1_FHIR/fhir.c
     L2_application/L2_CONTROL/control.c
+    L2_application/L2_CONTROL/control_delivery_policy.c
     L2_application/L2_CONTROL/control_error_policy.c
     L2_application/L2_AUDIO/audio.c
     L2_application/L2_AUDIO/audio_processing.c
+    L2_application/L2_AUDIO/audio_bpm.c
     L2_application/L2_COMMUNICATION/communication.c
     L2_application/L2_SHELL/shell.c
     MONITOR/monitor.c
+)
+
+# Compile the BPM autocorrelation and log-envelope math with -O2 and FMA contraction so the inner
+# correlation loop keeps its accumulator in an FPU register instead of spilling to the stack under -Os.
+set_source_files_properties(L1_services/L1_BPM/bpm.c PROPERTIES
+    COMPILE_OPTIONS "-O2;-ffp-contract=fast"
 )
 
 generate_inc_file_for_target(app

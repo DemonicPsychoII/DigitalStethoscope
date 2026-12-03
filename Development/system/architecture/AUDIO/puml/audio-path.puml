@@ -26,7 +26,7 @@ component "INMP441 microphone\nsends in the left slot" as microphone <<hardware>
 component "L0 Zephyr I2S driver\nRX link + DMA" as receiveDriver
 artifact "RX pool\ninternal RAM" as receivePool <<pool>>
 component "L1_I2S\nconfigure, prime, start, stop\nborrow and return blocks" as transport
-component "L2_AUDIO audio thread\nleft slot to mono\nprocessing step: filter, volume\nmono to both slots" as audio <<thread>>
+component "L2_AUDIO audio thread\nleft slot to mono\nprocessing step: filter, volume,\npeak limiting\nmono to both slots" as audio <<thread>>
 artifact "TX pool\ninternal RAM" as transmitPool <<pool>>
 component "L0 Zephyr I2S driver\nTX link + DMA" as transmitDriver
 component "PCM5102A DAC\nline output" as dac <<hardware>>

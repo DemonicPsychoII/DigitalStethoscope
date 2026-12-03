@@ -26,15 +26,15 @@ component "GPIO ISR" as irq <<interrupt>>
 component "Input\nL1_PHYSICALINTERFACE\nbuttons / switches / volume\nsystem work queue" as inp <<thread>>
 component "Shell\nL2_SHELL" as shell <<thread>>
 component "Controller\nL2_CONTROL\nonly writer of mode state" as ctl <<thread>>
-component "Audio\nL2_AUDIO · L1_I2S, L1_FILTER" as audio <<thread>>
-component "BPM worker\nL2_AUDIO · L1_FILTER, L1_BPM" as bpm <<thread>>
+component "Audio\nL2_AUDIO · L1_I2S, L1_FILTER,\nL1_BPM envelope" as audio <<thread>>
+component "BPM worker\nL2_AUDIO · L1_BPM estimate" as bpm <<thread>>
 component "Communication\nL2_COMMUNICATION\nL1_FHIR, L1_WIFI, L1_STORAGE" as net <<thread>>
 component "Portal HTTP server\nL1_PORTAL" as portal <<thread>>
 
 queue "Control events · values\nk_msgq, 16 (P11)\nfull: reconcile stable values,\nreject + report transient actions" as controlEvents <<handoff>>
 queue "Audio command · values\nk_msgq, 4 (P11)\nfull: command rejected" as audioCommands <<handoff>>
-queue "Analysis blocks · copied payloads + handles\nbounded pool\nfull: mark gap, reset window;\nlistening continues" as analysisBlocks <<handoff>>
-queue "Results / completion / faults · values\nposted without waiting" as workerEvents <<handoff>>
+queue "Envelope store and analysis signals\nring of 900 values + count; pending bits\nlate update: replaced, counted as skipped;\nbegin, minimum, end never dropped" as analysisBlocks <<handoff>>
+queue "Results / completion / faults · values\nposted without waiting; BPM minimum length\nand outcome in slots + control signal" as workerEvents <<handoff>>
 queue "State snapshot · value copy\nslow reader: latest snapshot wins" as snapshots <<handoff>>
 queue "Listening / setup request · values\nspinlock flags + semaphore\nlatest Start / Stop wins;\nrelease confirmed through a\nsynchronized stopped state" as listeningRequest <<handoff>>
 queue "Delivery job · value copy\n1 slot (P11); occupied: Busy,\nno overwrite, no retry queue" as deliveryJob <<handoff>>

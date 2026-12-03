@@ -79,7 +79,14 @@ def record_compile_command(command, target):
             stream.write(json.dumps(entry) + "\n")
 
 
-def build(directory, name, sources, include_directories=(), embed_portal_page=False):
+def build(
+    directory,
+    name,
+    sources,
+    include_directories=(),
+    embed_portal_page=False,
+    libraries=(),
+):
     """Compile sources into directory/name with the substitute headers first on the path."""
     target = directory / (name + ".exe" if sys.platform == "win32" else name)
     includes = [SUBSTITUTES]
@@ -102,7 +109,8 @@ def build(directory, name, sources, include_directories=(), embed_portal_page=Fa
         arguments += ["-fsanitize=address,undefined", "-fno-sanitize-recover=all"]
     for include in (*includes, *include_directories):
         arguments += ["-I", str(include)]
-    arguments += [str(source) for source in sources] + ["-o", str(target)]
+    arguments += [str(source) for source in sources]
+    arguments += [f"-l{library}" for library in libraries] + ["-o", str(target)]
     result = run_compiler(arguments)
     if result.returncode:
         pytest.fail(

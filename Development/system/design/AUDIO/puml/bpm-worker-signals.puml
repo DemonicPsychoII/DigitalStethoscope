@@ -1,0 +1,63 @@
+@startuml bpm_worker_signals
+!theme cyborg
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam backgroundColor #0b1018
+skinparam defaultFontColor #e6edf7
+skinparam ArrowColor #a9b8ca
+skinparam ArrowFontColor #e6edf7
+skinparam sequence {
+ ParticipantBackgroundColor #273241
+ ParticipantBorderColor #61738a
+ ParticipantFontColor #e6edf7
+ LifeLineBorderColor #61738a
+ GroupBackgroundColor #1b2533
+ GroupBorderColor #61738a
+ GroupFontColor #e6edf7
+ GroupHeaderFontColor #e6edf7
+}
+skinparam note {
+ BackgroundColor #1b2533
+ BorderColor #61738a
+ FontColor #e6edf7
+}
+title How do the audio thread, the BPM worker and L2_CONTROL exchange session signals and reports?
+participant "L2_CONTROL" as control
+participant "L2_AUDIO\naudio thread" as audio
+participant "Envelope store" as store
+participant "Pending bits\nand records" as pending
+participant "L2_AUDIO\nBPM worker" as worker
+control -> audio : session begin
+audio -> pending : update record count 0, begin record, set begin
+audio -> worker : give semaphore
+worker -> pending : take all bits (busy flag set)
+worker -> worker : clear stages C to E
+loop every block
+ audio -> store : per value: started count, then the value
+end
+loop every 100 values from 800 on
+ audio -> pending : write update record (sequence number)
+ audio -> worker : give semaphore
+ worker -> pending : read the newest update record
+ worker -> store : copy the window, then read the started count
+ worker -> worker : stages C to E
+ worker ->> control : validity update (event queue)
+end
+audio -> pending : set minimum length reached
+worker -> control : minimum length slot, control signal
+control -> audio : session end (Stop)
+audio -> pending : write end record, set end
+audio -> worker : give semaphore
+worker -> pending : take all bits
+worker -> worker : newer update first, count late updates,\nthen finalize or cancel by the session length
+worker -> control : outcome slot, control signal
+note over pending
+ The audio thread never waits.
+ Only the worker clears a bit.
+ MONITOR watches the busy flag,
+ the bits and the record.
+end note
+legend bottom
+ Solid arrow = never dropped. Open arrow = may be dropped when the queue is full.
+endlegend
+@enduml
