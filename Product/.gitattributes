@@ -17,3 +17,4 @@
 # Altium project, output job and BOM files are INI-style text and diff well.
 *.PrjPcb text eol=crlf
 *.OutJob text eol=crlf
+*.glb filter=lfs diff=lfs merge=lfs -text
