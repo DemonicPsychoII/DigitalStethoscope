@@ -6,6 +6,10 @@ Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" board_checks.py [board.kica
 - Every visible silkscreen text reads from the bottom edge (0 degrees) or from the right edge
   (90 degrees) and overlaps no other text. Texts and pin-1 dots keep clear of solder-mask openings, vias and the board edge;
   texts also keep clear of the body of every part, pin-1 dots of every part but their own.
+- No copper on any layer, planes included, lies within design.INSULATION_KEEPOUT_DIAMETER around a
+  mounting hole whose screw belongs to the insulation path (design.INSULATED_HOLES), and every mounting
+  hole is non-plated.
+- The planes and supply nets meet plane_checks.py.
 """
 
 from __future__ import annotations
@@ -17,6 +21,7 @@ import pcbnew
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board as board_builder  # noqa: E402
+import plane_checks  # noqa: E402
 import silkscreen  # noqa: E402
 
 # KiCad stores coordinates in whole nanometres; rounding from millimetres leaves up to 2 nm of skew.
@@ -84,10 +89,68 @@ def silkscreen_violations(board):
     return violations
 
 
+def copper_distances(board, centre):
+    """Smallest distance in mm from the centre of a hole to copper, per copper layer."""
+    point = pcbnew.VECTOR2I(pcbnew.FromMM(board_builder.ORIGIN_X + centre[0]), pcbnew.FromMM(board_builder.ORIGIN_Y - centre[1]))
+    nearest = {}
+    layers = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+
+    def note(layer, shape):
+        if shape is None:
+            return
+        distance = pcbnew.ToMM(shape.Distance(point)) if hasattr(shape, "Distance") else None
+        if distance is not None:
+            nearest[layer] = min(nearest.get(layer, 1e9), distance)
+
+    for track in board.GetTracks():
+        for layer in layers:
+            if track.IsOnLayer(layer):
+                note(layer, track.GetEffectiveShape(layer))
+    for footprint in board.GetFootprints():
+        for pad in footprint.Pads():
+            for layer in layers:
+                if pad.IsOnLayer(layer) and pad.IsOnCopperLayer() and pad.FlashLayer(layer):
+                    note(layer, pad.GetEffectiveShape(layer))
+    for zone in board.Zones():
+        if zone.GetIsRuleArea():
+            continue
+        for layer in layers:
+            if zone.IsOnLayer(layer) and zone.HasFilledPolysForLayer(layer):
+                fill = zone.GetFilledPolysList(layer)
+                if fill.OutlineCount():
+                    if fill.Contains(point):
+                        nearest[layer] = 0.0
+                    else:
+                        nearest[layer] = min(nearest.get(layer, 1e9), pcbnew.ToMM(fill.SquaredDistance(point) ** 0.5))
+    return {board.GetLayerName(layer): distance for layer, distance in nearest.items()}
+
+
+def hole_insulation_violations(board, report=False):
+    violations = []
+    radius = board_builder.design.INSULATION_KEEPOUT_DIAMETER / 2
+    for reference, centre in board_builder.design.MOUNTING_HOLES.items():
+        footprint = board.FindFootprintByReference(reference)
+        for pad in footprint.Pads() if footprint else []:
+            if pad.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
+                violations.append(f"mounting hole {reference} is plated")
+        hole_radius = max((pcbnew.ToMM(pad.GetDrillSize().x) / 2 for pad in footprint.Pads()), default=0) if footprint else 0
+        distances = copper_distances(board, centre)
+        if report:
+            print(f"{reference}: copper to hole wall " + ", ".join(
+                f"{layer} {distance - hole_radius:.2f} mm" for layer, distance in sorted(distances.items())))
+        if reference in board_builder.design.INSULATED_HOLES:
+            for layer, distance in distances.items():
+                if distance < radius - 0.001:
+                    violations.append(f"copper on {layer} lies {distance:.2f} mm from the centre of {reference}, "
+                                      f"inside the {2 * radius:.1f} mm insulation keep-out")
+    return violations
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else str(board_builder.BOARD_FILE)
     board = pcbnew.LoadBoard(path)
-    violations = track_angle_violations(board) + silkscreen_violations(board)
+    violations = track_angle_violations(board) + silkscreen_violations(board) + hole_insulation_violations(board, report=True)
+    violations += plane_checks.plane_violations(board, report=True)
     for violation in violations:
         print(violation)
     print(f"board checks: {len(violations)} violations")

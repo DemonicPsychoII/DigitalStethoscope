@@ -1,7 +1,7 @@
 """Adds the copper pours and the ground stitching vias after routing, fills all zones and writes the stack-up.
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" finish.py
-GND pours on the top and bottom layers and a 3V3 pour on In2 fill the space the tracks leave.
+GND pours on the top and bottom layers and the 3V3 and VSYS pours on In2 fill the space the tracks leave.
 Track pieces that end in nothing once the pours are filled are deleted afterwards.
 Ground vias follow the board edge every 2.5 mm, 0.9 mm inside the outline, wherever they keep
 clearance to every other net. Every piece of the top and bottom GND pours that holds no ground via
@@ -348,16 +348,28 @@ def main():
     print(f"{name_unconnected_pads(board)} unused pads named as in the schematic")
     refresh_models(board)
     poured = {(zone.GetNetname(), zone.GetFirstLayer()) for zone in board.Zones() if not zone.GetIsRuleArea()}
-    for net, layer in (("GND", pcbnew.F_Cu), ("GND", pcbnew.B_Cu), ("3V3", pcbnew.In2_Cu)):
+    for net, layer in (("GND", pcbnew.F_Cu), ("GND", pcbnew.B_Cu)):
         if (net, layer) not in poured:
             board_builder.copper_zone(board, net, layer)
+    if ("3V3", pcbnew.In2_Cu) not in poured:
+        board_builder.supply_planes(board)
     gnd = board.FindNet("GND").GetNetCode()
     grid = complete_routes.build_grid(board, complete_routes.VIA_DIAMETER / 2 + 0.2)
     placed = 0
     avoid = [(pcbnew.ToMM(item.GetPosition().x), pcbnew.ToMM(item.GetPosition().y), 0.9) for item in board.GetTracks() if isinstance(item, pcbnew.PCB_VIA)]
     avoid += [(pcbnew.ToMM(footprint.GetPosition().x), pcbnew.ToMM(footprint.GetPosition().y), 2.0)
               for footprint in board.GetFootprints() if footprint.GetReference().startswith("FID")]
-    for x, y in stitch_sites(outline_points(board)):
+    sites = list(stitch_sites(outline_points(board)))
+    # A ring of ground vias around the converter and around the DAC ties the top and bottom pours to In1
+    # next to their return currents.
+    for reference in ("U5", "U7"):
+        centre = board.FindFootprintByReference(reference).GetPosition()
+        for radius in (3.5, 4.5):
+            count = int(2 * math.pi * radius / 1.2)
+            for index in range(count):
+                angle = 2 * math.pi * index / count
+                sites.append((pcbnew.ToMM(centre.x) + radius * math.cos(angle), pcbnew.ToMM(centre.y) + radius * math.sin(angle)))
+    for x, y in sites:
         if complete_routes.via_blocked({"via": grid}, gnd, x, y):
             continue
         if any(math.hypot(x - ax, y - ay) < distance for ax, ay, distance in avoid):

@@ -39,12 +39,14 @@ everything else.
 
 | Item | MPN | Per device | 3 prototypes | Shop links (verified) | Price | Availability | Verified |
 |---|---|---|---|---|---|---|---|
-| Jauch Li-ion polymer pack, 3.7 V, 1900 mAh, protection circuit and PTC, 2 wires 70 mm | LP103450JH+PCM+PTC+2 WIRES 70MM (Jauch 246520) | 1 | 3 | [Endrich](https://www.endrich.com/en/product-categories/accus-batteries/lithium-ion-cells/lithium-polymer-batteries/lp103450jh) | No price shown; inquiry or sample request | Inquiry and sample request on the page | 2026-12-01, browser |
-| JST PH receptacle housing, 2 positions, mates with the B2B-PH-SM4-TB header J3 | PHR-2 | 1 | 10 | [Mouser 306-PHR-2PP](https://www.mouser.de/en/ProductDetail/JST-Commercial/PHR-2?qs=uQD7XCvsSCPbuNAeCaXSCg%3D%3D), [Reichelt JST PH2P BU](https://www.reichelt.de/de/de/shop/produkt/jst_-_buchsengehaeuse_1x2-polig_-_ph-185041) | Mouser 0.089 € (0.048 € from 10); Reichelt 0.06 € gross | Mouser 179,405 in stock; Reichelt in stock, 1–2 days | 2026-12-01, Part-DB API (Mouser), browser (Reichelt) |
+| Jauch Li-ion polymer pack, 3.7 V, 1900 mAh, protection circuit with a second protection IC (MATD 246520 Rev 1.1: "Second protection: Second IC"), 2 wires 70 mm | LP103450JH+PCM+PTC+2 WIRES 70MM (Jauch 246520) | 1 | 3 | [Endrich](https://www.endrich.com/en/product-categories/accus-batteries/lithium-ion-cells/lithium-polymer-batteries/lp103450jh) | No price shown; inquiry or sample request | Inquiry and sample request on the page | 2026-12-01, browser |
+| JST PH receptacle housing, 2 positions, mates with the B2B-PH-K-S header J3 | PHR-2 | 1 | 10 | [Mouser 306-PHR-2PP](https://www.mouser.de/en/ProductDetail/JST-Commercial/PHR-2?qs=uQD7XCvsSCPbuNAeCaXSCg%3D%3D), [Reichelt JST PH2P BU](https://www.reichelt.de/de/de/shop/produkt/jst_-_buchsengehaeuse_1x2-polig_-_ph-185041) | Mouser 0.089 € (0.048 € from 10); Reichelt 0.06 € gross | Mouser 179,405 in stock; Reichelt in stock, 1–2 days | 2026-12-01, Part-DB API (Mouser), browser (Reichelt) |
 | JST PH crimp contact, AWG 30–24 | SPH-002T-P0.5S | 2 | 20 | [Mouser 306-SPH-002T-P0.5S](https://www.mouser.de/en/ProductDetail/JST-Commercial/SPH-002T-P0.5S?qs=QpmGXVUTftFJKuym4Sxf3w%3D%3D), [Reichelt JST PH CKS](https://www.reichelt.de/de/de/shop/produkt/jst_-_crimpkontakt_buchse_-_ph-185072) | Mouser 0.098 € (0.037 € from 10); Reichelt 0.05 € gross | Mouser 1,334,841 in stock; Reichelt in stock, 1–2 days | 2026-12-01, Part-DB API (Mouser), browser (Reichelt) |
 
 - Endrich in Nagold is the German distributor of the Jauch pack. Name the datasheet revision in
-  the request: the revisions differ in their protection thresholds.
+  the request: the revisions differ in their protection thresholds. Jauch's datasheet MATD 246520
+  Rev 1.1 names a second protection IC and no PTC, while the distributors' part designation names a
+  PTC; the request asks for written confirmation of the protection fitted to the shipped packs.
 - DigiKey lists the pack too, but it ships no lithium cells by air. Its page did not load in the
   browser (bot check), and Part-DB has no DigiKey access, so DigiKey is not a verified source.
 - The pack has bare leads; PHR-2 and two SPH-002T-P0.5S contacts make its plug. Crimping needs a
@@ -123,12 +125,16 @@ everything else.
 
 The main PCB parts of [component-assessment.md](../requirements/component-assessment.md) below are
 in JLCPCB's part library with stock for the PCBA order (JLCPCB parts API, 2026-12-01; TMP390A2DRLR
-2026-12-03), except the encoders, listed above. All of them are surface-mount parts.
+and the round-2 parts 2026-12-03), except the encoders, listed above. All of them are surface-mount parts.
 
 | MPN | JLCPCB part | Library | JLCPCB stock | Assembly |
 |---|---|---|---|---|
 | ESP32-S3-WROOM-1-N16R8 | C2913202 | extended | 26,766 | SMT |
-| ICS-43434 | C5656610 | extended | 8,360 | SMT |
+| MMICT5848-00-012 (T5848) | C20344623 | extended | 254 | SMT |
+| TPS7A2018PDBVR | C963430 | extended | 34,049 | SMT |
+| SN74AXC4T774RSVR | C1849454 | extended | 4,736 | SMT |
+| TCA6416ARTWR | C182336 | extended | 28,131 | SMT |
+| TPS3420DDRYR | C1848416 | extended | 9 | SMT; confirm JLCPCB's allocation before the order |
 | TLV320DAC3100IRHBR | C179677 | extended | 787 | SMT |
 | BQ25185DLHR | C19725033 | extended | 4,675 | SMT |
 | TPS63802DLAR | C2845237 | extended | 10,772 | SMT |
@@ -137,10 +143,18 @@ in JLCPCB's part library with stock for the PCBA order (JLCPCB parts API, 2026-1
 | SJ-3524-SMT-TR | C20182907 | extended | 1,103 | SMT |
 | EC05E1220401 (×2) | C116648 | extended | 0 | consigned or hand-soldered |
 | JS203011SCQN | C2799350 | extended | 1,704 | SMT |
-| B2B-PH-SM4-TB(LF)(SN) | C160352 | extended | 88,640 | SMT, bottom side |
 | TMP390A2DRLR | C5219772 | extended | 33,850 | SMT |
 
 LCSC shows stock 0 for USB4105-GF-A, while JLCPCB's own stock of 2,095 covers the PCBA order.
+
+These parts are soldered by hand after assembly and are bought separately; their distributors are
+not checked here:
+
+| Item | MPN | Per device | Use |
+|---|---|---|---|
+| JST PH header, 2 positions, vertical, through hole | B2B-PH-K-S(LF)(SN) | 1 | cell connector J3, body on the bottom side |
+| Murata leaded NTC, 10 kΩ, B25/50 3380 K, 50 mm leads | NXFT15XH103FA2B050 | 1 | cell temperature sensor RT2, taped to the cell |
+| Waveshare 1.28inch LCD Module with its PH2.0 8-pin cable | 1.28inch LCD Module | 1 | display; cable wires soldered to J5 |
 
 ---
 

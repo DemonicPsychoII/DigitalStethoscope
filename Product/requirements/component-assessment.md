@@ -8,10 +8,10 @@ Scope: the owner's decisions (rechargeable battery, 3.5 mm headphone output that
 |---|---|---|---|
 | INMP441ACEZ-R7 | **Obsolete**; DigiKey suggests ICS-43434 as substitute [20] | module only (id 19) | – |
 | ICS-43434 | **EOL** at TDK [21] and Mouser (Part-DB); VDD 1.65–3.63 V; 24-bit I2S; SNR 65 dBA; −26 dBFS [19]; low-power mode covers fWS 6.25–18.75 kHz, so it works at the firmware's 16 kHz [19] | yes (id 1) | 3.72 € (LCSC stock 9042) |
-| MMICT5848-00-012 (T5848) | TDK "Production" [22]; **VDD 1.62–1.98 V only**; SCK 600–800 kHz (low power) or ≥2.0 MHz (high quality) [18] | no | $3.37 (LCSC stock 0) |
+| **MMICT5848-00-012 (T5848)** | TDK "Production" [22]; **VDD 1.62–1.98 V only**, digital inputs at most VDD + 0.3 V or 1.98 V, whichever is less; SCK 600–800 kHz with 48 clocks per frame (low power, 16-bit, SNR 64 dBA) or 2.0–3.7 MHz with 64 clocks per frame (high quality, 24-bit, SNR 68 dBA, AOP 133 dB SPL); −3 dB at 27 Hz [18, Tables 1–3, 6–8] | no | $3.37; JLCPCB stock 254 on 2026-12-03, LCSC C20344623 [36] |
 | SPH0645LM4H-B (Knowles) | I2S; reported to have I2S timing issues with the ESP32 (unverified, from a third-party breakout page [23]) | no | $2.02 (LCSC stock 0) |
 
-**Recommendation:** the INMP441 cannot go on a new PCB. Its direct successor, the ICS-43434, is itself EOL, so it fits only a small build with a last-time buy (LCSC stock 9042). TDK's production I2S part, the T5848, needs a 1.8 V rail, a 3-line level translator and a change in the I2S clocking. The firmware's 16 kHz × 64-bit frame gives BCK = 1.024 MHz, which falls between the T5848's two clock ranges. **This needs an owner decision**: buy the ICS-43434 for a limited build now, or move to the T5848 with a 1.8 V domain.
+**Recommendation:** the T5848. The INMP441 cannot go on a new PCB, and its successor, the ICS-43434, is end of life at TDK [21] and specifies its response from 60 Hz [19], above the lower end of heart sounds. The T5848 is in production [22], reaches −3 dB at 27 Hz and 68 dBA SNR against the ICS-43434's 65 dBA [18] [19]. It needs a 1.8 V supply, a three-line level translator and an I2S clock in one of its two ranges: the firmware's 16 kHz × 64-bit frame (BCK 1.024 MHz) lies between them, so the I2S runs at 16 kHz × 48 clocks = 768 kHz or at 32 kHz × 64 clocks = 2.048 MHz [18, Table 7]. The board parts for this are in section 11.
 
 ## 1. ESP32-S3 module
 
@@ -58,7 +58,7 @@ Not chosen: MCP73831/TP4056 (in Part-DB), because they have no power path. The I
 
 **Recommendation:** BQ25185. It is the smallest and cheapest true power-path charger, its SYS rail of ≤4.5 V suits the buck-boost below, and it has the lowest battery drain when off. Set ILIM to 500 mA so a plain USB-C port without PD is not overloaded (USB-C current advertisement not checked here). Its STAT1/2 pins drive the charge LED.
 
-**Charge temperature window.** The cell takes charge only between 0 °C and 45 °C [33]. The BQ25185's fixed TS thresholds give about 1.7 °C to 59.5 °C with the 10 kΩ, B 3435 K NTC it is set up for [6, §5.5, §6.3.9]; no resistor network around one NTC holds both limits inside 0 to 45 °C over the thresholds' tolerances. The NTC with a 2.4 kΩ series resistor keeps the cold limit (0.07 °C to 5.7 °C with Murata's resistance table [35]), and a TMP390A2DRLR temperature switch (±1.5 °C from 0 °C to 70 °C, resistor-set trip, 0.5 µA, SOT-563; LCSC C5219772) disables charging through CE above 38 °C [34]. Factory-set switches with a push-pull output and a trip at or below 45 °C (MCP9502, TC6502) have no JLCPCB stock [30].
+**Charge temperature window.** The cell takes charge only between 0 °C and 45 °C [33]. The BQ25185's fixed TS thresholds give about 1.7 °C to 59.5 °C with the 10 kΩ, B 3435 K NTC it is set up for [6, §5.5, §6.3.9]; no resistor network around one NTC holds both limits inside 0 to 45 °C over the thresholds' tolerances. A leaded NTC on the cell (Murata NXFT15XH103FA2B050, 10 kΩ, B25/50 3380 K, R25 and B ±1 %; not stocked by LCSC) with a 2.55 kΩ series resistor keeps the cold limit (0.39 °C to 6.04 °C with Murata's resistance table [35]; UNI-ROYAL 0402WGF2551TCE, LCSC C95596); the same NTC type on the board (NCP15XH103F03RC) is the alternative, and a TMP390A2DRLR temperature switch (±1.5 °C from 0 °C to 70 °C, resistor-set trip, 0.5 µA, SOT-563; LCSC C5219772) disables charging through CE above 38 °C [34]. Factory-set switches with a push-pull output and a trip at or below 45 °C (MCP9502, TC6502) have no JLCPCB stock [30].
 
 ## 4. Fuel gauge (I2C)
 
@@ -114,7 +114,7 @@ The PCM5102A line output is specified for loads ≥1 kΩ and 2.1 Vrms [25]. It c
 
 ## 8. Also needed
 
-- **Battery:** a 1S Li-ion/LiPo pack with its own protection board, on a keyed JST-PH header (B2B-PH-SM4-TB), and a 10 kΩ NTC wired to TS [6]. On-board protection (DW01A + FS8205A) only if the pack has none.
+- **Battery:** a 1S Li-ion/LiPo pack with its own protection board, on a keyed JST-PH header (B2B-PH-K-S, through hole), and a 10 kΩ NTC wired to TS [6]. On-board protection (DW01A + FS8205A) only if the pack has none.
 - **ESD** on the USB, the jack, every user button, the switch and the volume wheels (TPD1E10B06). Espressif also asks for ESD at the power entrance [3].
 - **Test points:** VBUS, VSYS, VBAT, 3V3, 1V8, GND, EN, GPIO0, UART0 TX/RX, I2C, I2S lines.
 - **Unique ID:** not needed. The ESP32-S3 eFuse holds the factory MAC and 1792 user bits [2].
@@ -152,9 +152,21 @@ gives the geometry.
 All recommended parts are listed at LCSC and Mouser on 2026-11-30, with LCSC stock given in the
 sections above. Mouser marks only the ICS-43434 as end of life; LCSC reports no lifecycle status
 (Part-DB documentation). The exceptions are the microphone (section 0) and some alternatives that
-LCSC lists with stock 0: T5848, SPH0645, MCP73871, BQ27441, TPA6132A2 and WM8960. The
+LCSC lists with stock 0 on 2026-11-30: T5848, SPH0645, MCP73871, BQ27441, TPA6132A2 and WM8960; JLCPCB lists 254 T5848 on 2026-12-03 [36]. The
 ESP32-S3-WROOM-1-N16R16VA is not listed at LCSC or Mouser. The TLV320DAC3100 has the smallest
 stock of the recommended parts (799 at LCSC); order it with the first PCB batch.
+
+## 11. Parts of the microphone, expander and power-off circuits
+
+| MPN | Key facts | JLCPCB stock on 2026-12-03 [36] |
+|---|---|---|
+| **TPS7A2018PDBVR** (LCSC C963430) | 1.8 V low-noise LDO, ±1.5 % or ±30 mV output tolerance, PSRR 95 dB at 100 Hz and 1 kHz (20 mA), 7 µVrms noise; SOT-23-5 with IN 1, GND 2, EN 3, NC 4, OUT 5, the pinout of the TLV75518 [37] | 34049 |
+| **SN74AXC4T774RSVR** (LCSC C1849454) | Four-bit dual-supply translator, 0.65–3.6 V on each side, one direction pin per bit; both ports high-impedance when either supply is below 100 mV; tpd ≤ 7 ns A→B and ≤ 6 ns B→A at VCCA 1.8 V, VCCB 3.3 V [38] | 4736 |
+| **TCA6416ARTWR** (LCSC C182336) | 16-bit I2C I/O expander, 1.65–5.5 V, inputs tolerate 5.5 V above VCC, address 0x20 with ADDR low [39] | 28131 |
+| **TPS3420DDRYR** (LCSC C1848416) | Two-input push-button timer, open-drain RST low while both inputs stay low longer than tTIMER: 12.5 s (10–15 s) with TS on VCC; 350 nA standby at 3.3 V; VCC 1.6–6.5 V [40] | 9 |
+
+The TPS3420 stock covers two boards with seven spare parts; the order needs JLCPCB's
+confirmation that the parts are allocated.
 
 ## Sources (accessed 2026-11-30)
 
@@ -175,7 +187,7 @@ stock of the recommended parts (799 at LCSC); order it with the first PCB batch.
 15. Texas Instruments, *TPS63802 2-A Buck-Boost Converter*, SLVSEU9D. https://www.ti.com/lit/ds/symlink/tps63802.pdf
 16. Texas Instruments, *TPS6302x Buck-Boost Converter with 4-A Switches*, SLVS916I, rev. Oct 2019. https://www.ti.com/lit/ds/symlink/tps63020.pdf
 17. Texas Instruments, *TLV755P 500mA Low-Dropout Regulator*, SBVS320D, rev. Sep 2024. https://www.ti.com/lit/ds/symlink/tlv755p.pdf
-18. TDK InvenSense, *T5848 Bottom Port I2S Digital Output Multi-Mode Microphone*, DS-000479 Rev 1.0 (LCSC copy; TDK lists v1.1). https://datasheet.lcsc.com/datasheet/pdf/d238399e4bf2efa674db85db7a27f06b.pdf?productCode=C20344623
+18. TDK InvenSense, *T5848 Bottom Port I2S Digital Output Multi-Mode Microphone*, DS-000479 Rev 1.1, 15 September 2026. https://d17t6iyxenbwp1.cloudfront.net/s3fs-public/2026-10/DS-000479%20T5848%20Datasheet%20v1.1.pdf, accessed 2026-12-03
 19. TDK InvenSense, *ICS-43434 datasheet*, DS-000069 Rev 1.2 (Part-DB copy). https://invensense.tdk.com/products/ics-43434/
 20. DigiKey, *INMP441ACEZ-R7 product page* (status Obsolete, substitute ICS-43434). https://www.digikey.com/en/products/detail/tdk-invensense/INMP441ACEZ-R7/2606606
 21. TDK InvenSense, *ICS-43434 product page* (status EOL). https://invensense.tdk.com/products/ics-43434/
@@ -194,6 +206,11 @@ stock of the recommended parts (799 at LCSC); order it with the first PCB batch.
 33. Jauch Quartz, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520 Rev 1.1, August 2024 (charging temperature 0 °C to +45 °C). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-12-03.
 34. Texas Instruments, *TMP390 Ultra-Small, Dual-Channel (Hot and Cold Trip), 0.5-µA, Resistor-Programmable Temperature Switch*, SBOS904A, revised August 2020. https://www.ti.com/lit/ds/symlink/tmp390.pdf, accessed 2026-12-03.
 35. Murata Manufacturing, *NTC Thermistors*, Cat. No. R44E-15, resistance-temperature table of the NCP□□XH103 parts. https://datasheet.octopart.com/NCP15XH103F03RC-Murata-datasheet-20747757.pdf, accessed 2026-12-03.
+36. JLCPCB, *SMT parts library* search API (`selectSmtComponentList`), stock of C20344623, C963430, C1849454, C182336, C1848416 and C95596. https://jlcpcb.com/parts, accessed 2026-12-03.
+37. Texas Instruments, *TPS7A20 300mA, Ultra-Low-Noise, Low-IQ, High PSRR LDO*, SBVS338H, revised July 2024. https://www.ti.com/lit/ds/symlink/tps7a20.pdf, accessed 2026-12-03.
+38. Texas Instruments, *SN74AXC4T774 4-Bit Dual-Supply Bus Transceiver with Independent Direction Control, Configurable Voltage Translation, and Tri-State Outputs*, SCES898C, revised May 2022. https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf, accessed 2026-12-03.
+39. Texas Instruments, *TCA6416A Low-Voltage 16-Bit I2C and SMBus I/O Expander With Voltage Translation, Interrupt Output, Reset Input, and Configuration Registers*, SCPS194F, revised January 2023. https://www.ti.com/lit/ds/symlink/tca6416a.pdf, accessed 2026-12-03.
+40. Texas Instruments, *TPS342x Low-Power, Push-Button Controllers With Configurable Delay*, SBVS211B, revised April 2015. https://www.ti.com/lit/ds/symlink/tps3420.pdf, accessed 2026-12-03.
 
 ---
 

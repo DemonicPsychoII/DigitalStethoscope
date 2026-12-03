@@ -39,7 +39,7 @@ EDGE_CLEARANCE = 0.3
 HOLE_CLEARANCE = 0.2
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 VIA_STEPS = int(2 * 1.2 / GRID)
-CLASS_WIDTH = {"Power": 0.25, "Audio": 0.25, "USB": 0.3}
+CLASS_WIDTH = {"Power": 0.25, "Supply": 0.5, "Audio": 0.25, "USB": 0.3}
 DIRECTIONS = [(0, 1, 1.0), (0, -1, 1.0), (1, 0, 1.0), (-1, 0, 1.0),
               (1, 1, math.sqrt(2)), (1, -1, math.sqrt(2)), (-1, 1, math.sqrt(2)), (-1, -1, math.sqrt(2))]
 

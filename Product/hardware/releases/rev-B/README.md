@@ -22,7 +22,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Base material | FR-4, TG155 |
 | Layers | 4 |
 | Dimensions | 114.3 × 36.0 mm (taken from the outline) |
-| Thickness | 1.6 mm |
+| Thickness | 1.6 mm; JLCPCB holds ±10 % for boards of 1.0 mm and thicker (JLCPCB, *PCB capabilities*, https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-03), which the housing's 1.6 ± 0.16 mm assumption covers |
 | Impedance control | no; stack-up JLC04161H-7628, for which the USB pair on the top layer (0.26 mm tracks, 0.15 mm gap) is laid out at 90 Ω |
 | Via covering | tented; the vias in the exposed pads of U3 (charger) and U7 (DAC) are tented on the bottom side |
 | Surface finish | ENIG (flat pads for the 0.4 mm pitch charger and the microphone land); lead-free HASL is acceptable |
@@ -31,9 +31,9 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Board outline tolerance | ±0.2 mm (regular) |
 | Panel | single board with edge rails **on top and bottom** (the two long sides, v = 0 and v = 36); the front edge (u = 114.3) stays free, because the module's antenna overhangs it by 6.0 mm and needs at least 7 mm of free space |
 | PCBA type | Standard |
-| Assembly side | both sides: top (all parts) and bottom (J3 only) |
+| Assembly side | top only; the bottom side carries no SMT part |
 | Tooling holes | added by JLCPCB on the rails |
-| Confirm parts placement | yes, check J3 (bottom), D2 (side-view LED, lens towards the rear edge), U10 (microphone), SW2 (terminal 1 towards the rear edge), U14 (SOT-563 temperature switch) and the SOT-23 parts in the placement preview |
+| Confirm parts placement | yes, check D2 (side-view LED, lens towards the rear edge), U10 (T5848 microphone, sound port over the 0.8 mm hole, pin 1 at the lower left), U15 (UQFN-16 translator), U16 (WQFN-24 expander), U17 (SON-6 timer), U20 (SOT-23-5 regulator), SW2 (terminal 1 towards the rear edge), U14 (SOT-563 temperature switch), E1 and E2, and the SOT-23 parts in the placement preview |
 | Mark on PCB | Remove Mark: no order number, date code or barcode; the silkscreen has no field for them |
 
 ## Parts JLCPCB does not place
@@ -41,13 +41,32 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Designator | Part | Supply | Assembly |
 |---|---|---|---|
 | SW1 | E-Switch TL1240RQ illuminated tact switch (not in the JLCPCB library) | Mouser 612-TL1240RQ | solder by hand after assembly; the anode pad is marked "+" |
-| E1, E2 | Alps Alpine EC05E1220401 encoder | Mouser 688-EC05E1220401 (no LCSC stock) | consign to JLCPCB or solder by hand |
+| E1, E2 | Alps Alpine EC05E1220401 encoder | Mouser 688-EC05E1220401 (no LCSC stock) | consign to JLCPCB, which places them from the CPL, or solder by hand |
+| J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | JST distributors (no LCSC stock of this part number) | solder by hand after assembly from the top side |
+| RT2 | Murata NXFT15XH103FA2B050 leaded NTC, 10 kΩ, B25/50 3380 K | Murata distributors (no LCSC stock) | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
+| J5 | Wire pads of the display cable | cable of the Waveshare 1.28inch LCD Module | solder the eight wires by hand (below) |
 
-In the JLCPCB BOM step these three lines show no LCSC part; set them to "do not place".
+JP1, JP2, JP3 and JP4 are bridged solder jumpers and take no part; JP4 stays bridged 1-2, which
+connects RT2 on the cell to the charger's TS input. In the JLCPCB BOM step the lines without
+an LCSC part show no part; set them to "do not place".
+
+JLCPCB lists nine TPS3420DDRYR (U17, LCSC C1848416) on 2026-12-03, enough for two boards; confirm
+that JLCPCB allocates them before the order.
 
 ## After assembly
 
+- Do not wash the board near the microphone port and do not use blow-off or ultrasonic cleaning;
+  water must not reach the port of U10 (TDK DS-000479 Rev 1.1, §10.3).
 - Cut the leads of SW1 after hand soldering to ≤ 1.5 mm.
+- Solder J3 from the top side; its pins end on the top side, its body and the plug sit below the
+  board.
+- Solder the display cable to J5 by the module's pin numbers, not by wire colour, which differs between
+  batches: pad 1 to module J1 pin 8 (VCC), pad 2 to pin 7 (GND), pad 3 to pin 6 (DIN), pad 4 to pin 5
+  (CLK), pad 5 to pin 4 (CS), pad 6 to pin 3 (DC), pad 7 to pin 2 (RST), pad 8 to pin 1 (BL)
+  (Waveshare, *1.28inch LCD Module* schematic, https://files.waveshare.com/upload/b/b4/1.28inch_LCD_Module_SchDoc.pdf,
+  accessed 2026-12-03).
+- Tape RT2 to the rear face of the cell beside its leads and solder its leads to the wire pads on the
+  bottom side under the housing's wire channel; keep JP4 bridged 1-2.
 - Check the charge temperature switch: with USB connected and the cell charging (green charge light
   on), 3.3 V on TP35 must stop charging: the charge light goes off and TP34 goes high. TP5 carries
   the 3.3 V rail and can supply it.

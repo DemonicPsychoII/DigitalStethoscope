@@ -67,8 +67,11 @@ def bom_and_placement(folder: pathlib.Path):
         footprint_name = footprint.GetFPID().GetLibItemName().wx_str()
         if item.assembly in (design.HAND, design.CONSIGNED):
             hand.append((reference, item))
+        if item.assembly == design.HAND:
             continue
-        groups.setdefault((item.value, footprint_name, item.lcsc), []).append(reference)
+        # Consigned parts are placed by JLCPCB from the parts the customer supplies, so they need placement rows.
+        if item.assembly != design.CONSIGNED:
+            groups.setdefault((item.value, footprint_name, item.lcsc), []).append(reference)
         position = footprint.GetPosition()
         x = pcbnew.ToMM(position.x - origin.x)
         y = pcbnew.ToMM(origin.y - position.y)
@@ -87,8 +90,11 @@ def bom_and_placement(folder: pathlib.Path):
             writer.writerow([value, ",".join(sorted(references, key=natural)), footprint_name, lcsc,
                              checked.get(lcsc, {}).get("library_type", "unverified")])
         for reference, item in hand:
-            label = "HAND SOLDER" if item.assembly == design.HAND else "CONSIGNED"
-            writer.writerow([f"{label} - not placed by JLCPCB: {item.manufacturer_part}", reference, item.footprint, "", ""])
+            if item.assembly == design.HAND:
+                writer.writerow([f"HAND SOLDER - not placed by JLCPCB: {item.manufacturer_part}", reference, item.footprint, "", ""])
+            else:
+                writer.writerow([f"CONSIGNED - supplied by the customer, placed by JLCPCB: {item.manufacturer_part}",
+                                 reference, item.footprint, item.lcsc, "Consigned"])
     with open(folder / f"{NAME}-CPL-JLCPCB.csv", "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])

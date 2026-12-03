@@ -25,7 +25,15 @@ LIBRARY_NAME = "DigitalStethoscope"
 # Project symbol name: (source, symbol name in source)
 SYMBOLS = {
     "ESP32-S3-WROOM-1": ("easyeda", "ESP32-S3-WROOM-1"),
-    "ICS-43434": ("easyeda", "ICS-43434_C5656610"),
+    "T5848": ("easyeda", "MMICT5848-00-012"),
+    "SN74AXC4T774": ("easyeda", "SN74AXC4T774RSVR"),
+    "TPS7A20": ("easyeda", "TPS7A2018PDBVR"),
+    "TCA6416A": ("easyeda", "TCA6416ARTWR"),
+    "TPS3420": ("easyeda", "TPS3420DDRYR"),
+    "Conn_01x02": ("Connector_Generic", "Conn_01x02"),
+    "Conn_01x08": ("Connector_Generic", "Conn_01x08"),
+    "SolderJumper_2_Bridged": ("Jumper", "SolderJumper_2_Bridged"),
+    "SolderJumper_3_Bridged12": ("Jumper", "SolderJumper_3_Bridged12"),
     "TLV320DAC3100": ("easyeda", "TLV320DAC3100IRHBR"),
     "BQ25185": ("easyeda", "BQ25185DLHR"),
     "TPS63802": ("easyeda", "TPS63802DLAR"),
@@ -94,6 +102,12 @@ FOOTPRINTS = {
     "Fiducial_1.0": ("kicad", "Fiducial.pretty/Fiducial_1mm_Mask2mm", None),
     "MountingHole_2.7": ("kicad", "MountingHole.pretty/MountingHole_2.7mm", None),
     "FC-135_3215": ("easyeda", "FC-135R_L3.2-W1.5", "FC-135R_L3.2-W1.5"),
+    "SN74AXC4T774_UQFN-16": ("easyeda", "UQFN-16_L2.6-W1.8-P0.40-BL", "UQFN-16_L2.6-W1.8-H0.5-P0.40-BL"),
+    "TCA6416A_WQFN-24": ("easyeda", "WQFN-24_L4.0-W4.0-P0.50-TL-EP2.5", "WQFN-24_L4.0-W4.0-H0.8-P0.50"),
+    "TPS3420_SON-6": ("easyeda", "SON-6_L1.5-W1.0-P0.50-BL", "SON-6_L1.5-W1.0-H0.5-P0.50"),
+    "B2B-PH-K-S": ("kicad", "Connector_JST.pretty/JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical", "JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"),
+    "SolderJumper_2": ("kicad", "Jumper.pretty/SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm", None),
+    "SolderJumper_3": ("kicad", "Jumper.pretty/SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm", None),
     "TMP390_SOT-563": ("easyeda", "SOT-563_L1.6-W1.2-P0.50-LS1.6-BR", "SOT-563-6P_L1.6-W1.2-H0.6-LS1.6-P0.50"),
 }
 
@@ -228,24 +242,36 @@ MICROPHONE_RING_WIDTH = 0.2125
 
 
 def mic_footprint() -> str:
-    """ICS-43434 land pattern (DS-000069 Fig. 13) on the LCSC footprint origin, with a 0.8 mm NPTH sound hole.
+    """T5848 land pattern (DS-000479 rev 1.1, Fig. 37) with a 0.8 mm NPTH sound hole under the 0.375 mm port.
 
-    The GND ring is copper and mask only; its paste is four arc segments (Fig. 14) so that solder stays
-    out of the sound hole. The ring keeps the package ring's outer diameter of 1.625 mm; its inner
-    diameter is 1.2 mm instead of 1.025 mm, so that the copper stays 0.2 mm from the 0.8 mm hole of the
-    housing interface.
+    The origin and the orientation are those of the JLCPCB library footprint of MMICT5848-00-012, so that
+    the placement file needs no offset or rotation correction: the port lies 0.67 mm right of the origin,
+    pin 1 at the lower left. The five 0.522 x 0.60 mm pads lie 0.82 mm apart with the inner column 1.252 mm
+    from the port; the 0.30 x 0.30 mm pads WAKE (4) and THSEL (5) lie 0.765 mm beyond the port at
+    +/-1.05 mm. Pin numbers follow the bottom view of Fig. 39 seen from above. The stencil apertures are
+    0.422 x 0.50 mm and 0.27 x 0.27 mm (Fig. 38). The GND ring is copper and mask only; its paste is four
+    arc segments so that solder stays out of the sound hole. The ring keeps the package ring's outer
+    diameter of 1.625 mm; its inner diameter is 1.2 mm instead of 1.025 mm, so that the copper stays
+    0.2 mm from the 0.8 mm hole.
     """
-    port_x = 0.79
+    import math
+    port_x = 0.67
     pads = []
-    for number, x, y in (("1", -1.29, 0.9), ("2", -0.46, 0.9), ("4", -0.46, -0.9), ("5", -1.29, -0.9), ("6", -1.29, 0.0)):
-        pads.append(f'\t(pad "{number}" smd rect (at {x} {y}) (size 0.522 0.6) (layers "F.Cu" "F.Paste" "F.Mask"))')
+    for number, y in (("1", 0.9), ("8", 0.0), ("7", -0.9)):
+        pads.append(f'\t(pad "{number}" smd rect (at {port_x - 2.072:.3f} {y}) (size 0.522 0.6) '
+                    f'(layers "F.Cu" "F.Paste" "F.Mask") (solder_paste_margin -0.05))')
+    for number, y in (("2", 0.9), ("6", -0.9)):
+        pads.append(f'\t(pad "{number}" smd rect (at {port_x - 1.252:.3f} {y}) (size 0.522 0.6) '
+                    f'(layers "F.Cu" "F.Paste" "F.Mask") (solder_paste_margin -0.05))')
+    for number, y in (("4", 1.05), ("5", -1.05)):
+        pads.append(f'\t(pad "{number}" smd rect (at {port_x + 0.765:.3f} {y}) (size 0.3 0.3) '
+                    f'(layers "F.Cu" "F.Paste" "F.Mask") (solder_paste_margin -0.015))')
     ring = (
         f'\t(pad "3" smd custom (at {port_x + MICROPHONE_RING_RADIUS} 0) (size 0.2 0.2) (layers "F.Cu" "F.Mask")\n'
         f'\t\t(options (clearance outline) (anchor circle))\n'
         f'\t\t(primitives (gr_circle (center {-MICROPHONE_RING_RADIUS} 0) (end 0 0) (width {MICROPHONE_RING_WIDTH}) (fill no))))'
     )
     paste = []
-    import math
     inner, outer, gap = 0.65, 0.8125, 0.1
     for quadrant in range(4):
         start = quadrant * 90 + math.degrees(gap / 2 / inner)
@@ -259,23 +285,59 @@ def mic_footprint() -> str:
             points.append((port_x + inner * math.cos(angle), inner * math.sin(angle)))
         xy = " ".join(f"(xy {x:.4f} {y:.4f})" for x, y in points)
         paste.append(f'\t(fp_poly (pts {xy}) (stroke (width 0) (type solid)) (fill solid) (layer "F.Paste"))')
+    body_left = port_x - 2.458
     return "\n".join([
-        '(footprint "ICS-43434" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
-        '\t(descr "TDK InvenSense ICS-43434 LGA-6 3.50x2.65 mm, land pattern DS-000069 Fig. 13, sound hole 0.8 mm")',
+        '(footprint "T5848" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
+        '\t(descr "TDK InvenSense T5848 LGA-8 3.50x2.65 mm, land pattern DS-000479 rev 1.1 Fig. 37, sound hole 0.8 mm")',
         '\t(attr smd)',
         '\t(property "Reference" "REF**" (at 0 -2.2 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))',
-        '\t(property "Value" "ICS-43434" (at 0 2.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
-        '\t(fp_rect (start -1.67 -1.325) (end 1.83 1.325) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))',
-        '\t(fp_line (start -1.8 -1.45) (end -1.8 1.45) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
-        '\t(fp_circle (center -2.05 1.0) (end -1.95 1.0) (stroke (width 0.2) (type solid)) (fill yes) (layer "F.SilkS"))',
-        '\t(fp_rect (start -1.92 -1.45) (end 2.08 1.45) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+        '\t(property "Value" "T5848" (at 0 2.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        f'\t(fp_rect (start {body_left:.3f} -1.325) (end {body_left + 3.5:.3f} 1.325) (stroke (width 0.1) (type solid)) (fill no) (layer "F.Fab"))',
+        f'\t(fp_line (start {body_left - 0.13:.3f} -1.45) (end {body_left - 0.13:.3f} 1.45) (stroke (width 0.12) (type solid)) (layer "F.SilkS"))',
+        f'\t(fp_circle (center {body_left - 0.38:.3f} 1.0) (end {body_left - 0.28:.3f} 1.0) (stroke (width 0.2) (type solid)) (fill yes) (layer "F.SilkS"))',
+        f'\t(fp_rect (start {body_left - 0.25:.3f} -1.45) (end {body_left + 3.75:.3f} 1.45) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
         *pads,
         ring,
         f'\t(pad "" np_thru_hole circle (at {port_x} 0) (size 0.8 0.8) (drill 0.8) (layers "*.Cu" "*.Mask"))',
         *paste,
-        '\t(model "${KIPRJMOD}/3dmodels/MIC-SMD_6P-L3.5-W2.7-P0.90-BL.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 270)))',
+        # The T5848 has the body of the ICS-43434 (3.50 x 2.65 x 0.98 mm); its LCSC model has the port 0.79 mm
+        # right of its origin.
+        f'\t(model "${{KIPRJMOD}}/3dmodels/MIC-SMD_6P-L3.5-W2.7-P0.90-BL.step" (offset (xyz {port_x - 0.79:.2f} 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 270)))',
         ')',
     ])
+
+
+def ntc_wire_pads_footprint() -> str:
+    """Two 1.5 × 3.0 mm wire pads, 2.54 mm apart, for the leads of an NTC taped to the cell."""
+    lines = [
+        '(footprint "NTC_WirePads" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
+        '\t(descr "Solder pads for the two leads of an external NTC")',
+        '\t(attr smd exclude_from_bom exclude_from_pos_files)',
+        '\t(property "Reference" "REF**" (at 0 -2.4 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        '\t(property "Value" "NTC" (at 0 2.4 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        '\t(fp_rect (start -2.3 -1.75) (end 2.3 1.75) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+    ]
+    for number, x in (("1", -1.27), ("2", 1.27)):
+        lines.append(f'\t(pad "{number}" smd roundrect (at {x} 0) (size 1.5 3.0) (roundrect_rratio 0.15) (layers "F.Cu" "F.Mask"))')
+    lines.append(")")
+    return "\n".join(lines)
+
+
+def display_wire_pads_footprint() -> str:
+    """Eight 0.9 x 2.2 mm wire pads at 1.27 mm pitch for the wires of the display cable."""
+    lines = [
+        '(footprint "Display_WirePads" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
+        '	(descr "Solder pads for the eight wires of the display cable, pin 1 at the left")',
+        '	(attr smd exclude_from_pos_files)',
+        '	(property "Reference" "REF**" (at 0 -2.2 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        '	(property "Value" "Display" (at 0 2.2 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
+        '	(fp_rect (start -5.3 -1.3) (end 5.3 1.3) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+    ]
+    for index in range(8):
+        lines.append(f'	(pad "{index + 1}" smd roundrect (at {-4.445 + 1.27 * index:.3f} 0) (size 0.9 2.2) '
+                     f'(roundrect_rratio 0.15) (layers "F.Cu" "F.Mask"))')
+    lines.append(")")
+    return "\n".join(lines)
 
 
 def tl1240_footprint() -> str:
@@ -359,9 +421,11 @@ def build_footprints(easyeda: pathlib.Path, kicad: pathlib.Path, models: pathlib
             offset, rotate = MODEL_PLACEMENT.get(project_name, (offset, rotate))
             tree.append(model_node(model, offset, rotate))
         (pretty / f"{project_name}.kicad_mod").write_text(sexp.dump(tree) + "\n", encoding="utf-8")
-    (pretty / "ICS-43434.kicad_mod").write_text(mic_footprint() + "\n", encoding="utf-8")
+    (pretty / "T5848.kicad_mod").write_text(mic_footprint() + "\n", encoding="utf-8")
     shutil.copy(easyeda / "DS.3dshapes" / "MIC-SMD_6P-L3.5-W2.7-P0.90-BL.step", model_folder / "MIC-SMD_6P-L3.5-W2.7-P0.90-BL.step")
     (pretty / "TL1240.kicad_mod").write_text(tl1240_footprint() + "\n", encoding="utf-8")
+    (pretty / "Display_WirePads.kicad_mod").write_text(display_wire_pads_footprint() + "\n", encoding="utf-8")
+    (pretty / "NTC_WirePads.kicad_mod").write_text(ntc_wire_pads_footprint() + "\n", encoding="utf-8")
     shutil.copy(models / "TL1240.step", model_folder / "TL1240.step")
 
 

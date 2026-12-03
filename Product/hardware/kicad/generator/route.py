@@ -21,11 +21,20 @@ def main() -> None:
     action, path = sys.argv[1], sys.argv[2]
     board = pcbnew.LoadBoard(str(BOARD_FILE))
     if action == "export":
+        # Copper laid before the autorouter (converter loop, USB pair) is exported as fixed wiring.
+        for track in board.GetTracks():
+            track.SetLocked(True)
+        # The Specctra export turns every rule area into a full keep-out; rule areas that only keep parts
+        # out (the cell swelling space on the bottom) must not stop tracks and vias.
+        for zone in list(board.Zones()):
+            if zone.GetIsRuleArea() and not zone.GetDoNotAllowTracks() and not zone.GetDoNotAllowVias():
+                board.Remove(zone)
         if not pcbnew.ExportSpecctraDSN(board, path):
             raise SystemExit("DSN export failed")
         text = pathlib.Path(path).read_text(encoding="utf-8")
-        for layer in ("In1.Cu",):
-            # In1 is the solid GND plane; the router reaches it only through vias.
+        for layer in ("In1.Cu", "In2.Cu"):
+            # In1 is the solid GND plane and In2 the VSYS and 3V3 regions; the router reaches them only
+            # through vias, so signals run on the top and bottom layers.
             text = re.sub(rf"(\(layer {re.escape(layer)}\s+\(type )signal\)", r"\1power)", text)
         pathlib.Path(path).write_text(text, encoding="utf-8")
         print("exported", path)

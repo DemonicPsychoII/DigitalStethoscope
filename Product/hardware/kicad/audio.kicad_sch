@@ -380,102 +380,83 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "DigitalStethoscope:ICS-43434"
+		(symbol "DigitalStethoscope:C_Polarized"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0.254)
+			)
+			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
-			(property "Reference" "U"
-				(id 0)
-				(at 0 7.62 0)
+			(property "Reference" "C"
+				(at 0.635 2.54 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
-			(property "Value" "ICS-43434_C5656610"
-				(id 1)
-				(at 0 -7.62 0)
+			(property "Value" "C_Polarized"
+				(at 0.635 -2.54 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
+					(justify left)
 				)
 			)
 			(property "Footprint" ""
-				(id 2)
-				(at 0 -10.16 0)
+				(at 0.9652 -3.81 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					hide
+					(hide yes)
 				)
 			)
-			(property "Datasheet" "https://www.lcsc.com/datasheet/C5656610.pdf"
-				(id 3)
-				(at 0 -12.70 0)
+			(property "Datasheet" "~"
+				(at 0 0 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					hide
+					(hide yes)
 				)
 			)
-			(property "Manufacturer" "TDK InvenSense(应美盛)"
-				(id 4)
-				(at 0 -15.24 0)
+			(property "Description" "Polarized capacitor"
+				(at 0 0 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					hide
+					(hide yes)
 				)
 			)
-			(property "MPN" "ICS-43434"
-				(id 5)
-				(at 0 -17.78 0)
+			(property "ki_keywords" "cap capacitor"
+				(at 0 0 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					hide
+					(hide yes)
 				)
 			)
-			(property "LCSC Part" "C5656610"
-				(id 6)
-				(at 0 -20.32 0)
+			(property "ki_fp_filters" "CP_*"
+				(at 0 0 0)
 				(effects
 					(font
 						(size 1.27 1.27)
 					)
-					hide
+					(hide yes)
 				)
 			)
-			(property "ki_keywords" "MEMS Microphones"
-				(id 8)
-				(at 0 -22.86 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(symbol "ICS-43434_0_1"
+			(symbol "C_Polarized_0_1"
 				(rectangle
-					(start -6.35 5.08)
-					(end 6.35 -5.08)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(circle
-					(center -5.08 3.81)
-					(radius 0.38)
+					(start -2.286 0.508)
+					(end 2.286 1.016)
 					(stroke
 						(width 0)
 						(type default)
@@ -484,10 +465,49 @@
 						(type none)
 					)
 				)
+				(polyline
+					(pts
+						(xy -1.778 2.286)
+						(xy -0.762 2.286)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -1.27 2.794)
+						(xy -1.27 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 2.286 -0.508)
+					(end -2.286 -1.016)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+			)
+			(symbol "C_Polarized_1_1"
 				(pin passive line
-					(at -8.89 2.54 0)
-					(length 2.54)
-					(name "WS"
+					(at 0 3.81 270)
+					(length 2.794)
+					(name "~"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -503,9 +523,9 @@
 					)
 				)
 				(pin passive line
-					(at -8.89 -0.00 0)
-					(length 2.54)
-					(name "LR"
+					(at 0 -3.81 90)
+					(length 2.794)
+					(name "~"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -520,79 +540,8 @@
 						)
 					)
 				)
-				(pin passive line
-					(at -8.89 -2.54 0)
-					(length 2.54)
-					(name "GND"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 8.89 -2.54 180)
-					(length 2.54)
-					(name "SCK"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "4"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 8.89 -0.00 180)
-					(length 2.54)
-					(name "VDD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "5"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 8.89 2.54 180)
-					(length 2.54)
-					(name "SD"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "6"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
 			)
+			(embedded_fonts no)
 		)
 		(symbol "DigitalStethoscope:R"
 			(pin_numbers
@@ -939,6 +888,640 @@
 						)
 					)
 					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DigitalStethoscope:SN74AXC4T774"
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(id 0)
+				(at 0 13.97 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SN74AXC4T774RSVR"
+				(id 1)
+				(at 0 -13.97 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(id 2)
+				(at 0 -16.51 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C1849454.pdf"
+				(id 3)
+				(at 0 -19.05 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Manufacturer" "TI(德州仪器)"
+				(id 4)
+				(at 0 -21.59 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "MPN" "SN74AXC4T774RSVR"
+				(id 5)
+				(at 0 -24.13 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "LCSC Part" "C1849454"
+				(id 6)
+				(at 0 -26.67 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "ki_keywords" "Translators / Level Shifters"
+				(id 8)
+				(at 0 -29.21 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(symbol "SN74AXC4T774_0_1"
+				(rectangle
+					(start -8.89 11.43)
+					(end 8.89 -11.43)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(circle
+					(center -7.62 10.16)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -11.43 8.89 0)
+					(length 2.54)
+					(name "A1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 6.35 0)
+					(length 2.54)
+					(name "A2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 3.81 0)
+					(length 2.54)
+					(name "A3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 1.27 0)
+					(length 2.54)
+					(name "A4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 -1.27 0)
+					(length 2.54)
+					(name "DIR3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 -3.81 0)
+					(length 2.54)
+					(name "DIR4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 -6.35 0)
+					(length 2.54)
+					(name "~{OE}"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 -8.89 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 -8.89 180)
+					(length 2.54)
+					(name "B4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "9"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 -6.35 180)
+					(length 2.54)
+					(name "B3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 -3.81 180)
+					(length 2.54)
+					(name "B2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "11"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 -1.27 180)
+					(length 2.54)
+					(name "B1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "12"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 1.27 180)
+					(length 2.54)
+					(name "VCCB"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "13"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 3.81 180)
+					(length 2.54)
+					(name "VCCA"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "14"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 6.35 180)
+					(length 2.54)
+					(name "DIR1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "15"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 8.89 180)
+					(length 2.54)
+					(name "DIR2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "16"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DigitalStethoscope:T5848"
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "MIC"
+				(id 0)
+				(at 0 8.89 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "MMICT5848-00-012"
+				(id 1)
+				(at 0 -8.89 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(id 2)
+				(at 0 -11.43 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C20344623.pdf"
+				(id 3)
+				(at 0 -13.97 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Manufacturer" "TDK InvenSense(应美盛)"
+				(id 4)
+				(at 0 -16.51 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "MPN" "MMICT5848-00-012"
+				(id 5)
+				(at 0 -19.05 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "LCSC Part" "C20344623"
+				(id 6)
+				(at 0 -21.59 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(symbol "T5848_0_1"
+				(rectangle
+					(start -8.89 6.35)
+					(end 8.89 -6.35)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(circle
+					(center -7.62 5.08)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -11.43 3.81 0)
+					(length 2.54)
+					(name "WS"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 1.27 0)
+					(length 2.54)
+					(name "LR"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 -1.27 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -11.43 -3.81 0)
+					(length 2.54)
+					(name "WAKE"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 -3.81 180)
+					(length 2.54)
+					(name "THSEL"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 -1.27 180)
+					(length 2.54)
+					(name "SCK"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 1.27 180)
+					(length 2.54)
+					(name "VDD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 11.43 3.81 180)
+					(length 2.54)
+					(name "SD"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1806,6 +2389,202 @@
 						)
 					)
 					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DigitalStethoscope:TPS7A20"
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U"
+				(id 0)
+				(at 0 7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TPS7A2018PDBVR"
+				(id 1)
+				(at 0 -7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(id 2)
+				(at 0 -10.16 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/datasheet/C963430.pdf"
+				(id 3)
+				(at 0 -12.70 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Manufacturer" "TI(德州仪器)"
+				(id 4)
+				(at 0 -15.24 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "MPN" "TPS7A2018PDBVR"
+				(id 5)
+				(at 0 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "LCSC Part" "C963430"
+				(id 6)
+				(at 0 -20.32 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "ki_keywords" "Linear Voltage Regulators (LDO)"
+				(id 8)
+				(at 0 -22.86 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(symbol "TPS7A20_0_1"
+				(rectangle
+					(start -7.62 5.08)
+					(end 7.62 -5.08)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(circle
+					(center -6.35 3.81)
+					(radius 0.38)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -10.16 2.54 0)
+					(length 2.54)
+					(name "IN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -10.16 -0.00 0)
+					(length 2.54)
+					(name "GND"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at -10.16 -2.54 0)
+					(length 2.54)
+					(name "EN"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 -2.54 180)
+					(length 2.54)
+					(name "N/C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 2.54 180)
+					(length 2.54)
+					(name "OUT"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -4322,7 +5101,7 @@
 		)
 	)
 	(symbol
-		(lib_id "DigitalStethoscope:C")
+		(lib_id "DigitalStethoscope:C_Polarized")
 		(at 157.48 59.69 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -4339,7 +5118,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220uF 6.3V"
+		(property "Value" "470uF 4V polymer"
 			(at 160.02 60.96 0)
 			(effects
 				(font
@@ -4348,7 +5127,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "DigitalStethoscope:C_1206"
+		(property "Footprint" "DigitalStethoscope:CP_2917"
 			(at 157.48 59.69 0)
 			(effects
 				(font
@@ -4366,7 +5145,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Left output coupling; anode (pin 1) at the DAC side, which sits at the 1.65 V common mode"
 			(at 157.48 59.69 0)
 			(effects
 				(font
@@ -4375,7 +5154,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C412252"
+		(property "LCSC" "C424364"
 			(at 157.48 59.69 0)
 			(effects
 				(font
@@ -4384,7 +5163,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "GRM31CR60J227ME11L"
+		(property "MPN" "4TPE470MCL"
 			(at 157.48 59.69 0)
 			(effects
 				(font
@@ -4393,7 +5172,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Murata"
+		(property "Manufacturer" "Panasonic"
 			(at 157.48 59.69 0)
 			(effects
 				(font
@@ -4469,7 +5248,7 @@
 		)
 		(uuid "29c1ce68-dc33-5a6b-870c-d7a9bd55d7e6")
 	)
-	(global_label "HEADPHONE_LEFT"
+	(global_label "HEADPHONE_LEFT_COUPLED"
 		(shape passive)
 		(at 157.48 66.04 270)
 		(fields_autoplaced yes)
@@ -4491,15 +5270,15 @@
 		)
 	)
 	(symbol
-		(lib_id "DigitalStethoscope:C")
+		(lib_id "DigitalStethoscope:C_Polarized")
 		(at 163.83 59.69 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4cff4efa-f6c4-591e-a9f5-0117189e6b49")
-		(property "Reference" "C24"
+		(uuid "2247cd7d-5c62-52a5-9065-21e18ca87c5f")
+		(property "Reference" "C25"
 			(at 166.37 58.42 0)
 			(effects
 				(font
@@ -4508,7 +5287,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220uF 6.3V"
+		(property "Value" "470uF 4V polymer"
 			(at 166.37 60.96 0)
 			(effects
 				(font
@@ -4517,7 +5296,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "DigitalStethoscope:C_1206"
+		(property "Footprint" "DigitalStethoscope:CP_2917"
 			(at 163.83 59.69 0)
 			(effects
 				(font
@@ -4535,7 +5314,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Right output coupling; anode (pin 1) at the DAC side"
 			(at 163.83 59.69 0)
 			(effects
 				(font
@@ -4544,7 +5323,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C412252"
+		(property "LCSC" "C424364"
 			(at 163.83 59.69 0)
 			(effects
 				(font
@@ -4553,7 +5332,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "GRM31CR60J227ME11L"
+		(property "MPN" "4TPE470MCL"
 			(at 163.83 59.69 0)
 			(effects
 				(font
@@ -4562,7 +5341,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Murata"
+		(property "Manufacturer" "Panasonic"
 			(at 163.83 59.69 0)
 			(effects
 				(font
@@ -4573,175 +5352,6 @@
 		)
 		(property "Assembly" "smt"
 			(at 163.83 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(pin "1"
-			(uuid "0982fce1-0257-5234-90d8-97bc12791843")
-		)
-		(pin "2"
-			(uuid "13582b3e-3bec-52cb-8e0f-5f3eb57c2bee")
-		)
-		(instances
-			(project "DigitalStethoscope"
-				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
-					(reference "C24")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 163.83 55.88)
-			(xy 163.83 53.34)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "39837a87-3f06-583b-857c-18f46a174719")
-	)
-	(global_label "HEADPHONE_LEFT_DRIVER"
-		(shape passive)
-		(at 163.83 53.34 90)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "664d6a5a-64d8-5675-864f-c882fb953c94")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 163.83 53.34 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 163.83 63.5)
-			(xy 163.83 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6b0d2767-fbe7-5cd6-a80f-85d1cfba4cf7")
-	)
-	(global_label "HEADPHONE_LEFT"
-		(shape passive)
-		(at 163.83 66.04 270)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "2faeff82-883b-53f3-8f05-a53871aa9ded")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 163.83 66.04 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-	)
-	(symbol
-		(lib_id "DigitalStethoscope:C")
-		(at 170.18 59.69 0)
-		(unit 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(dnp no)
-		(uuid "2247cd7d-5c62-52a5-9065-21e18ca87c5f")
-		(property "Reference" "C25"
-			(at 172.72 58.42 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "220uF 6.3V"
-			(at 172.72 60.96 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "DigitalStethoscope:C_1206"
-			(at 170.18 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Datasheet" ""
-			(at 170.18 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Description" ""
-			(at 170.18 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "LCSC" "C412252"
-			(at 170.18 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "MPN" "GRM31CR60J227ME11L"
-			(at 170.18 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Manufacturer" "Murata"
-			(at 170.18 59.69 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-		(property "Assembly" "smt"
-			(at 170.18 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4766,8 +5376,8 @@
 	)
 	(wire
 		(pts
-			(xy 170.18 55.88)
-			(xy 170.18 53.34)
+			(xy 163.83 55.88)
+			(xy 163.83 53.34)
 		)
 		(stroke
 			(width 0)
@@ -4777,7 +5387,7 @@
 	)
 	(global_label "HEADPHONE_RIGHT_DRIVER"
 		(shape passive)
-		(at 170.18 53.34 90)
+		(at 163.83 53.34 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4786,6 +5396,175 @@
 			(justify left)
 		)
 		(uuid "664e7120-453b-5edc-823b-fcccdfb9527b")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 163.83 53.34 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 163.83 63.5)
+			(xy 163.83 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "52e1c4c8-79e1-5215-b32f-508871663c63")
+	)
+	(global_label "HEADPHONE_RIGHT_COUPLED"
+		(shape passive)
+		(at 163.83 66.04 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fc6a5ced-f754-513c-8787-81b42d6f7001")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 163.83 66.04 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 170.18 59.69 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "0c53c318-6d03-55e3-a3c8-21fe1100196b")
+		(property "Reference" "R56"
+			(at 172.72 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "0"
+			(at 172.72 60.96 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 170.18 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.18 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Series link of the left output; a resistor here limits the headphone level"
+			(at 170.18 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 170.18 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF0000TCE"
+			(at 170.18 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 170.18 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 170.18 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "e24a5f70-4a96-59d8-b619-23576dbe7449")
+		)
+		(pin "2"
+			(uuid "6ef5501c-913a-564d-91c5-e94068e89591")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "R56")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 170.18 55.88)
+			(xy 170.18 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7c9983bf-5201-53d2-a862-674ee407ea43")
+	)
+	(global_label "HEADPHONE_LEFT_COUPLED"
+		(shape passive)
+		(at 170.18 53.34 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6e21fc7b-7cd9-5771-8336-5fa487ae792a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 170.18 53.34 0)
 			(effects
@@ -4805,9 +5584,9 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "52e1c4c8-79e1-5215-b32f-508871663c63")
+		(uuid "bf9268fe-ed4c-598c-b3ee-596399f32049")
 	)
-	(global_label "HEADPHONE_RIGHT"
+	(global_label "HEADPHONE_LEFT"
 		(shape passive)
 		(at 170.18 66.04 270)
 		(fields_autoplaced yes)
@@ -4817,7 +5596,7 @@
 			)
 			(justify right)
 		)
-		(uuid "fc6a5ced-f754-513c-8787-81b42d6f7001")
+		(uuid "3e8411a1-9db3-5fe5-b24d-c62d4c849626")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 170.18 66.04 0)
 			(effects
@@ -4829,16 +5608,16 @@
 		)
 	)
 	(symbol
-		(lib_id "DigitalStethoscope:C")
-		(at 176.53 59.69 0)
+		(lib_id "DigitalStethoscope:R")
+		(at 176.53 60.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cce54cd6-9dc4-5511-8d4f-9a2c6be904ca")
-		(property "Reference" "C26"
-			(at 179.07 58.42 0)
+		(uuid "29e7a53b-1974-5843-81ec-b1ee9d09777e")
+		(property "Reference" "R57"
+			(at 179.07 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4846,8 +5625,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "220uF 6.3V"
-			(at 179.07 60.96 0)
+		(property "Value" "0"
+			(at 179.07 62.23 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4855,8 +5634,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "DigitalStethoscope:C_1206"
-			(at 176.53 59.69 0)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 176.53 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4865,7 +5644,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 176.53 59.69 0)
+			(at 176.53 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4873,8 +5652,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
-			(at 176.53 59.69 0)
+		(property "Description" "Series link of the right output; a resistor here limits the headphone level"
+			(at 176.53 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4882,8 +5661,8 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C412252"
-			(at 176.53 59.69 0)
+		(property "LCSC" "C17168"
+			(at 176.53 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4891,8 +5670,8 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "GRM31CR60J227ME11L"
-			(at 176.53 59.69 0)
+		(property "MPN" "0402WGF0000TCE"
+			(at 176.53 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4900,8 +5679,8 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Murata"
-			(at 176.53 59.69 0)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 176.53 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4910,7 +5689,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 176.53 59.69 0)
+			(at 176.53 60.96 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4919,15 +5698,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "a1bd7e58-00f0-50f7-8fc3-cd6f9e09ce5e")
+			(uuid "ce30cc49-3b74-52b3-9083-bd575f6e842d")
 		)
 		(pin "2"
-			(uuid "ea1a2d92-14ca-5c7f-85fa-772ecc41ca4a")
+			(uuid "e4bf358e-d700-5e31-936e-3646a92d545e")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
-					(reference "C26")
+					(reference "R57")
 					(unit 1)
 				)
 			)
@@ -4935,18 +5714,18 @@
 	)
 	(wire
 		(pts
-			(xy 176.53 55.88)
-			(xy 176.53 53.34)
+			(xy 176.53 57.15)
+			(xy 176.53 54.61)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "01bc4a68-784e-5b12-b4b2-fb699a40bfd8")
+		(uuid "3e91bb30-ca5a-5293-9b70-c12519b42304")
 	)
-	(global_label "HEADPHONE_RIGHT_DRIVER"
+	(global_label "HEADPHONE_RIGHT_COUPLED"
 		(shape passive)
-		(at 176.53 53.34 90)
+		(at 176.53 54.61 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4954,9 +5733,9 @@
 			)
 			(justify left)
 		)
-		(uuid "8daf2a49-1efc-5672-aa4e-efb7a5c9580c")
+		(uuid "448c60a9-ef85-5500-8edd-e09db2a0eea9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 176.53 53.34 0)
+			(at 176.53 54.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4967,18 +5746,18 @@
 	)
 	(wire
 		(pts
-			(xy 176.53 63.5)
-			(xy 176.53 66.04)
+			(xy 176.53 64.77)
+			(xy 176.53 67.31)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "47086ece-1418-552e-83d5-2a2f84523b4c")
+		(uuid "9d5b1ce6-c21d-5e30-b73a-76f8910fdb7f")
 	)
 	(global_label "HEADPHONE_RIGHT"
 		(shape passive)
-		(at 176.53 66.04 270)
+		(at 176.53 67.31 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -4986,9 +5765,9 @@
 			)
 			(justify right)
 		)
-		(uuid "3cc33134-658b-5792-a802-c236f2e7cf79")
+		(uuid "20779529-59d3-56ed-8c1a-cb5b76e4081d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 176.53 66.04 0)
+			(at 176.53 67.31 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6757,8 +7536,8 @@
 		)
 	)
 	(symbol
-		(lib_id "DigitalStethoscope:ICS-43434")
-		(at 55.88 125.73 0)
+		(lib_id "DigitalStethoscope:T5848")
+		(at 62.23 127 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -6766,23 +7545,23 @@
 		(dnp no)
 		(uuid "797a096f-e4ea-5157-a0cf-3d7c53503793")
 		(property "Reference" "U10"
-			(at 55.88 118.69 0)
+			(at 62.23 118.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Value" "ICS-43434"
-			(at 55.88 120.49 0)
+		(property "Value" "MMICT5848-00-012"
+			(at 62.23 120.49 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
 			)
 		)
-		(property "Footprint" "DigitalStethoscope:ICS-43434"
-			(at 55.88 125.73 0)
+		(property "Footprint" "DigitalStethoscope:T5848"
+			(at 62.23 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6791,7 +7570,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 55.88 125.73 0)
+			(at 62.23 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6799,8 +7578,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
-			(at 55.88 125.73 0)
+		(property "Description" "I2S microphone; WAKE and THSEL open, acoustic activity detection unused"
+			(at 62.23 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6808,8 +7587,8 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C5656610"
-			(at 55.88 125.73 0)
+		(property "LCSC" "C20344623"
+			(at 62.23 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6817,8 +7596,8 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "ICS-43434"
-			(at 55.88 125.73 0)
+		(property "MPN" "MMICT5848-00-012"
+			(at 62.23 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6827,7 +7606,7 @@
 			)
 		)
 		(property "Manufacturer" "TDK InvenSense"
-			(at 55.88 125.73 0)
+			(at 62.23 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6836,7 +7615,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 55.88 125.73 0)
+			(at 62.23 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6862,6 +7641,12 @@
 		(pin "6"
 			(uuid "2f0a16ad-4e22-5173-b36e-9c3bb84a1a9b")
 		)
+		(pin "7"
+			(uuid "a39bff95-648d-58de-a237-047aeb2a7c49")
+		)
+		(pin "8"
+			(uuid "5b722fcb-5547-56df-a408-88958c07e621")
+		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
@@ -6873,8 +7658,8 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 123.19)
-			(xy 44.45 123.19)
+			(xy 50.8 123.19)
+			(xy 48.26 123.19)
 		)
 		(stroke
 			(width 0)
@@ -6882,9 +7667,9 @@
 		)
 		(uuid "da1308d2-7935-535f-81a4-1b4e8a1757ce")
 	)
-	(global_label "MICROPHONE_WORD_SELECT"
+	(global_label "MICROPHONE_WORD_SELECT_1V8"
 		(shape passive)
-		(at 44.45 123.19 180)
+		(at 48.26 123.19 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6894,7 +7679,7 @@
 		)
 		(uuid "7571a80e-af2a-5886-ab02-3687d8243b11")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 44.45 123.19 0)
+			(at 48.26 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6905,8 +7690,8 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 125.73)
-			(xy 44.45 125.73)
+			(xy 50.8 125.73)
+			(xy 48.26 125.73)
 		)
 		(stroke
 			(width 0)
@@ -6914,9 +7699,9 @@
 		)
 		(uuid "64a8df24-7138-54e7-adb5-878d7ce21d77")
 	)
-	(global_label "GND"
+	(global_label "MICROPHONE_CHANNEL_SELECT"
 		(shape passive)
-		(at 44.45 125.73 180)
+		(at 48.26 125.73 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6926,7 +7711,7 @@
 		)
 		(uuid "cab5d5cd-1142-5ab4-aa9e-c8468fd20ce9")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 44.45 125.73 0)
+			(at 48.26 125.73 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6937,8 +7722,8 @@
 	)
 	(wire
 		(pts
-			(xy 46.99 128.27)
-			(xy 44.45 128.27)
+			(xy 50.8 128.27)
+			(xy 48.26 128.27)
 		)
 		(stroke
 			(width 0)
@@ -6948,7 +7733,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 44.45 128.27 180)
+		(at 48.26 128.27 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6958,7 +7743,7 @@
 		)
 		(uuid "52ddb3e0-235c-5f85-be43-03eeee77fc39")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 44.45 128.27 0)
+			(at 48.26 128.27 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6967,74 +7752,18 @@
 			)
 		)
 	)
-	(wire
-		(pts
-			(xy 64.77 128.27)
-			(xy 67.31 128.27)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "94b44079-68f2-5189-9659-6e3913db8418")
+	(no_connect
+		(at 50.8 130.81)
+		(uuid "f38dc022-44d7-5198-92c8-89e5fa1e548c")
 	)
-	(global_label "MICROPHONE_CLOCK"
-		(shape passive)
-		(at 67.31 128.27 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "c8de0567-4f37-566e-9c49-ea16fcd3e66d")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 67.31 128.27 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
+	(no_connect
+		(at 73.66 130.81)
+		(uuid "9341297a-9798-5816-be46-bd01e06cad6c")
 	)
 	(wire
 		(pts
-			(xy 64.77 125.73)
-			(xy 67.31 125.73)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "aff741bb-6834-5ebe-b3c4-d2122867fead")
-	)
-	(global_label "3V3_MICROPHONE"
-		(shape passive)
-		(at 67.31 125.73 0)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left)
-		)
-		(uuid "a7409815-925d-5bf1-a180-e4a97942b187")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 67.31 125.73 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 64.77 123.19)
-			(xy 67.31 123.19)
+			(xy 73.66 128.27)
+			(xy 76.2 128.27)
 		)
 		(stroke
 			(width 0)
@@ -7042,9 +7771,9 @@
 		)
 		(uuid "51b3b41d-5741-503d-af80-8b7b3fddd939")
 	)
-	(global_label "MICROPHONE_DATA"
+	(global_label "MICROPHONE_CLOCK_1V8"
 		(shape passive)
-		(at 67.31 123.19 0)
+		(at 76.2 128.27 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7054,7 +7783,240 @@
 		)
 		(uuid "efa32f20-2ca4-5666-b314-991ebc2ff7cf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 67.31 123.19 0)
+			(at 76.2 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 73.66 125.73)
+			(xy 76.2 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61f8519e-6303-5e63-9b17-a27fe7696f66")
+	)
+	(global_label "1V8_MICROPHONE"
+		(shape passive)
+		(at 76.2 125.73 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "96673816-c512-5e0a-83f0-52d2b4192ae6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 76.2 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 73.66 123.19)
+			(xy 76.2 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "02246804-79fc-50ba-88df-5c22941be8e8")
+	)
+	(global_label "MICROPHONE_DATA_1V8"
+		(shape passive)
+		(at 76.2 123.19 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4c9455ce-fa7b-5047-8445-93f3bd95916d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 76.2 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 104.14 157.48 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "88675a32-0f7e-59df-97de-fcf2b77876ad")
+		(property "Reference" "R71"
+			(at 106.68 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "0"
+			(at 106.68 158.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 104.14 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 104.14 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "LR strap: left slot; moved to 1V8_MICROPHONE for the right slot"
+			(at 104.14 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C17168"
+			(at 104.14 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF0000TCE"
+			(at 104.14 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 104.14 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 104.14 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "997efbfa-7665-51ac-af2a-09e2019a2354")
+		)
+		(pin "2"
+			(uuid "81aa6d47-4f29-58ff-a838-d2b1061e0711")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "R71")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 104.14 153.67)
+			(xy 104.14 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "68bfe823-d9a7-5e1a-9b78-00d9d74eaab2")
+	)
+	(global_label "MICROPHONE_CHANNEL_SELECT"
+		(shape passive)
+		(at 104.14 151.13 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "2341bbc0-aab5-5115-ada6-d93a5a7308db")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 104.14 151.13 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 104.14 161.29)
+			(xy 104.14 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6b7ff29f-dcf6-594c-afe8-2756aabe20e0")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 104.14 163.83 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a53ec0ae-7616-54a4-8b80-f1397645335e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 104.14 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7065,7 +8027,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:C")
-		(at 91.44 146.05 0)
+		(at 109.22 146.05 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7073,7 +8035,7 @@
 		(dnp no)
 		(uuid "e00e2ee8-62b2-5757-b6c4-6c56150cad81")
 		(property "Reference" "C27"
-			(at 93.98 144.78 0)
+			(at 111.76 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7082,7 +8044,7 @@
 			)
 		)
 		(property "Value" "100nF"
-			(at 93.98 147.32 0)
+			(at 111.76 147.32 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7091,7 +8053,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:C_0402"
-			(at 91.44 146.05 0)
+			(at 109.22 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7100,7 +8062,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 91.44 146.05 0)
+			(at 109.22 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7108,8 +8070,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
-			(at 91.44 146.05 0)
+		(property "Description" "X7R decoupling at microphone pin 7"
+			(at 109.22 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7118,7 +8080,7 @@
 			)
 		)
 		(property "LCSC" "C1525"
-			(at 91.44 146.05 0)
+			(at 109.22 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7127,7 +8089,7 @@
 			)
 		)
 		(property "MPN" "CL05B104KO5NNNC"
-			(at 91.44 146.05 0)
+			(at 109.22 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7136,7 +8098,7 @@
 			)
 		)
 		(property "Manufacturer" "Samsung"
-			(at 91.44 146.05 0)
+			(at 109.22 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7145,7 +8107,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 91.44 146.05 0)
+			(at 109.22 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7170,8 +8132,8 @@
 	)
 	(wire
 		(pts
-			(xy 91.44 142.24)
-			(xy 91.44 139.7)
+			(xy 109.22 142.24)
+			(xy 109.22 139.7)
 		)
 		(stroke
 			(width 0)
@@ -7179,9 +8141,9 @@
 		)
 		(uuid "a63eaa1c-d7fc-52c3-b773-88ae83cd2e99")
 	)
-	(global_label "3V3_MICROPHONE"
+	(global_label "1V8_MICROPHONE"
 		(shape passive)
-		(at 91.44 139.7 90)
+		(at 109.22 139.7 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7191,7 +8153,7 @@
 		)
 		(uuid "6bb5c1ce-dcec-550d-96b8-d8f1195021a2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 91.44 139.7 0)
+			(at 109.22 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7202,8 +8164,8 @@
 	)
 	(wire
 		(pts
-			(xy 91.44 149.86)
-			(xy 91.44 152.4)
+			(xy 109.22 149.86)
+			(xy 109.22 152.4)
 		)
 		(stroke
 			(width 0)
@@ -7213,7 +8175,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 91.44 152.4 270)
+		(at 109.22 152.4 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7223,7 +8185,251 @@
 		)
 		(uuid "51c97797-1f37-5e77-b430-76abe2d85c45")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 91.44 152.4 0)
+			(at 109.22 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:TPS7A20")
+		(at 144.78 125.73 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "dcc39fe9-f101-5e56-b41f-1a5fac71c22a")
+		(property "Reference" "U20"
+			(at 144.78 118.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TPS7A2018PDBVR"
+			(at 144.78 120.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:TLV75518_SOT-23-5"
+			(at 144.78 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 144.78 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Low-noise 1.8 V supply of the microphone and the A side of U15"
+			(at 144.78 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C963430"
+			(at 144.78 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "TPS7A2018PDBVR"
+			(at 144.78 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 144.78 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 144.78 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "ebca5965-30c0-5b3f-9957-57ca3880eb90")
+		)
+		(pin "2"
+			(uuid "a3d835a3-f169-5771-87cf-797a14688b68")
+		)
+		(pin "3"
+			(uuid "e07bda31-62fe-5c23-8a0d-381317b54a10")
+		)
+		(pin "4"
+			(uuid "a23f8ccf-10e3-5723-8616-262ee31cdc32")
+		)
+		(pin "5"
+			(uuid "c749ccb5-c673-5d2e-ae61-93369443f584")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "U20")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 134.62 123.19)
+			(xy 132.08 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4de4749c-d536-575f-a919-d9e86b953f21")
+	)
+	(global_label "3V3_MICROPHONE"
+		(shape passive)
+		(at 132.08 123.19 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7c91d068-99d3-59b8-a26a-11df2360dd10")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 132.08 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 134.62 125.73)
+			(xy 132.08 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa3f89cf-bd3e-52bc-a877-088c2fa54e4e")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 132.08 125.73 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7b90612d-1e3b-51bc-86f7-0449ffbcfdee")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 132.08 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 134.62 128.27)
+			(xy 132.08 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f8336b88-c2b6-5d40-b023-24660052c8f1")
+	)
+	(global_label "3V3_MICROPHONE"
+		(shape passive)
+		(at 132.08 128.27 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "004b4942-de2d-5c96-8b75-0e7f0b98216a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 132.08 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 154.94 128.27)
+		(uuid "b46804c6-001a-501a-8bb6-19ac7bb1fd0f")
+	)
+	(wire
+		(pts
+			(xy 154.94 123.19)
+			(xy 157.48 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "317d949f-3dbc-5884-ad95-9425a2d0698e")
+	)
+	(global_label "1V8_MICROPHONE"
+		(shape passive)
+		(at 157.48 123.19 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4eeb059f-6622-5224-9a21-2a77008a8c44")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 157.48 123.19 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7234,7 +8440,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:C")
-		(at 96.52 146.05 0)
+		(at 180.34 146.05 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7242,7 +8448,7 @@
 		(dnp no)
 		(uuid "7277a1c4-90a0-5837-91b6-370ebc050edb")
 		(property "Reference" "C28"
-			(at 99.06 144.78 0)
+			(at 182.88 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7251,7 +8457,7 @@
 			)
 		)
 		(property "Value" "1uF 25V"
-			(at 99.06 147.32 0)
+			(at 182.88 147.32 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7260,7 +8466,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:C_0402"
-			(at 96.52 146.05 0)
+			(at 180.34 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7269,7 +8475,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 146.05 0)
+			(at 180.34 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7278,7 +8484,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 96.52 146.05 0)
+			(at 180.34 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7287,7 +8493,7 @@
 			)
 		)
 		(property "LCSC" "C52923"
-			(at 96.52 146.05 0)
+			(at 180.34 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7296,7 +8502,7 @@
 			)
 		)
 		(property "MPN" "CL05A105KA5NQNC"
-			(at 96.52 146.05 0)
+			(at 180.34 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7305,7 +8511,7 @@
 			)
 		)
 		(property "Manufacturer" "Samsung"
-			(at 96.52 146.05 0)
+			(at 180.34 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7314,7 +8520,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 96.52 146.05 0)
+			(at 180.34 146.05 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7339,8 +8545,8 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 142.24)
-			(xy 96.52 139.7)
+			(xy 180.34 142.24)
+			(xy 180.34 139.7)
 		)
 		(stroke
 			(width 0)
@@ -7350,7 +8556,7 @@
 	)
 	(global_label "3V3_MICROPHONE"
 		(shape passive)
-		(at 96.52 139.7 90)
+		(at 180.34 139.7 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7360,7 +8566,7 @@
 		)
 		(uuid "e4e52051-424d-51f5-a724-27aad6e812f2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 96.52 139.7 0)
+			(at 180.34 139.7 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7371,8 +8577,8 @@
 	)
 	(wire
 		(pts
-			(xy 96.52 149.86)
-			(xy 96.52 152.4)
+			(xy 180.34 149.86)
+			(xy 180.34 152.4)
 		)
 		(stroke
 			(width 0)
@@ -7382,7 +8588,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 96.52 152.4 270)
+		(at 180.34 152.4 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7392,7 +8598,176 @@
 		)
 		(uuid "e0577d66-8dbd-518f-a792-513dfe2a6b66")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 96.52 152.4 0)
+			(at 180.34 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:C")
+		(at 185.42 146.05 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ac25bac3-f602-5d8e-ba4a-f7566cdab442")
+		(property "Reference" "C41"
+			(at 187.96 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1uF 25V"
+			(at 187.96 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:C_0402"
+			(at 185.42 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 185.42 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 185.42 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C52923"
+			(at 185.42 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CL05A105KA5NQNC"
+			(at 185.42 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Samsung"
+			(at 185.42 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 185.42 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "b1a2e50d-356b-53e9-8f7e-facd749d3980")
+		)
+		(pin "2"
+			(uuid "d6aec46e-9689-5941-ad70-a8056e9b4e19")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "C41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 185.42 142.24)
+			(xy 185.42 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b2fe305d-93c9-5286-b29a-874828817684")
+	)
+	(global_label "1V8_MICROPHONE"
+		(shape passive)
+		(at 185.42 139.7 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6825a165-1b14-52cf-b1fc-bb1e81cf1a73")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 185.42 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 185.42 149.86)
+			(xy 185.42 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6709b6ad-9523-5bf3-b310-84de31f044b5")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 185.42 152.4 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "a381ee90-d48f-50db-ab82-158a9bd6e332")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 185.42 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7403,7 +8778,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:R")
-		(at 102.87 147.32 0)
+		(at 191.77 151.13 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -7411,7 +8786,7 @@
 		(dnp no)
 		(uuid "f588f1f4-0887-5780-913b-a15a7e53c9ab")
 		(property "Reference" "R25"
-			(at 105.41 146.05 0)
+			(at 194.31 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7420,7 +8795,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 105.41 148.59 0)
+			(at 194.31 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7429,7 +8804,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:R_0402"
-			(at 102.87 147.32 0)
+			(at 191.77 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7438,7 +8813,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 102.87 147.32 0)
+			(at 191.77 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7446,8 +8821,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
-			(at 102.87 147.32 0)
+		(property "Description" "Discharges SD while the microphone tristates it"
+			(at 191.77 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7456,7 +8831,7 @@
 			)
 		)
 		(property "LCSC" "C25741"
-			(at 102.87 147.32 0)
+			(at 191.77 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7465,7 +8840,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1003TCE"
-			(at 102.87 147.32 0)
+			(at 191.77 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7474,7 +8849,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL"
-			(at 102.87 147.32 0)
+			(at 191.77 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7483,7 +8858,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 102.87 147.32 0)
+			(at 191.77 151.13 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7508,8 +8883,8 @@
 	)
 	(wire
 		(pts
-			(xy 102.87 143.51)
-			(xy 102.87 140.97)
+			(xy 191.77 147.32)
+			(xy 191.77 144.78)
 		)
 		(stroke
 			(width 0)
@@ -7517,9 +8892,9 @@
 		)
 		(uuid "24f11353-eb50-5391-98a1-c83c19b7f94b")
 	)
-	(global_label "MICROPHONE_DATA"
+	(global_label "MICROPHONE_DATA_1V8"
 		(shape passive)
-		(at 102.87 140.97 90)
+		(at 191.77 144.78 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7529,7 +8904,7 @@
 		)
 		(uuid "497293bc-01a3-5459-832f-2679471ad49a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 102.87 140.97 0)
+			(at 191.77 144.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -7540,8 +8915,8 @@
 	)
 	(wire
 		(pts
-			(xy 102.87 151.13)
-			(xy 102.87 153.67)
+			(xy 191.77 154.94)
+			(xy 191.77 157.48)
 		)
 		(stroke
 			(width 0)
@@ -7551,7 +8926,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 102.87 153.67 270)
+		(at 191.77 157.48 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -7561,7 +8936,1481 @@
 		)
 		(uuid "db436247-cae4-53a3-8f65-e4fe449a7fa3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 102.87 153.67 0)
+			(at 191.77 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:SN74AXC4T774")
+		(at 240.03 132.08 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "596a598d-4881-5167-8028-48b6843ac681")
+		(property "Reference" "U15"
+			(at 240.03 118.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SN74AXC4T774RSVR"
+			(at 240.03 120.49 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:SN74AXC4T774_UQFN-16"
+			(at 240.03 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 240.03 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "SCK and WS from 3.3 V down to 1.8 V, SD up; channel 4 input B4 tied low"
+			(at 240.03 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1849454"
+			(at 240.03 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "SN74AXC4T774RSVR"
+			(at 240.03 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Texas Instruments"
+			(at 240.03 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 240.03 132.08 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "703a5f6b-f0c8-51d8-b64c-7052ab52e91f")
+		)
+		(pin "2"
+			(uuid "a8d14933-de47-5e1f-bf04-f814361cb379")
+		)
+		(pin "3"
+			(uuid "a6be942c-6bd6-5e4b-b36a-c441be49ba86")
+		)
+		(pin "4"
+			(uuid "1edc35d9-fcb3-541d-878a-b4c82bdeb7d1")
+		)
+		(pin "5"
+			(uuid "dc382447-f1b1-504d-8c98-bcd908bad7c1")
+		)
+		(pin "6"
+			(uuid "ad44bb58-102b-536e-afea-bed4b177b5c5")
+		)
+		(pin "7"
+			(uuid "1a4ccbc6-fa48-5543-9240-91b35381cd62")
+		)
+		(pin "8"
+			(uuid "8b102da0-c41c-5c4a-a8bc-1aab7ac0f44b")
+		)
+		(pin "9"
+			(uuid "c5f5b44f-02c3-53f1-9f9c-caa0d6ce0e7f")
+		)
+		(pin "10"
+			(uuid "a0cbab9a-6634-5cd9-aecc-873fd63eb5b5")
+		)
+		(pin "11"
+			(uuid "692225a9-cd56-5778-82a1-c020e0ecdb45")
+		)
+		(pin "12"
+			(uuid "8ad5b302-8d08-5c26-9e62-625f913e4a1c")
+		)
+		(pin "13"
+			(uuid "1efecd11-b6b0-5b7c-99dc-523e09fbcfe1")
+		)
+		(pin "14"
+			(uuid "97d14bc5-4afc-5a55-8c98-31ab56f6c590")
+		)
+		(pin "15"
+			(uuid "5d79aaab-6ad8-5ebd-8835-d565b4423152")
+		)
+		(pin "16"
+			(uuid "1ee21b77-d8e8-5e7b-afa3-3719ea73941b")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "U15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 228.6 123.19)
+			(xy 226.06 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5487edc4-6c8e-540d-88f4-4200b1cf1a19")
+	)
+	(global_label "MICROPHONE_CLOCK_1V8"
+		(shape passive)
+		(at 226.06 123.19 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fb398bfc-d2b4-5680-80b5-915026957694")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 226.06 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 228.6 125.73)
+			(xy 226.06 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3cf6e56d-aa3a-54f6-abd4-39ceabb32c7d")
+	)
+	(global_label "MICROPHONE_WORD_SELECT_1V8"
+		(shape passive)
+		(at 226.06 125.73 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2141d746-194d-5366-98bc-1dd1882b432a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 226.06 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 228.6 128.27)
+			(xy 226.06 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "564114d9-4245-587c-b5e2-4c5b9eff719d")
+	)
+	(global_label "MICROPHONE_DATA_1V8"
+		(shape passive)
+		(at 226.06 128.27 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "97ebbd6d-3434-50f8-89cc-e8b2d671dc03")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 226.06 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(no_connect
+		(at 228.6 130.81)
+		(uuid "aa0afa3c-fd16-598e-98c4-370ecd5e8f75")
+	)
+	(wire
+		(pts
+			(xy 228.6 133.35)
+			(xy 226.06 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f4f80314-bd9b-5e16-8ac9-8696f1383084")
+	)
+	(global_label "1V8_MICROPHONE"
+		(shape passive)
+		(at 226.06 133.35 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "833de823-75b8-5c7a-b128-ee0264500f28")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 226.06 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 228.6 135.89)
+			(xy 226.06 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "466afe30-b176-56e8-ada1-6debb7bff6c9")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 226.06 135.89 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5b7c14d0-2af9-5ba7-a2d0-68feb38962d6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 226.06 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 228.6 138.43)
+			(xy 226.06 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c34737f-775e-50fa-a8cb-11e1dcc129e9")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 226.06 138.43 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "422c2aeb-c4a8-5a0c-b90d-7a3452464c8d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 226.06 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 228.6 140.97)
+			(xy 226.06 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8960b8d2-b05a-5840-895b-e1942d4600b7")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 226.06 140.97 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "5692faf2-4ad1-5130-9757-a48b11ddfbd6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 226.06 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 251.46 140.97)
+			(xy 254 140.97)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b9f7c47d-5fc8-51bf-94b8-33907d644f65")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 254 140.97 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6146eed4-832f-5b1d-949f-18383c803fcb")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 251.46 138.43)
+			(xy 254 138.43)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ae6bc504-b391-5160-bb30-91bf06b34bf2")
+	)
+	(global_label "MICROPHONE_DATA_TRANSLATOR"
+		(shape passive)
+		(at 254 138.43 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e0c58a11-7630-518b-a4fa-4dd200c7c1c7")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 138.43 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 251.46 135.89)
+			(xy 254 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "eef22eb7-29ab-518c-bc9c-9f798ba408a1")
+	)
+	(global_label "MICROPHONE_WORD_SELECT_TRANSLATOR"
+		(shape passive)
+		(at 254 135.89 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "96efb9c6-e95e-5c56-94fd-5ee5b35e66af")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 251.46 133.35)
+			(xy 254 133.35)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3683d318-acf6-5b9e-85ff-b73faf043a42")
+	)
+	(global_label "MICROPHONE_CLOCK_TRANSLATOR"
+		(shape passive)
+		(at 254 133.35 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "7c4b9b12-b530-5016-8cac-e21aaeb96e6e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 133.35 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 251.46 130.81)
+			(xy 254 130.81)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "969f3de5-8dca-5110-92ef-54fb3eeb2dfa")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 254 130.81 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "14372af8-a09c-5fb3-b493-f030b8259da6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 130.81 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 251.46 128.27)
+			(xy 254 128.27)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "635ad66d-fe91-5fe8-9451-437d75c0148b")
+	)
+	(global_label "1V8_MICROPHONE"
+		(shape passive)
+		(at 254 128.27 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f7972c76-5007-53f9-87b0-7032537de763")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 128.27 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 251.46 125.73)
+			(xy 254 125.73)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8a2064eb-851f-525e-a892-cd1615ec3001")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 254 125.73 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "9a2c2534-4346-5205-a6bd-5c868dfa6d6e")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 125.73 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 251.46 123.19)
+			(xy 254 123.19)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "609db7d2-e36b-5950-8037-8a7d4a488205")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 254 123.19 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0c1e9c95-7b43-5fe5-b42f-a4a137eb3659")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 254 123.19 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:C")
+		(at 293.37 146.05 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "bbdfbb13-efc3-5f8f-9f36-5e923b7bc0eb")
+		(property "Reference" "C37"
+			(at 295.91 144.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 295.91 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:C_0402"
+			(at 293.37 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 293.37 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 293.37 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 293.37 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CL05B104KO5NNNC"
+			(at 293.37 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Samsung"
+			(at 293.37 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 293.37 146.05 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "a755ab31-3cf8-5aa1-8be2-f700d06998b0")
+		)
+		(pin "2"
+			(uuid "15a700d6-5649-50ce-907d-1d26c377a69a")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "C37")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 293.37 142.24)
+			(xy 293.37 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8e435abc-fcc1-5727-8b6e-0a832fbe39c7")
+	)
+	(global_label "1V8_MICROPHONE"
+		(shape passive)
+		(at 293.37 139.7 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5966170c-a436-52c8-bacb-6d24839af7c0")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 293.37 139.7 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 293.37 149.86)
+			(xy 293.37 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bdfcd6a5-6f02-5e24-8617-8c42f98ef4fe")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 293.37 152.4 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2ebfe0f6-dc5c-55b9-9e38-5e4bcfeae280")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 293.37 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:C")
+		(at 299.72 135.89 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a225fe68-5cf2-5a92-ba68-5bd5277b3426")
+		(property "Reference" "C38"
+			(at 302.26 134.62 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100nF"
+			(at 302.26 137.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:C_0402"
+			(at 299.72 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 299.72 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" ""
+			(at 299.72 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C1525"
+			(at 299.72 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "CL05B104KO5NNNC"
+			(at 299.72 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "Samsung"
+			(at 299.72 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 299.72 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "c0e004f3-b5b6-53fc-8a10-ba6c6bc9045a")
+		)
+		(pin "2"
+			(uuid "bdfbdb85-6295-5821-86aa-615978156129")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "C38")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 299.72 132.08)
+			(xy 299.72 129.54)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f143a004-4f73-58c9-abfc-66b13d1895b5")
+	)
+	(global_label "3V3"
+		(shape passive)
+		(at 299.72 129.54 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e778f7ac-d84f-50cf-b4aa-b28ce39d0956")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 299.72 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 299.72 139.7)
+			(xy 299.72 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e7c883ae-3272-5749-b917-e4247d34a375")
+	)
+	(global_label "GND"
+		(shape passive)
+		(at 299.72 142.24 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "3d0bcd37-8536-57d7-a9ba-5246399a1fc8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 299.72 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 306.07 148.59 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d431dda4-9769-532f-a686-965f292262bf")
+		(property "Reference" "R68"
+			(at 308.61 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "33"
+			(at 308.61 149.86 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 306.07 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 306.07 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Series link of SCK on the 3.3 V side"
+			(at 306.07 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25105"
+			(at 306.07 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF330JTCE"
+			(at 306.07 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 306.07 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 306.07 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "d67f5b65-7b4c-5980-9123-13dbb77191ac")
+		)
+		(pin "2"
+			(uuid "cb47c43d-e24e-5143-b24b-6e2d9b7dab78")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "R68")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 306.07 144.78)
+			(xy 306.07 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "07b71354-79d9-5c9f-8cba-9ad17032a8ef")
+	)
+	(global_label "MICROPHONE_CLOCK"
+		(shape passive)
+		(at 306.07 142.24 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "4e737f87-d4b4-5d88-8e25-70d06580fe54")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 306.07 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 306.07 152.4)
+			(xy 306.07 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "01c1a14f-b02b-5eae-b4ca-d2bfaf767c16")
+	)
+	(global_label "MICROPHONE_CLOCK_TRANSLATOR"
+		(shape passive)
+		(at 306.07 154.94 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "9ac561cd-ad62-5362-ab60-c0ffc9fe4da6")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 306.07 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 312.42 153.67 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "69a68560-68fe-570d-8841-95f41df0fdd5")
+		(property "Reference" "R69"
+			(at 314.96 152.4 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "33"
+			(at 314.96 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 312.42 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 312.42 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Series link of WS on the 3.3 V side"
+			(at 312.42 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25105"
+			(at 312.42 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF330JTCE"
+			(at 312.42 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 312.42 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 312.42 153.67 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "cd015a03-27c3-5ff3-9c60-854da71e7bec")
+		)
+		(pin "2"
+			(uuid "3bca1b24-02e5-547e-bcee-6a03cfe41e26")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "R69")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 312.42 149.86)
+			(xy 312.42 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "441008da-8771-5b91-8fae-ecb541661fa9")
+	)
+	(global_label "MICROPHONE_WORD_SELECT"
+		(shape passive)
+		(at 312.42 147.32 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "0dcec585-cb1c-5021-9aea-691610c54b83")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 312.42 147.32 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 312.42 157.48)
+			(xy 312.42 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3934d5bc-ab18-58b9-9d0c-bbbb9dca67d9")
+	)
+	(global_label "MICROPHONE_WORD_SELECT_TRANSLATOR"
+		(shape passive)
+		(at 312.42 160.02 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "2e55fb23-5367-50fb-afdc-eebb3cc1e065")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 312.42 160.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 317.5 157.48 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "584ca9c5-7d0f-599c-9af2-6b7953e14924")
+		(property "Reference" "R70"
+			(at 320.04 156.21 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "33"
+			(at 320.04 158.75 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 317.5 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 317.5 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Series link of SD on the 3.3 V side"
+			(at 317.5 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25105"
+			(at 317.5 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF330JTCE"
+			(at 317.5 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 317.5 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 317.5 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "9884a249-0c54-5d0a-8c3b-b89e3a24586e")
+		)
+		(pin "2"
+			(uuid "c8adbb5e-c464-5229-a537-26d122416f39")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
+					(reference "R70")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 317.5 153.67)
+			(xy 317.5 151.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1451d68c-6f78-581c-95fe-07dd31a80534")
+	)
+	(global_label "MICROPHONE_DATA_TRANSLATOR"
+		(shape passive)
+		(at 317.5 151.13 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "b705708e-5448-52ed-a133-e156425df035")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 317.5 151.13 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 317.5 161.29)
+			(xy 317.5 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a8a8612-f466-5283-be10-95278c3af46d")
+	)
+	(global_label "MICROPHONE_DATA"
+		(shape passive)
+		(at 317.5 163.83 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e0e53b0b-2a71-5cd4-b313-edeeb8318845")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 317.5 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)

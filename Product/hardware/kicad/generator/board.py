@@ -181,11 +181,23 @@ def rule_area(board, name, points, layers, tracks=True, vias=True, pads=False, f
     board.Add(zone)
 
 
-def copper_zone(board, net_name, layer, priority=0):
+def supply_planes(board):
+    """In2: VSYS over the charger and the converter, 3V3 everywhere else, around the tracks on In2."""
+    u0, v0 = design.VSYS_PLANE[0]
+    u1 = design.VSYS_PLANE[2][0]
+    edge_u, edge_v = design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1
+    copper_zone(board, "VSYS", pcbnew.In2_Cu, outline=design.VSYS_PLANE)
+    copper_zone(board, "3V3", pcbnew.In2_Cu, outline=[(-1, -1), (edge_u, -1), (edge_u, edge_v), (u1, edge_v), (u1, v0),
+                                                       (u0, v0), (u0, edge_v), (-1, edge_v)])
+
+
+def copper_zone(board, net_name, layer, priority=0, outline=None):
     zone = pcbnew.ZONE(board)
     zone.SetLayer(layer)
     zone.SetNet(net_item(board, net_name))
-    zone.Outline().AddOutline(polygon([(-1, -1), (design.BOARD_LENGTH + 1, -1), (design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1), (-1, design.BOARD_WIDTH + 1)]))
+    if outline is None:
+        outline = [(-1, -1), (design.BOARD_LENGTH + 1, -1), (design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1), (-1, design.BOARD_WIDTH + 1)]
+    zone.Outline().AddOutline(polygon(outline))
     zone.SetAssignedPriority(priority)
     zone.SetLocalClearance(millimetres(0.25))
     zone.SetMinThickness(millimetres(0.2))
@@ -201,7 +213,14 @@ def keepouts(board):
     all_copper = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
     radius = design.BOSS_KEEPOUT_DIAMETER / 2
     for reference, centre in design.MOUNTING_HOLES.items():
-        rule_area(board, f"boss {reference}", circle_points(centre, radius), [pcbnew.F_Cu, pcbnew.B_Cu], footprints=False)
+        if reference in design.INSULATED_HOLES:
+            # Insulation path from the chestpiece: no copper on any layer, pads included. The polygon
+            # circumscribes the circle, so that no copper reaches inside the keep-out diameter.
+            keepout = design.INSULATION_KEEPOUT_DIAMETER / 2
+            rule_area(board, f"insulation {reference}", circle_points(centre, keepout / math.cos(math.pi / 180), 180),
+                      all_copper, footprints=False)
+        else:
+            rule_area(board, f"boss {reference}", circle_points(centre, radius), [pcbnew.F_Cu, pcbnew.B_Cu], footprints=False)
     rule_area(board, "battery cover boss", circle_points(design.BATTERY_COVER_BOSS, radius), [pcbnew.B_Cu])
     rule_area(board, "adapter seal land", circle_points(design.ACOUSTIC_HOLE, design.SEAL_LAND_DIAMETER / 2),
               [pcbnew.B_Cu], tracks=True, vias=True, footprints=True, pour=False)
@@ -212,8 +231,15 @@ def keepouts(board):
             rule_area(board, f"crystal {item.reference}", [(u - 0.75, v - 0.9), (u + 0.75, v - 0.9), (u + 0.75, v + 0.9), (u - 0.75, v + 0.9)],
                       [pcbnew.F_Cu], footprints=False)
     u_min, u_max = design.CELL_BAY_RULE_START, design.CELL_BAY[1]
-    rule_area(board, "cell swelling space", [(u_min, -1), (u_max, -1), (u_max, design.BOARD_WIDTH + 1), (u_min, design.BOARD_WIDTH + 1)],
-              [pcbnew.B_Cu], tracks=False, vias=False, footprints=True, pour=False)
+    top = design.BOARD_WIDTH + 1
+    # The cell swelling space keeps parts off the bottom, except the window of the TMP390 under the cell.
+    w_u0, w_v0, w_u1, w_v1 = design.CELL_BAY_SENSOR_WINDOW
+    for name, (u0, v0, u1, v1) in (("cell swelling space", (u_min, -1, w_u0, top)),
+                                   ("cell swelling space front", (w_u1, -1, u_max, top)),
+                                   ("cell swelling space below sensor", (w_u0, -1, w_u1, w_v0)),
+                                   ("cell swelling space above sensor", (w_u0, w_v1, w_u1, top))):
+        rule_area(board, name, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)],
+                  [pcbnew.B_Cu], tracks=False, vias=False, footprints=True, pour=False)
 
 
 def silkscreen_text(board, text, u, v, size=1.0, layer=pcbnew.F_SilkS, rotation=0.0, bold=False):
@@ -323,13 +349,16 @@ def write_stackup(board_file=None):
 NET_CLASSES = {
     "Default": {"track_width": 0.15, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
     "Power": {"track_width": 0.25, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
+    "Supply": {"track_width": 0.5, "clearance": 0.2, "via_diameter": 0.6, "via_drill": 0.3},
     "USB": {"track_width": 0.3, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3,
             "diff_pair_width": 0.3, "diff_pair_gap": 0.15},
     "Audio": {"track_width": 0.25, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
 }
 NET_CLASS_PATTERNS = {
-    "Power": ["VBUS", "VSYS", "VBAT", "CELL_POSITIVE", "3V3", "3V3_AUDIO", "3V3_MICROPHONE", "1V8", "GND",
-              "BUCK_SWITCH_INPUT", "BUCK_SWITCH_OUTPUT"],
+    # 3V3 runs in its In2 region; its tracks are the stubs from pads to vias.
+    "Power": ["3V3_AUDIO", "3V3_MICROPHONE", "1V8_MICROPHONE", "1V8", "GND", "DISPLAY_SUPPLY", "3V3"],
+    "Supply": ["VBUS", "VBAT", "VSYS", "VBAT_PROTECTED", "CELL_POSITIVE", "3V3_CONVERTER", "BUCK_SWITCH_INPUT",
+               "BUCK_SWITCH_OUTPUT"],
     "USB": ["USB_DATA_PLUS", "USB_DATA_MINUS", "USB_DATA_PLUS_MODULE", "USB_DATA_MINUS_MODULE"],
     "Audio": ["HEADPHONE_LEFT", "HEADPHONE_RIGHT", "HEADPHONE_LEFT_DRIVER", "HEADPHONE_RIGHT_DRIVER"],
 }
@@ -358,10 +387,14 @@ def write_project():
     project_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     (PROJECT / f"{NAME}.kicad_dru").write_text(
         "(version 1)\n"
-        "# TDK's ICS-43434 land pattern puts the GND ring 0.11 mm from the 0.8 mm sound hole (DS-000069 Fig. 13).\n"
+        "# TDK's T5848 land pattern puts the GND ring 0.11 mm from the 0.8 mm sound hole (DS-000479 Fig. 37).\n"
         "(rule \"Microphone sound hole\"\n"
         "  (condition \"A.Parent == 'U10' || B.Parent == 'U10'\")\n"
-        "  (constraint hole_clearance (min 0.1mm)))\n", encoding="utf-8")
+        "  (constraint hole_clearance (min 0.1mm)))\n"
+        "# The 0.4 mm pitch UQFN of U15 leaves 0.1975 mm between its corner pads, below the Supply class clearance.\n"
+        "(rule \"Translator pads\"\n"
+        "  (condition \"A.Parent == 'U15' && B.Parent == 'U15'\")\n"
+        "  (constraint clearance (min 0.15mm)))\n", encoding="utf-8")
 
 
 def main():
@@ -375,6 +408,7 @@ def main():
         board_only(board, reference, "Fiducial_1.0", u, v, "Fiducial")
     keepouts(board)
     copper_zone(board, "GND", pcbnew.In1_Cu)
+    supply_planes(board)
     silkscreen(board)
     board.SetFileName(str(BOARD_FILE))
     pcbnew.SaveBoard(str(BOARD_FILE), board)

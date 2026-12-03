@@ -30,12 +30,14 @@ cd Product/hardware/kicad/generator
 $KICAD/bin/python.exe board.py                       # outline, parts, nets, keep-outs from design.py
 python schematic.py                                  # schematic sheets
 $KICAD/bin/kicad-cli.exe sch erc ../DigitalStethoscope.kicad_sch
-$KICAD/bin/python.exe route.py export board.dsn      # Specctra export for Freerouting
-java -jar freerouting.jar -de board.dsn -do board.ses -mp 14
+$KICAD/bin/python.exe converter_copper.py            # TPS63802 input, inductor and output copper on the top layer
+$KICAD/bin/python.exe neck_downs.py                  # 0.25 mm stubs from fine-pitch pads of the 0.5 mm supply nets
+$KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer
+$KICAD/bin/python.exe route.py export board.dsn      # Specctra export; In1 and In2 are planes, laid copper is fixed
+java -jar freerouting.jar -de board.dsn -do board.ses -mp 20
 $KICAD/bin/python.exe route.py import board.ses
-$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 01…05 in turn
-$KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer; writes repairs/06
-$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 06… in turn
+$KICAD/bin/kicad-cli.exe pcb drc --format json -o drc.json ../DigitalStethoscope.kicad_pcb
+$KICAD/bin/python.exe complete_routes.py drc.json      # open connections on the bottom layer
 $KICAD/bin/python.exe octilinear.py                  # bends every track piece onto 0, 45 or 90 degrees
 $KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper, stack-up
 $KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
@@ -59,6 +61,6 @@ a solder-mask opening, a via, a part body or the edge zone; `release.py` runs it
 `check_interface.py` compares the board STEP with the positions, heights and keep-outs of the
 housing interface. When a part changes its footprint or position in `design.py`,
 `replace_parts.py <reference> …` updates the routed board (`--refresh` after a library footprint changed) and
-`repair_routes.py` reconnects it.
+`repair_routes.py` reconnects it with a job file under `repairs/`.
 The housing fit check takes the unzipped board STEP:
 `uv run --python 3.12 --with build123d --with trimesh --with manifold3d --with scipy --with shapely --with networkx --with rtree --with pillow python ../mechanical/cad/fit_check.py --pcb-step <board.step>`.
