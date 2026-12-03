@@ -185,8 +185,8 @@ CLEARANCES = [
     ("PCB", "HSG-T~bosses", 0.2, "PCB outline to the top shell, bosses apart"),
     ("BT1", "HSG-B", 0.4, "cell to bulkhead, ribs and stops"),
     ("BT1", "BC1", 0.0, "cell resting on the battery cover"),
-    ("BT1~cycled", "PCB", 1.0, "cell after cycling to the PCB"),
-    ("BT1~cycled", "J3", 0.4, "cell after cycling to the J3 contact tails"),
+    ("BT1~cycled", "PCB", contract.CELL_TO_PCB_WORST_MINIMUM + 2 * contract.PRINTED_HEIGHT_TOLERANCE, "cell after cycling to the PCB, 1.0 with both printed heights at their worst"),
+    ("BT1~cycled", "J3", contract.CELL_TO_TAILS_WORST_MINIMUM + 2 * contract.PRINTED_HEIGHT_TOLERANCE, "cell after cycling to the J3 contact tails, 0.4 with both printed heights at their worst"),
     ("J3~body", "HSG-B", 0.4, "cell connector and plug to the rear bosses and ribs"),
     ("J3", "HSG-B", 0.2, "cell connector pads to the cover-screw boss"),
     ("BC1~plate", "HSG-B", 0.1, "battery cover plate and tabs to the bottom-shell opening"),
@@ -248,6 +248,25 @@ def check_clearances(report: Report, by_reference: dict[str, Part], pcb_from_ste
 
 
 SLOT_COVER_OVERLAP = 0.25  # the knob skirt reaches this far beyond each end and side of the filter slot
+
+
+BOARD_TOLERANCE_CLEARANCE = 0.05
+
+
+def check_board_tolerance(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
+    """A board at the maximum outline tolerance, shifted by the hole play towards each wall, clears the shells."""
+    solids = derived_solids(by_reference, pcb_from_step)
+    growth, play = contract.PCB_OUTLINE_TOLERANCE, contract.PCB_HOLE_PLAY
+    grown = contract.pcb_plan(growth, contract.PCB_BOTTOM_Z, contract.PCB_TOP_Z)
+    for label, shift in (("rear", (-play, 0, 0)), ("front", (play, 0, 0)), ("left", (0, play, 0)), ("right", (0, -play, 0))):
+        moved = Pos(*shift) * grown
+        distance = min(moved.distance_to(solids["HSG-T~bosses"]), moved.distance_to(solids["HSG-B~bosses"]))
+        report.record(
+            distance >= BOARD_TOLERANCE_CLEARANCE - 1e-3,
+            "clearance",
+            f"PCB outline +{growth} and shifted {play:.1f} to the {label}, to the shells",
+            f"{distance:.2f} mm (≥ {BOARD_TOLERANCE_CLEARANCE})",
+        )
 
 
 def check_filter_positions(report: Report, knob: Part, top_shell: Part) -> None:
@@ -864,6 +883,7 @@ def main() -> int:
 
     check_interference(report, bodies)
     check_clearances(report, by_reference, arguments.pcb_step is not None)
+    check_board_tolerance(report, by_reference, arguments.pcb_step is not None)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"])
     check_wheels(report, by_reference, arguments.pcb_step is not None)
     fixtures = parts.fixture_parts()

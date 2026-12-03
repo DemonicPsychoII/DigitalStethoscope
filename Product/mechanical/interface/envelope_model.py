@@ -61,6 +61,11 @@ PCB_RADIUS_REAR = 5.0
 PCB_RADIUS_FRONT = 2.0
 PCB_NOTCH = (PCB_X_MIN, 3.0, -4.9, -1.1)  # x_min, x_max, y_min, y_max of the charge light pipe notch
 MOUNTING_HOLE_DIAMETER = 2.7
+# JLCPCB regular outline tolerance, on every edge; the M2.5 screws let the board shift by half the
+# difference between the hole and the screw.
+PCB_OUTLINE_TOLERANCE = 0.2
+PCB_HOLE_PLAY = (MOUNTING_HOLE_DIAMETER - 2.5) / 2
+PCB_REAR_WALL_RELIEF = 0.2  # depth of the relief in the rear wall along the PCB edge
 MOUNTING_HOLES = {
     "H1": (5.5, 14.5),
     "H2": (70.0, 13.5),
@@ -77,14 +82,20 @@ COVER_COUNTERBORE_DEPTH = 2.3  # ISO 7045 M2.5 head, 2.1 high, sits flush
 # Cell bay and battery cover
 CELL_THICKNESS_DELIVERED = 10.0  # maximum as delivered, Jauch MATD 246520
 CELL_THICKNESS_AFTER_CYCLING = 11.0  # maximum after cycling, same drawing
-CELL = (10.0, 62.0, -17.25, 17.25, INNER_Z_MIN, INNER_Z_MIN + CELL_THICKNESS_DELIVERED)
-CELL_SWOLLEN_TOP_Z = INNER_Z_MIN + CELL_THICKNESS_AFTER_CYCLING
+# The cell lies in a recess of the battery cover's inside face, so that the cell after cycling keeps
+# its clearances to the PCB and the J3 contact tails at the worst case of the printed heights.
+CELL_SEAT_RECESS = 0.4
+CELL_SEAT_Z = INNER_Z_MIN - CELL_SEAT_RECESS
+CELL = (10.0, 62.0, -17.25, 17.25, CELL_SEAT_Z, CELL_SEAT_Z + CELL_THICKNESS_DELIVERED)
+CELL_SWOLLEN_TOP_Z = CELL_SEAT_Z + CELL_THICKNESS_AFTER_CYCLING
 CELL_POCKET = (9.5, 62.5, -17.75, 17.75)
 # Over the cell bay nothing reaches below the PCB bottom except the SMT contact tails of J3 at the
 # rear edge of the bay.
 J3_TAIL_STRIP_X = (9.5, 10.7)
 J3_TAIL_PROTRUSION_MAXIMUM = 0.6  # contact tail with its solder below the PCB bottom
 PRINTED_HEIGHT_TOLERANCE = 0.15  # on every printed height that sets the PCB bottom or the cell seat
+CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
+CELL_TO_TAILS_WORST_MINIMUM = 0.4  # cell after cycling to the J3 contact tails, the same
 COVER = (0.0, 64.0, -19.0, 19.0)  # the cover forms the rear R3 edge below the bottom-wall top
 BULKHEAD_X = (62.5, 64.0)
 
@@ -279,12 +290,28 @@ def stadium_x(center_y, center_z, width, height, x_min, x_max) -> Solid:
     return core + left + right
 
 
+def pcb_plan(growth: float, z_min: float, z_max: float) -> Solid:
+    """The PCB outline without its notch and holes, grown by ``growth`` on every edge."""
+    board = box(PCB_X_MIN - growth, PCB_X_MAX + growth, -PCB_Y_HALF - growth, PCB_Y_HALF + growth, z_min, z_max)
+    rear_edges = board.edges().filter_by(Axis.Z).filter_by_position(Axis.X, PCB_X_MIN - growth - 0.01, PCB_X_MIN - growth + 0.01)
+    board = fillet(rear_edges, PCB_RADIUS_REAR + growth)
+    front_edges = board.edges().filter_by(Axis.Z).filter_by_position(Axis.X, PCB_X_MAX + growth - 0.01, PCB_X_MAX + growth + 0.01)
+    return fillet(front_edges, PCB_RADIUS_FRONT + growth)
+
+
+def inner_cavity() -> Solid:
+    return rounded_box(INNER_X_MIN, INNER_X_MAX, -INNER_Y_HALF, INNER_Y_HALF, INNER_Z_MIN, INNER_Z_MAX, RADIUS_PLAN_CORNER - WALL_SIDE)
+
+
+def pcb_edge_relief() -> Solid:
+    """Relief in the walls along the PCB edge, so that a board at the maximum outline tolerance,
+    shifted by the hole play, still clears them; it removes only wall material, not the bosses."""
+    growth = PCB_X_MIN - INNER_X_MIN + PCB_REAR_WALL_RELIEF
+    return pcb_plan(growth, PCB_BOTTOM_Z - 0.3, PCB_TOP_Z + 0.3) - inner_cavity()
+
+
 def pcb_outline() -> Solid:
-    board = box(PCB_X_MIN, PCB_X_MAX, -PCB_Y_HALF, PCB_Y_HALF, PCB_BOTTOM_Z, PCB_TOP_Z)
-    rear_edges = board.edges().filter_by(Axis.Z).filter_by_position(Axis.X, PCB_X_MIN - 0.01, PCB_X_MIN + 0.01)
-    board = fillet(rear_edges, PCB_RADIUS_REAR)
-    front_edges = board.edges().filter_by(Axis.Z).filter_by_position(Axis.X, PCB_X_MAX - 0.01, PCB_X_MAX + 0.01)
-    board = fillet(front_edges, PCB_RADIUS_FRONT)
+    board = pcb_plan(0.0, PCB_BOTTOM_Z, PCB_TOP_Z)
     notch_x_min, notch_x_max, notch_y_min, notch_y_max = PCB_NOTCH
     board -= box(notch_x_min - 1, notch_x_max, notch_y_min, notch_y_max, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1)
     for hole_x, hole_y in MOUNTING_HOLES.values():
@@ -370,25 +397,25 @@ def wall_ribs(center_x, center_y, z_min) -> Solid:
 
 def housing_parts() -> list[Part]:
     outer = rounded_box(0, BODY_LENGTH, -BODY_WIDTH / 2, BODY_WIDTH / 2, 0, BODY_HEIGHT, RADIUS_PLAN_CORNER, RADIUS_EDGE)
-    inner = rounded_box(
-        INNER_X_MIN, INNER_X_MAX, -INNER_Y_HALF, INNER_Y_HALF, INNER_Z_MIN, INNER_Z_MAX, RADIUS_PLAN_CORNER - WALL_SIDE
-    )
+    inner = inner_cavity()
     closed_wall = outer - inner
     shell = closed_wall
     for opening in housing_openings():
         shell -= opening
+    shell -= pcb_edge_relief()
 
     cover_region = box(COVER[0], COVER[1], COVER[2], COVER[3], -1.0, WALL_BOTTOM)
     cover = shell & cover_region
     cover += cylinder_z(*COVER_SCREW, COVER_PAD_DIAMETER, WALL_BOTTOM, COVER_PAD_TOP_Z)
     cover -= cylinder_z(*COVER_SCREW, 5.6, -1.0, COVER_COUNTERBORE_DEPTH)
     cover -= cylinder_z(*COVER_SCREW, 2.8, -1.0, COVER_PAD_TOP_Z + 1.0)
+    cover -= box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], CELL_SEAT_Z, WALL_BOTTOM + 0.01)
     body = shell - cover_region
     top_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, SHELL_SPLIT_Z, BODY_HEIGHT + 1)
     bottom_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, -1, SHELL_SPLIT_Z)
     bottom_shell -= box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], -1, WALL_BOTTOM + 0.01)
     bottom_shell += box(BULKHEAD_X[0], BULKHEAD_X[1], -INNER_Y_HALF, INNER_Y_HALF, WALL_BOTTOM, SHELL_SPLIT_Z)
-    bottom_shell += bottom_shell_tongues(closed_wall)
+    bottom_shell += bottom_shell_tongues(closed_wall) - pcb_edge_relief()
     for insert_x, insert_y in ADAPTER_INSERTS:
         bottom_shell -= cylinder_z(insert_x, insert_y, ADAPTER_INSERT_HOLE[0], -1.0, WALL_BOTTOM + 0.01)
 

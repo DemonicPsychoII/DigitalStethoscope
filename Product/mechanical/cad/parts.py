@@ -459,6 +459,7 @@ def top_shell() -> Part:
     shell -= cylinder_z(contract.STATUS_LIGHT_X, 0.0, shroud_inner, shroud_bottom - 1, contract.INNER_Z_MAX - 1.2)
     for opening in top_shell_openings() + opening_chamfers() + housing_marks_top_shell():
         shell -= opening
+    shell -= contract.pcb_edge_relief()
     for side in (1, -1):
         shell += wheel_guard_rib(side, upper=True)
     for hole_x, hole_y in contract.MOUNTING_HOLES.values():
@@ -672,6 +673,7 @@ def bottom_shell() -> Part:
         shell -= cone_z(insert_x, insert_y, INSERT_HOLE_M2 + 2 * LEAD_IN_CHAMFER, INSERT_HOLE_M2, -0.01, LEAD_IN_CHAMFER)
     for tool in opening_chamfers() + housing_marks_bottom_shell():
         shell -= tool
+    shell -= contract.pcb_edge_relief()
     for side in (1, -1):
         shell += wheel_guard_rib(side, upper=False)
 
@@ -702,11 +704,14 @@ def battery_cover() -> Part:
     cover -= box(-1, notch_depth, notch_y - notch_width / 2, notch_y + notch_width / 2, -1, notch_height)
     label_length, label_width, label_depth, label_x = COVER_LABEL
     cover -= box(label_x - label_length / 2, label_x + label_length / 2, -label_width / 2, label_width / 2, -1, label_depth)
-    inner = contract.WALL_BOTTOM
+    pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max = contract.CELL_POCKET
+    cover -= box(pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max, contract.CELL_SEAT_Z, contract.WALL_BOTTOM + 1)
+    inner = contract.CELL_SEAT_Z
+    # The marks lie outside the label recess, so 1.3 of cover remains under them.
     if MARKINGS:
-        cover -= deboss(text_sketch("CELL LEADS", 3.0), surface_plane((40.0, 0.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
-        cover -= deboss(arrow_sketch(9.0, 1.2), surface_plane((20.0, 0.0, inner), (1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
-        cover -= deboss(text_sketch(f"DS BC1 REV {REVISION}", 2.5), surface_plane((40.0, -9.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+        cover -= deboss(text_sketch("CELL LEADS", 3.0), surface_plane((40.0, 14.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+        cover -= deboss(arrow_sketch(9.0, 1.2), surface_plane((12.0, 14.0, inner), (1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+        cover -= deboss(text_sketch(f"DS BC1 REV {REVISION}", 2.5), surface_plane((40.0, -14.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
     return Part(
         "BC1",
         "Battery cover",
