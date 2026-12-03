@@ -168,9 +168,9 @@ OutputEnabled8_OutputMedium4=0
 OutputEnabled8_OutputMedium5=1
 
 [PublishSettings]
-OutputFilePath2=..\releases\rev-A\altium-outputs\DigitalStethoscope-documentation.pdf
+OutputFilePath2=..\releases\rev-B\altium-outputs\DigitalStethoscope-documentation.pdf
 ReleaseManaged2=0
-OutputBasePath2=..\releases\rev-A\altium-outputs
+OutputBasePath2=..\releases\rev-B\altium-outputs
 OutputPathMedia2=
 OutputPathMediaValue2=
 OutputPathOutputer2=
@@ -197,7 +197,7 @@ PDFACompliance2=Disabled
 PDFVersion2=Default
 
 [GeneratedFilesSettings]
-RelativeOutputPath3=..\releases\rev-A\altium-outputs\Fabrication\
+RelativeOutputPath3=..\releases\rev-B\altium-outputs\Fabrication\
 OpenOutputs3=0
 AddToProject3=0
 TimestampFolder3=0
@@ -207,7 +207,7 @@ OpenGerberOutput3=0
 OpenNCDrillOutput3=0
 OpenIPCOutput3=0
 EnableReload3=0
-RelativeOutputPath4=..\releases\rev-A\altium-outputs\Assembly\
+RelativeOutputPath4=..\releases\rev-B\altium-outputs\Assembly\
 OpenOutputs4=0
 AddToProject4=0
 TimestampFolder4=0
@@ -217,7 +217,7 @@ OpenGerberOutput4=0
 OpenNCDrillOutput4=0
 OpenIPCOutput4=0
 EnableReload4=0
-RelativeOutputPath5=..\releases\rev-A\altium-outputs\Reports\
+RelativeOutputPath5=..\releases\rev-B\altium-outputs\Reports\
 OpenOutputs5=0
 AddToProject5=0
 TimestampFolder5=0

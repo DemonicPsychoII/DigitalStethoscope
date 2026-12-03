@@ -186,7 +186,7 @@ DocumentUniqueId=
 
 [Parameter1]
 Name=Revision
-Value=A
+Value=B
 
 [Parameter2]
 Name=Board
