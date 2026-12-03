@@ -1,17 +1,64 @@
 # Custom PCB
 
-| Folder | Content |
+| Folder or file | Content |
 |---|---|
-| `altium/` | Altium Designer project: one `.PrjPcb` with its schematics, PCB and output job |
-| `libraries/` | Project component libraries (`.SchLib`, `.PcbLib`) with 3D models |
-| `datasheets/` | Datasheets of the parts on the board, named by manufacturer part number |
-| `releases/` | One folder per board revision, such as `rev-A/`, with Gerber or ODB++, drill, pick-and-place, BOM, schematic PDF and the STEP model for `mechanical/` |
+| [design-notes.md](design-notes.md) | Block diagram, power tree, pin map, design decisions with their data-sheet references, differences from the housing interface |
+| `altium/` | Altium Designer project `DigitalStethoscope.PrjPcb`: five schematic sheets, PCB, `DigitalStethoscope.SchLib` and `DigitalStethoscope.PcbLib`, output job `DigitalStethoscope.OutJob`. The PCB embeds the module's 3D model and every model under 1 MB; the complete board model is the release STEP |
+| [altium/scripts/](altium/scripts/) | Script that builds the Altium project from the KiCad design inside Altium Designer 26 |
+| `kicad/` | Source design in KiCad 9: schematic, PCB, project library, 3D models |
+| [kicad/generator/](kicad/generator/) | Generator scripts; `design.py` holds every part, net and position |
+| [releases/rev-B/](releases/rev-B/README.md) | JLCPCB order files of revision B |
 
-The board replaces the development kit and the carrier of the MVP: ESP32-S3 module, INMP441 or
-its successor, PCM5102A or a codec with headphone driver, controls, status light and power
-supply. The pin assignment follows the board definition in
-[firmware/boards](../firmware/README.md), and the board is brought up with the procedure in
-[verification](../verification/README.md).
+The board replaces the development kit and the carrier of the MVP: ESP32-S3 module, ICS-43434
+microphone, TLV320DAC3100 headphone DAC, charger, fuel gauge, 3.3 V buck-boost, controls and
+status light. The pin assignment is in [design-notes.md](design-notes.md) and in the board
+overlay in [firmware/boards](../firmware/boards/digital_stethoscope_rev_b.overlay); the board is
+brought up with the procedure in [verification](../verification/README.md).
 
-A release folder is written once from the output job and is not edited afterwards; a change
-gives a new revision.
+A release folder is written once from the design and is not edited afterwards; a change gives a
+new revision. The order options are in the release folder's README; under "Mark on PCB" the order
+selects Remove Mark, so JLCPCB prints no order number on the board.
+
+## Regenerate
+
+Tools: KiCad 9.0 (its `python.exe` and `kicad-cli.exe`), Java 25 with Freerouting 2.6, Python 3.12
+with build123d for the 3D bodies, Altium Designer 26 for the Altium project. `KICAD` stands for the
+KiCad 9 installation folder.
+
+```sh
+cd Product/hardware/kicad/generator
+$KICAD/bin/python.exe board.py                       # outline, parts, nets, keep-outs from design.py
+python schematic.py                                  # schematic sheets
+$KICAD/bin/kicad-cli.exe sch erc ../DigitalStethoscope.kicad_sch
+$KICAD/bin/python.exe route.py export board.dsn      # Specctra export for Freerouting
+java -jar freerouting.jar -de board.dsn -do board.ses -mp 14
+$KICAD/bin/python.exe route.py import board.ses
+$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 01…05 in turn
+$KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer; writes repairs/06
+$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/<job>.json   # jobs 06… in turn
+$KICAD/bin/python.exe octilinear.py                  # bends every track piece onto 0, 45 or 90 degrees
+$KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper, stack-up
+$KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
+$KICAD/bin/python.exe board_checks.py                # track angles, silkscreen direction and clearances
+$KICAD/bin/kicad-cli.exe pcb drc --schematic-parity ../DigitalStethoscope.kicad_pcb
+python jlcpcb_parts.py                               # LCSC numbers against the JLCPCB library
+uv run --python 3.12 --with build123d python slide_switch_model.py   # SW2 3D model from the C&K catalogue
+$KICAD/bin/python.exe release.py                     # releases/rev-B, with the Gerber outline check
+$KICAD/bin/python.exe check_interface.py features features.json
+uv run --python 3.12 --with build123d python check_interface.py check features.json ../../releases/rev-B/DigitalStethoscope-revB-board.step.zip
+$KICAD/bin/python.exe altium_export.py altium-data.txt
+python ../../altium/scripts/altium_project.py        # PrjPcb and OutJob
+python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, rules, compile, outputs
+```
+
+`library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad
+output) and KiCad's library; the library is committed, so they run only when a part changes.
+`board_checks.py` fails on any track piece that is not at a multiple of 45 degrees, on silkscreen text
+that does not read from the bottom or the right edge, and on silkscreen text that overlaps another text,
+a solder-mask opening, a via, a part body or the edge zone; `release.py` runs it first.
+`check_interface.py` compares the board STEP with the positions, heights and keep-outs of the
+housing interface. When a part changes its footprint or position in `design.py`,
+`replace_parts.py <reference> …` updates the routed board (`--refresh` after a library footprint changed) and
+`repair_routes.py` reconnects it.
+The housing fit check takes the unzipped board STEP:
+`uv run --python 3.12 --with build123d --with trimesh --with manifold3d --with scipy --with shapely --with networkx --with rtree --with pillow python ../mechanical/cad/fit_check.py --pcb-step <board.step>`.

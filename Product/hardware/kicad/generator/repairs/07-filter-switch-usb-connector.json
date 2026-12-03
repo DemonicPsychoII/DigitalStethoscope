@@ -1,0 +1,84 @@
+[
+ {
+  "nets": [
+   "USB_CC1",
+   "USB_CC2",
+   "VBUS",
+   "CHARGE_LED_ANODE",
+   "CHARGE_LED_CATHODE",
+   "CELL_PROTECTION_GATE",
+   "VBAT",
+   "VSYS",
+   "I2C_CLOCK",
+   "I2C_DATA",
+   "GND"
+  ],
+  "box": [
+   0.0,
+   17.0,
+   12.5,
+   30.0
+  ]
+ },
+ {
+  "nets": [
+   "USB_DATA_PLUS",
+   "USB_DATA_MINUS"
+  ]
+ },
+ {
+  "nets": [
+   "FILTER_RAW",
+   "FILTER_MURMUR",
+   "FILTER_BPM",
+   "START_STOP_BUTTON",
+   "START_STOP_SWITCH",
+   "POWER_HOLD",
+   "CHARGER_FAULT",
+   "STATUS_GREEN",
+   "I2C_CLOCK",
+   "3V3_MICROPHONE",
+   "1V8",
+   "3V3",
+   "GND"
+  ],
+  "box": [
+   43.0,
+   13.0,
+   58.5,
+   24.5
+  ]
+ },
+ {
+  "nets": [
+   "USB_DATA_PLUS_MODULE",
+   "USB_DATA_MINUS_MODULE"
+  ],
+  "box": [
+   89.0,
+   24.0,
+   99.5,
+   29.5
+  ]
+ },
+ {
+  "nets": [
+   "3V3",
+   "BATTERY_TEMPERATURE",
+   "BUCK_ENABLE",
+   "BUCK_FEEDBACK",
+   "CHARGER_FAULT",
+   "CHARGER_INPUT_LIMIT",
+   "CHARGE_LED_CATHODE",
+   "FILTER_RAW",
+   "I2C_CLOCK",
+   "START_STOP_BUTTON",
+   "UART_RECEIVE",
+   "VBAT",
+   "VOLUME_LEFT_A",
+   "VOLUME_LEFT_B",
+   "VSYS",
+   "GND"
+  ]
+ }
+]

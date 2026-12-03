@@ -18,7 +18,7 @@ pre-check of the assembly order. It runs in a desktop or phone browser.
 | Input | Location |
 |---|---|
 | Housing, adapter, purchased parts, assembly sequence | `Product/mechanical/cad` and `Product/mechanical/interface` ([electromechanical interface](../../mechanical/electromechanical-interface.md), section 12) |
-| Board | `Product/hardware/releases/rev-A`: board STEP and JLCPCB bill of materials |
+| Board | `Product/hardware/releases/rev-B`: board STEP and JLCPCB bill of materials |
 | Purchased parts | [ordering list](../ordering-list.md) |
 
 The models use the housing coordinates of the interface: x to the front, y to the left, z up,
@@ -37,11 +37,11 @@ branches; check each out as a detached worktree and run from this checkout:
 uv pip install --python ~/venvs/build123d fast_simplification
 git worktree add --detach ../mechanics origin/product/mechanics-rev-a
 git worktree add --detach ../board origin/product/pcb-rev-a   # Git LFS fetches the board STEP
-RELEASE=../board/Product/hardware/releases/rev-A
+RELEASE=../board/Product/hardware/releases/rev-B
 ~/venvs/build123d/Scripts/python Product/production/assembly-plan/export_models.py \
   --mechanical ../mechanics/Product/mechanical \
-  --board-step $RELEASE/DigitalStethoscope-revA-board.step.zip \
-  --bom $RELEASE/DigitalStethoscope-revA-BOM-JLCPCB.csv \
+  --board-step $RELEASE/DigitalStethoscope-revB-board.step.zip \
+  --bom $RELEASE/DigitalStethoscope-revB-BOM-JLCPCB.csv \
   --board-checkout ../board
 ~/venvs/build123d/Scripts/python Product/production/assembly-plan/build_page.py
 ```

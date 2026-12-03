@@ -1,0 +1,10 @@
+Output: Bill of Materials
+Type  : BOM
+From  : Project [DigitalStethoscope.PrjPcb]
+   Generated File[Bill of Materials-DigitalStethoscope.xlsx]
+
+
+Files Generated   : 1
+Documents Printed : 0
+
+Finished Output Generation At 18:33:17 On 03.12.2026

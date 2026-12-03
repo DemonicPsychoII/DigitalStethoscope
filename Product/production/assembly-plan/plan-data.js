@@ -6,7 +6,7 @@ const REPOSITORY = "https://github.com/DemonicPsychoII/DigitalStethoscope/blob";
 const ORDERING_LIST = `${REPOSITORY}/product/electromechanical-interface/Product/production/ordering-list.md`;
 const INTERFACE = `${REPOSITORY}/product/mechanics-rev-a/Product/mechanical/electromechanical-interface.md`;
 const MECHANICS_README = `${REPOSITORY}/product/mechanics-rev-a/Product/mechanical/README.md`;
-const BOARD_RELEASE = `${REPOSITORY}/product/pcb-rev-a/Product/hardware/releases/rev-A/README.md`;
+const BOARD_RELEASE = `${REPOSITORY}/product/pcb-rev-a/Product/hardware/releases/rev-B/README.md`;
 
 const SOURCES = {
   alpsEncoder: { label: "Alps Alpine, EC05E1220401 product information (hand soldering 350 °C max, 3 s max)", url: "https://tech.alpsalpine.com/e/products/detail/EC05E1220401/" },

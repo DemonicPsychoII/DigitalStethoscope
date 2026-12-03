@@ -1,0 +1,302 @@
+(kicad_sch
+	(version 20250114)
+	(generator "eeschema")
+	(generator_version "9.0")
+	(uuid "19740c61-54f0-57e8-8483-62f35dc83370")
+	(paper "A4")
+	(title_block
+		(title "DigitalStethoscope main board")
+		(date "")
+		(rev "B")
+		(company "DigitalStethoscope")
+		(comment 1 "DigitalStethoscope main board")
+	)
+	(lib_symbols)
+	(text "DigitalStethoscope main board, revision B"
+		(exclude_from_sim no)
+		(at 30 25 0)
+		(effects
+			(font
+				(size 3 3)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "136dbc2c-2ab5-5b9a-8be9-40810cc982cc")
+	)
+	(sheet
+		(at 30 40)
+		(size 60 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "195d47e1-eaf9-5520-91f3-987333e3e8b9")
+		(property "Sheetname" "power"
+			(at 30 39.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "power.kicad_sch"
+			(at 30 60.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370"
+					(page "2")
+				)
+			)
+		)
+	)
+	(text "Power: USB-C, charger, cell, fuel gauge, 3.3 V and 1.8 V"
+		(exclude_from_sim no)
+		(at 95 51 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "2e5c23db-dede-53cd-84c7-d3f55aae9df9")
+	)
+	(sheet
+		(at 30 72)
+		(size 60 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "9f60116c-9cfd-5e13-85e3-1f0e09ca53cd")
+		(property "Sheetname" "mcu"
+			(at 30 71.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "mcu.kicad_sch"
+			(at 30 92.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370"
+					(page "3")
+				)
+			)
+		)
+	)
+	(text "ESP32-S3 module, boot and reset, USB, programming pads"
+		(exclude_from_sim no)
+		(at 95 83 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "85a570dd-4f76-521a-a023-384f605a9746")
+	)
+	(sheet
+		(at 30 104)
+		(size 60 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "ea321045-54c7-5972-b880-098187f6839a")
+		(property "Sheetname" "audio"
+			(at 30 103.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "audio.kicad_sch"
+			(at 30 124.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370"
+					(page "4")
+				)
+			)
+		)
+	)
+	(text "Microphone, headphone DAC and jack"
+		(exclude_from_sim no)
+		(at 95 115 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "a7b32ef1-22d0-54b3-af9b-2858cf28ae17")
+	)
+	(sheet
+		(at 30 136)
+		(size 60 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "6bc95ad2-5d4f-5e1e-9d6d-6e89dcd2c8d7")
+		(property "Sheetname" "interface"
+			(at 30 135.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "interface.kicad_sch"
+			(at 30 156.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370"
+					(page "5")
+				)
+			)
+		)
+	)
+	(text "Start/Stop, status light, filter switch, volume wheels"
+		(exclude_from_sim no)
+		(at 95 147 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "8a512501-474f-5ddf-a3da-29fde4209987")
+	)
+	(sheet
+		(at 30 168)
+		(size 60 20)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "cd30412d-82f8-538c-8762-a7d706fc00a9")
+		(property "Sheetname" "test"
+			(at 30 167.3 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "test.kicad_sch"
+			(at 30 188.6 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370"
+					(page "6")
+				)
+			)
+		)
+	)
+	(text "Test points"
+		(exclude_from_sim no)
+		(at 95 179 0)
+		(effects
+			(font
+				(size 1.8 1.8)
+				(bold yes)
+			)
+			(justify left bottom)
+		)
+		(uuid "8cf8dae4-8d66-5cb5-9839-1fba15f2f29c")
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+)

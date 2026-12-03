@@ -14,3 +14,10 @@ Project Outputs for */
 *.gcode
 *.gcode.3mf
 !mechanical/exports/**/*.gcode.3mf
+# KiCad working files, regenerated on every open.
+*-backups/
+*.kicad_prl
+fp-info-cache
+_autosave-*
+*.lck
+__pycache__/
