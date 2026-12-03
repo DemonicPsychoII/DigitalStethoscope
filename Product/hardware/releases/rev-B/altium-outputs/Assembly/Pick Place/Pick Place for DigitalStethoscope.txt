@@ -5,7 +5,7 @@ Product\hardware\releases\rev-B\altium-outputs\Assembly\Pick Place\Pick Place fo
 File Design Information:
 
 Date:       03.12.26
-Time:       13:27
+Time:       18:32
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
@@ -70,7 +70,7 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 1062.992      535.433       TLV320DAC3100IRHBR     ""          U7         TLV320DAC3100_VQFN-32 TopLayer    0        
 409.449       1299.213      VBUS                   ""          TP1        TestPoint_D1.0        TopLayer    0        
 488.189       732.283       MAX17048G+T10          ""          U4         MAX17048_TDFN-8       TopLayer    0        
-1535.433      535.433       1.37k                  ""          R40        R_0402                TopLayer    0        
+1535.433      535.433       2.4k                   ""          R40        R_0402                TopLayer    0        
 2452.756      708.661       LTST-C19HE1WT          ""          D1         LTST-C19HE1WT         TopLayer    0        
 1118.110      771.654       "10uF 10V"             ""          C21        C_0603                TopLayer    0        
 4090.945      708.661       ESP32-S3-WROOM-1-N16R8 ""          U1         ESP32-S3-WROOM-1      TopLayer    270      
@@ -168,4 +168,5 @@ Center-X(mil) Center-Y(mil) Comment                Description Designator Footpr
 645.669       921.260       680                    ""          R4         R_0402                TopLayer    90       
 3157.480      1000.000      10nF                   ""          C29        C_0402                TopLayer    90       
 811.024       1086.614      "10uF 25V"             ""          C3         C_0805                TopLayer    90       
+1023.622      1220.472      10k                    ""          R46        R_0402                TopLayer    180      
 354.331       732.284       100k                   ""          R17        R_0402                TopLayer    0        
