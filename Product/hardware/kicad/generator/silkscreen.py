@@ -49,6 +49,7 @@ REFERENCE_REACH = 1.5  # largest gap between a designator and its part body
 TEST_POINT_REACH = 2.5  # test-point names may also take the place of ground stitching vias
 MARK_REACH = 3.0
 LABEL_REACH = 6.0
+LABEL_FALLBACK_REACH = 15.0  # a label of a part that finds no place within LABEL_REACH
 BOARD_LABEL_REACH = 60.0  # a label that names no part, such as the board name, may go anywhere on its side
 CELL_LABEL = "CELL + 1  2 -"  # board.py label at J3; the silkscreen keeps the "+" at pin 1
 PIN_LEGENDS = {"1:3V3 2:EN 3:GND", "4:IO0 5:TX 6:RX"}  # Tag-Connect pin-out; the silkscreen keeps the pin-1 mark
@@ -451,7 +452,8 @@ def board_texts(silk, board):
                 unplaced.append(drawing.GetText())
         elif not (place_text(silk, drawing, layer, target, LABEL_REACH)
                   or place_text(silk, drawing, layer, target, LABEL_REACH, over_stitching=True)
-                  or not near and place_text(silk, drawing, layer, target, BOARD_LABEL_REACH)):
+                  or place_text(silk, drawing, layer, target, LABEL_FALLBACK_REACH if near else BOARD_LABEL_REACH,
+                                over_stitching=True)):
             unplaced.append(drawing.GetText())
     return unplaced
 

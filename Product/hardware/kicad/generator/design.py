@@ -63,7 +63,7 @@ R_100 = ("R", "R_0402", "100", "C25076", "0402WGF1000TCE", "UNI-ROYAL")
 R_511K = ("R", "R_0402", "511k", "C64042", "0402WGF5113TCE", "UNI-ROYAL")
 R_91K = ("R", "R_0402", "91k", "C4147", "0402WGF9102TCE", "UNI-ROYAL")
 R_680 = ("R", "R_0402", "680", "C25130", "0402WGF6800TCE", "UNI-ROYAL")
-R_1K37 = ("R", "R_0402", "1.37k", "C159124", "RTT021371FTH", "RALEC")
+R_2K4 = ("R", "R_0402", "2.4k", "C25882", "0402WGF2401TCE", "UNI-ROYAL")
 R_1K87 = ("R", "R_0402", "1.87k", "C270633", "0402WGF1871TCE", "UNI-ROYAL")
 R_90K9 = ("R", "R_0402", "90.9k", "C26989", "0402WGF9092TCE", "UNI-ROYAL")
 C_100N = ("C", "C_0402", "100nF", "C1525", "CL05B104KO5NNNC", "Samsung")
@@ -117,7 +117,7 @@ passive("R5", R_10K, "CHARGER_FAULT", "3V3", "power", (17.8, 23.4, 90))
 part("RT1", "Thermistor_NTC", "R_0402", "10k B3435",
      {"1": "BATTERY_TEMPERATURE_NTC", "2": GND}, "power", "C77131", "NCP15XH103F03RC", "Murata",
      place=(40.0, 16.0, 0), description="Board temperature over the cell bay for the charger TS input")
-passive("R40", R_1K37, "BATTERY_TEMPERATURE", "BATTERY_TEMPERATURE_NTC", "power", (39.0, 13.6, 0),
+passive("R40", R_2K4, "BATTERY_TEMPERATURE", "BATTERY_TEMPERATURE_NTC", "power", (39.0, 13.6, 0),
         description="Raises the TS network so that the cold cutoff stays at or above 0 degrees C")
 part("U14", "TMP390", "TMP390_SOT-563", "TMP390A2DRLR",
      {"1": "CHARGE_HOT_SET", "2": "CHARGE_COLD_SET", "3": GND, "4": None, "5": "3V3", "6": "CHARGE_TEMPERATURE_OK"},
@@ -166,15 +166,17 @@ passive("C7", C_22U_0603, "3V3", GND, "power", (35.1, 28.5, 90))
 passive("R8", R_511K, "3V3", "BUCK_FEEDBACK", "power", (32.9, 25.3, 0))
 passive("R9", R_91K, "BUCK_FEEDBACK", GND, "power", (30.0, 25.3, 0))
 part("Q1", "AO3401A", "AO3401A_SOT-23", "AO3401A",
-     {"2": "VSYS", "3": "BUCK_ENABLE", "1": "POWER_BUTTON_GATE"},
+     {"2": "VSYS", "3": "BUCK_ENABLE_LATCH", "1": "POWER_BUTTON_GATE"},
      "power", "C15127", "AO3401A", "Alpha & Omega", place=(41.0, 26.2, 0),
      description="Power switch-on: Start/Stop pulls the gate low and enables the buck-boost")
 passive("R10", R_10K, "VSYS", "POWER_BUTTON_GATE", "power", (41.0, 28.8, 0),
         description="Holds the gate of Q1 at VSYS against the reverse current of D3")
 passive("R11", R_100K, "BUCK_ENABLE", GND, "power", (44.0, 26.2, 90))
-part("D6", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": "VBUS", "2": None, "3": "BUCK_ENABLE"},
+part("D6", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": "BUCK_ENABLE_USB", "2": "BUCK_ENABLE_LATCH", "3": "BUCK_ENABLE"},
      "power", "C37704", "BAT54C,215", "Nexperia", place=(23.0, 32.0, 0),
-     description="USB power enables the buck-boost; diode 2 is not connected")
+     description="Diode-OR of USB power and the power latch onto the buck-boost enable")
+passive("R46", R_10K, "VBUS", "BUCK_ENABLE_USB", "power", (26.0, 31.0, 180),
+        description="Limits the current from VBUS into the enable node")
 passive("R39", R_100, "BUCK_ENABLE", "BUCK_ENABLE_HOLD", "power", (43.4, 28.4, 0),
         description="Limits the current that charges C8 from VSYS when Q1 switches on")
 passive("C8", C_22U_25V, "BUCK_ENABLE_HOLD", GND, "power", (46.1, 28.4, 0))

@@ -1,0 +1,81 @@
+[
+ {
+  "nets": [
+   "VBUS",
+   "VSYS",
+   "BUCK_ENABLE",
+   "BUCK_ENABLE_USB",
+   "BUCK_ENABLE_LATCH"
+  ],
+  "box": [
+   20.5,
+   29.8,
+   27.6,
+   34.0
+  ]
+ },
+ {
+  "nets": [
+   "BUCK_ENABLE",
+   "BUCK_ENABLE_LATCH"
+  ],
+  "box": [
+   38.8,
+   24.6,
+   45.2,
+   29.4
+  ]
+ },
+ {
+  "nets": [
+   "BUCK_ENABLE_LATCH",
+   "3V3"
+  ],
+  "box": [
+   34.8,
+   27.0,
+   37.6,
+   30.6
+  ]
+ },
+ {
+  "nets": [
+   "CHARGE_HOT_SET"
+  ],
+  "box": [
+   0.0,
+   0.0,
+   114.3,
+   36.0
+  ],
+  "tracks": [
+   [
+    "CHARGE_HOT_SET",
+    "F.Cu",
+    [
+     [
+      55.91,
+      10.1
+     ],
+     [
+      56.85,
+      10.1
+     ]
+    ],
+    0.15
+   ]
+  ]
+ },
+ {
+  "nets": [
+   "BUCK_ENABLE_USB",
+   "BUCK_ENABLE_LATCH",
+   "BUCK_ENABLE",
+   "VBUS",
+   "VSYS",
+   "3V3",
+   "CHARGE_HOT_SET",
+   "GND"
+  ]
+ }
+]

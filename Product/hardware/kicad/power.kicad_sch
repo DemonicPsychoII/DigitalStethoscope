@@ -7727,7 +7727,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1.37k"
+		(property "Value" "2.4k"
 			(at 339.09 58.42 0)
 			(effects
 				(font
@@ -7763,7 +7763,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C159124"
+		(property "LCSC" "C25882"
 			(at 336.55 57.15 0)
 			(effects
 				(font
@@ -7772,7 +7772,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "RTT021371FTH"
+		(property "MPN" "0402WGF2401TCE"
 			(at 336.55 57.15 0)
 			(effects
 				(font
@@ -7781,7 +7781,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "RALEC"
+		(property "Manufacturer" "UNI-ROYAL"
 			(at 336.55 57.15 0)
 			(effects
 				(font
@@ -12530,7 +12530,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:AO3401A")
-		(at 152.4 171.45 0)
+		(at 152.4 176.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -12538,7 +12538,7 @@
 		(dnp no)
 		(uuid "6466766e-34b5-57ba-89d2-d92e435aef4f")
 		(property "Reference" "Q1"
-			(at 152.4 161.87 0)
+			(at 152.4 166.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12546,7 +12546,7 @@
 			)
 		)
 		(property "Value" "AO3401A"
-			(at 152.4 163.67 0)
+			(at 152.4 168.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12554,7 +12554,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:AO3401A_SOT-23"
-			(at 152.4 171.45 0)
+			(at 152.4 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12563,7 +12563,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 152.4 171.45 0)
+			(at 152.4 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12572,7 +12572,7 @@
 			)
 		)
 		(property "Description" "Power switch-on: Start/Stop pulls the gate low and enables the buck-boost"
-			(at 152.4 171.45 0)
+			(at 152.4 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12581,7 +12581,7 @@
 			)
 		)
 		(property "LCSC" "C15127"
-			(at 152.4 171.45 0)
+			(at 152.4 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12590,7 +12590,7 @@
 			)
 		)
 		(property "MPN" "AO3401A"
-			(at 152.4 171.45 0)
+			(at 152.4 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12599,7 +12599,7 @@
 			)
 		)
 		(property "Manufacturer" "Alpha & Omega"
-			(at 152.4 171.45 0)
+			(at 152.4 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12608,7 +12608,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 152.4 171.45 0)
+			(at 152.4 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12636,8 +12636,8 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 166.37)
-			(xy 154.94 163.83)
+			(xy 154.94 171.45)
+			(xy 154.94 168.91)
 		)
 		(stroke
 			(width 0)
@@ -12645,9 +12645,9 @@
 		)
 		(uuid "c8feabe8-4be6-50fd-b30a-b3041406078d")
 	)
-	(global_label "BUCK_ENABLE"
+	(global_label "BUCK_ENABLE_LATCH"
 		(shape passive)
-		(at 154.94 163.83 90)
+		(at 154.94 168.91 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12657,7 +12657,7 @@
 		)
 		(uuid "c1c95f7f-cbff-5b92-bf35-8c9b2fd79eb1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 154.94 163.83 0)
+			(at 154.94 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12668,8 +12668,8 @@
 	)
 	(wire
 		(pts
-			(xy 147.32 171.45)
-			(xy 144.78 171.45)
+			(xy 147.32 176.53)
+			(xy 144.78 176.53)
 		)
 		(stroke
 			(width 0)
@@ -12679,7 +12679,7 @@
 	)
 	(global_label "POWER_BUTTON_GATE"
 		(shape passive)
-		(at 144.78 171.45 180)
+		(at 144.78 176.53 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12689,7 +12689,7 @@
 		)
 		(uuid "c281ba3c-32d8-595d-86d2-7ed8d3d60657")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 144.78 171.45 0)
+			(at 144.78 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -12700,8 +12700,8 @@
 	)
 	(wire
 		(pts
-			(xy 154.94 176.53)
-			(xy 154.94 179.07)
+			(xy 154.94 181.61)
+			(xy 154.94 184.15)
 		)
 		(stroke
 			(width 0)
@@ -12711,7 +12711,7 @@
 	)
 	(global_label "VSYS"
 		(shape passive)
-		(at 154.94 179.07 270)
+		(at 154.94 184.15 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -12721,7 +12721,7 @@
 		)
 		(uuid "d249fc27-1e7d-5439-b7e3-0f946cb2bffa")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 154.94 179.07 0)
+			(at 154.94 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13070,7 +13070,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:BAT54C")
-		(at 187.96 152.4 0)
+		(at 200.66 152.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13078,7 +13078,7 @@
 		(dnp no)
 		(uuid "321710a3-4f2f-5b57-bf81-19b73453375f")
 		(property "Reference" "D6"
-			(at 187.96 145.36 0)
+			(at 200.66 145.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13086,7 +13086,7 @@
 			)
 		)
 		(property "Value" "BAT54C"
-			(at 187.96 147.16 0)
+			(at 200.66 147.16 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13094,7 +13094,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:BAT54C_SOT-23"
-			(at 187.96 152.4 0)
+			(at 200.66 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13103,7 +13103,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 187.96 152.4 0)
+			(at 200.66 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13111,8 +13111,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "USB power enables the buck-boost; diode 2 is not connected"
-			(at 187.96 152.4 0)
+		(property "Description" "Diode-OR of USB power and the power latch onto the buck-boost enable"
+			(at 200.66 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13121,7 +13121,7 @@
 			)
 		)
 		(property "LCSC" "C37704"
-			(at 187.96 152.4 0)
+			(at 200.66 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13130,7 +13130,7 @@
 			)
 		)
 		(property "MPN" "BAT54C,215"
-			(at 187.96 152.4 0)
+			(at 200.66 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13139,7 +13139,7 @@
 			)
 		)
 		(property "Manufacturer" "Nexperia"
-			(at 187.96 152.4 0)
+			(at 200.66 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13148,7 +13148,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 187.96 152.4 0)
+			(at 200.66 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13176,8 +13176,8 @@
 	)
 	(wire
 		(pts
-			(xy 181.61 149.86)
-			(xy 179.07 149.86)
+			(xy 194.31 149.86)
+			(xy 191.77 149.86)
 		)
 		(stroke
 			(width 0)
@@ -13185,9 +13185,9 @@
 		)
 		(uuid "b4a37db8-993b-5bed-a44f-40ac8b58a0d6")
 	)
-	(global_label "VBUS"
+	(global_label "BUCK_ENABLE_USB"
 		(shape passive)
-		(at 179.07 149.86 180)
+		(at 191.77 149.86 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13197,7 +13197,7 @@
 		)
 		(uuid "ca39aba2-457d-5957-9741-599b6bd40084")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 179.07 149.86 0)
+			(at 191.77 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13206,14 +13206,42 @@
 			)
 		)
 	)
-	(no_connect
-		(at 181.61 154.94)
-		(uuid "88ad522c-05c4-58e9-9818-7f3330007a53")
+	(wire
+		(pts
+			(xy 194.31 154.94)
+			(xy 191.77 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8cef3a63-6621-5381-8696-5f8e57e90829")
+	)
+	(global_label "BUCK_ENABLE_LATCH"
+		(shape passive)
+		(at 191.77 154.94 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "ba3c807d-d2f8-54a0-bbce-c3bde1e90f23")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 191.77 154.94 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
 	)
 	(wire
 		(pts
-			(xy 194.31 152.4)
-			(xy 196.85 152.4)
+			(xy 207.01 152.4)
+			(xy 209.55 152.4)
 		)
 		(stroke
 			(width 0)
@@ -13223,7 +13251,7 @@
 	)
 	(global_label "BUCK_ENABLE"
 		(shape passive)
-		(at 196.85 152.4 0)
+		(at 209.55 152.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13233,7 +13261,7 @@
 		)
 		(uuid "6a3ab447-e5f0-59a3-b85d-e4e90e395dbf")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 196.85 152.4 0)
+			(at 209.55 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13244,15 +13272,15 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:R")
-		(at 217.17 170.18 0)
+		(at 229.87 163.83 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9b357319-9d19-5414-a91a-826624f9de9c")
-		(property "Reference" "R39"
-			(at 219.71 168.91 0)
+		(uuid "2a76eb10-a6bb-543a-8a5f-4cef15457a96")
+		(property "Reference" "R46"
+			(at 232.41 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13260,8 +13288,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100"
-			(at 219.71 171.45 0)
+		(property "Value" "10k"
+			(at 232.41 165.1 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13270,7 +13298,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:R_0402"
-			(at 217.17 170.18 0)
+			(at 229.87 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13279,7 +13307,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 217.17 170.18 0)
+			(at 229.87 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13287,8 +13315,8 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Limits the current that charges C8 from VSYS when Q1 switches on"
-			(at 217.17 170.18 0)
+		(property "Description" "Limits the current from VBUS into the enable node"
+			(at 229.87 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13296,8 +13324,8 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25076"
-			(at 217.17 170.18 0)
+		(property "LCSC" "C25744"
+			(at 229.87 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13305,8 +13333,8 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1000TCE"
-			(at 217.17 170.18 0)
+		(property "MPN" "0402WGF1002TCE"
+			(at 229.87 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13315,7 +13343,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL"
-			(at 217.17 170.18 0)
+			(at 229.87 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13324,7 +13352,176 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 217.17 170.18 0)
+			(at 229.87 163.83 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "564a2cba-01b9-5e2d-9fb2-822242adf694")
+		)
+		(pin "2"
+			(uuid "07ae2492-9438-5b16-b3d1-c79f7ecd532f")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/195d47e1-eaf9-5520-91f3-987333e3e8b9"
+					(reference "R46")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 229.87 160.02)
+			(xy 229.87 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c33d0df1-cfe5-54aa-b26b-246fe20ec4ab")
+	)
+	(global_label "VBUS"
+		(shape passive)
+		(at 229.87 157.48 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "5c986be2-bb6d-5b7e-8ec4-d086a689762a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 229.87 157.48 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 229.87 167.64)
+			(xy 229.87 170.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b6dea2d6-47c2-539d-aaf9-6125c7a7d375")
+	)
+	(global_label "BUCK_ENABLE_USB"
+		(shape passive)
+		(at 229.87 170.18 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "fc1e3321-5a67-5a3e-8a5a-b584af9c33c2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 229.87 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 234.95 170.18 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "9b357319-9d19-5414-a91a-826624f9de9c")
+		(property "Reference" "R39"
+			(at 237.49 168.91 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100"
+			(at 237.49 171.45 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 234.95 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 234.95 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Limits the current that charges C8 from VSYS when Q1 switches on"
+			(at 234.95 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25076"
+			(at 234.95 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF1000TCE"
+			(at 234.95 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 234.95 170.18 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 234.95 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13349,8 +13546,8 @@
 	)
 	(wire
 		(pts
-			(xy 217.17 166.37)
-			(xy 217.17 163.83)
+			(xy 234.95 166.37)
+			(xy 234.95 163.83)
 		)
 		(stroke
 			(width 0)
@@ -13360,7 +13557,7 @@
 	)
 	(global_label "BUCK_ENABLE"
 		(shape passive)
-		(at 217.17 163.83 90)
+		(at 234.95 163.83 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13370,7 +13567,7 @@
 		)
 		(uuid "106d9832-4031-52b0-885d-9c49c101f423")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 217.17 163.83 0)
+			(at 234.95 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13381,8 +13578,8 @@
 	)
 	(wire
 		(pts
-			(xy 217.17 173.99)
-			(xy 217.17 176.53)
+			(xy 234.95 173.99)
+			(xy 234.95 176.53)
 		)
 		(stroke
 			(width 0)
@@ -13392,7 +13589,7 @@
 	)
 	(global_label "BUCK_ENABLE_HOLD"
 		(shape passive)
-		(at 217.17 176.53 270)
+		(at 234.95 176.53 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13402,7 +13599,7 @@
 		)
 		(uuid "88f32078-c4e3-5cca-bd99-247fe96624b1")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 217.17 176.53 0)
+			(at 234.95 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13413,7 +13610,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:C")
-		(at 223.52 175.26 0)
+		(at 241.3 175.26 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13421,7 +13618,7 @@
 		(dnp no)
 		(uuid "ffc4b9a9-a03b-5a4f-9fd8-71906077db1c")
 		(property "Reference" "C8"
-			(at 226.06 173.99 0)
+			(at 243.84 173.99 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13430,7 +13627,7 @@
 			)
 		)
 		(property "Value" "22uF 25V"
-			(at 226.06 176.53 0)
+			(at 243.84 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13439,7 +13636,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:C_0805"
-			(at 223.52 175.26 0)
+			(at 241.3 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13448,7 +13645,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 223.52 175.26 0)
+			(at 241.3 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13457,7 +13654,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 223.52 175.26 0)
+			(at 241.3 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13466,7 +13663,7 @@
 			)
 		)
 		(property "LCSC" "C45783"
-			(at 223.52 175.26 0)
+			(at 241.3 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13475,7 +13672,7 @@
 			)
 		)
 		(property "MPN" "CL21A226MAQNNNE"
-			(at 223.52 175.26 0)
+			(at 241.3 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13484,7 +13681,7 @@
 			)
 		)
 		(property "Manufacturer" "Samsung"
-			(at 223.52 175.26 0)
+			(at 241.3 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13493,7 +13690,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 223.52 175.26 0)
+			(at 241.3 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13518,8 +13715,8 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 171.45)
-			(xy 223.52 168.91)
+			(xy 241.3 171.45)
+			(xy 241.3 168.91)
 		)
 		(stroke
 			(width 0)
@@ -13529,7 +13726,7 @@
 	)
 	(global_label "BUCK_ENABLE_HOLD"
 		(shape passive)
-		(at 223.52 168.91 90)
+		(at 241.3 168.91 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13539,7 +13736,7 @@
 		)
 		(uuid "84cd37a2-3955-5fad-9ea5-c9dcfee5833a")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 223.52 168.91 0)
+			(at 241.3 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13550,8 +13747,8 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 179.07)
-			(xy 223.52 181.61)
+			(xy 241.3 179.07)
+			(xy 241.3 181.61)
 		)
 		(stroke
 			(width 0)
@@ -13561,7 +13758,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 223.52 181.61 270)
+		(at 241.3 181.61 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13571,7 +13768,7 @@
 		)
 		(uuid "2a9d2add-30d1-5b8e-bc89-e4f677b17036")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 223.52 181.61 0)
+			(at 241.3 181.61 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13582,7 +13779,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:AO3400A")
-		(at 248.92 176.53 0)
+		(at 267.97 176.53 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13590,7 +13787,7 @@
 		(dnp no)
 		(uuid "140583f1-2022-5cc9-b842-3ff208b21e13")
 		(property "Reference" "Q2"
-			(at 248.92 166.95 0)
+			(at 267.97 166.95 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13598,7 +13795,7 @@
 			)
 		)
 		(property "Value" "AO3400A"
-			(at 248.92 168.75 0)
+			(at 267.97 168.75 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13606,7 +13803,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:AO3400A_SOT-23"
-			(at 248.92 176.53 0)
+			(at 267.97 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13615,7 +13812,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 248.92 176.53 0)
+			(at 267.97 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13624,7 +13821,7 @@
 			)
 		)
 		(property "Description" "Power hold: the firmware keeps the gate of Q1 low"
-			(at 248.92 176.53 0)
+			(at 267.97 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13633,7 +13830,7 @@
 			)
 		)
 		(property "LCSC" "C20917"
-			(at 248.92 176.53 0)
+			(at 267.97 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13642,7 +13839,7 @@
 			)
 		)
 		(property "MPN" "AO3400A"
-			(at 248.92 176.53 0)
+			(at 267.97 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13651,7 +13848,7 @@
 			)
 		)
 		(property "Manufacturer" "Alpha & Omega"
-			(at 248.92 176.53 0)
+			(at 267.97 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13660,7 +13857,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 248.92 176.53 0)
+			(at 267.97 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13688,8 +13885,8 @@
 	)
 	(wire
 		(pts
-			(xy 251.46 171.45)
-			(xy 251.46 168.91)
+			(xy 270.51 171.45)
+			(xy 270.51 168.91)
 		)
 		(stroke
 			(width 0)
@@ -13699,7 +13896,7 @@
 	)
 	(global_label "POWER_BUTTON_GATE"
 		(shape passive)
-		(at 251.46 168.91 90)
+		(at 270.51 168.91 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13709,7 +13906,7 @@
 		)
 		(uuid "3bbed820-4ac4-5fc6-a762-c127f721883f")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 251.46 168.91 0)
+			(at 270.51 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13720,8 +13917,8 @@
 	)
 	(wire
 		(pts
-			(xy 243.84 176.53)
-			(xy 241.3 176.53)
+			(xy 262.89 176.53)
+			(xy 260.35 176.53)
 		)
 		(stroke
 			(width 0)
@@ -13731,7 +13928,7 @@
 	)
 	(global_label "POWER_HOLD"
 		(shape passive)
-		(at 241.3 176.53 180)
+		(at 260.35 176.53 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13741,7 +13938,7 @@
 		)
 		(uuid "43484680-6635-5a57-8ed8-7c5e9a740139")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 241.3 176.53 0)
+			(at 260.35 176.53 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13752,8 +13949,8 @@
 	)
 	(wire
 		(pts
-			(xy 251.46 181.61)
-			(xy 251.46 184.15)
+			(xy 270.51 181.61)
+			(xy 270.51 184.15)
 		)
 		(stroke
 			(width 0)
@@ -13763,7 +13960,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 251.46 184.15 270)
+		(at 270.51 184.15 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13773,7 +13970,7 @@
 		)
 		(uuid "7d3c535a-91dd-5afd-bff2-974ce2f8fa73")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 251.46 184.15 0)
+			(at 270.51 184.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13784,7 +13981,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:R")
-		(at 257.81 168.91 0)
+		(at 275.59 168.91 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13792,7 +13989,7 @@
 		(dnp no)
 		(uuid "be1bd75d-50de-5e6a-b926-98e946ac05ae")
 		(property "Reference" "R12"
-			(at 260.35 167.64 0)
+			(at 278.13 167.64 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13801,7 +13998,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 260.35 170.18 0)
+			(at 278.13 170.18 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13810,7 +14007,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:R_0402"
-			(at 257.81 168.91 0)
+			(at 275.59 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13819,7 +14016,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 257.81 168.91 0)
+			(at 275.59 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13828,7 +14025,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 257.81 168.91 0)
+			(at 275.59 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13837,7 +14034,7 @@
 			)
 		)
 		(property "LCSC" "C25741"
-			(at 257.81 168.91 0)
+			(at 275.59 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13846,7 +14043,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1003TCE"
-			(at 257.81 168.91 0)
+			(at 275.59 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13855,7 +14052,7 @@
 			)
 		)
 		(property "Manufacturer" "UNI-ROYAL"
-			(at 257.81 168.91 0)
+			(at 275.59 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13864,7 +14061,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 257.81 168.91 0)
+			(at 275.59 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13889,8 +14086,8 @@
 	)
 	(wire
 		(pts
-			(xy 257.81 165.1)
-			(xy 257.81 162.56)
+			(xy 275.59 165.1)
+			(xy 275.59 162.56)
 		)
 		(stroke
 			(width 0)
@@ -13900,7 +14097,7 @@
 	)
 	(global_label "POWER_HOLD"
 		(shape passive)
-		(at 257.81 162.56 90)
+		(at 275.59 162.56 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13910,7 +14107,7 @@
 		)
 		(uuid "6b54a91e-8c18-5293-9721-720ab63f71a2")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 257.81 162.56 0)
+			(at 275.59 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13921,8 +14118,8 @@
 	)
 	(wire
 		(pts
-			(xy 257.81 172.72)
-			(xy 257.81 175.26)
+			(xy 275.59 172.72)
+			(xy 275.59 175.26)
 		)
 		(stroke
 			(width 0)
@@ -13932,7 +14129,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 257.81 175.26 270)
+		(at 275.59 175.26 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -13942,7 +14139,7 @@
 		)
 		(uuid "9165136c-b70d-52dd-85e5-11be697d3535")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 257.81 175.26 0)
+			(at 275.59 175.26 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13953,7 +14150,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:BAT54C")
-		(at 292.1 152.4 0)
+		(at 309.88 152.4 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -13961,7 +14158,7 @@
 		(dnp no)
 		(uuid "0c4f6338-ce56-5ccd-a607-9093f5d91021")
 		(property "Reference" "D3"
-			(at 292.1 145.36 0)
+			(at 309.88 145.36 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13969,7 +14166,7 @@
 			)
 		)
 		(property "Value" "BAT54C"
-			(at 292.1 147.16 0)
+			(at 309.88 147.16 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13977,7 +14174,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:BAT54C_SOT-23"
-			(at 292.1 152.4 0)
+			(at 309.88 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13986,7 +14183,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 292.1 152.4 0)
+			(at 309.88 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -13995,7 +14192,7 @@
 			)
 		)
 		(property "Description" "Separates the Start/Stop GPIO (3.3 V) from the power switch gate (VSYS)"
-			(at 292.1 152.4 0)
+			(at 309.88 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14004,7 +14201,7 @@
 			)
 		)
 		(property "LCSC" "C37704"
-			(at 292.1 152.4 0)
+			(at 309.88 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14013,7 +14210,7 @@
 			)
 		)
 		(property "MPN" "BAT54C,215"
-			(at 292.1 152.4 0)
+			(at 309.88 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14022,7 +14219,7 @@
 			)
 		)
 		(property "Manufacturer" "Nexperia"
-			(at 292.1 152.4 0)
+			(at 309.88 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14031,7 +14228,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 292.1 152.4 0)
+			(at 309.88 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14059,8 +14256,8 @@
 	)
 	(wire
 		(pts
-			(xy 285.75 149.86)
-			(xy 283.21 149.86)
+			(xy 303.53 149.86)
+			(xy 300.99 149.86)
 		)
 		(stroke
 			(width 0)
@@ -14070,7 +14267,7 @@
 	)
 	(global_label "START_STOP_BUTTON"
 		(shape passive)
-		(at 283.21 149.86 180)
+		(at 300.99 149.86 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14080,7 +14277,7 @@
 		)
 		(uuid "8080a677-d334-592b-b8ed-6a24c2354055")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 283.21 149.86 0)
+			(at 300.99 149.86 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14091,8 +14288,8 @@
 	)
 	(wire
 		(pts
-			(xy 285.75 154.94)
-			(xy 283.21 154.94)
+			(xy 303.53 154.94)
+			(xy 300.99 154.94)
 		)
 		(stroke
 			(width 0)
@@ -14102,7 +14299,7 @@
 	)
 	(global_label "POWER_BUTTON_GATE"
 		(shape passive)
-		(at 283.21 154.94 180)
+		(at 300.99 154.94 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14112,7 +14309,7 @@
 		)
 		(uuid "8af451f7-f1d9-5abc-958c-9cba8f259f0b")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 283.21 154.94 0)
+			(at 300.99 154.94 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14123,8 +14320,8 @@
 	)
 	(wire
 		(pts
-			(xy 298.45 152.4)
-			(xy 300.99 152.4)
+			(xy 316.23 152.4)
+			(xy 318.77 152.4)
 		)
 		(stroke
 			(width 0)
@@ -14134,7 +14331,7 @@
 	)
 	(global_label "START_STOP_SWITCH"
 		(shape passive)
-		(at 300.99 152.4 0)
+		(at 318.77 152.4 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14144,7 +14341,7 @@
 		)
 		(uuid "61d41715-fd3c-5446-8840-f08a3151b9f3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 300.99 152.4 0)
+			(at 318.77 152.4 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14155,7 +14352,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:FerriteBead")
-		(at 325.12 162.56 0)
+		(at 344.17 162.56 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14163,7 +14360,7 @@
 		(dnp no)
 		(uuid "ad3d145b-7168-5894-a613-bb4c091edd7f")
 		(property "Reference" "FB1"
-			(at 327.66 161.29 0)
+			(at 346.71 161.29 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14172,7 +14369,7 @@
 			)
 		)
 		(property "Value" "120R@100MHz"
-			(at 327.66 163.83 0)
+			(at 346.71 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14181,7 +14378,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:L_0603"
-			(at 325.12 162.56 0)
+			(at 344.17 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14190,7 +14387,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 325.12 162.56 0)
+			(at 344.17 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14199,7 +14396,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 325.12 162.56 0)
+			(at 344.17 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14208,7 +14405,7 @@
 			)
 		)
 		(property "LCSC" "C14709"
-			(at 325.12 162.56 0)
+			(at 344.17 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14217,7 +14414,7 @@
 			)
 		)
 		(property "MPN" "BLM18PG121SN1D"
-			(at 325.12 162.56 0)
+			(at 344.17 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14226,7 +14423,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 325.12 162.56 0)
+			(at 344.17 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14235,7 +14432,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 325.12 162.56 0)
+			(at 344.17 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14260,8 +14457,8 @@
 	)
 	(wire
 		(pts
-			(xy 325.12 158.75)
-			(xy 325.12 156.21)
+			(xy 344.17 158.75)
+			(xy 344.17 156.21)
 		)
 		(stroke
 			(width 0)
@@ -14271,7 +14468,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 325.12 156.21 90)
+		(at 344.17 156.21 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14281,7 +14478,7 @@
 		)
 		(uuid "3d07a937-70d1-5ea6-a13f-96e712908189")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 325.12 156.21 0)
+			(at 344.17 156.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14292,8 +14489,8 @@
 	)
 	(wire
 		(pts
-			(xy 325.12 166.37)
-			(xy 325.12 168.91)
+			(xy 344.17 166.37)
+			(xy 344.17 168.91)
 		)
 		(stroke
 			(width 0)
@@ -14303,7 +14500,7 @@
 	)
 	(global_label "3V3_AUDIO"
 		(shape passive)
-		(at 325.12 168.91 270)
+		(at 344.17 168.91 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14313,7 +14510,7 @@
 		)
 		(uuid "9e2fdda5-1026-564b-9ae9-7d9e442e2f1d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 325.12 168.91 0)
+			(at 344.17 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14324,7 +14521,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:FerriteBead")
-		(at 331.47 162.56 0)
+		(at 350.52 162.56 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14332,7 +14529,7 @@
 		(dnp no)
 		(uuid "ff71c294-195c-5cab-b1e1-69a25986e61e")
 		(property "Reference" "FB2"
-			(at 334.01 161.29 0)
+			(at 353.06 161.29 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14341,7 +14538,7 @@
 			)
 		)
 		(property "Value" "120R@100MHz"
-			(at 334.01 163.83 0)
+			(at 353.06 163.83 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14350,7 +14547,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:L_0603"
-			(at 331.47 162.56 0)
+			(at 350.52 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14359,7 +14556,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 331.47 162.56 0)
+			(at 350.52 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14368,7 +14565,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 331.47 162.56 0)
+			(at 350.52 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14377,7 +14574,7 @@
 			)
 		)
 		(property "LCSC" "C14709"
-			(at 331.47 162.56 0)
+			(at 350.52 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14386,7 +14583,7 @@
 			)
 		)
 		(property "MPN" "BLM18PG121SN1D"
-			(at 331.47 162.56 0)
+			(at 350.52 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14395,7 +14592,7 @@
 			)
 		)
 		(property "Manufacturer" "Murata"
-			(at 331.47 162.56 0)
+			(at 350.52 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14404,7 +14601,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 331.47 162.56 0)
+			(at 350.52 162.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14429,8 +14626,8 @@
 	)
 	(wire
 		(pts
-			(xy 331.47 158.75)
-			(xy 331.47 156.21)
+			(xy 350.52 158.75)
+			(xy 350.52 156.21)
 		)
 		(stroke
 			(width 0)
@@ -14440,7 +14637,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 331.47 156.21 90)
+		(at 350.52 156.21 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14450,7 +14647,7 @@
 		)
 		(uuid "f28f2e6b-c714-5b6d-97d7-d2cfc34f000c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 331.47 156.21 0)
+			(at 350.52 156.21 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14461,8 +14658,8 @@
 	)
 	(wire
 		(pts
-			(xy 331.47 166.37)
-			(xy 331.47 168.91)
+			(xy 350.52 166.37)
+			(xy 350.52 168.91)
 		)
 		(stroke
 			(width 0)
@@ -14472,7 +14669,7 @@
 	)
 	(global_label "3V3_MICROPHONE"
 		(shape passive)
-		(at 331.47 168.91 270)
+		(at 350.52 168.91 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14482,7 +14679,7 @@
 		)
 		(uuid "da902ce0-fca0-5856-9a56-a8c1b6a8fc7d")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 331.47 168.91 0)
+			(at 350.52 168.91 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14493,7 +14690,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:TLV75518")
-		(at 355.6 152.4 0)
+		(at 36.83 214.63 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14501,7 +14698,7 @@
 		(dnp no)
 		(uuid "25470f5b-49f4-57c2-83df-2483ae2e475e")
 		(property "Reference" "U6"
-			(at 355.6 145.36 0)
+			(at 36.83 207.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14509,7 +14706,7 @@
 			)
 		)
 		(property "Value" "TLV75518PDBVR"
-			(at 355.6 147.16 0)
+			(at 36.83 209.39 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14517,7 +14714,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:TLV75518_SOT-23-5"
-			(at 355.6 152.4 0)
+			(at 36.83 214.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14526,7 +14723,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 355.6 152.4 0)
+			(at 36.83 214.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14535,7 +14732,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 355.6 152.4 0)
+			(at 36.83 214.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14544,7 +14741,7 @@
 			)
 		)
 		(property "LCSC" "C2877863"
-			(at 355.6 152.4 0)
+			(at 36.83 214.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14553,7 +14750,7 @@
 			)
 		)
 		(property "MPN" "TLV75518PDBVR"
-			(at 355.6 152.4 0)
+			(at 36.83 214.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14562,7 +14759,7 @@
 			)
 		)
 		(property "Manufacturer" "Texas Instruments"
-			(at 355.6 152.4 0)
+			(at 36.83 214.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14571,7 +14768,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 355.6 152.4 0)
+			(at 36.83 214.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14605,8 +14802,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 149.86)
-			(xy 344.17 149.86)
+			(xy 27.94 212.09)
+			(xy 25.4 212.09)
 		)
 		(stroke
 			(width 0)
@@ -14616,7 +14813,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 344.17 149.86 180)
+		(at 25.4 212.09 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14626,7 +14823,7 @@
 		)
 		(uuid "006d0065-ad78-5cca-bd31-6dd3df71f15e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 149.86 0)
+			(at 25.4 212.09 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14637,8 +14834,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 152.4)
-			(xy 344.17 152.4)
+			(xy 27.94 214.63)
+			(xy 25.4 214.63)
 		)
 		(stroke
 			(width 0)
@@ -14648,7 +14845,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 344.17 152.4 180)
+		(at 25.4 214.63 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14658,7 +14855,7 @@
 		)
 		(uuid "89d066e3-d963-5960-842e-9107b65bb602")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 152.4 0)
+			(at 25.4 214.63 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14669,8 +14866,8 @@
 	)
 	(wire
 		(pts
-			(xy 346.71 154.94)
-			(xy 344.17 154.94)
+			(xy 27.94 217.17)
+			(xy 25.4 217.17)
 		)
 		(stroke
 			(width 0)
@@ -14680,7 +14877,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 344.17 154.94 180)
+		(at 25.4 217.17 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14690,7 +14887,7 @@
 		)
 		(uuid "bfa89e63-7882-5209-b4ee-8adf092652b7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 344.17 154.94 0)
+			(at 25.4 217.17 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14700,13 +14897,13 @@
 		)
 	)
 	(no_connect
-		(at 364.49 154.94)
+		(at 45.72 217.17)
 		(uuid "488b65fd-777e-558d-8df7-96de35c13334")
 	)
 	(wire
 		(pts
-			(xy 364.49 149.86)
-			(xy 367.03 149.86)
+			(xy 45.72 212.09)
+			(xy 48.26 212.09)
 		)
 		(stroke
 			(width 0)
@@ -14716,7 +14913,7 @@
 	)
 	(global_label "1V8"
 		(shape passive)
-		(at 367.03 149.86 0)
+		(at 48.26 212.09 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14726,7 +14923,7 @@
 		)
 		(uuid "13bd3230-9093-5e6d-8781-501ad0e58d8e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 367.03 149.86 0)
+			(at 48.26 212.09 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14737,7 +14934,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:C")
-		(at 378.46 162.56 0)
+		(at 60.96 224.79 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14745,7 +14942,7 @@
 		(dnp no)
 		(uuid "d2cd23d4-c01c-5ad0-8f38-c60b9fb8bbbb")
 		(property "Reference" "C9"
-			(at 381 161.29 0)
+			(at 63.5 223.52 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14754,7 +14951,7 @@
 			)
 		)
 		(property "Value" "1uF 25V"
-			(at 381 163.83 0)
+			(at 63.5 226.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14763,7 +14960,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:C_0402"
-			(at 378.46 162.56 0)
+			(at 60.96 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14772,7 +14969,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 378.46 162.56 0)
+			(at 60.96 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14781,7 +14978,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 378.46 162.56 0)
+			(at 60.96 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14790,7 +14987,7 @@
 			)
 		)
 		(property "LCSC" "C52923"
-			(at 378.46 162.56 0)
+			(at 60.96 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14799,7 +14996,7 @@
 			)
 		)
 		(property "MPN" "CL05A105KA5NQNC"
-			(at 378.46 162.56 0)
+			(at 60.96 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14808,7 +15005,7 @@
 			)
 		)
 		(property "Manufacturer" "Samsung"
-			(at 378.46 162.56 0)
+			(at 60.96 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14817,7 +15014,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 378.46 162.56 0)
+			(at 60.96 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14842,8 +15039,8 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 158.75)
-			(xy 378.46 156.21)
+			(xy 60.96 220.98)
+			(xy 60.96 218.44)
 		)
 		(stroke
 			(width 0)
@@ -14853,7 +15050,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 378.46 156.21 90)
+		(at 60.96 218.44 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14863,7 +15060,7 @@
 		)
 		(uuid "d2d97a2a-2ce1-5f9d-a499-2043fa663085")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 378.46 156.21 0)
+			(at 60.96 218.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14874,8 +15071,8 @@
 	)
 	(wire
 		(pts
-			(xy 378.46 166.37)
-			(xy 378.46 168.91)
+			(xy 60.96 228.6)
+			(xy 60.96 231.14)
 		)
 		(stroke
 			(width 0)
@@ -14885,7 +15082,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 378.46 168.91 270)
+		(at 60.96 231.14 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14895,7 +15092,7 @@
 		)
 		(uuid "6a0167ad-9ffe-5dbe-b184-ebb04b055fbb")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 378.46 168.91 0)
+			(at 60.96 231.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14906,7 +15103,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:C")
-		(at 20.32 224.79 0)
+		(at 66.04 224.79 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -14914,7 +15111,7 @@
 		(dnp no)
 		(uuid "5718f3f1-b19b-55e6-8ab4-a09fdf2e96c7")
 		(property "Reference" "C10"
-			(at 22.86 223.52 0)
+			(at 68.58 223.52 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14923,7 +15120,7 @@
 			)
 		)
 		(property "Value" "1uF 25V"
-			(at 22.86 226.06 0)
+			(at 68.58 226.06 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14932,7 +15129,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:C_0402"
-			(at 20.32 224.79 0)
+			(at 66.04 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14941,7 +15138,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 20.32 224.79 0)
+			(at 66.04 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14950,7 +15147,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 20.32 224.79 0)
+			(at 66.04 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14959,7 +15156,7 @@
 			)
 		)
 		(property "LCSC" "C52923"
-			(at 20.32 224.79 0)
+			(at 66.04 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14968,7 +15165,7 @@
 			)
 		)
 		(property "MPN" "CL05A105KA5NQNC"
-			(at 20.32 224.79 0)
+			(at 66.04 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14977,7 +15174,7 @@
 			)
 		)
 		(property "Manufacturer" "Samsung"
-			(at 20.32 224.79 0)
+			(at 66.04 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -14986,7 +15183,7 @@
 			)
 		)
 		(property "Assembly" "smt"
-			(at 20.32 224.79 0)
+			(at 66.04 224.79 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15011,8 +15208,8 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 220.98)
-			(xy 20.32 218.44)
+			(xy 66.04 220.98)
+			(xy 66.04 218.44)
 		)
 		(stroke
 			(width 0)
@@ -15022,7 +15219,7 @@
 	)
 	(global_label "1V8"
 		(shape passive)
-		(at 20.32 218.44 90)
+		(at 66.04 218.44 90)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -15032,7 +15229,7 @@
 		)
 		(uuid "50fcfe5c-7a0c-5f7a-841d-a6a22b48c679")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 20.32 218.44 0)
+			(at 66.04 218.44 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -15043,8 +15240,8 @@
 	)
 	(wire
 		(pts
-			(xy 20.32 228.6)
-			(xy 20.32 231.14)
+			(xy 66.04 228.6)
+			(xy 66.04 231.14)
 		)
 		(stroke
 			(width 0)
@@ -15054,7 +15251,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 20.32 231.14 270)
+		(at 66.04 231.14 270)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -15064,7 +15261,7 @@
 		)
 		(uuid "2a85a993-de77-5ee2-ae7d-a4a220fb83c4")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 20.32 231.14 0)
+			(at 66.04 231.14 0)
 			(effects
 				(font
 					(size 1.27 1.27)

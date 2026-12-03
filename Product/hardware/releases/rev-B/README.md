@@ -49,7 +49,8 @@ In the JLCPCB BOM step these three lines show no LCSC part; set them to "do not 
 
 - Cut the leads of SW1 after hand soldering to ≤ 1.5 mm.
 - Check the charge temperature switch: with USB connected and the cell charging (green charge light
-  on), 3.3 V on TP35 must stop charging: the charge light goes off and TP34 goes high.
+  on), 3.3 V on TP35 must stop charging: the charge light goes off and TP34 goes high. TP5 carries
+  the 3.3 V rail and can supply it.
 - Crimp the cell plug (JST PHR-2 with two SPH-002T-P0.5S) so that the red wire lands on pin 1,
   marked "+" on the bottom silkscreen next to J3.
 
