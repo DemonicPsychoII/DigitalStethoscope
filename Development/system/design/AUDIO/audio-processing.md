@@ -14,7 +14,6 @@ the session result and the BPM worker use the parameters [P07, P08, P09 and P29]
 | Coefficients | The five numbers b0, b1, b2, a1 and a2 of a second-order section. They alone set which frequencies the section passes. |
 | Edge | The frequency at which a filter weakens the signal by 3 dB. |
 | Order | The number of remembered values per edge. A 2nd-order edge falls by 12 dB per octave beyond the edge. |
-| Quality factor (Q) | Sets the width of a peaking section. A larger Q gives a narrower peak. |
 | Envelope | The loudness of the filtered signal over time, without its oscillation. |
 | Shift | A time offset in whole envelope values of 10 ms. A heart rate of 60 BPM repeats after a shift of 100 values. |
 | Normalised autocorrelation | For each shift, how well the window matches itself moved by that shift, from −1 to 1. Only the overlapping part counts, and it is scaled by the energy of both overlapping parts. A heartbeat pattern that repeats every period gives a peak at that period. |
@@ -40,21 +39,18 @@ the session result and the BPM worker use the parameters [P07, P08, P09 and P29]
 
 ## Filter characteristics
 
-Both band filters use 2nd-order Butterworth sections at 16 kHz, one section per edge.
-Murmur adds two second-order peaking sections. Both band filters in `L1_FILTER` are linear.
+Every band filter is a chain of 2nd-order Butterworth sections at 16 kHz, one section per edge.
+Both band filters in `L1_FILTER` are linear.
 
 | Filter | Sections | Used by |
 | --- | --- | --- |
-| Murmur | high-pass 62 Hz with 4 dB make-up gain, low-pass 1 kHz, then peaks at 125 Hz (3 dB, Q = 1.2) and 300 Hz (4 dB, Q = 1.0) | listening, Murmur position |
+| Murmur | high-pass 40 Hz, then low-pass 1 kHz | listening, Murmur position |
 | BPM | high-pass 40 Hz, then low-pass 150 Hz | listening, BPM position, and analysis input; one instance on the audio thread |
 | Envelope low-pass | two one-pole low-passes at 5 Hz in a row | `L1_BPM` stage A |
 
 | Edge | Reason |
 | --- | --- |
-| 62 Hz high-pass, Murmur | The edge offsets the make-up gain and the tails of both peaks below 40 Hz. At 40 Hz the net gain is about −4 dB. At 50 Hz it is about −0.7 dB, within the band of S1 and S2 [1, Table 1]. |
-| 4 dB make-up gain and 125 Hz peak, Murmur | The make-up gain compensates broadband loss through the microphone adapter vent. The broad 125 Hz peak adds low-mid gain, with roughly 6–8 dB of total compensation from 100 to 200 Hz relative to the 40 Hz–1 kHz band response at unity gain. The compensation is bounded to retain the vent's damping of the adapter resonance. |
-| 300 Hz peak, Murmur | The broad peak emphasizes quieter murmur components in the mid band [1, Table 2]. The net gain is about 8.4 dB at 300 Hz and about 5.7 dB at 500 Hz. |
-| 40 Hz high-pass, BPM | The edge keeps the low part of S1 and S2 [1, Table 1], with a loss of 1.5 dB at 50 Hz. Below the edge, the gain falls by 12 dB per octave, reaching −24 dB at 10 Hz. |
+| 40 Hz high-pass, both band filters | S1 and S2 lie between 50 and 500 Hz [1, Table 1]; at 50 Hz the edge takes 1.5 dB off. Below the edge, the signal falls by 12 dB per octave, 24 dB at 10 Hz. Neither band filter raises any band, so a band filter passes no more noise in any band than Raw; the volume sets the loudness of every listening path. |
 | 1 kHz low-pass, Murmur | Pathological murmurs reach above 200 Hz [1, Table 2]; a ductus arteriosus murmur peaks at 786 Hz [2, Figure 6]. A 2nd-order edge starts weakening an octave below itself, so the edge sits above the band it keeps: at 786 Hz the 1 kHz edge takes 1.4 dB off, an 800 Hz edge 2.9 dB. Above the edge, hiss and room noise fall by 13 dB at 2 kHz and 28 dB at 4 kHz. |
 | 150 Hz low-pass, BPM | Keeps the lower part of S1 and S2, where they are loudest, and weakens murmurs above 200 Hz [1, Table 2], 12 dB at 300 Hz. Murmurs fill the time between the heart sounds, so this edge keeps the envelope low between beats. |
 
@@ -65,15 +61,13 @@ Murmur adds two second-order peaking sections. Both band filters in `L1_FILTER` 
   high-pass, the delay at 60 Hz is 3.0 ms at 2nd order and 6.0 ms at 4th order. Heart sounds are
   short bursts, so a 2nd-order edge keeps their onsets sharp for listening and their timing in the
   envelope.
-- The same second-order section processes each edge and each peaking section.
+- Each edge is one second-order section, so one routine processes every band filter.
 
 ## Coefficients
 
-- A generator script computes the band edges with `scipy.signal.butter` in second-order sections
-  [3] and the peaking sections with the Audio EQ Cookbook peaking equalizer equations [4].
-  It reads the edges, gains, quality factors and sample rate from [P08](parameters.md#p08),
-  scales the Murmur high-pass numerator by 10^(4/20), and writes the sections as constant
-  single-precision tables for `L1_FILTER`.
+- A generator script computes the coefficients of the band filters with `scipy.signal.butter` in
+  second-order sections [3] from the order, edge and sample rate in [P08](parameters.md#p08). It writes
+  them as a constant single-precision table into a C source file of `L1_FILTER`.
 - A static check runs the generator again and fails when the generated file differs from the
   committed one.
 - The one-pole coefficient of the envelope low-pass is `1 − e^(−2π · 5 Hz / 16,000 Hz)` = 0.001962.
@@ -86,8 +80,8 @@ Murmur adds two second-order peaking sections. Both band filters in `L1_FILTER` 
   already settled.
 - On a new switch position, the output fades linearly from the old path to the new one over 20 ms,
   which is 320 samples or 5 blocks ([P09](parameters.md#p09)). The gain of the new path rises by 1/320
-  per sample. The linear fade also interpolates the level difference from Murmur equalization.
-  A new position reaches the audio
+  per sample. Both paths filter the same microphone signal, so in their shared band they output
+  nearly the same signal, and the linear fade keeps the level. A new position reaches the audio
   thread at least 30 ms after the previous one ([P10](../cross-module.md#p10)), so a fade
   normally ends before the next one starts. A position that arrives during a fade ends that fade at
   once and starts a new fade from the path that was fading in.
@@ -543,7 +537,6 @@ that runs the scenario.
 | --- | --- | --- |
 | Generated coefficient file changed by hand, or a value in P08 changed without regenerating | VT-03 | The static check fails |
 | Sine tones from 10 Hz to 4 kHz through the Murmur and the BPM filter on the host | [REQ-03](../../requirements/system-requirements.md#req-03), VT-03 | The gain of the single-precision routine differs from the double-precision design by at most 0.1 dB wherever the design is above −40 dB |
-| Murmur equalization at low signal levels | VT-03 | Gain relative to the 40 Hz–1 kHz unity-gain band response is below 0 dB below 40 Hz, 6–8 dB at 100–200 Hz and 8–9 dB at 300 Hz |
 | Raw position, reset limiter, stabilized 80 % volume, known RX block and following block both within the ceiling | VT-03 | After one silent block, both TX slots equal the preceding left RX slot with bits 7 to 0 cleared |
 | Raw position, quiet and large inputs at settings above 80 % | VT-03 | Quiet samples follow the volume curve after one block. Loud peaks stay within ±85 % of full scale and gain recovers gradually. |
 | BPM listening position, mute and maximum boost | VT-06 | The analysis input equals the BPM filter output at both settings. |
@@ -606,7 +599,3 @@ arteriosus, peak frequency 786 Hz),
 [3] The SciPy community, *scipy.signal.butter*, SciPy v1.18.0 documentation,
 [scipy.signal.butter](https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.signal.butter.html),
 accessed 28 November 2026.
-
-[4] Robert Bristow-Johnson, *Audio EQ Cookbook*, W3C Audio Working Group Note, 8 June 2021.
-[Audio EQ Cookbook](https://www.w3.org/TR/2021/NOTE-audio-eq-cookbook-20210608/),
-accessed 1 December 2026.

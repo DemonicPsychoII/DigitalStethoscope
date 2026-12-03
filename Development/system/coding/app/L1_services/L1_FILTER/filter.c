@@ -15,8 +15,6 @@
 
 #include "filter.h"
 
-#include <stdbool.h>
-
 #include "filter_coefficients.h"
 
 /***********************************************************************/
@@ -47,6 +45,15 @@
 /* LOCAL FUNCTION PROTOTYPES                                           */
 /***********************************************************************/
 
+/**
+ * @brief Select the coefficient table of a kind.
+ *
+ * @param[in] kind Band filter.
+ *
+ * @return First of the FILTER_SECTION_COUNT sections of the kind.
+ */
+static const struct filter_section_coefficients *filter_getSections(enum filter_kind kind);
+
 /***********************************************************************/
 /* GLOBAL FUNCTIONS                                                    */
 /***********************************************************************/
@@ -59,7 +66,7 @@ void filter_initialize(struct filter_instance *instance, enum filter_kind kind)
 
 void filter_clear(struct filter_instance *instance)
 {
-    for(size_t section = 0U; section < FILTER_MURMUR_SECTION_COUNT; section++)
+    for(size_t section = 0U; section < FILTER_SECTION_COUNT; section++)
     {
         for(size_t value = 0U; value < FILTER_SECTION_STATE_SIZE; value++)
         {
@@ -70,15 +77,13 @@ void filter_clear(struct filter_instance *instance)
 
 void filter_processBlock(struct filter_instance *instance, const float *input, float *output, size_t sampleCount)
 {
-    const bool isMurmur = (instance->kind == FILTER_KIND_MURMUR);
-    const struct filter_section_coefficients *sections = (isMurmur ? filter_MurmurSections : filter_BPMSections);
-    const size_t sectionCount = (isMurmur ? FILTER_MURMUR_SECTION_COUNT : FILTER_BPM_SECTION_COUNT);
+    const struct filter_section_coefficients *sections = filter_getSections(instance->kind);
 
     for(size_t sample = 0U; sample < sampleCount; sample++)
     {
         float value = input[sample];
 
-        for(size_t section = 0U; section < sectionCount; section++)
+        for(size_t section = 0U; section < FILTER_SECTION_COUNT; section++)
         {
             const struct filter_section_coefficients *coefficients = &sections[section];
             float *state = instance->sectionState[section];
@@ -118,5 +123,21 @@ void filter_smoothEnvelope(struct filter_envelope *envelope, const float *rectif
 /***********************************************************************/
 /* LOCAL FUNCTIONS                                                     */
 /***********************************************************************/
+
+static const struct filter_section_coefficients *filter_getSections(enum filter_kind kind)
+{
+    const struct filter_section_coefficients *sections = filter_BPMSections;
+
+    if(kind == FILTER_KIND_MURMUR)
+    {
+        sections = filter_MurmurSections;
+    }
+    else
+    {
+        sections = filter_BPMSections;
+    }
+
+    return sections;
+}
 
 /** @} */
