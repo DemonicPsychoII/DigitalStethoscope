@@ -29,17 +29,18 @@
   <div class="view" id="bottom"><span class="caption">Bottom</span></div>
 </div>
 <ol>
-  <li>Chestpiece, bought new (Riester 13231 class: 44 mm diaphragm, Ø 52 mm rim), on the adapter collar</li>
+  <li>Chestpiece, bought new (Riester 13231 class: 44 mm diaphragm, Ø 52 mm rim), on a support pad and an elbow adapter to the microphone</li>
+  <li>Thumb rest over the chestpiece: the thumb presses the chestpiece onto the patient here</li>
   <li>Start/Stop button with red error ring</li>
   <li>RGB status light pipe</li>
   <li>Filter slide switch: Raw, Murmur, BPM</li>
   <li>Volume wheels on both sides, endless, either one sets the volume</li>
   <li>3.5 mm headphone output</li>
   <li>USB-C: charging, flashing, serial log</li>
-  <li>Charge LED</li>
+  <li>Charge light</li>
   <li>Battery cover on the rear underside, one screw, user-replaceable cell</li>
 </ol>
-<div class="dims">Body 125 × 44 × 27 mm (103450 LiPo cell, 52 × 34.5 × 10.8 mm; PCB 100 × 36 mm), chestpiece rim Ø 52 mm. Body width follows from the cell (34.5 mm) plus walls and the side wheels; the battery cover forms the rear underside, 60 × 44 mm, and passes the cell. Concept sizes, set by the cell and PCB choice.</div>
+<div class="dims">Body 125 × 44 × 27 mm with the 103450 LiPo cell (52 × 34.5 × 10.0 mm, 11.0 mm after cycling) under a 114.3 × 36 mm PCB; chestpiece rim Ø 52 mm. The volume wheels are Ø 18 mm discs on low vertical-shaft encoders, parallel to the PCB, and stand 1.5 mm out of each side wall. The battery cover forms the rear underside, 62.5 × 38 mm, and passes the cell. Positions follow the electromechanical interface.</div>
 <div class="dims">Created by Claude-Opus-5.5 on behalf of Nico Friedrich running in T3 Code through Claude Code.</div>
 
 <script type="importmap">
@@ -70,122 +71,154 @@ function buildDevice() {
   const device = new THREE.Group();
   const callouts = {};
 
-  const body = new THREE.Mesh(new RoundedBoxGeometry(bodyLength, bodyHeight, bodyWidth, 6, 11), shellMaterial);
-  device.add(body);
+  // Plan corners R8, all other edges R3.
+  const edgeRadius = 3, planRadius = 8;
+  const plan = new THREE.Shape();
+  const halfLength = bodyLength / 2 - edgeRadius, halfWidth = bodyWidth / 2 - edgeRadius, cornerRadius = planRadius - edgeRadius;
+  plan.moveTo(-halfLength + cornerRadius, -halfWidth);
+  plan.lineTo(halfLength - cornerRadius, -halfWidth);
+  plan.absarc(halfLength - cornerRadius, -halfWidth + cornerRadius, cornerRadius, -Math.PI / 2, 0, false);
+  plan.lineTo(halfLength, halfWidth - cornerRadius);
+  plan.absarc(halfLength - cornerRadius, halfWidth - cornerRadius, cornerRadius, 0, Math.PI / 2, false);
+  plan.lineTo(-halfLength + cornerRadius, halfWidth);
+  plan.absarc(-halfLength + cornerRadius, halfWidth - cornerRadius, cornerRadius, Math.PI / 2, Math.PI, false);
+  plan.lineTo(-halfLength, -halfWidth + cornerRadius);
+  plan.absarc(-halfLength + cornerRadius, -halfWidth + cornerRadius, cornerRadius, Math.PI, 1.5 * Math.PI, false);
+  const bodyGeometry = new THREE.ExtrudeGeometry(plan, {
+    depth: bodyHeight - 2 * edgeRadius, bevelEnabled: true, bevelThickness: edgeRadius, bevelSize: edgeRadius,
+    bevelSegments: 5, curveSegments: 16,
+  });
+  bodyGeometry.rotateX(-Math.PI / 2);
+  bodyGeometry.center();
+  device.add(new THREE.Mesh(bodyGeometry, shellMaterial));
 
-  // Chestpiece under the front end: adapter collar, steel bell, diaphragm facing down.
-  const chestpieceX = bodyLength / 2 - 22;
-  const collar = new THREE.Mesh(new THREE.CylinderGeometry(13, 15, 6, 48), darkMaterial);
-  collar.position.set(chestpieceX, -bodyHeight / 2 - 3, 0);
-  device.add(collar);
-  const bell = new THREE.Mesh(new THREE.CylinderGeometry(15, 24.5, 11, 64), steelMaterial);
-  bell.position.set(chestpieceX, -bodyHeight / 2 - 11.5, 0);
+  const top = bodyHeight / 2, bottom = -bodyHeight / 2, rear = -bodyLength / 2;
+  // Interface coordinates (x from the rear face, z from the underside) to scene coordinates.
+  const sceneX = (x) => x - bodyLength / 2;
+  const sceneY = (z) => z - bodyHeight / 2;
+
+  // Chestpiece under the front end: support pad, steel head, diaphragm facing down; elbow adapter behind it.
+  const chestpieceX = sceneX(103);
+  const pad = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 1, 48), darkMaterial);
+  pad.position.set(chestpieceX, sceneY(-0.5), 0);
+  device.add(pad);
+  const bell = new THREE.Mesh(new THREE.CylinderGeometry(19, 23.5, 5, 64), steelMaterial);
+  bell.position.set(chestpieceX, sceneY(-3.5), 0);
   device.add(bell);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(24.4, 1.6, 16, 64), steelMaterial);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.set(chestpieceX, -bodyHeight / 2 - 17, 0);
+  const headBody = new THREE.Mesh(new THREE.CylinderGeometry(23.5, 23.5, 9, 64), steelMaterial);
+  headBody.position.set(chestpieceX, sceneY(-10.5), 0);
+  device.add(headBody);
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(26, 26, 8, 64), steelMaterial);
+  rim.position.set(chestpieceX, sceneY(-19), 0);
   device.add(rim);
   const diaphragm = new THREE.Mesh(new THREE.CylinderGeometry(22, 22, 0.8, 64), diaphragmMaterial);
-  diaphragm.position.set(chestpieceX, -bodyHeight / 2 - 17.2, 0);
+  diaphragm.position.set(chestpieceX, sceneY(-23.2), 0);
   device.add(diaphragm);
-  callouts[1] = new THREE.Vector3(chestpieceX + 20, -bodyHeight / 2 - 12, 10);
+  const adapterNeck = new THREE.Mesh(new RoundedBoxGeometry(14.5, 14.5, 12, 3, 2), darkMaterial);
+  adapterNeck.position.set(sceneX(71.75), sceneY(-7.25), 0);
+  device.add(adapterNeck);
+  callouts[1] = new THREE.Vector3(chestpieceX + 22, sceneY(-14), 12);
 
-  const top = bodyHeight / 2;
+  // Thumb rest: fixed dish over the chestpiece axis; the thumb presses the chestpiece onto the patient here.
+  const dish = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 0.3, 48), new THREE.MeshPhysicalMaterial({ color: 0xd3dadd, roughness: 0.7 }));
+  dish.position.set(chestpieceX, top + 0.05, 0);
+  device.add(dish);
+  callouts[2] = new THREE.Vector3(chestpieceX, top + 1, 0);
 
-  // Start/Stop button with red ring, above the chestpiece so the thumb presses down onto the patient.
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(8.2, 0.9, 16, 48), redGlow);
+  // Start/Stop button with red ring behind the thumb rest.
+  const startStopX = sceneX(80);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.6, 0.7, 16, 48), redGlow);
   ring.rotation.x = Math.PI / 2;
-  ring.position.set(chestpieceX, top + 0.4, 0);
+  ring.position.set(startStopX, top + 0.3, 0);
   device.add(ring);
-  const button = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 2.4, 48), accentMaterial);
-  button.position.set(chestpieceX, top + 1.0, 0);
+  const button = new THREE.Mesh(new THREE.CylinderGeometry(4.8, 4.8, 1.2, 48), accentMaterial);
+  button.position.set(startStopX, top + 0.6, 0);
   device.add(button);
-  callouts[2] = new THREE.Vector3(chestpieceX, top + 2.4, 0);
+  callouts[3] = new THREE.Vector3(startStopX, top + 2, 0);
 
-  // RGB status light pipe behind the button.
-  const lightPipe = new THREE.Mesh(new RoundedBoxGeometry(3.2, 1.2, 16, 2, 0.6), tealGlow);
-  lightPipe.position.set(chestpieceX - 17, top + 0.2, 0);
+  // RGB status light pipe.
+  const statusX = sceneX(64);
+  const lightPipe = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 0.6, 24), tealGlow);
+  lightPipe.position.set(statusX, top + 0.1, 0);
   device.add(lightPipe);
-  callouts[3] = new THREE.Vector3(chestpieceX - 17, top + 1, 0);
+  callouts[4] = new THREE.Vector3(statusX, top + 1, 0);
 
-  // Filter slide switch: recessed slot, knob, three position dots.
-  const slot = new THREE.Mesh(new RoundedBoxGeometry(22, 1.0, 6, 2, 0.5), darkMaterial);
-  slot.position.set(chestpieceX - 40, top + 0.1, 0);
+  // Filter slide switch: slot, knob, three position dots (Raw, Murmur, BPM).
+  const filterX = sceneX(52);
+  const slot = new THREE.Mesh(new RoundedBoxGeometry(9.5, 0.6, 4, 2, 0.25), darkMaterial);
+  slot.position.set(filterX, top + 0.05, 0);
   device.add(slot);
-  const knob = new THREE.Mesh(new RoundedBoxGeometry(6, 3.2, 6.6, 3, 1.4), accentMaterial);
-  knob.position.set(chestpieceX - 40 + 7, top + 1.2, 0);
+  const knob = new THREE.Mesh(new RoundedBoxGeometry(5, 1.6, 3.6, 3, 0.7), accentMaterial);
+  knob.position.set(filterX + 2, top + 0.6, 0);
   device.add(knob);
-  for (const offset of [-7, 0, 7]) {
-    const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.4, 16), darkMaterial);
-    dot.position.set(chestpieceX - 40 + offset, top + 0.1, 6.5);
+  for (const offset of [-2, 0, 2]) {
+    const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.3, 16), darkMaterial);
+    dot.position.set(filterX + offset, top + 0.05, 3.6);
     device.add(dot);
   }
-  callouts[4] = new THREE.Vector3(chestpieceX - 40, top + 2.5, 0);
+  callouts[5] = new THREE.Vector3(filterX, top + 2, 0);
 
-  // Two continuous volume wheels, one on each side, so either thumb reaches one.
+  // Volume wheels: discs parallel to the PCB whose rims leave both side walls high up, under either thumb.
+  const wheelX = sceneX(84), wheelY = sceneY(20.2);
   for (const side of [1, -1]) {
-    const wheelX = chestpieceX - 26, wheelY = 2, wheelZ = side * (bodyWidth / 2 - 0.5);
-    const slot = new THREE.Mesh(new RoundedBoxGeometry(20, 12, 1.0, 2, 0.45), darkMaterial);
-    slot.position.set(wheelX, wheelY, side * (bodyWidth / 2 - 2.6));
-    device.add(slot);
-    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 4, 40), darkMaterial);
-    wheel.rotation.x = Math.PI / 2;
+    const wheelZ = side * 14.5;
+    const sideSlot = new THREE.Mesh(new RoundedBoxGeometry(15.2, 4, 1, 2, 0.45), darkMaterial);
+    sideSlot.position.set(wheelX, wheelY, side * (bodyWidth / 2 - 0.45));
+    device.add(sideSlot);
+    const wheel = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 3, 48), darkMaterial);
     wheel.position.set(wheelX, wheelY, wheelZ);
     device.add(wheel);
-    for (let index = 0; index < 24; index++) {
-      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.2, 4.2), darkMaterial);
-      const angle = (index / 24) * Math.PI * 2;
-      rib.position.set(wheelX + Math.cos(angle) * 8.2, wheelY + Math.sin(angle) * 8.2, wheelZ);
-      rib.rotation.z = angle;
+    for (let index = 0; index < 36; index++) {
+      const angle = (index / 36) * Math.PI * 2;
+      const rib = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.1, 0.8), darkMaterial);
+      rib.position.set(wheelX + Math.cos(angle) * 9.1, wheelY, wheelZ + Math.sin(angle) * 9.1);
+      rib.rotation.y = -angle;
       device.add(rib);
     }
-    callouts[side > 0 ? "5" : "5 "] = new THREE.Vector3(wheelX, wheelY + 6, side * (bodyWidth / 2 + 3));
+    callouts[side > 0 ? "6" : "6 "] = new THREE.Vector3(wheelX, wheelY + 3, side * (bodyWidth / 2 + 3));
   }
 
-  // Rear end face (-x): 3.5 mm jack, USB-C, charge LED.
-  const rear = -bodyLength / 2 - 0.1;
-  const jack = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 1.2, 32), darkMaterial);
+  // Rear end face (-x): 3.5 mm jack, USB-C, charge light pipe.
+  const jack = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 0.6, 32), darkMaterial);
   jack.rotation.z = Math.PI / 2;
-  jack.position.set(rear, 3, -9);
+  jack.position.set(rear - 0.05, sceneY(18.1), 11);
   device.add(jack);
-  const jackHole = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 1.4, 24), new THREE.MeshBasicMaterial({ color: 0x000000 }));
+  const jackHole = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 1.8, 0.8, 24), new THREE.MeshBasicMaterial({ color: 0x000000 }));
   jackHole.rotation.z = Math.PI / 2;
-  jackHole.position.set(rear - 0.1, 3, -9);
+  jackHole.position.set(rear - 0.1, sceneY(18.1), 11);
   device.add(jackHole);
-  callouts[6] = new THREE.Vector3(rear - 1, 12, -9);
-  // USB-C receptacle opening: 8.94 x 3.26 mm stadium with the contact tongue inside.
+  callouts[7] = new THREE.Vector3(rear - 1, sceneY(25), 11);
+  // USB-C: 8.8 x 3.0 stadium opening in a 13 x 7 recess for the plug overmould.
   const usbOutline = new THREE.Shape();
-  const usbHalfStraight = (8.94 - 3.26) / 2, usbRadius = 3.26 / 2;
+  const usbHalfStraight = (8.8 - 3.0) / 2, usbRadius = 3.0 / 2;
   usbOutline.absarc(usbHalfStraight, 0, usbRadius, -Math.PI / 2, Math.PI / 2, false);
   usbOutline.absarc(-usbHalfStraight, 0, usbRadius, Math.PI / 2, (3 * Math.PI) / 2, false);
-  const usbGeometry = new THREE.ExtrudeGeometry(usbOutline, { depth: 0.35, bevelEnabled: false, curveSegments: 24 });
-  const usb = new THREE.Mesh(usbGeometry, new THREE.MeshStandardMaterial({ color: 0x0a0d0e, roughness: 0.8 }));
+  const usbRecess = new THREE.Mesh(new RoundedBoxGeometry(0.3, 7, 13, 2, 0.14), new THREE.MeshPhysicalMaterial({ color: 0xd3dadd, roughness: 0.7 }));
+  usbRecess.position.set(rear - 0.05, sceneY(17.33), -5.5);
+  device.add(usbRecess);
+  const usb = new THREE.Mesh(new THREE.ExtrudeGeometry(usbOutline, { depth: 0.35, bevelEnabled: false, curveSegments: 24 }), new THREE.MeshStandardMaterial({ color: 0x0a0d0e, roughness: 0.8 }));
   usb.rotation.y = -Math.PI / 2;
-  usb.position.set(rear, 3, 8);
+  usb.position.set(rear - 0.1, sceneY(17.33), -5.5);
   device.add(usb);
-  const usbShell = new THREE.Mesh(new THREE.ExtrudeGeometry(usbOutline, { depth: 0.4, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.45, bevelSegments: 2, curveSegments: 24 }), steelMaterial);
-  usbShell.rotation.y = -Math.PI / 2;
-  usbShell.position.set(rear + 0.1, 3, 8);
-  device.add(usbShell);
   const usbTongue = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.7, 6.6), new THREE.MeshStandardMaterial({ color: 0x3a4245, roughness: 0.6 }));
-  usbTongue.position.set(rear - 0.2, 3, 8);
+  usbTongue.position.set(rear - 0.3, sceneY(17.33), -5.5);
   device.add(usbTongue);
-  callouts[7] = new THREE.Vector3(rear - 1, 12, 8);
-  const chargeLed = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 1.0, 16), amberGlow);
-  chargeLed.rotation.z = Math.PI / 2;
-  chargeLed.position.set(rear, -6, 8);
-  device.add(chargeLed);
-  callouts[8] = new THREE.Vector3(rear - 1, -6, 15);
+  callouts[8] = new THREE.Vector3(rear - 1, sceneY(25), -5.5);
+  const chargeLight = new THREE.Mesh(new THREE.CylinderGeometry(1.65, 1.65, 0.8, 16), amberGlow);
+  chargeLight.rotation.z = Math.PI / 2;
+  chargeLight.position.set(rear - 0.4, sceneY(15.9), 3);
+  device.add(chargeLight);
+  callouts[9] = new THREE.Vector3(rear - 1, sceneY(9), 3);
 
-  // Battery door on the underside behind the chestpiece, with one screw.
-  const bottom = -bodyHeight / 2 - 0.1;
-  const door = new THREE.Mesh(new RoundedBoxGeometry(60, 22, bodyWidth + 0.4, 6, 11), new THREE.MeshPhysicalMaterial({ color: 0xd6dde0, roughness: 0.6 }));
-  door.position.set(-bodyLength / 2 + 38, -bodyHeight / 2 + 11 - 0.2, 0);
-  device.add(door);
-  const screw = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 1.2, 24), steelMaterial);
-  screw.position.set(-bodyLength / 2 + 12, bottom - 0.4, 0);
+  // Battery cover forming the rear underside, one screw.
+  const coverLength = 62.5, coverWidth = 38;
+  const cover = new THREE.Mesh(new RoundedBoxGeometry(coverLength, 0.2, coverWidth, 2, 0.09), new THREE.MeshPhysicalMaterial({ color: 0xc9d1d5, roughness: 0.6 }));
+  cover.position.set(sceneX(1.5 + coverLength / 2), bottom - 0.05, 0);
+  device.add(cover);
+  const screw = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.5, 24), steelMaterial);
+  screw.position.set(sceneX(5.5), bottom - 0.3, 12);
   device.add(screw);
-  callouts[9] = new THREE.Vector3(-bodyLength / 2 + 40, bottom - 1, 0);
+  callouts[10] = new THREE.Vector3(sceneX(34), bottom - 1, 0);
 
   return { device, callouts };
 }
@@ -239,9 +272,9 @@ function renderView(containerId, cameraPosition, visibleCallouts) {
   draw();
 }
 
-renderView("front", new THREE.Vector3(150, 140, 230), [1, 2, 3, 4, "5"]);
-renderView("rear", new THREE.Vector3(-190, 60, -110), ["5 ", 6, 7, 8]);
-renderView("bottom", new THREE.Vector3(40, -250, 150), [1, 9]);
+renderView("front", new THREE.Vector3(150, 140, 230), [1, 2, 3, 4, 5, "6"]);
+renderView("rear", new THREE.Vector3(-190, 60, -110), ["6 ", 7, 8, 9]);
+renderView("bottom", new THREE.Vector3(40, -250, 150), [1, 10]);
 </script>
 </body>
 </html>

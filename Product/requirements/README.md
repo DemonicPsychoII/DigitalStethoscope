@@ -33,7 +33,7 @@ Its recommendations:
 | Fuel gauge | MAX17048 |
 | 3.3 V rail | TPS63802 buck-boost, enabled by a button latch for on and off |
 | Headphone output | TLV320DAC3100, which replaces the PCM5102A; volume through its digital volume control |
-| Volume wheels | 2 × Alps Alpine EC10E1220501 horizontal encoder, decoded by the ESP32-S3 pulse counter |
+| Volume wheels | 2 × Alps Alpine EC05E1220401 vertical encoder under a wheel parallel to the PCB ([electromechanical interface](../mechanical/electromechanical-interface.md)), decoded by the ESP32-S3 pulse counter |
 | Status light | Discrete RGB LED on PWM; the WS2812 needs a higher supply than 3.3 V |
 
 ## Chestpiece and mechanical parts
@@ -47,10 +47,10 @@ table of all housing-relevant dimensions for the Fusion design.
 |---|---|
 | Chestpiece, prototypes | Riester 13231 (44 mm diaphragm, stainless steel, latex-free), with an ADC 603-01 for comparison |
 | Chestpiece, series | OEM chestpiece from ADC (ISO 13485:2016 under MDSAP); Spirit Medical as second source |
-| Cell | Jauch LP103450JH+PCM, protected, 52 × 34.5 × 10.8 mm, IEC 62133-2 and UN 38.3 from the maker |
+| Cell | Jauch LP103450JH+PCM, protected, 52 × 34.5 × 10.0 mm (11.0 mm after cycling), IEC 62133-2 and UN 38.3 from the maker |
 | Headphone jack | SJ-3524-SMT-TR with detect switch |
 | USB-C receptacle | USB4105-GF-A |
-| Filter switch | OS103011MS8QP1, top-actuated |
+| Filter switch | C&K JS203011SCQN, top-actuated SMT slide switch ([electromechanical interface](../mechanical/electromechanical-interface.md)) |
 
 No source publishes the stem dimensions or a drawing of a chestpiece, so the adapter is designed
 from measurements of the bought samples. ISO 10993 evidence for the chestpiece is a contractual
