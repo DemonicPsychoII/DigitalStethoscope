@@ -928,6 +928,7 @@ Var
   Impl : ISch_Implementation;
   LibNames : TStringList;
   Building : Boolean;
+  Revision : ISch_Parameter;
 Begin
   LibNames := TStringList.Create;
   LibDoc := CreateNewDocumentFromDocumentKind('SCHLIB');
@@ -960,6 +961,13 @@ Begin
         Width := NI(2);
         If Width > 20000 Then Sheet.SheetStyle := eSheetA2 Else Sheet.SheetStyle := eSheetA3;
         Try Sheet.Title := F(4); Except End;
+        Try
+          Revision := SchServer.SchObjectFactory(eParameter, eCreate_Default);
+          Revision.Name := 'Revision';
+          Revision.Text := F(5);
+          Revision.IsHidden := True;
+          Sheet.AddSchObject(Revision);
+        Except End;
         Comp := Nil;
       End
       Else If Kind = 'SCOMP' Then

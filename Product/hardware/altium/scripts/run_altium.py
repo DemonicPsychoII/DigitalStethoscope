@@ -121,12 +121,12 @@ def main() -> int:
     time.sleep(3)
     subprocess.run(["taskkill", "/F", "/IM", "X2.EXE"], capture_output=True)
     process.wait(timeout=60)
-    odb = HARDWARE / "releases" / "rev-A" / "altium-outputs" / "Fabrication" / "ODB"
+    odb = HARDWARE / "releases" / "rev-B" / "altium-outputs" / "Fabrication" / "ODB"
     # The ODB++ output also writes an unpacked copy and a .tgz next to the zip; the zip is enough.
     shutil.rmtree(odb / "odb", ignore_errors=True)
     for archive in odb.glob("*.tgz"):
         archive.unlink()
-    print("files with local paths made relative:", remove_local_paths([ALTIUM, HARDWARE / "releases" / "rev-A" / "altium-outputs"]))
+    print("files with local paths made relative:", remove_local_paths([ALTIUM, HARDWARE / "releases" / "rev-B" / "altium-outputs"]))
     print("work folder:", work)
     if log.exists():
         print(log.read_text(encoding="utf-8", errors="replace"))

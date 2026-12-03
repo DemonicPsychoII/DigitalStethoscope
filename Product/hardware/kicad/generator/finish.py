@@ -342,6 +342,9 @@ def name_unconnected_pads(board):
 
 def main():
     board = pcbnew.LoadBoard(str(BOARD_FILE))
+    title_block = board.GetTitleBlock()
+    title_block.SetTitle(board_builder.design.BOARD_NAME)
+    title_block.SetRevision(board_builder.design.REVISION)
     print(f"{name_unconnected_pads(board)} unused pads named as in the schematic")
     refresh_models(board)
     poured = {(zone.GetNetname(), zone.GetFirstLayer()) for zone in board.Zones() if not zone.GetIsRuleArea()}

@@ -7,7 +7,7 @@
 	(title_block
 		(title "ESP32-S3 module, boot and reset, USB, programming pads")
 		(date "")
-		(rev "A")
+		(rev "B")
 		(company "DigitalStethoscope")
 		(comment 1 "DigitalStethoscope main board")
 	)

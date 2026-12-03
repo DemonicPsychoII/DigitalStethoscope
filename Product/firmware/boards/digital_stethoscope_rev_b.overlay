@@ -1,12 +1,12 @@
 /*
- * DigitalStethoscope main board, revision A: ESP32-S3-WROOM-1-N16R8 on the product PCB.
+ * DigitalStethoscope main board, revision B: ESP32-S3-WROOM-1-N16R8 on the product PCB.
  *
  * Devicetree overlay for the board target esp32s3_devkitc/esp32s3/procpu, which carries the same
  * module. GPIO33..37 belong to the octal PSRAM and stay unassigned. The pin map is in
  * Product/hardware/design-notes.md.
  *
  *   west build -b esp32s3_devkitc/esp32s3/procpu Development/system/coding/app -- \
- *     -DEXTRA_DTC_OVERLAY_FILE=$PWD/Product/firmware/boards/digital_stethoscope_rev_a.overlay
+ *     -DEXTRA_DTC_OVERLAY_FILE=$PWD/Product/firmware/boards/digital_stethoscope_rev_b.overlay
  *
  * The application overlay boards/esp32s3_devkitc_procpu.overlay still applies to that target; the
  * nodes below replace its WS2812, potentiometer and SPI3 entries.

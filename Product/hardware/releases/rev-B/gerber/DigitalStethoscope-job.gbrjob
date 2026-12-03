@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "9.0.8"
     },
-    "CreationDate": "2026-12-03T01:51:16+01:00"
+    "CreationDate": "2026-12-03T10:06:33+01:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "DigitalStethoscope",
       "GUID": "44696769-7461-46c5-9374-6574686f7363",
-      "Revision": "rev?"
+      "Revision": "B"
     },
     "Size": {
       "X": 114.4,

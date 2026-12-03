@@ -2,7 +2,7 @@
 
 The output job is composed from the output definitions Altium Designer 26 ships in
 C:/Users/Public/Documents/Altium/AD26 (OutputJobs/ and Examples/), with metric units and
-output folders under Product/hardware/releases/rev-A/altium-outputs.
+output folders under Product/hardware/releases/rev-<revision>/altium-outputs.
 
     python altium_project.py
 """
@@ -11,12 +11,21 @@ from __future__ import annotations
 
 import pathlib
 import re
+import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ALTIUM = HERE.parent
+sys.path.insert(0, str(ALTIUM.parent / "kicad" / "generator"))
+import design  # noqa: E402
+
 ALTIUM_SHARED = pathlib.Path("C:/Users/Public/Documents/Altium/AD26")
 SHEETS = ["power", "mcu", "audio", "interface", "test"]
-OUTPUT_ROOT = r"..\releases\rev-A\altium-outputs"
+OUTPUT_ROOT = rf"..\releases\rev-{design.REVISION}\altium-outputs"
+
+
+def write_lines(path: pathlib.Path, lines: list[str]) -> None:
+    """Writes CRLF lines as bytes; text mode on Windows would turn each CRLF into CR CR LF."""
+    path.write_bytes(("\r\n".join(lines) + "\r\n").encode("utf-8"))
 
 
 def read_outjob(path: pathlib.Path) -> dict[str, str]:
@@ -104,7 +113,7 @@ def write_outjob() -> None:
         lines += [f"RelativeOutputPath{number}={OUTPUT_ROOT}\\{folder}\\", f"OpenOutputs{number}=0", f"AddToProject{number}=0",
                   f"TimestampFolder{number}=0", f"UseOutputName{number}=0", f"OpenODBOutput{number}=0", f"OpenGerberOutput{number}=0",
                   f"OpenNCDrillOutput{number}=0", f"OpenIPCOutput{number}=0", f"EnableReload{number}=0"]
-    (ALTIUM / "DigitalStethoscope.OutJob").write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    write_lines(ALTIUM / "DigitalStethoscope.OutJob", lines)
 
 
 def write_project() -> None:
@@ -122,8 +131,9 @@ def write_project() -> None:
                   "AnnotationIndexControlEnabled=0", "AnnotateSuffix=", "AnnotateScope=All", "AnnotateOrder=-1",
                   "DoLibraryUpdate=1", "DoDatabaseUpdate=1", "ClassGenCCAutoEnabled=1", "ClassGenCCAutoRoomEnabled=0",
                   "ClassGenNCAutoScope=None", "DItemRevisionGUID=", "GenerateClassCluster=0", "DocumentUniqueId=", ""]
-    lines += ["[Parameter1]", "Name=Revision", "Value=A", "", "[Parameter2]", "Name=Board", "Value=DigitalStethoscope main board", ""]
-    (ALTIUM / "DigitalStethoscope.PrjPcb").write_text("\r\n".join(lines) + "\r\n", encoding="utf-8")
+    lines += ["[Parameter1]", "Name=Revision", f"Value={design.REVISION}", "", "[Parameter2]", "Name=Board",
+              f"Value={design.BOARD_NAME}", ""]
+    write_lines(ALTIUM / "DigitalStethoscope.PrjPcb", lines)
 
 
 if __name__ == "__main__":

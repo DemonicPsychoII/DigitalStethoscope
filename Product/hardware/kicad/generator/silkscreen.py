@@ -6,7 +6,7 @@ Run with KiCad's Python after finish.py:  "<KiCad 9>/bin/python.exe" silkscreen.
   moves to the fabrication layer, where it still shows in the assembly drawings.
 - Each reference designator takes the first free place around its part (above, below, left, right,
   then turned), 1.0 mm high; where no place is free it is hidden on the silkscreen. The assembly
-  drawings of release.py print every designator. Large parts come first, then the test points, then
+  drawings of release.py print every designator. Test points come first, then the large parts, then
   the small passives. Function labels and test-point names may take the place of ground stitching
   vias, which are then deleted.
 - A filled dot marks pin 1 of every diode, transistor and IC.
@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import math
 import pathlib
+import re
 import sys
 
 import numpy as np
@@ -31,6 +32,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board as board_builder  # noqa: E402
 import design  # noqa: E402
+import sexp  # noqa: E402
 
 TEXT_HEIGHT = 1.0  # JLCPCB minimum legend text height
 TEXT_THICKNESS = 0.15
@@ -42,8 +44,9 @@ MASK_EXPANSION = 0.05
 READING_ANGLES = (0.0, 90.0)
 RASTER = 0.05  # cell size of the free-space search
 SEARCH_STEP = 0.1  # spacing of the text positions the search tries
+PLACEMENT_MARGIN = 0.05  # KiCad computes text boxes slightly differently after the board is saved and loaded
 REFERENCE_REACH = 1.5  # largest gap between a designator and its part body
-TEST_POINT_REACH = 2.0  # test-point names may also take the place of ground stitching vias
+TEST_POINT_REACH = 2.5  # test-point names may also take the place of ground stitching vias
 MARK_REACH = 3.0
 LABEL_REACH = 6.0
 CELL_LABEL = "CELL + 1  2 -"  # board.py label at J3; the silkscreen keeps the "+" at pin 1
@@ -83,7 +86,7 @@ class Silkscreen:
         self.vias = [grow(box_mm(item.GetBoundingBox()), SILK_TO_VIA) for item in board.GetTracks()
                      if item.Type() == pcbnew.PCB_VIA_T]
         self.stitching = stitching_vias(board)
-        self.removed_vias = 0
+        self.removed_vias = []
         self.bodies = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
         for footprint in board.GetFootprints():
             silk = pcbnew.B_SilkS if footprint.IsFlipped() else pcbnew.F_SilkS
@@ -133,12 +136,12 @@ class Silkscreen:
         return self.spaces[layer, with_stitching]
 
     def remove_stitching(self, box):
-        """Deletes the ground stitching vias under a box, so a function label can take their place."""
+        """Marks the ground stitching vias under a box for deletion, so a function label can take their
+        place; delete_blocks() deletes them from the saved file."""
         for via in [via for via in self.stitching if overlaps(box, grow(box_mm(via.GetBoundingBox()), SILK_TO_VIA))]:
             self.stitching.remove(via)
             self.vias.remove(grow(box_mm(via.GetBoundingBox()), SILK_TO_VIA))
-            self.board.Remove(via)
-            self.removed_vias += 1
+            self.removed_vias.append(via.m_Uuid.AsString())
             self.spaces = {}
 
 
@@ -233,7 +236,8 @@ def place_text(silk, item, layer, target, reach, angles=READING_ANGLES, over_sti
         ys = np.arange(target[1] - reach - height, target[3] + reach, SEARCH_STEP)
         x0, y0 = (array.ravel() for array in np.meshgrid(xs, ys))
         x1, y1 = x0 + width, y0 + height
-        free = space.free(x0, y0, x1, y1)
+        margin = PLACEMENT_MARGIN
+        free = space.free(x0 - margin, y0 - margin, x1 + margin, y1 + margin)
         distance = gap(x0, y0, x1, y1, target)
         off_centre = np.hypot((x0 + x1) / 2 - centre[0], (y0 + y1) / 2 - centre[1])
         score = np.where(free & (distance <= reach), distance + 0.2 * off_centre, np.inf)
@@ -329,25 +333,67 @@ def place_reference(silk, footprint):
     return False
 
 
+LAYER_NAMES = {pcbnew.F_SilkS: "F.SilkS", pcbnew.B_SilkS: "B.SilkS"}
+
+
+def label_layers():
+    return {text: pcbnew.B_SilkS if side == design.BOTTOM_SIDE else pcbnew.F_SilkS
+            for text, _u, _v, _size, _bold, _near, side in design.SILKSCREEN_LABELS}
+
+
+def is_kept_text(text, layer_name):
+    """A board text that stays: a label on its side, a Tag-Connect pin legend, the pin-1 mark of J4 or
+    the cell connector's "+"."""
+    label_layer = label_layers()
+    return (text in label_layer and layer_name == LAYER_NAMES[label_layer[text]] or text in PIN_LEGENDS
+            or text == "1" and layer_name == "F.SilkS" or text in (CELL_LABEL, "+") and layer_name == "B.SilkS")
+
+
+def delete_blocks(board_file, kind, delete):
+    """Deletes the top-level blocks of one kind, such as gr_text or via, for which delete(block) is true,
+    in the file text, because deleting through pcbnew breaks the SWIG type table of KiCad 9's Python.
+    Returns their number."""
+    text = board_file.read_text(encoding="utf-8")
+    kept, position, deleted = [], 0, 0
+    opening = re.compile(rf"\n\t\({kind}\s")
+    while True:
+        match = opening.search(text, position)
+        if match is None:
+            break
+        start = match.start()
+        depth, index = 0, start + 1
+        while True:
+            if text[index] == "(":
+                depth += 1
+            elif text[index] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            index += 1
+        kept.append(text[position:start])
+        if delete(sexp.parse(text[start + 1:index + 1])):
+            deleted += 1
+        else:
+            kept.append(text[start:index + 1])
+        position = index + 1
+    kept.append(text[position:])
+    board_file.write_text("".join(kept), encoding="utf-8")
+    return deleted
+
+
+def delete_stale_texts(board_file):
+    """Deletes every board text that is_kept_text() does not keep, before pcbnew loads the board."""
+    return delete_blocks(board_file, "gr_text", lambda block: not is_kept_text(block[1], sexp.find(block, "layer")[1]))
+
+
 def board_texts(silk, board):
-    """Puts the labels of design.SILKSCREEN_LABELS at their anchors, deletes every other board text
-    except the Tag-Connect pin legends on the fabrication layer, the pin-1 mark of J4 and the "+" of J3,
-    and moves each text to the nearest free place."""
+    """Puts the labels of design.SILKSCREEN_LABELS at their anchors, adds the pin-1 mark of J4 and
+    moves each text to the nearest free place. delete_stale_texts() has removed every other text."""
     labels = {text: (u, v, size, bold, near, side) for text, u, v, size, bold, near, side in design.SILKSCREEN_LABELS}
-    label_layer = {text: pcbnew.B_SilkS if side == design.BOTTOM_SIDE else pcbnew.F_SilkS for text, (*_rest, side) in labels.items()}
+    label_layer = label_layers()
     programming = board.FindFootprintByReference("J4")
     cell = board.FindFootprintByReference("J3")
-    existing = set()
-    for drawing in list(board.GetDrawings()):
-        if drawing.GetClass() != "PCB_TEXT":
-            continue
-        text, layer = drawing.GetText(), drawing.GetLayer()
-        keep = (text in labels and layer == label_layer[text] or text in PIN_LEGENDS
-                or text == "1" and layer == pcbnew.F_SilkS or text in (CELL_LABEL, "+") and layer == pcbnew.B_SilkS)
-        if keep:
-            existing.add(text)
-        else:
-            board.Delete(drawing)
+    existing = {drawing.GetText() for drawing in board.GetDrawings() if drawing.GetClass() == "PCB_TEXT"}
     for text, (u, v, size, bold, _near, _side) in labels.items():
         if text not in existing:
             board_builder.silkscreen_text(board, text, u, v, size, layer=label_layer[text], bold=bold)
@@ -375,13 +421,15 @@ def board_texts(silk, board):
             drawing.SetTextAngleDegrees(0)
             drawing.SetPosition(pad.GetPosition() - pcbnew.VECTOR2I(pcbnew.FromMM(1.2), 0))
     unplaced = []
-    for drawing in board.GetDrawings():
-        layer = drawing.GetLayer()
-        if layer not in (pcbnew.F_SilkS, pcbnew.B_SilkS):
-            continue
+    on_silkscreen = [drawing for drawing in board.GetDrawings() if drawing.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)]
+    for drawing in on_silkscreen:
         if drawing.GetClass() != "PCB_TEXT":
-            silk.claim(layer, box_mm(drawing.GetBoundingBox()))
-            continue
+            silk.claim(drawing.GetLayer(), box_mm(drawing.GetBoundingBox()))
+    order = list(labels)
+    texts = sorted((drawing for drawing in on_silkscreen if drawing.GetClass() == "PCB_TEXT"),
+                   key=lambda drawing: order.index(drawing.GetText()) if drawing.GetText() in labels else len(order))
+    for drawing in texts:
+        layer = drawing.GetLayer()
         size = max(TEXT_HEIGHT, mm(drawing.GetTextHeight()))
         drawing.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size)))
         drawing.SetTextThickness(pcbnew.FromMM(max(TEXT_THICKNESS, mm(drawing.GetTextThickness()))))
@@ -458,6 +506,7 @@ def pin_one_marks(silk, board):
 
 
 def main():
+    deleted = delete_stale_texts(board_builder.BOARD_FILE)
     board = pcbnew.LoadBoard(str(board_builder.BOARD_FILE))
     silk = Silkscreen(board)
     moved = sum(footprint_graphics(silk, footprint) for footprint in board.GetFootprints())
@@ -468,7 +517,7 @@ def main():
     def priority(footprint):
         body = box_mm(footprint.GetBoundingBox(False, False))
         width = max(body[2] - body[0], body[3] - body[1])
-        rank = 0 if width >= 3.0 else 1 if footprint.GetReference().startswith("TP") else 2
+        rank = 0 if footprint.GetReference().startswith("TP") else 1 if width >= 3.0 else 2
         return rank, -width
 
     footprints = sorted(board.GetFootprints(), key=priority)
@@ -480,10 +529,15 @@ def main():
             continue
         if not place_reference(silk, footprint):
             hidden.append(reference)
-    if silk.removed_vias:
-        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
     pcbnew.SaveBoard(str(board_builder.BOARD_FILE), board)
-    print(f"{silk.removed_vias} ground stitching vias gave way to function labels")
+    del board
+    removed = set(silk.removed_vias)
+    if removed:
+        delete_blocks(board_builder.BOARD_FILE, "via", lambda block: sexp.find(block, "uuid")[1] in removed)
+        board = pcbnew.LoadBoard(str(board_builder.BOARD_FILE))
+        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+        pcbnew.SaveBoard(str(board_builder.BOARD_FILE), board)
+    print(f"{deleted} stale board texts deleted; {len(removed)} ground stitching vias gave way to function labels")
     print(f"{moved} footprint silkscreen items moved to the fabrication layer; "
           f"{len(hidden)} references hidden on the silkscreen: {' '.join(sorted(hidden))}")
     if unplaced:

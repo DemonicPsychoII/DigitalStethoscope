@@ -7,7 +7,7 @@
 	(title_block
 		(title "Microphone, headphone DAC and jack")
 		(date "")
-		(rev "A")
+		(rev "B")
 		(company "DigitalStethoscope")
 		(comment 1 "DigitalStethoscope main board")
 	)

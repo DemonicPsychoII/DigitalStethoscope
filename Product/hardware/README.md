@@ -7,16 +7,17 @@
 | [altium/scripts/](altium/scripts/) | Script that builds the Altium project from the KiCad design inside Altium Designer 26 |
 | `kicad/` | Source design in KiCad 9: schematic, PCB, project library, 3D models |
 | [kicad/generator/](kicad/generator/) | Generator scripts; `design.py` holds every part, net and position |
-| [releases/rev-A/](releases/rev-A/README.md) | JLCPCB order files of revision A |
+| [releases/rev-B/](releases/rev-B/README.md) | JLCPCB order files of revision B |
 
 The board replaces the development kit and the carrier of the MVP: ESP32-S3 module, ICS-43434
 microphone, TLV320DAC3100 headphone DAC, charger, fuel gauge, 3.3 V buck-boost, controls and
 status light. The pin assignment is in [design-notes.md](design-notes.md) and in the board
-overlay in [firmware/boards](../firmware/boards/digital_stethoscope_rev_a.overlay); the board is
+overlay in [firmware/boards](../firmware/boards/digital_stethoscope_rev_b.overlay); the board is
 brought up with the procedure in [verification](../verification/README.md).
 
 A release folder is written once from the design and is not edited afterwards; a change gives a
-new revision.
+new revision. The order options are in the release folder's README; under "Mark on PCB" the order
+selects Remove Mark, so JLCPCB prints no order number on the board.
 
 ## Regenerate
 
@@ -42,9 +43,9 @@ $KICAD/bin/python.exe board_checks.py                # track angles, silkscreen 
 $KICAD/bin/kicad-cli.exe pcb drc --schematic-parity ../DigitalStethoscope.kicad_pcb
 python jlcpcb_parts.py                               # LCSC numbers against the JLCPCB library
 uv run --python 3.12 --with build123d python slide_switch_model.py   # SW2 3D model from the C&K catalogue
-$KICAD/bin/python.exe release.py                     # releases/rev-A, with the Gerber outline check
+$KICAD/bin/python.exe release.py                     # releases/rev-B, with the Gerber outline check
 $KICAD/bin/python.exe check_interface.py features features.json
-uv run --python 3.12 --with build123d python check_interface.py check features.json ../../releases/rev-A/DigitalStethoscope-revA-board.step.zip
+uv run --python 3.12 --with build123d python check_interface.py check features.json ../../releases/rev-B/DigitalStethoscope-revB-board.step.zip
 $KICAD/bin/python.exe altium_export.py altium-data.txt
 python ../../altium/scripts/altium_project.py        # PrjPcb and OutJob
 python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, rules, compile, outputs

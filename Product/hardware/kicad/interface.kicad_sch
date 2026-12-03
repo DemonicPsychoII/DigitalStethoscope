@@ -7,7 +7,7 @@
 	(title_block
 		(title "Start/Stop, status light, filter switch, volume wheels")
 		(date "")
-		(rev "A")
+		(rev "B")
 		(company "DigitalStethoscope")
 		(comment 1 "DigitalStethoscope main board")
 	)

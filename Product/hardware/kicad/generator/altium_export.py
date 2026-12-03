@@ -386,7 +386,7 @@ def export_schematic(writer):
         def mils(x_mm, y_mm):
             return int(round(x_mm / 0.0254)), int(round((height_mm - y_mm) / 0.0254))
 
-        writer.add("SHEET", sheet, int(round(width_mm / 0.0254)), int(round(height_mm / 0.0254)), title)
+        writer.add("SHEET", sheet, int(round(width_mm / 0.0254)), int(round(height_mm / 0.0254)), title, design.REVISION)
         parts = {item.reference: item for item in design.PARTS}
         for node in sexp.find_all(tree, "symbol"):
             lib_id = sexp.find(node, "lib_id")[1].split(":", 1)[1]

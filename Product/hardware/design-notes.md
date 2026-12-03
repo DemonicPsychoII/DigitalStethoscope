@@ -1,16 +1,16 @@
-# Main board, revision A: design notes
+# Main board, revision B: design notes
 
 The main board carries the whole electronics of the device on one rigid 4-layer PCB of
 114.3 × 36.0 × 1.6 mm. Its outline, holes and every part the housing touches follow the
-[electromechanical interface](../mechanical/electromechanical-interface.md); section 9 lists the
+[electromechanical interface](../mechanical/electromechanical-interface.md); section 10 lists the
 places where the board differs from it. Bracketed numbers point to the sources at the end.
 
 | File | Content |
 |---|---|
 | [altium/](altium/) | Altium Designer project: `DigitalStethoscope.PrjPcb`, five schematic sheets, PCB, libraries with 3D models, output job |
 | [kicad/](kicad/) | Source design in KiCad 9 and the generator scripts that build it ([kicad/generator](kicad/generator/)) |
-| [releases/rev-A/](releases/rev-A/README.md) | JLCPCB order files: Gerber and drill, ODB++, BOM, placement, schematic, assembly drawings, board STEP |
-| [../firmware/boards/digital_stethoscope_rev_a.overlay](../firmware/boards/digital_stethoscope_rev_a.overlay) | Zephyr devicetree overlay with the pin map below |
+| [releases/rev-B/](releases/rev-B/README.md) | JLCPCB order files: Gerber and drill, ODB++, BOM, placement, schematic, assembly drawings, board STEP |
+| [../firmware/boards/digital_stethoscope_rev_b.overlay](../firmware/boards/digital_stethoscope_rev_b.overlay) | Zephyr devicetree overlay with the pin map below |
 
 ## 1. Block diagram
 
@@ -23,6 +23,7 @@ flowchart LR
   CHG -->|VSYS 3.0-4.6 V| BB[TPS63802<br/>buck-boost 3.3 V]
   BTN[Start/Stop SW1] --> LATCH[Power latch<br/>Q1, Q2, D3]
   LATCH -->|EN| BB
+  ESD1 -->|VBUS through D6| LATCH
   BB -->|3V3| MCU[ESP32-S3-WROOM-1<br/>N16R8]
   BB --> LDO[TLV75518 1.8 V]
   BB -->|ferrite| DAC[TLV320DAC3100]
@@ -42,7 +43,7 @@ flowchart LR
 | Rail | Source | Loads | Current | Derivation |
 |---|---|---|---|---|
 | VBUS 5 V | USB-C, 5.1 kΩ Rd on CC1 and CC2 | BQ25185 input, charge LED | ≤ 500 mA | input limit of the BQ25185 set by R3 = 18 kΩ (ILIM500, VBATREG 4.2 V) [6, Table 6-1] |
-| VBAT | cell through Q3 | BQ25185 BAT, MAX17048 | charge 300 mA | ICHG = KISET / RISET = 300 A·Ω / 1 kΩ [6, §6.1.1.4] |
+| VBAT | cell through Q3 | BQ25185 BAT, MAX17048 | charge 441 mA | ICHG = KISET / RISET = 300 A·Ω / 680 Ω [6, §6.1.1.4] |
 | VSYS | BQ25185 SYS | TPS63802, power latch | ≤ 0.6 A peak | 3.3 V × (0.355 A + 0.05 A) / (0.85 × 3.0 V) at the lowest cell voltage; 355 mA Wi-Fi TX peak [1, Table 5-4], 85 % efficiency [15, Fig. 10-5] |
 | 3V3 | TPS63802, 511 kΩ / 91 kΩ divider | ESP32-S3 module, LEDs, pull-ups, LDO | 0.42 A peak | 355 mA module peak [1] + 30 mA headphone driver + 2 × 4.5 mA button and status LEDs + 20 mA rest |
 | 3V3_AUDIO | 3V3 through FB1 | DAC3100 AVDD, HPVDD, SPKVDD | ≤ 30 mA | 2 × 30 mW into 16 Ω at 3.3 V [26, §6.3.10.12.1] |
@@ -52,7 +53,8 @@ flowchart LR
 VOUT = 0.5 V × (1 + 511 kΩ / 91 kΩ) = 3.31 V [15, §10.2.2.5]. Off-state drain from the cell:
 BQ25185 battery-only quiescent current 4 µA [6], MAX17048 in sleep with SDA and SCL low 0.5 µA
 [12], TPS63802 shutdown 0.045 µA typical [15, §8.5]; the latch resistors carry no current while
-the button is released.
+the button is released, apart from the reverse current of D3 through R10, and D6 sees no reverse
+voltage while EN and VBUS are both at 0 V.
 
 ## 3. Pin map
 
@@ -129,13 +131,13 @@ count(E1) − count(E2), and forward on either wheel is louder.
 | USB | Native USB Serial/JTAG on GPIO19/20, 22 Ω series, USBLC6-2SC6, 5.1 kΩ Rd on each CC pin | Series resistors and the 90 Ω pair from [3, §"USB"]; ESD rating of the USBLC6 [10]; the Rd pull-downs mark the board as a USB-C sink |
 | USB lines | D+ and D− run as an edge-coupled pair on the top layer over the unbroken In1 GND plane: 0.26 mm tracks with a 0.15 mm gap, 82.5 mm from the USBLC6 U2 to the 22 Ω resistors R16 and R15 at the module, without vias. U2 sits 5.3 mm behind the J2 origin; the lines pass under it from pin 1 to pin 6 and from pin 3 to pin 4, so the protection adds no stub. Between J2 and U2, 0.2 mm tracks join the A and B contacts of the receptacle on the top layer. From the J2 pads to the resistors, D+ is 89.4 mm and D− 88.5 mm long | The edge-coupled microstrip equations of IPC-2141 [21], Z0 = 87 / √(εr + 1.41) × ln(5.98 h / (0.8 w + t)) and Zdiff = 2 Z0 (1 − 0.48 e^(−0.96 s / h)), give Z0 = 59.4 Ω and Zdiff = 90.0 Ω for w 0.26, s 0.15, t 0.035 and the 0.2104 mm 7628 prepreg (εr 4.4) between the top layer and In1 of JLC04161H-7628 [21]; 90 Ω is the pair impedance of [3, §"USB"]. The bottom layer faces In2, which carries signals and the 3V3 pour, so only the top layer has a continuous ground reference. The 0.9 mm length difference lies in the connector junction and amounts to less than 10 ps, against full-speed edges of 4 to 20 ns [29, Table 7-9] |
 | VBUS surge | SMF12A TVS | 12 V stand-off keeps 5 V and 9 V-capable chargers out of conduction; 19.9 V clamp stays under the 25 V tolerance of the BQ25185 input [6, §1] [27] |
-| Charger | BQ25185, ILIM 500 mA, VBATREG 4.2 V, ICHG 300 mA, CE tied low | 500 mA fits a plain USB 2.0 port; 4.2 V is the charge voltage of the Jauch cell [18]; 300 mA (0.16 C of 1900 mAh) keeps the linear charger's dissipation at (5 V − 3.7 V) × 0.3 A = 0.39 W inside a closed plastic housing |
+| Charger | BQ25185, ILIM 500 mA, VBATREG 4.2 V, ICHG 441 mA (R4 = 680 Ω), CE tied low | 500 mA fits a plain USB 2.0 port; 4.2 V is the charge voltage of the Jauch cell [18]. The charger stops with a latched fault when a charge does not terminate within its fixed 360 min safety timer [6, §5.5 tMAXCHG, §6.3.7.7]. At the lower accuracy limit of −10 % [6, §5.5 ICHG_ACC], 441 mA becomes 397 mA, which delivers the 1920 mAh typical capacity of the cell [18] in 1920 mAh / 397 mA = 4.8 h of constant current and leaves 1.2 h of the timer for the constant-voltage taper to the 10 % termination current [6, §5.5]. 441 mA is 0.23 C, inside the cell's maximum charge current of 1.0 C [18], and below the 450 mA minimum of the 500 mA input limit [6, §5.5 ILIM], which the system load shares while USB keeps the 3.3 V rail on. The linear charger dissipates (5 V − 3.7 V) × 0.441 A = 0.57 W at the nominal cell voltage and up to (5 V − 3.0 V) × 0.441 A = 0.88 W from an empty cell, where its thermal regulation reduces the current [6, §1] |
 | Cell temperature | 10 kΩ NTC NCP15XH103F03RC (β 3434 K) on TS, on the top side over the cell bay | The TS input expects 10 kΩ at 25 °C with β 3435 K [6, §6.3.9.1]; the Jauch pack has two wires and no thermistor [18], so the board sensor measures the cell compartment |
 | Charge light | Green side LED from VBUS through 1 kΩ to STAT2 | STAT2 is low while charging [6, Table 6-2]; the LED runs from VBUS, so it never draws from the cell |
 | Cell protection | AO3401A in the cell line, gate to GND | The pack carries its own protection circuit and PTC against over-current and short circuit [18]; the P-MOSFET blocks a reversed hand-crimped plug and conducts in both directions for charge and discharge |
 | Fuel gauge | MAX17048 on VBAT, QSTRT and CTG to GND | Pin use from [12, Pin Description]; the gauge sleeps when the I2C lines fall low with the 3.3 V rail off |
 | 3.3 V rail | TPS63802 buck-boost, MODE tied to VSYS (forced PWM), 0.47 µH DFE252012F, 2 × 22 µF | Buck-boost keeps 3.3 V down to the 3.0 V cut-off of the cell; forced PWM keeps the switching frequency fixed and out of the audio band [15, §8.4]; inductor and output capacitance from [15, Table 10-1] |
-| Power latch | Start/Stop pulls the gate of Q1 low through D3 → EN = VSYS; firmware holds Q2 on through GPIO46; 100 kΩ (R11) on EN; 22 µF (25 V, 0805, C8) on EN through 100 Ω (R39) | EN thresholds 1.1 V rising, 1.0 V falling [15, §8.5]. Q1 leaks up to 5 µA at a junction temperature of 55 °C [33]; through 100 kΩ that is 0.5 V, below the 1.0 V threshold, so the leakage cannot switch the converter on. When Q1 switches on, the empty C8 takes its charge from the VSYS capacitors and, through the charger's battery FET, from the cell; R39 limits that current to 4.2 V / 100 Ω = 42 mA, far below the battery over-current threshold of 3.13 A ± 18 % at which the BQ25185 turns its battery FET off [6, §5.5, §6.3.7.3]. EN follows VSYS directly through Q1, and C8 reaches 99 % of VSYS within 5 × 100 Ω × 22 µF = 11 ms. The RC holds EN above 1.0 V for (100 kΩ + 100 Ω) × 22 µF × ln(3.7 V / 1.0 V) = 2.9 s after a reset, longer than the firmware needs to re-assert GPIO46; a 25 V capacitor keeps most of its capacitance at the 3.7 to 4.5 V on EN. BAT54C keeps VSYS off the 3.3 V GPIO |
+| Power latch | Start/Stop pulls the gate of Q1 low through D3 → EN = VSYS; firmware holds Q2 on through GPIO46; 10 kΩ (R10) from the gate of Q1 to VSYS; 100 kΩ (R11) on EN; 22 µF (25 V, 0805, C8) on EN through 100 Ω (R39); VBUS drives EN through one diode of a BAT54C (D6), the other diode not connected | EN thresholds 1.1 V rising, 1.0 V falling [15, §8.5]. While the device is off, the diode of D3 towards the de-energised 3.3 V GPIO is reverse biased and its reverse current flows through R10: typically 0.35 µA at 25 °C and 25 µA at 85 °C at 3.3 V [34, Fig. 2]. Through 10 kΩ that pulls the gate of Q1 at most 0.25 V below VSYS, inside the AO3401A's minimum gate threshold of 0.5 V [33], so the device does not switch itself on when hot; while the firmware holds the device on, R10 draws VSYS / 10 kΩ = 0.42 mA. With USB connected, D6 holds EN at VBUS minus its forward voltage, below the 6 V absolute maximum of EN [15, §8.1]: the 3.3 V rail stays on for flashing and debugging without the button and through every reset, and a switch-off by the firmware takes effect 2.4 to 3.3 s after USB is unplugged. On the cell, D6 blocks EN from VBUS. Q1 leaks up to 5 µA at a junction temperature of 55 °C [33]; through 100 kΩ that is 0.5 V, below the 1.0 V threshold, so the leakage cannot switch the converter on. When Q1 switches on, the empty C8 takes its charge from the VSYS capacitors and, through the charger's battery FET, from the cell; R39 limits that current to 4.2 V / 100 Ω = 42 mA, far below the battery over-current threshold of 3.13 A ± 18 % at which the BQ25185 turns its battery FET off [6, §5.5, §6.3.7.3]. EN follows VSYS directly through Q1, and C8 reaches 99 % of VSYS within 5 × 100 Ω × 22 µF = 11 ms. The RC holds EN above 1.0 V for (100 kΩ + 100 Ω) × 22 µF × ln(3.7 V / 1.0 V) = 2.9 s after a reset, longer than the firmware needs to re-assert GPIO46; a 25 V capacitor keeps most of its capacitance at the 3.7 to 4.5 V on EN. BAT54C keeps VSYS off the 3.3 V GPIO |
 | DAC | TLV320DAC3100 with MCLK from GPIO8, reset on GPIO45 | The Zephyr `ti,tlv320dac` driver derives its clock dividers from MCLK and needs `reset-gpios` [28]; RESET held low until the rails are up gives a pop-free start, because the headphone drivers stay off after reset and power up with soft stepping [26, §6.3.10.12] |
 | DAC supplies | AVDD, HPVDD, SPKVDD on 3V3_AUDIO behind a 120 Ω ferrite; IOVDD 3V3; DVDD 1.8 V LDO; 100 nF + 10 µF per supply | Supply ranges and the decoupling of [26, §4.3, Figure 7-1]; SPKVDD ≥ AVDD avoids leakage [26, §4.3 note 1]; the ferrite keeps converter ripple out of the analogue supply |
 | Headphone coupling | 2 × 220 µF X5R per channel; bleed to GND 1 kΩ on the tip (left), 10 kΩ on the ring (right) | AC-coupled outputs [26, §6.3.10.12.1]; with 50 % DC-bias derating the 220 µF per channel give fc = 1 / (2π × 32 Ω × 220 µF) = 23 Hz into 32 Ω, below the 20–200 Hz of heart sounds |
@@ -153,12 +155,26 @@ count(E1) − count(E2), and forward on either wheel is louder.
 | Bottom side over the cell bay | Nothing below the board over u 7.8…60.8 except the two SMT contact tails of J3 over u 7.8…8.13, which reach 0.55 mm below the board with their solder; SW2 is a surface-mount part; vias are tented | The cell top reaches 1.0 mm below the board after cycling [18] [20, §7]; the interface allows the J3 tails over u 7.8…9.0 at most 0.6 mm below the board and nothing else [20, §13] |
 | Power light | The red ring of the Start/Stop button (GPIO17) and the RGB status light show that the device is on; the green side LED D2 shows charging, independent of the 3.3 V rail | D2 runs from VBUS through STAT2 [6, Table 6-2]; the module drives the other two only while it runs |
 | Mounting holes | 2.7 mm NPTH, no copper in the Ø7.4 boss area on the outer layers | Plastic housing and brass inserts carry no ground; the boss presses only on the outer surfaces, so inner layers route through the area |
-| Assembly marks | Three fiducials; board name and revision; S/N field; date-code field `WWYY` and order-number field `JLCJLCJLCJLC`; pin-1 and polarity marks ("+" at J3 pin 1 on the bottom, "+" at the anode of SW1's LED, "1" at the Tag-Connect pin 1); designators where they fit | Fiducials let the placement machine align the board; the S/N field takes the serial number because the device label sits on the removable battery cover; JLCPCB fills `WWYY` with the date code and `JLCJLCJLCJLC` with its order number when the order asks for it. Silkscreen text is 1.0 mm high with 0.15 mm lines and keeps 0.15 mm from pads, JLCPCB's legend limits [21]; designators that find no free place appear only in the assembly drawings |
+| Assembly marks | Three fiducials; board name and revision; S/N field; function labels at USB-C, BOOT, RESET, the Tag-Connect pads (UART0) and the EN, IO0, TX and RX test points; pin-1 and polarity marks ("+" at J3 pin 1 on the bottom, "+" at the anode of SW1's LED, "1" at the Tag-Connect pin 1); designators where they fit | Fiducials let the placement machine align the board; the S/N field takes the serial number because the device label sits on the removable battery cover; the order selects JLCPCB's Remove Mark option, so the board carries no order number. Silkscreen text reads from the bottom or the right edge, the two reading directions of IPC-7351B [37], and stays off pads, vias and part bodies; it is 1.0 mm high with 0.15 mm lines and keeps 0.15 mm from pads, JLCPCB's legend limits [21]; designators that find no free place appear only in the assembly drawings |
 | Programming | Tag-Connect TC2030-IDC-NL pads: 1 3V3, 2 EN, 3 GND, 4 IO0, 5 TX, 6 RX | Console and download access with the housing open even when USB is reconfigured by firmware [5] |
 | RTC crystal | Epson FC-135 32.768 kHz (Q13FC13500004, LCSC C32346): CL 12.5 pF, ESR ≤ 70 kΩ, ±20 ppm at 25 °C, on XTAL_32K_P/N (GPIO15/16) with 18 pF C0G from each pin to GND; no parallel resistor; no copper between its pads on the top layer. The RTC slow clock runs from it (overlay `&clock`) | A crystal clock keeps the RTC timer, the sleep timing and the timestamps of recordings at the crystal's ±20 ppm [31] while the device is on; the power latch removes 3V3 when it is off, so the time of day still comes from SNTP. Espressif asks for ESR ≤ 70 kΩ, load capacitors per the crystal's specification and, in general, no parallel resistor [3, §"RTC Clock Source"]. The load is CL = C1·C2 / (C1 + C2) + Cs [32, §3.3]: each 18 pF capacitor adds to the 2 pF of its pin [2, Table 5-4], so C1 = C2 = 20 pF, and with an estimated 2.5 pF for the traces inside the module and on the board CL = 10 + 2.5 = 12.5 pF. Epson asks for no circuit pattern between the pads [31]. XTAL_32K_P/N are GPIO15/16 [2, §2.3]; the left wheel's phase B moves to GPIO39 and Start/Stop to GPIO3 |
-| Test points | VBUS, VSYS, VBAT, CELL_POSITIVE, 3V3, 3V3_AUDIO, 3V3_MICROPHONE, 1V8, GND, I2C, both I2S links, MCLK, EN, BOOT, UART, headphone L/R; USB D+ and D− at the pads of R16 and R15 | 1.0 mm pads on the top side; the bottom side over the cell stays free [20, §7]. The USB lines have no test pads of their own, so the coupled pair carries no stubs |
+| Test points | VBUS, VSYS, VBAT, CELL_POSITIVE, 3V3, 3V3_AUDIO, 3V3_MICROPHONE, 1V8, GND, I2C, both I2S links, MCLK, EN, BOOT, UART, headphone L/R; the power latch (BUCK_ENABLE TP30, POWER_BUTTON_GATE TP31, POWER_HOLD TP32) and the charger status (STAT1 TP33, STAT2 TP34); USB D+ and D− at the pads of R16 and R15 | 1.0 mm pads on the top side; the bottom side over the cell stays free [20, §7]. The USB lines have no test pads of their own, so the coupled pair carries no stubs |
 
-## 5. Layout
+## 5. Programming and debug
+
+| Path | Connection | Use |
+|---|---|---|
+| USB-C J2 | D+ and D− through U2 and the 22 Ω resistors to GPIO20 and GPIO19, the USB Serial/JTAG controller of the ESP32-S3 | Flashing, console and debugging. The controller's CDC-ACM port lets the host reset the chip into download mode, so flashing needs no button; its JTAG adapter connects the host debugger to the CPU [2, §4.2.1.8] [35] [36]. VBUS keeps the 3.3 V rail on through D6 (section 4, power latch) |
+| Tag-Connect J4, TC2030-IDC-NL | 1 3V3, 2 EN, 3 GND, 4 GPIO0, 5 TX, 6 RX of UART0 (GPIO43, GPIO44) | UART download and console; the programmer drives EN and GPIO0 [35] |
+| TP22, TP23, TP24, TP25 | EN, GPIO0, UART0 TX, UART0 RX | Probing; silkscreen EN, IO0, TX, RX |
+| BOOT S3, RESET S4 | GPIO0 to GND, EN to GND | Download mode by hand when the application no longer answers on USB: hold BOOT, press and release RESET, release BOOT. With GPIO0 and GPIO46 low at reset the chip starts in joint download boot on USB Serial/JTAG and UART0 [2, Table 3-3]; R12 holds GPIO46 low |
+
+The board has no connector for an external JTAG adapter: the JTAG pins MTCK, MTDO, MTDI and MTMS are
+GPIO39 to GPIO42 [2, Table 2-1], which carry the left wheel's phase B and the DAC's I2S. The
+silkscreen marks the connector "USB-C" on the top side and "USB-C: charge, flash, debug" on the
+bottom side.
+
+## 6. Layout
 
 | Area (u, v in mm) | Content |
 |---|---|
@@ -177,7 +193,7 @@ The decoupling capacitors of the fine-pitch parts sit 1.5 to 3 mm from the pins 
 pins escape between them; the module's 3.3 V capacitors sit at pin 2. The bottom side carries
 only J3 and copper. No via lies inside the Ø10 seal land around the acoustic hole on the bottom.
 
-## 6. Footprint checks
+## 7. Footprint checks
 
 | Part | Check | Source |
 |---|---|---|
@@ -193,7 +209,7 @@ only J3 and copper. No via lies inside the Ø10 seal land around the acoustic ho
 | EC05E1220401 | The shaft centre lies on the line of the two mounting tabs, 7.6 mm apart; the board places that midpoint on the wheel axis. The LCSC 3D model has its origin 2.07 mm off that line and its shaft bore 0.6 mm from the origin towards the tabs; the footprint carries a 1.47 mm model offset, which puts the bore on the line | [30] |
 | B2B-PH-SM4-TB | Mounting tabs and contact-tail pads from the LCSC footprint; the LCSC 3D model sits 1.41 mm off its tab pads and carries a −1.41 mm offset in the footprint, which puts the 5.0 mm wafer where the JST drawing has it | [14] |
 
-## 7. JLCPCB assembly
+## 8. JLCPCB assembly
 
 JLCPCB places every part except three:
 
@@ -210,9 +226,9 @@ The placement file gives each part at its footprint origin with the KiCad orient
 polarised parts except the microphone use the LCSC footprints, whose origin and zero orientation
 are JLCPCB's own, so no rotation offset applies; the microphone footprint follows TDK's land
 pattern [19, Fig. 13] with the same origin and orientation as the LCSC footprint. J3 on the bottom
-side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md](releases/rev-A/README.md).
+side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-B/README.md](releases/rev-B/README.md).
 
-## 8. Tooling
+## 9. Tooling
 
 | Tool | Use | Why this tool |
 |---|---|---|
@@ -229,13 +245,13 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 | Altium Designer 26 DelphiScript (`altium/scripts`), started with `X2.EXE -RScriptingSystem:RunScriptFile` | Builds the Altium libraries, schematics and PCB from the exchange file, sets the rules, compiles, writes the netlist and runs the output job | AD26 opens no KiCad project without the separately installed importer; the scripting system runs unattended and builds with Altium's own objects, so Altium compiles and checks the result itself. Short probe scripts find the property names of the AD26 rule interfaces. UI automation was not used, because it depends on screen layout and dialogs. Afterwards `run_altium.py` turns the absolute paths Altium writes into its documents and outputs into paths relative to the repository, so that no file names a local folder |
 | JLCPCB parts API (`jlcpcb_parts.py`) | LCSC number, manufacturer part, stock and library type of every BOM line | The same data the JLCPCB order page shows, read for all lines in one run |
 
-## 9. Differences from the electromechanical interface
+## 10. Differences from the electromechanical interface
 
 | Item | Interface | Board | Reason |
 |---|---|---|---|
 | Boss keep-outs on inner layers | both sides | inner layers route through the Ø7.4 areas | The bosses press only on the outer surfaces |
 
-## 10. Rule settings and waivers
+## 11. Rule settings and waivers
 
 | Check | Setting or waiver | Reason |
 |---|---|---|
@@ -281,8 +297,11 @@ side gives JLCPCB the mirrored angle 180° − θ. See [releases/rev-A/README.md
 30. Alps Alpine, *EC05E1220401* land pattern and outline, LCSC copy of the Alps product page (shaft centre on the line of the two mounting tabs, 7.6 mm apart). https://datasheet.lcsc.com/datasheet/pdf/407056d724234e6f9f4337d685380e91.pdf?productCode=C116648, accessed 2026-12-01.
 31. Seiko Epson, *FC-135 32.768 kHz crystal unit, Q13FC13500004* product specification (CL 12.5 pF, R1 ≤ 70 kΩ, ±20 × 10⁻⁶ at 25 °C, recommended footprint), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/d4d1bd2e87b2e72a8e8e7fe7d590f4c0.pdf?productCode=C32346, accessed 2026-12-01.
 32. STMicroelectronics, *AN2867 Guidelines for oscillator design on STM8AF/AL/S and STM32 MCUs/MPUs*, Rev 25, October 2026, §3.3 "Load capacitance". https://www.st.com/resource/en/application_note/an2867-guidelines-for-oscillator-design-on-stm8afals-and-stm32-mcusmpus-stmicroelectronics.pdf, accessed 2026-12-01.
-33. Alpha and Omega Semiconductor, *AO3401A 30V P-Channel MOSFET*, Rev 3.1, December 2023 (IDSS −1 µA at 25 °C, −5 µA at TJ = 55 °C), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/fee353dd1e9e0bc90b295f14f381aa4c.pdf?productCode=C15127, accessed 2026-12-01.
+33. Alpha and Omega Semiconductor, *AO3401A 30V P-Channel MOSFET*, Rev 3.1, December 2023 (VGS(th) −0.5 / −0.9 / −1.3 V min / typ / max; IDSS −1 µA at 25 °C, −5 µA at TJ = 55 °C), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/fee353dd1e9e0bc90b295f14f381aa4c.pdf?productCode=C15127, accessed 2026-12-01.
 34. Nexperia, *BAT54C Schottky barrier diode*, product data sheet, 2022-07-01 (Table 7: VF ≤ 240 mV at IF = 0.1 mA, IR ≤ 2 µA at VR = 25 V and 25 °C; Fig. 2, typical IR at VR = 3.3 V: about 0.35 µA at 25 °C and 25 µA at 85 °C), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/753e903e66757b8dda706efd5e61ce1e.pdf?productCode=C37704, accessed 2026-12-03.
+35. Espressif Systems, *esptool documentation (ESP32-S3)*, "Boot Mode Selection". https://docs.espressif.com/projects/esptool/en/latest/esp32s3/advanced-topics/boot-mode-selection.html, accessed 2026-12-03.
+36. Espressif Systems, *ESP-IDF Programming Guide (ESP32-S3)*, "Configure ESP32-S3 Built-in JTAG Interface", stable. https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-guides/jtag-debugging/configure-builtin-jtag.html, accessed 2026-12-03.
+37. IPC, *IPC-7351B Generic Requirements for Surface Mount Design and Land Pattern Standard*, June 2010.
 
 ---
 

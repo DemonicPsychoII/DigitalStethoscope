@@ -1,4 +1,4 @@
-"""Writes the JLCPCB release files of the board into Product/hardware/releases/rev-A.
+"""Writes the JLCPCB release files of the board into Product/hardware/releases/rev-<revision>.
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" release.py
 Uses kicad-cli for Gerber, drill, ODB++, STEP and PDF, and pcbnew for the BOM, the placement file and
@@ -170,12 +170,11 @@ def check_gerbers(gerber: pathlib.Path):
 
 
 def main():
-    violations = board_checks.track_angle_violations(pcbnew.LoadBoard(str(BOARD)))
-    violations += board_checks.silkscreen_violations(pcbnew.LoadBoard(str(BOARD)))
+    checked = pcbnew.LoadBoard(str(BOARD))
+    violations = board_checks.track_angle_violations(checked) + board_checks.silkscreen_violations(checked)
+    del checked
     if violations:
-        raise SystemExit("board checks failed:
-" + "
-".join(violations))
+        raise SystemExit("board checks failed:\n" + "\n".join(violations))
     if RELEASE.exists():
         for path in RELEASE.iterdir():
             if path.name in ("README.md", "altium-outputs"):

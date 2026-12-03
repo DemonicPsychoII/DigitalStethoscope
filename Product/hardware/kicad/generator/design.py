@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 
 BOARD_LENGTH = 114.3
 BOARD_WIDTH = 36.0
-REVISION = "A"
+REVISION = "B"
 BOARD_NAME = "DigitalStethoscope main board"
 
 # Assembly classes for the JLCPCB order
@@ -62,6 +62,7 @@ R_330 = ("R", "R_0402", "330", "C25104", "0402WGF3300TCE", "UNI-ROYAL")
 R_100 = ("R", "R_0402", "100", "C25076", "0402WGF1000TCE", "UNI-ROYAL")
 R_511K = ("R", "R_0402", "511k", "C64042", "0402WGF5113TCE", "UNI-ROYAL")
 R_91K = ("R", "R_0402", "91k", "C4147", "0402WGF9102TCE", "UNI-ROYAL")
+R_680 = ("R", "R_0402", "680", "C25130", "0402WGF6800TCE", "UNI-ROYAL")
 C_100N = ("C", "C_0402", "100nF", "C1525", "CL05B104KO5NNNC", "Samsung")
 C_10N = ("C", "C_0402", "10nF", "C15195", "CL05B103KB5NNNC", "Samsung")
 C_1U_25V = ("C", "C_0402", "1uF 25V", "C52923", "CL05A105KA5NQNC", "Samsung")
@@ -108,7 +109,7 @@ passive("C1", C_1U_25V, "VBUS", GND, "power", (12.9, 27.6, 90))
 passive("C2", C_10U_25V, "VSYS", GND, "power", (16.5, 31.6, 0))
 passive("C3", C_10U_25V, "VBAT", GND, "power", (20.6, 27.6, 90))
 passive("R3", R_18K, "CHARGER_INPUT_LIMIT", GND, "power", (15.0, 23.4, 90))
-passive("R4", R_1K, "CHARGER_CURRENT_SET", GND, "power", (16.4, 23.4, 90))
+passive("R4", R_680, "CHARGER_CURRENT_SET", GND, "power", (16.4, 23.4, 90))
 passive("R5", R_10K, "CHARGER_FAULT", "3V3", "power", (17.8, 23.4, 90))
 part("RT1", "Thermistor_NTC", "R_0402", "10k B3435",
      {"1": "BATTERY_TEMPERATURE", "2": GND}, "power", "C77131", "NCP15XH103F03RC", "Murata",
@@ -145,8 +146,12 @@ part("Q1", "AO3401A", "AO3401A_SOT-23", "AO3401A",
      {"2": "VSYS", "3": "BUCK_ENABLE", "1": "POWER_BUTTON_GATE"},
      "power", "C15127", "AO3401A", "Alpha & Omega", place=(41.0, 26.2, 0),
      description="Power switch-on: Start/Stop pulls the gate low and enables the buck-boost")
-passive("R10", R_100K, "VSYS", "POWER_BUTTON_GATE", "power", (41.0, 28.8, 0))
+passive("R10", R_10K, "VSYS", "POWER_BUTTON_GATE", "power", (41.0, 28.8, 0),
+        description="Holds the gate of Q1 at VSYS against the reverse current of D3")
 passive("R11", R_100K, "BUCK_ENABLE", GND, "power", (44.0, 26.2, 90))
+part("D6", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": "VBUS", "2": None, "3": "BUCK_ENABLE"},
+     "power", "C37704", "BAT54C,215", "Nexperia", place=(23.0, 32.0, 0),
+     description="USB power enables the buck-boost; diode 2 is not connected")
 passive("R39", R_100, "BUCK_ENABLE", "BUCK_ENABLE_HOLD", "power", (43.4, 28.4, 0),
         description="Limits the current that charges C8 from VSYS when Q1 switches on")
 passive("C8", C_22U_25V, "BUCK_ENABLE_HOLD", GND, "power", (46.1, 28.4, 0))
@@ -306,6 +311,9 @@ for reference, net, place in [
     ("TP23", "BOOT", (50.0, 31.0)), ("TP24", "UART_TRANSMIT", (52.5, 31.0)), ("TP25", "UART_RECEIVE", (55.0, 31.0)),
     ("TP27", "HEADPHONE_LEFT", (41.0, 7.5)),
     ("TP28", "HEADPHONE_RIGHT", (43.5, 7.5)), ("TP29", GND, (100.5, 2.0)),
+    ("TP30", "BUCK_ENABLE", (45.0, 10.5)), ("TP31", "POWER_BUTTON_GATE", (47.5, 10.5)),
+    ("TP32", "POWER_HOLD", (50.0, 10.5)), ("TP33", "CHARGER_FAULT", (52.5, 10.5)),
+    ("TP34", "CHARGE_LED_CATHODE", (53.5, 8.0)),
 ]:
     test_point(reference, net, place)
 

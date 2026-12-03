@@ -7,12 +7,12 @@
 	(title_block
 		(title "DigitalStethoscope main board")
 		(date "")
-		(rev "A")
+		(rev "B")
 		(company "DigitalStethoscope")
 		(comment 1 "DigitalStethoscope main board")
 	)
 	(lib_symbols)
-	(text "DigitalStethoscope main board, revision A"
+	(text "DigitalStethoscope main board, revision B"
 		(exclude_from_sim no)
 		(at 30 25 0)
 		(effects
