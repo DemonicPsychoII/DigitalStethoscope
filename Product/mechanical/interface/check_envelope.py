@@ -216,6 +216,9 @@ def check_cell_bay(parts: list[model.Part]) -> list[Result]:
             continue
         if part.reference in allowed_zones:
             allowed = volume(part.solid & under_pcb & model.box(*allowed_zones[part.reference], tail_floor, model.PCB_BOTTOM_Z))
+        elif part.reference.startswith("DSPS"):
+            head_floor = model.PCB_BOTTOM_Z - model.DISPLAY_SCREW_HEAD_PROUD
+            allowed = volume(part.solid & under_pcb & model.box(0, 130, -30, 30, head_floor, model.PCB_BOTTOM_Z))
         else:
             allowed = 0.0
         if inside - allowed > INTERFERENCE_TOLERANCE:
@@ -223,7 +226,7 @@ def check_cell_bay(parts: list[model.Part]) -> list[Result]:
     results = [
         (
             not intruding,
-            f"nothing below the PCB over the cell bay except U14 in its zone, down to z {tail_floor:.1f}",
+            f"nothing below the PCB over the cell bay except U14 in its zone, down to z {tail_floor:.1f}, and the display screw heads, at most {model.DISPLAY_SCREW_HEAD_PROUD}",
             "clear" if not intruding else "intruding: " + ", ".join(intruding),
         )
     ]

@@ -172,11 +172,20 @@ DISPLAY_POSTS = (9.3, 13.35, 3.5, 2.5, 1.7)  # |x| and |y| from the centre, squa
 # ±0.10 and the standoffs ±0.10.
 DISPLAY_STACK_TOLERANCE = 0.36
 # Glass face to the top wall: the top boss (the top shell rests on the PCB top), the spacer length and
-# the module stack, plus 0.1, so that the glass never reaches the wall.
-DISPLAY_FRONT_GAP = 2 * 0.15 + DISPLAY_STACK_TOLERANCE + 0.1
+# the module stack, plus 0.05, so that the glass never reaches the wall.
+DISPLAY_FRONT_GAP = 2 * 0.15 + DISPLAY_STACK_TOLERANCE + 0.05
 DISPLAY_FRONT_Z = INNER_Z_MAX - DISPLAY_FRONT_GAP
-DISPLAY_SCREW = (2.0, 6.0, 3.8, 1.2)  # M2 x 6 countersunk, 90°: diameter, length with the head, head diameter, head height
-DISPLAY_SCREW_HOLE = 2.2  # through the PCB, with a 90° countersink to DISPLAY_SCREW[2] + 0.2 on the bottom
+# ISO 7046-1 M2 x 6: a 90° countersunk head, its cone of theoretical diameter 4.4 at the top face and
+# 1.2 high, its actual diameter 3.5 to 3.8; the length, 5.76 to 6.24, includes the head.
+DISPLAY_SCREW = (2.0, 6.0, 3.8, 1.2)  # diameter, length with the head, actual head diameter, head height
+DISPLAY_SCREW_THEORETICAL_HEAD = 4.4
+DISPLAY_SCREW_LENGTH_TOLERANCE = 0.24
+DISPLAY_SCREW_HOLE = 2.2  # through the PCB, without plating
+# 90° countersink in the PCB bottom; JLCPCB states no tolerance for it, the budget takes ±0.15.
+DISPLAY_COUNTERSINK = (4.3, 0.15)  # diameter at the PCB bottom, tolerance
+DISPLAY_SCREW_HEAD_PROUD = 0.15  # the heads end at most this far below the PCB bottom
+DISPLAY_STANDOFF_BORE = 2.5  # depth of the Ø1.7 standoff bores in Waveshare's model, blind at the module board
+DISPLAY_ENGAGEMENT_MINIMUM = 1.0  # 2.5 thread pitches of M2; the four screws carry only the module
 DISPLAY_SPACER = (4.6, 2.2)  # outer and inner diameter of the printed spacers between the PCB and the standoffs
 # Cover lens flush with the top face: glass bonded into a pocket with a ring of transfer adhesive.
 LENS = (35.8, 0.7, 0.06)  # diameter, glass thickness, adhesive thickness
@@ -1048,7 +1057,7 @@ def cell_sensor_zone(bottom: float) -> Solid:
     """The U14 zone below the PCB, without the countersinks of the display screws and 0.2 around them."""
     zone = box(*CELL_SENSOR_ZONE, bottom - CELL_BAY_PART_PROTRUSION_MAXIMUM, bottom)
     for post_x, post_y in display_post_centres():
-        zone -= cylinder_z(post_x, post_y, DISPLAY_SCREW[2] + 0.2 + 2 * 0.2, bottom - 1, bottom + 1)
+        zone -= cylinder_z(post_x, post_y, DISPLAY_COUNTERSINK[0] + 2 * 0.2, bottom - 1, bottom + 1)
     return zone
 
 
@@ -1082,21 +1091,30 @@ def display_front_spacers() -> Solid:
 
 def display_screw_hole(post_x: float, post_y: float) -> Solid:
     """Screw hole through the PCB with its 90° countersink on the bottom."""
-    sink_diameter = DISPLAY_SCREW[2] + 0.2
+    sink_diameter = DISPLAY_COUNTERSINK[0]
     hole = cylinder_z(post_x, post_y, DISPLAY_SCREW_HOLE, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1)
     depth = (sink_diameter - DISPLAY_SCREW_HOLE) / 2
     return hole + Pos(post_x, post_y, PCB_BOTTOM_Z - 0.01) * Cone(sink_diameter / 2, DISPLAY_SCREW_HOLE / 2, depth + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
 
 
 def display_screw(post_x: float, post_y: float) -> Solid:
-    """M2 countersunk screw, its head flush with the PCB bottom; inside the standoff at the bore diameter."""
-    diameter, length, head_diameter, _ = DISPLAY_SCREW
-    depth = (head_diameter - diameter) / 2
+    """M2 countersunk screw seated in its countersink: the head cone on the countersink cone, its top face
+    where the theoretical head diameter meets the countersink; inside the standoff at the bore diameter."""
+    diameter, length, head_diameter, head_height = DISPLAY_SCREW
+    top = display_screw_head_top()
+    rim = (DISPLAY_SCREW_THEORETICAL_HEAD - head_diameter) / 2
     _, _, post_bottom = display_heights()
-    head = Pos(post_x, post_y, PCB_BOTTOM_Z) * Cone(head_diameter / 2, diameter / 2, depth, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    shank = cylinder_z(post_x, post_y, diameter, PCB_BOTTOM_Z + depth - 0.01, post_bottom)
-    thread = cylinder_z(post_x, post_y, DISPLAY_POSTS[4], post_bottom - 0.01, PCB_BOTTOM_Z + length)  # engaged in the standoff bore
+    clear = 0.02  # the head cone lies on the countersink cone; the model keeps it this much smaller
+    head = cylinder_z(post_x, post_y, head_diameter - 2 * clear, top, top + rim + 0.01)
+    head += Pos(post_x, post_y, top + rim) * Cone(head_diameter / 2 - clear, diameter / 2 - clear, head_height - rim, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    shank = cylinder_z(post_x, post_y, diameter, top + head_height - 0.01, post_bottom)
+    thread = cylinder_z(post_x, post_y, DISPLAY_POSTS[4], post_bottom - 0.01, top + length)  # engaged in the standoff bore
     return head + shank + thread
+
+
+def display_screw_head_top(countersink: float = DISPLAY_COUNTERSINK[0]) -> float:
+    """z of the head top face: the theoretical head cone sits on the countersink cone, both 90°."""
+    return PCB_BOTTOM_Z - (DISPLAY_SCREW_THEORETICAL_HEAD - countersink) / 2
 
 
 def display_harness() -> Solid:

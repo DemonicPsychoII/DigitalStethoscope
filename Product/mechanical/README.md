@@ -119,12 +119,13 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   specification (Release 2.5, Figure 3-3), mated with its front 1.85 in front of the receptacle
   face (GCT USB4105 drawing), and a Ø9.5 3.5 mm plug body seated on the jack nose, each 0.05 or more
   from the housing (Figure 3-82 of the specification);
-- the display: the glass 0.10 or more below the top wall over the top boss, spacer and module
+- the display: the glass 0.05 or more below the top wall over the top boss, spacer and module
   tolerances; the module clear of the top shell, the cap, the wheels and the knob, and at least 0.3
   from every part on the PCB; its spacers, screws and harness clear of the PCB parts; the screws
-  engaged 1.55 to 2.17 in the standoffs and flush with the PCB bottom; the harness over its route
+  engaged 1.14 to 2.39 in the 2.5 standoff bores over every tolerance, their heads at most 0.13
+  below the PCB bottom, the cell clear of them; the harness over its route
   with its slack in one bow, its two turns at the wire bend radius, and the module able to tilt up
-  46° about its rear edge with the harness soldered;
+  45° about its rear edge with the harness soldered;
 - the controls: the wheel rims 1.0 to 3.0 beyond the side wall and 0.2 inside their guard ribs,
   each wheel sagged 0.5 on its hex until the shaft end meets the PCB, the cap and knob heights,
   and the knob skirt covering the filter slot in all three positions;
@@ -166,7 +167,7 @@ cleared by a board change of the interface:
 | Copper within Ø8.0 of H2 to H5 | no copper on any layer within Ø8.0 around H2 to H5 (interface, section 13) |
 | Display module against SW2 | SW2 at x 24.0 |
 | Display spacers and screws against C14, R10, R21, R38, R44 and Q4, and the PCB step of the assembly order | pads Ø5.0 around the four screw holes at x 41.7 and 60.3, y ±13.35 free of parts |
-| PCB without the countersunk display screw holes | four holes Ø2.2 with a 90° countersink to Ø4.0 on the bottom at x 41.7 and 60.3, y ±13.35 |
+| PCB without the countersunk display screw holes | four holes Ø2.2 with a 90° countersink to Ø4.3 on the bottom at x 41.7 and 60.3, y ±13.35 |
 | Harness and its drop against C17, C18, C19 and C22 | the drop x 32.2…36.2, y ±6.0 free of parts and parts under the harness at most 2.2 high |
 | J4 missing from the assembly order | the J4 pads at x 30.8…32.2, y ±6.0 |
 | E1 and E2 shaft bores on the wheel axes, 1.0 off | E1 and E2 at y ±15.5 |
@@ -258,10 +259,16 @@ board with a tab to 21.7, the Ø35.5 × 2.0 display glass in front of it and fou
 3.5 × 2.5, behind it at the vendor's mounting points.
 
 - **Mount:** the module is screwed to the PCB. Four ISO 7046-1 M2 × 6 countersunk screws [9] come up
-  through the PCB and printed PETG spacers into the standoffs, 1.86 engaged; their heads lie in 90°
-  countersinks in the PCB bottom [10], flush with it, so nothing reaches into the cell bay. The rear
+  through the PCB and printed PETG spacers, 2.59 long, into the standoffs. Their heads seat in 90°
+  countersinks Ø4.3 in the PCB bottom [10]: the head cone, Ø4.4 theoretical at its top face [9],
+  puts the top face 0.05 below the PCB bottom, ±0.075 for a countersink tolerance of ±0.15, which
+  JLCPCB does not state and the budget assumes. The cell keeps 1.35 to the heads. Engagement in the
+  2.5 standoff bores, measured in Waveshare's model since Waveshare publishes no depth: 1.76, and
+  1.14 to 2.39 with the screw length (5.76 to 6.24 [9]), the head seat, the PCB thickness (±0.16) and
+  the spacer length (±0.15) at their worst, so the screws hold at least 2.5 thread pitches and never
+  reach the module board before the spacers clamp. The rear
   spacers are joined by a cross bar, the harness guide DSPG; the front spacers DSPF are single. The
-  module carries no load from the housing: its glass stays 0.76 below the top wall, 0.10 at the
+  module carries no load from the housing: its glass stays 0.71 below the top wall, 0.05 at the
   worst case of the top boss and spacer lengths (±0.15 each) and the module stack. Waveshare
   publishes no tolerances for the module; the budget takes ±0.36 for its board, glass and standoffs.
   Drop loads go from the module through its standoffs and the screws into the PCB, which the bosses
@@ -278,10 +285,10 @@ board with a tab to 21.7, the Ø35.5 × 2.0 display glass in front of it and fou
   pitch, which lie on the PCB top just behind the rear edge of the module board, x 30.8…32.2. The
   wires run along the module back, held there by the cross bar of DSPG, turn down behind the module
   board through x 32.2…36.2, which stays free of parts, and turn onto the J4 pads, each turn 90° at
-  2.0. Silicone does not shrink back at the iron. AS155 has no published bend radius; 2.0 is about
-  2.5 times the wire diameter, and each wire is bent once, at assembly. The installed route is 14.5;
-  the 1.2 to 1.8 of slack bows the stretch along the module back by at most 2.3. With J4 soldered and
-  the screws out, the module tilts up 46° about its rear edge. Because module and PCB go into the
+  2.0. AS155 has no published bend radius; 2.0 is about 2.5 times the wire diameter, and each wire
+  is bent once, at assembly. The installed route is 14.6;
+  the 1.1 to 1.7 of slack bows the stretch along the module back by at most 2.3. With J4 soldered and
+  the screws out, the module tilts up 45° about its rear edge. Because module and PCB go into the
   housing together, closing the shells puts no load on the joints. The wires and joints count as
   conductors in the patient-protection distances and as metal in the antenna clearance.
 - **PCB under the module:** parts at most 4.5 high; under the harness at most 2.2 and under the guide
@@ -299,7 +306,8 @@ accessed 2026-12-03.
 [8] Cooner Wire, *Silicone Wire – AS155*, product data. https://www.coonerwire.com/silicone-wire-as/,
 accessed 2026-12-03.
 [9] ISO 7046-1:2011, *Countersunk flat head screws (common head style) with type H or type Z cross
-recess — Product grade A — Part 1: Steel screws of property class 4.8*, Table 1.
+recess — Product grade A — Part 1: Steel screws of property class 4.8*, Table 1. Copy:
+https://www.finesz.com/pic/ISO7046-1.pdf, accessed 2026-12-04.
 [10] JLCPCB, *Countersink Hole Process*, help article, updated 2026-11-16.
 https://jlcpcb.com/help/article/countersink-hole-process, accessed 2026-12-03.
 

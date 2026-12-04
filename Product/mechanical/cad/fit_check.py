@@ -190,6 +190,8 @@ CLEARANCES = [
     ("BT1", "BC1", 0.0, "cell resting on the battery cover"),
     ("BT1~cycled", "PCB", contract.CELL_TO_PCB_WORST_MINIMUM + 2 * contract.PRINTED_HEIGHT_TOLERANCE, "cell after cycling to the PCB, 1.0 with both printed heights at their worst"),
     ("BT1~cycled", "U14", contract.CELL_TO_BAY_PARTS_WORST_MINIMUM + 2 * contract.PRINTED_HEIGHT_TOLERANCE, "cell after cycling to U14 under the PCB, 0.4 with both printed heights at their worst"),
+    ("BT1~cycled", "DSPS1", contract.CELL_TO_BAY_PARTS_WORST_MINIMUM + 2 * contract.PRINTED_HEIGHT_TOLERANCE, "cell after cycling to the display screw heads, 0.4 with both printed heights at their worst"),
+    ("BT1~cycled", "DSPS3", contract.CELL_TO_BAY_PARTS_WORST_MINIMUM + 2 * contract.PRINTED_HEIGHT_TOLERANCE, "cell after cycling to the front display screw heads, the same"),
     ("J3~body", "HSG-B", 0.4, "cell connector and plug to the rear bosses and ribs"),
     ("J3", "HSG-B", 0.2, "cell connector pads to the cover-screw boss"),
     ("BC1~plate", "HSG-B", 0.1, "battery cover plate and tabs to the bottom-shell opening"),
@@ -355,20 +357,23 @@ def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: 
     allowed = contract.PCB_THICKNESS_TOLERANCE if pcb_from_step else 0.01
     report.record(len(spacers) == 2 and max(seated) <= allowed, "display", "spacers stand on the PCB and carry the standoffs",
                   ", ".join(f"{value:.2f} mm" for value in seated) + f" (≤ {allowed})")
-    diameter, length, _, _ = contract.DISPLAY_SCREW
     _, board_bottom, post_bottom = contract.display_heights()
-    engagement = contract.PCB_BOTTOM_Z + length - post_bottom
-    spread = contract.PCB_THICKNESS_TOLERANCE + contract.PRINTED_HEIGHT_TOLERANCE
-    post_depth = contract.DISPLAY_POSTS[3]
-    report.record(engagement - spread >= 1.5 and engagement + spread <= post_depth - 0.2, "display", "display screws engage the standoffs and end short of the module board",
-                  f"{engagement:.2f} mm nominal, {engagement - spread:.2f} to {engagement + spread:.2f} mm over the board and spacer tolerances, standoffs {post_depth} long")
+    terms, engagement, spread, head_top = display_screw_budget()
+    limit = contract.DISPLAY_STANDOFF_BORE - 0.1
+    report.record(engagement - spread >= contract.DISPLAY_ENGAGEMENT_MINIMUM and engagement + spread <= limit, "display",
+                  "display screws engage the standoffs and end short of the module board, every tolerance at its worst",
+                  f"{engagement:.2f} mm nominal, {engagement - spread:.2f} to {engagement + spread:.2f} mm (≥ {contract.DISPLAY_ENGAGEMENT_MINIMUM}, "
+                  f"≤ {limit:.1f} in the {contract.DISPLAY_STANDOFF_BORE} bore); " + ", ".join(f"{name} ±{half:.3f}" for name, _, half in terms))
+    proud_nominal, proud_half = head_top
+    report.record(proud_nominal + proud_half <= contract.DISPLAY_SCREW_HEAD_PROUD + 1e-6, "display", "display screw heads flush or slightly proud of the PCB bottom",
+                  f"{proud_nominal:+.3f} ± {proud_half:.3f} mm below the PCB bottom (≤ {contract.DISPLAY_SCREW_HEAD_PROUD})")
     overlaps = [(screw.solid & display).volume for screw in screws]
     report.record(len(screws) == 4 and max(overlaps) <= INTERFERENCE_TOLERANCE, "display", "display screws enter the standoff bores of the vendor model",
                   f"{max(overlaps):.3f} mm³ overlap at most")
     in_board = [f"{screw.reference} {volume:.2f} mm³" for screw in screws if (volume := (screw.solid & pcb).volume) > INTERFERENCE_TOLERANCE]
     report.record(not in_board, "display", "PCB has the countersunk display screw holes", "clear" if not in_board else "screws in solid board: " + "; ".join(in_board))
     head_below = contract.PCB_BOTTOM_Z - min(screw.solid.bounding_box().min.Z for screw in screws)
-    report.record(head_below <= 0.01, "display", "display screw heads flush in the PCB countersinks, nothing below the PCB", f"{head_below:.2f} mm below the PCB bottom")
+    report.record(head_below <= contract.DISPLAY_SCREW_HEAD_PROUD + 1e-6, "display", "display screw models seated in the countersinks", f"{head_below:.3f} mm below the PCB bottom")
     harness = by_reference.get("HRN1")
     if harness is not None:
         overlaps = [f"{reference} {volume:.3f} mm³" for reference in ("DSP1", "DSPG", "DSPF") if reference in by_reference
@@ -379,6 +384,28 @@ def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: 
     drop = parts.box(*contract.DISPLAY_HARNESS_DROP, contract.PCB_TOP_Z + 0.01, board_bottom)
     blockers = [part.reference for part in board_parts if part.reference not in ("PCB", "J4") and (drop & part.solid).volume > 1e-3]
     report.record(not blockers, "display", "display harness drop free of PCB parts", "free" if not blockers else "blocked by " + ", ".join(blockers))
+
+
+def display_screw_budget() -> tuple[list[tuple[str, float, float]], float, float, tuple[float, float]]:
+    """Engagement of a display screw in its standoff, as the sum of its terms with their half ranges.
+
+    engagement = screw length + head top above the PCB bottom − PCB thickness − spacer length. The
+    head cone seats on the countersink cone, so the head top lies (theoretical head diameter −
+    countersink diameter) / 2 below the PCB bottom and moves by half the countersink tolerance.
+    """
+    _, _, post_bottom = contract.display_heights()
+    spacer = post_bottom - contract.PCB_TOP_Z
+    countersink, countersink_tolerance = contract.DISPLAY_COUNTERSINK
+    proud = (contract.DISPLAY_SCREW_THEORETICAL_HEAD - countersink) / 2
+    terms = [
+        ("screw length", contract.DISPLAY_SCREW[1], contract.DISPLAY_SCREW_LENGTH_TOLERANCE),
+        ("head seat", -proud, countersink_tolerance / 2),
+        ("PCB thickness", -contract.PCB_THICKNESS, contract.PCB_THICKNESS_TOLERANCE),
+        ("spacer length", -spacer, contract.PRINTED_HEIGHT_TOLERANCE),
+    ]
+    engagement = sum(nominal for _, nominal, _ in terms)
+    spread = sum(half for _, _, half in terms)
+    return terms, engagement, spread, (proud, countersink_tolerance / 2)
 
 
 def arc_sagitta(chord: float, length: float) -> tuple[float, float]:

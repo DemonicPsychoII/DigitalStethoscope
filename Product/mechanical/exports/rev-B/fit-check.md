@@ -30,6 +30,8 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | clearance | cell resting on the battery cover | BT1–BC1 0.00 mm (≥ 0.0) |
 | pass | clearance | cell after cycling to the PCB, 1.0 with both printed heights at their worst | BT1~cycled–PCB 1.40 mm (≥ 1.3) |
 | pass | clearance | cell after cycling to U14 under the PCB, 0.4 with both printed heights at their worst | BT1~cycled–U14 0.80 mm (≥ 0.7) |
+| pass | clearance | cell after cycling to the display screw heads, 0.4 with both printed heights at their worst | BT1~cycled–DSPS1 1.35 mm (≥ 0.7) |
+| pass | clearance | cell after cycling to the front display screw heads, the same | BT1~cycled–DSPS3 1.35 mm (≥ 0.7) |
 | pass | clearance | cell connector and plug to the rear bosses and ribs | J3~body–HSG-B 1.52 mm (≥ 0.4) |
 | pass | clearance | cell connector pads to the cover-screw boss | J3–HSG-B 1.52 mm (≥ 0.2) |
 | pass | clearance | battery cover plate and tabs to the bottom-shell opening | BC1~plate–HSG-B 0.15 mm (≥ 0.1) |
@@ -60,14 +62,14 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | controls | knob skirt covers the filter slot at x 24 | overlap 1.00 mm (≥ 0.25) under the 8.5 × 4.0 slot |
 | pass | clearance | filter knob at x 26 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | knob skirt covers the filter slot at x 26 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
-| pass | display | display glass below the top wall at every tolerance, no contact | 0.76 mm nominal, 0.10 mm with the top boss and the spacers ±0.15 and the module stack ±0.36 |
-| pass | display | display module to the top shell | 0.76 mm (≥ 0.3) |
+| pass | display | display glass below the top wall at every tolerance, no contact | 0.71 mm nominal, 0.05 mm with the top boss and the spacers ±0.15 and the module stack ±0.36 |
+| pass | display | display module to the top shell | 0.71 mm (≥ 0.3) |
 | pass | display | window over the active area at the lateral tolerance | 0.60 mm per side around the Ø32.4 active area, offset up to 0.35 mm |
-| pass | display | display module to CAP1 | 0.97 mm (≥ 0.3) |
+| pass | display | display module to CAP1 | 0.95 mm (≥ 0.3) |
 | pass | display | display module to W1 | 4.78 mm (≥ 0.3) |
 | pass | display | display module to W2 | 4.78 mm (≥ 0.3) |
 | pass | display | display module to LP1 | 18.85 mm (≥ 0.3) |
-| pass | display | display module to KNOB1 | 2.48 mm (≥ 0.3) |
+| pass | display | display module to KNOB1 | 2.45 mm (≥ 0.3) |
 | pass | display | display module to every part on the PCB (≥ 0.3) | clear |
 | pass | display | DSPG to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | DSPF to the parts on the PCB (≥ 0.2) | clear |
@@ -77,14 +79,15 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | display | DSPS3 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | DSPS4 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | spacers stand on the PCB and carry the standoffs | 0.00 mm, 0.00 mm (≤ 0.01) |
-| pass | display | display screws engage the standoffs and end short of the module board | 1.86 mm nominal, 1.55 to 2.17 mm over the board and spacer tolerances, standoffs 2.5 long |
+| pass | display | display screws engage the standoffs and end short of the module board, every tolerance at its worst | 1.76 mm nominal, 1.14 to 2.39 mm (≥ 1.0, ≤ 2.4 in the 2.5 bore); screw length ±0.240, head seat ±0.075, PCB thickness ±0.160, spacer length ±0.150 |
+| pass | display | display screw heads flush or slightly proud of the PCB bottom | +0.050 ± 0.075 mm below the PCB bottom (≤ 0.15) |
 | pass | display | display screws enter the standoff bores of the vendor model | 0.000 mm³ overlap at most |
 | pass | display | PCB has the countersunk display screw holes | clear |
-| pass | display | display screw heads flush in the PCB countersinks, nothing below the PCB | 0.00 mm below the PCB bottom |
+| pass | display | display screw models seated in the countersinks | 0.050 mm below the PCB bottom |
 | pass | display | harness along the module back and down to J4, clear of the module and the spacers | clear |
-| pass | display | display harness turns fit the drop at the wire bend radius | 4.23 mm high for two turns of 2.0 mm, drop to x 36.2 |
-| pass | display | display harness length over its installed route, slack in one bow along the module back | 16.0 ± 0.3 mm between the joints, route 14.5 mm, slack 1.2…1.8 mm; bow 2.29 mm at radius 4.1 mm, room 1.69 mm against the back or 2.59 mm sideways |
-| pass | display | display module tilts up about its rear edge with the harness soldered | 46° with the shortest harness 15.7 mm |
+| pass | display | display harness turns fit the drop at the wire bend radius | 4.28 mm high for two turns of 2.0 mm, drop to x 36.2 |
+| pass | display | display harness length over its installed route, slack in one bow along the module back | 16.0 ± 0.3 mm between the joints, route 14.6 mm, slack 1.1…1.7 mm; bow 2.26 mm at radius 4.1 mm, room 1.69 mm against the back or 2.59 mm sideways |
+| pass | display | display module tilts up about its rear edge with the harness soldered | 45° with the shortest harness 15.7 mm |
 | pass | display | display harness drop free of PCB parts | free |
 | pass | controls | W1 rim beyond the side wall | 2.89 mm |
 | pass | controls | W1 rim inside its guard ribs | ribs 3.10 (top shell) and 3.10 (bottom shell) beyond the side wall, rim 2.89 |
@@ -134,7 +137,7 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | patient protection | chestpiece metal to the microphone, target 2 × MOPP ≥ 8.0 at the worst case | 16.25 mm counted with every gap 0.35 shorter; path CP1 16.6 MK1 (nominal gaps; under 1.5 after the tolerance count as zero) |
 | pass | patient protection | adapter screws and inserts to the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.61 mm counted with every gap 0.35 shorter; path INS-AD1 10.0 SW1-LEADS (nominal gaps; under 1.5 after the tolerance count as zero) |
 | pass | patient protection | any part of the chestpiece side to any conductor of the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.61 mm counted with every gap 0.35 shorter; path INS-AD1 10.0 SW1-LEADS (nominal gaps; under 1.5 after the tolerance count as zero) |
-| pass | patient protection | any part of the chestpiece side to DSP1, HRN1, J4, SW2, DSPS1, DSPS2, DSPS3, DSPS4, target 2 × MOPP ≥ 8.0 at the worst case | 13.00 mm counted with every gap 0.35 shorter; path SCR-AD1 11.6 INS-H2 2.1 electronics (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | any part of the chestpiece side to DSP1, HRN1, J4, SW2, DSPS1, DSPS2, DSPS3, DSPS4, target 2 × MOPP ≥ 8.0 at the worst case | 13.00 mm counted with every gap 0.35 shorter; path SCR-AD2 11.6 INS-H3 2.1 electronics (nominal gaps; under 1.5 after the tolerance count as zero) |
 | pass | patient protection | acoustic bore from the stem tip to the PCB, dry, target ≥ 8.0 | 25.5 mm along the channel centre line, 23.4 mm along its wall round the inner corner, nominal |
 | pass | patient protection | shell seam, outside to the split and inside to the electronics, dry, target ≥ 8.0 | 10.7 mm from the chestpiece side to the seam + 2.0 mm from the seam to the electronics, nominal |
 | pass | print | HSG-T fits the P1S build volume | 125.0 × 50.2 × 15.0 mm |
@@ -161,10 +164,10 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | PAD1 fits the P1S build volume | 39.9 × 37.8 × 1.8 mm |
 | pass | print | PAD1 walls ≥ 1.2 mm | 1.00 mm at (103.9, -0.0, -0.5), 1069.36 mm³ (elastomer pad printed flat, 1.0 = five 0.2 layers) |
 | pass | print | PAD1 overhangs ≤ 45° or bridged | none |
-| pass | print | DSPG fits the P1S build volume | 4.6 × 31.3 × 2.5 mm |
+| pass | print | DSPG fits the P1S build volume | 4.6 × 31.3 × 2.6 mm |
 | pass | print | DSPG walls ≥ 1.2 mm | none |
 | pass | print | DSPG overhangs ≤ 45° or bridged | none |
-| pass | print | DSPF fits the P1S build volume | 4.6 × 31.3 × 2.5 mm |
+| pass | print | DSPF fits the P1S build volume | 4.6 × 31.3 × 2.6 mm |
 | pass | print | DSPF walls ≥ 1.2 mm | none |
 | pass | print | DSPF overhangs ≤ 45° or bridged | none |
 | pass | print | AD1 fits the P1S build volume | 28.1 × 26.0 × 17.0 mm |
@@ -183,4 +186,4 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-178 of 178 checks passed.
+181 of 181 checks passed.
