@@ -25,7 +25,11 @@ from OCP.XCAFDoc import XCAFDoc_DocumentTool
 import parts
 from parts import Part, box, contract, cylinder_x, cylinder_z
 
-REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1", "SW2-ACT"}
+REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1", "SW2-ACT", "DSPG", "DSPF", "DSP1"}
+DISPLAY_STEP = parts.MECHANICAL_DIRECTORY / "vendor" / "waveshare-1.28inch-lcd-module" / "0508.stp"
+# The vertical PH2.0 connector on the back of the module, in the coordinates of the vendor model; it is
+# removed and replaced by the harness.
+DISPLAY_STEP_CONNECTOR = (-11.3, -3.7, -10.1, 10.1, 0.45, 6.2)
 PCB_MOUNTED_PARTS = set(contract.PCB_MOUNTED_PARTS)
 METAL_PARTS = {"U1", "SW1", "SW1-LEADS", "SW2", "J1", "J1-NOSE", "J2", "J2-STAKES", "S3", "S4", "E1", "E2", "BT1", "CP1", "CP1-STEM"}
 
@@ -60,7 +64,7 @@ def chestpiece_model(parameters: dict[str, float] | None = None) -> list[Part]:
     diaphragm_z = contract.HEAD_TOP_Z - parameters["head_height"]
     head_body_diameter = parameters["head_body_diameter"]
     rim_height = 8.0
-    bell_height = 5.0
+    bell_height = parts.CHESTPIECE_BELL_HEIGHT
     body_top = contract.HEAD_TOP_Z - bell_height
     rim = cylinder_z(axis_x, axis_y, parameters["rim_diameter"], diaphragm_z, diaphragm_z + rim_height)
     head_body = cylinder_z(axis_x, axis_y, head_body_diameter, diaphragm_z + rim_height - 0.01, body_top)
@@ -71,6 +75,19 @@ def chestpiece_model(parameters: dict[str, float] | None = None) -> list[Part]:
         Part("CP1", "Chestpiece Riester 13231 (catalogue and provisional dimensions)", rim + head_body + bell, printed=False, tags={"chestpiece"}),
         Part("CP1-STEM", "Chestpiece stem (provisional dimensions)", stem, printed=False, tags={"adapter", "chestpiece"}),
     ]
+
+
+def display_module() -> Part:
+    """The vendor model of the display module without its connector, display face up at DISPLAY_FRONT_Z."""
+    from build123d import Rot, import_step
+
+    module = import_step(str(DISPLAY_STEP))
+    module = module - box(*DISPLAY_STEP_CONNECTOR)
+    flipped = Rot(180, 0, 0) * module  # display face up, board tab still towards +x
+    front = flipped.bounding_box().max.Z
+    centre_x, centre_y = contract.DISPLAY_CENTRE
+    placed = Pos(centre_x, centre_y, contract.DISPLAY_FRONT_Z - front) * flipped
+    return Part("DSP1", "Display Waveshare 1.28inch LCD Module (vendor model, connector removed)", placed, printed=False, tags={"display"})
 
 
 def envelope_purchased_parts() -> list[Part]:
@@ -144,7 +161,7 @@ def assembly(pcb_step: Path | None = None, parameters: dict[str, float] | None =
     purchased = purchased_parts(pcb_step)
     if pcb_step is not None:
         designed = seat_cap_on_plunger(designed, purchased)
-    return designed, purchased + chestpiece_model(parameters)
+    return designed, purchased + [display_module()] + chestpiece_model(parameters)
 
 
 def seat_cap_on_plunger(designed: list[Part], purchased: list[Part]) -> list[Part]:

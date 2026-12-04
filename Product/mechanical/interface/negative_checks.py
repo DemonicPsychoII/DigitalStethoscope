@@ -42,19 +42,16 @@ def replace_solid(parts: Parts, reference: str, solid) -> Parts:
 
 
 def j3_under_usb_stakes() -> list[checks.Result]:
-    with patched(
-        CELL_CONNECTOR_WAFER=(2.4, 7.4, 1.0, 8.95),
-        CELL_CONNECTOR_TAB_PADS=((3.40, 6.40, 0.775, 2.375), (3.40, 6.40, 7.575, 9.175)),
-        CELL_CONNECTOR_TAIL_PADS=(4.4, 7.4, 3.5, 6.5),
-    ):
+    with patched(CELL_CONNECTOR_BODY=(2.4, 7.4, 1.0, 8.95), CELL_CONNECTOR_PINS=((4.1, 3.0), (4.1, 5.0))):
         parts = model.all_parts()
     pairs = [row for row in checks.MINIMUM_CLEARANCES if row[:2] == ("J3", "J2-STAKES")]
     return checks.check_interference(parts, only=["J3"]) + checks.check_clearances(by_reference(parts), pairs)
 
 
-def j3_tails_into_the_bay() -> list[checks.Result]:
-    with patched(CELL_CONNECTOR_TAIL_PADS=(4.70, 11.6, -5.42, -2.42)):
-        return checks.check_cell_bay(model.all_parts())
+def u14_outside_its_zone() -> list[checks.Result]:
+    with patched(CELL_SENSOR_ZONE=(20.0, 60.0, -15.0, 15.0)):
+        parts = model.all_parts()
+    return checks.check_cell_bay(parts)
 
 
 def through_hole_leads_over_the_bay() -> list[checks.Result]:
@@ -102,7 +99,7 @@ def usb_shell_against_the_rear_wall() -> list[checks.Result]:
 
 CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("J3 at y +1.0…+8.95 under the USB-C stake pads", j3_under_usb_stakes),
-    ("J3 contact tails to x 11.6 over the cell bay", j3_tails_into_the_bay),
+    ("U14 reaching out of its zone over the cell bay", u14_outside_its_zone),
     ("through-hole SW2 leads cut to 0.5 over the cell bay", through_hole_leads_over_the_bay),
     ("battery cover pad Ø9.0 in the rear wall", cover_pad_into_the_rear_wall),
     ("no M2 holes in the bottom shell at the adapter inserts", adapter_holes_missing_in_the_bottom_shell),

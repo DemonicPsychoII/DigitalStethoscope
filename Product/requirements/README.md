@@ -9,7 +9,7 @@ design element in `hardware/`, `mechanical/` or `firmware/` and to a test in `ve
 
 | Topic | Need |
 |---|---|
-| Power | Rechargeable single Li-ion cell, charged over USB-C; the device runs while it charges. The end user can replace the cell, as the EU Battery Regulation requires ([regulatory map](../regulatory/regulatory-map.md), section 3). |
+| Power | Rechargeable single Li-ion cell, charged over USB-C; the device runs while it charges. Use on a patient while USB-C is connected is released only after the assembled device passes the dielectric-strength and patient-leakage tests of IEC 60601-1. The end user can replace the cell, as the EU Battery Regulation requires ([regulatory map](../regulatory/regulatory-map.md), section 3). |
 | Audio output | 3.5 mm jack that drives headphones directly; the external headphone amplifier of the MVP is no longer needed. |
 | Firmware update | USB-C cable and the ESP32-S3's built-in USB, as on the MVP. No update over the air. |
 | Volume | Two endless wheels, one on each side of the housing, so that a left-handed and a right-handed operator both reach one with the thumb. Either wheel changes the same volume. They replace the MVP potentiometer of REQ-04. |

@@ -168,7 +168,7 @@ const STEPS = [
     id: "P6", kind: "prep", title: "Set the inserts into the bottom shell",
     show: ["HSG-B"], orientation: "upside",
     moves: [{ parts: ["INS-BC"], removal: [0, 0, -1], distance: 12 }, { parts: ["INS-AD1", "INS-AD2"], removal: [0, 0, -1], distance: 12 }],
-    parts: ["1 × RX-M2.5x5.7 into the cover-screw boss from below (z 3.5…9.2)", "2 × RX-M2x4 flush into the underside at x 79.0, y ±8.0 (adapter screws)"],
+    parts: ["1 × RX-M2.5x5.7 into the cover-screw boss from below (z 3.5…9.2)", "2 × RX-M2x4 flush into the underside at x 79.0, y ±10.5 (adapter screws)"],
     tools: ["Soldering iron with M2.5 and M2 insert tips, 255–260 °C [cncKitchen]", "Flat steel plate"],
     cues: [{ part: "INS-BC", text: "BC insert, from below" }, { part: "INS-AD1", text: "AD inserts flush" }],
     checks: [
@@ -282,7 +282,7 @@ const STEPS = [
   {
     id: "M8", kind: "assembly", interface: "8", sweep: 7, sequence: 6, title: "Drive the five M2.5 × 16 screws",
     show: ["placed"], orientation: "upside",
-    parts: ["5 × ISO 7045 M2.5 × 16 A2, from the underside"],
+    parts: ["1 × ISO 7045 M2.5 × 16 A2 at H1 and 4 × M2.5 × 16 polyamide 66 at H2 to H5, from the underside"],
     tools: [
       "Phillips PH1 screwdriver (ISO 7045 M2.5 has recess no. 1) [iso7045]",
       "Torque hint, not from a datasheet: hand-tight, stop when the head seats; the screw clamps the PCB and pulls into a brass insert in PETG",

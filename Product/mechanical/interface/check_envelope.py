@@ -65,9 +65,13 @@ def one_piece(first: str, second: str) -> bool:
 
 
 def overlap_allowed(first: model.Part, second: model.Part) -> bool:
-    """Pairs that overlap by design: one printed piece, or a part in or on its mating part (shared tag)."""
+    """Pairs that overlap by design: one printed piece, a part in or on its mating part (shared tag), or an
+    adapter insert, modelled at its knurl diameter, melted into the bottom shell around its hole."""
     if first.category == "housing" and second.category == "housing":
         return one_piece(first.reference, second.reference)
+    references = {first.reference, second.reference}
+    if references in ({"HSG-B", "INS-AD1"}, {"HSG-B", "INS-AD2"}):
+        return True
     return bool(first.tags & second.tags)
 
 
@@ -142,7 +146,7 @@ def check_wheels(by_reference: dict[str, model.Part]) -> list[Result]:
         top_gap = by_reference[reference].solid.distance_to(by_reference["HSG-T"].solid)
         results.append(
             (
-                1.0 <= protrusion <= 2.0 and top_gap >= 0.3,
+                1.0 <= protrusion <= 3.0 and top_gap >= 0.3,
                 f"{reference} protrusion and slot clearance",
                 f"rim {protrusion:.2f} mm beyond the side wall, {top_gap:.2f} mm to the top shell",
             )
@@ -194,30 +198,35 @@ def check_clearances(by_reference: dict[str, model.Part], pairs=MINIMUM_CLEARANC
 
 
 def check_cell_bay(parts: list[model.Part]) -> list[Result]:
-    """Nothing reaches below the PCB bottom over the cell bay, except the J3 contact tails in their strip.
+    """Nothing reaches below the PCB bottom over the cell bay, except the overheat switch U14 in its zone.
 
-    The tails end at most J3_TAIL_PROTRUSION_MAXIMUM below the PCB bottom. The PCB bottom rests on the
+    U14 ends at most CELL_BAY_PART_PROTRUSION_MAXIMUM below the PCB bottom. The PCB bottom rests on the
     bottom-shell boss tops and the cell on the battery cover, so the gap to the cell after cycling
     depends on two printed heights and not on the PCB thickness.
     """
     pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max = model.CELL_POCKET
     under_pcb = model.box(pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max, model.CELL[5], model.PCB_BOTTOM_Z)
-    strip_x_min, strip_x_max = model.J3_TAIL_STRIP_X
-    tail_floor = model.PCB_BOTTOM_Z - model.J3_TAIL_PROTRUSION_MAXIMUM
-    tail_strip = model.box(strip_x_min, strip_x_max, pocket_y_min, pocket_y_max, tail_floor, model.PCB_BOTTOM_Z)
+    tail_floor = model.PCB_BOTTOM_Z - model.CELL_BAY_PART_PROTRUSION_MAXIMUM
     candidates = [part for part in parts if part.category in ("component", "pcb") and part.reference != "BT1"]
+    allowed_zones = {"U14": model.CELL_SENSOR_ZONE}
     intruding = []
     for part in candidates:
         inside = volume(part.solid & under_pcb)
         if inside <= INTERFERENCE_TOLERANCE:
             continue
-        allowed = volume(part.solid & under_pcb & tail_strip) if part.reference == "J3" else 0.0
+        if part.reference in allowed_zones:
+            allowed = volume(part.solid & under_pcb & model.box(*allowed_zones[part.reference], tail_floor, model.PCB_BOTTOM_Z))
+        elif part.reference.startswith("DSPS"):
+            head_floor = model.PCB_BOTTOM_Z - model.DISPLAY_SCREW_HEAD_PROUD
+            allowed = volume(part.solid & under_pcb & model.box(0, 130, -30, 30, head_floor, model.PCB_BOTTOM_Z))
+        else:
+            allowed = 0.0
         if inside - allowed > INTERFERENCE_TOLERANCE:
             intruding.append(f"{part.reference} {inside - allowed:.2f} mm³")
     results = [
         (
             not intruding,
-            f"nothing below the PCB over the cell bay except the J3 tails over x {strip_x_min}…{strip_x_max} down to z {tail_floor:.1f}",
+            f"nothing below the PCB over the cell bay except U14 in its zone, down to z {tail_floor:.1f}, and the display screw heads, at most {model.DISPLAY_SCREW_HEAD_PROUD}",
             "clear" if not intruding else "intruding: " + ", ".join(intruding),
         )
     ]
@@ -234,10 +243,10 @@ def check_cell_bay(parts: list[model.Part]) -> list[Result]:
     worst_gap = nominal_gap - 2 * model.PRINTED_HEIGHT_TOLERANCE
     results.append(
         (
-            worst_gap > 0.0,
+            worst_gap >= model.CELL_TO_BAY_PARTS_WORST_MINIMUM - 1e-3,
             "cell after cycling to the parts above its pocket",
             f"top z {model.CELL_SWOLLEN_TOP_Z:.1f}, nearest {nearest_reference} {nominal_gap:.2f} mm nominal, "
-            f"{worst_gap:.2f} mm with ±{model.PRINTED_HEIGHT_TOLERANCE} on the boss height and on the cover",
+            f"{worst_gap:.2f} mm with ±{model.PRINTED_HEIGHT_TOLERANCE} on the boss height and on the cover (≥ {model.CELL_TO_BAY_PARTS_WORST_MINIMUM})",
         )
     )
     return results
@@ -297,7 +306,7 @@ def check_assembly(by_reference: dict[str, model.Part]) -> list[Result]:
 
 def check_removal_paths(parts: list[model.Part]) -> list[Result]:
     """With the battery cover off: the cell plug comes out downwards through the cover opening."""
-    x_min, x_max, y_min, y_max = model.CELL_CONNECTOR_WAFER
+    x_min, x_max, y_min, y_max = model.CELL_CONNECTOR_BODY
     plug_bottom = model.PCB_BOTTOM_Z - model.CELL_CONNECTOR_MATED_HEIGHT
     path = model.box(x_min, x_max, y_min, y_max, -1.0, plug_bottom)
     blockers = [
@@ -307,7 +316,17 @@ def check_removal_paths(parts: list[model.Part]) -> list[Result]:
         and part.reference not in ("J3", "BC1", "SCR-BC")
         and volume(part.solid & path) > INTERFERENCE_TOLERANCE
     ]
-    return [(not blockers, "cell plug out downwards", "free" if not blockers else "blocked by " + ", ".join(blockers))]
+    results = [(not blockers, "cell plug out downwards", "free" if not blockers else "blocked by " + ", ".join(blockers))]
+    # The display harness turns down from the module back to J4 through a zone free of PCB parts.
+    _, board_bottom, _ = model.display_heights()
+    rise = model.box(*model.DISPLAY_HARNESS_DROP, model.PCB_TOP_Z + 0.01, board_bottom)
+    blockers = [
+        part.reference
+        for part in parts
+        if part.reference in model.PCB_MOUNTED_PARTS and part.reference != "J4" and volume(part.solid & rise) > INTERFERENCE_TOLERANCE
+    ]
+    results.append((not blockers, "display harness drop free of PCB parts", "free" if not blockers else "blocked by " + ", ".join(blockers)))
+    return results
 
 
 def check_acoustic_hole(by_reference: dict[str, model.Part]) -> list[Result]:

@@ -23,14 +23,22 @@ and the print files are generated from it. Fusion opens the STEP files and the `
 | W1, W2 | Volume wheel (same part twice) | PETG | top face on the plate, hex shaft up | 2 |
 | KNOB1 | Filter knob extender | PETG | socket opening on the plate | 2 |
 | AD1 | Chestpiece adapter | PETG | standing on its rear face, stem bore vertical | 2 |
+| DSPG | Display harness guide: rear spacers and cross bar | PETG | spacer tops and cross bar on the plate | 2 |
+| DSPF | Display spacers, two | PETG | standing | 2 |
 | CAP1 | Start/Stop cap | PETG translucent | touch face on the plate | 3 |
-| PAD1 | Chestpiece support pad | TPU 95A | flat | 4 |
+| PAD1 | Chestpiece support pad | TPU 95A | bonded face on the plate, half ring up | 4 |
 | GASKET1 | Acoustic seal ring Ø6.0 / Ø2.5 | silicone sheet 1.0, Shore 40A | cut, not printed | — |
 | FIX1 | Assembly nest (fixture, not part of the device) | PETG | outer floor on the plate, rim and pockets up | 5 |
+| TST1 | Rear plug fit test section: the rear wall with stand-ins for the jack nose and the USB-C receptacle | PETG | base plate on the plate | 6 |
+| TST2 | Thumb dish bridge test section, cut from the top shell | PETG | as the top shell | 6 |
+| TST3 | Label recess bridge test section, cut from the battery cover | PETG | as the battery cover | 6 |
 
-Purchased parts: 5 × ISO 7045 M2.5 × 16 and 1 × M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 6 × ruthex
+Purchased parts: 1 × ISO 7045 M2.5 × 16 (A2) at H1, 4 × M2.5 × 16 pan head in polyamide 66 at
+H2 to H5, 1 × ISO 7045 M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 4 × ISO 7046-1 M2 × 6, 6 × ruthex
 RX-M2.5x5.7, 2 × ruthex RX-M2x4, Bivar PLP2-375 and PLP2-100-D light pipes, Loctite 406 instant
-adhesive with Loctite SF 770 primer, polyimide tape. The
+adhesive with Loctite SF 770 primer, polyimide tape, the Waveshare 1.28inch LCD Module (SKU 19192)
+with eight 16 mm wires Cooner AS155-30 for its harness, a Ø35.8 × 0.7 soda-lime glass lens and a ring
+of 3M 467MP for it, and the leaded NTC Murata NXFT15XH103FEAB050. The
 [ordering list](../production/ordering-list.md) names the shops.
 
 PETG resists the alcohol and quaternary-ammonium wipes used on medical devices better than PLA
@@ -44,19 +52,19 @@ build123d on Python 3.12 in a virtual environment outside the repository (see
 [interface/README.md](interface/README.md)), plus the packages of the fit check:
 
 ```sh
-uv pip install --python ~/venvs/build123d build123d trimesh manifold3d scipy shapely networkx rtree
+uv pip install --python ~/venvs/build123d build123d trimesh manifold3d scipy shapely networkx rtree gerbonara
 cd cad
 ~/venvs/build123d/Scripts/python fit_check.py --report ../exports/rev-B/fit-check.md   # exit code 1 if a check fails
 ~/venvs/build123d/Scripts/python export.py           # STEP, STL, 3MF and plates into exports/rev-B
 ~/venvs/build123d/Scripts/python slice_plates.py     # Bambu Studio command line, .gcode.3mf per plate
 ```
 
-`fit_check.py --pcb-step board.step` checks against a board STEP in PCB coordinates (u, v, board
-bottom at z 0) instead of the envelope PCB. Then run the Fusion script (below) to refresh the
+`fit_check.py --pcb-step` checks against a board STEP in PCB coordinates (u, v, board bottom at
+z 0) instead of the envelope PCB; it takes the zipped STEP of the board release directly. Then run the Fusion script (below) to refresh the
 `.f3d` archives.
 
 ```sh
-~/venvs/build123d/Scripts/python fit_check.py --pcb-step <board>.step --report ../exports/rev-B/fit-check-board.md
+~/venvs/build123d/Scripts/python fit_check.py --pcb-step ../../hardware/releases/rev-B/DigitalStethoscope-revB-board.step.zip --report ../exports/rev-B/fit-check-board.md
 ```
 
 The part STEP files carry the debossed markings; `assembly_rev-B.step` leaves them out, because
@@ -111,8 +119,26 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   specification (Release 2.5, Figure 3-3), mated with its front 1.85 in front of the receptacle
   face (GCT USB4105 drawing), and a Ø9.5 3.5 mm plug body seated on the jack nose, each 0.05 or more
   from the housing (Figure 3-82 of the specification);
-- the controls: the wheel rims 1.0 to 2.0 beyond the side wall and 0.2 inside their guard ribs,
-  the cap and knob heights, and the knob skirt covering the filter slot in all three positions;
+- the display: the glass 0.05 or more below the top wall over the top boss, spacer and module
+  tolerances; the module clear of the top shell, the cap, the wheels and the knob, and at least 0.3
+  from every part on the PCB; its spacers, screws and harness clear of the PCB parts; the screws
+  engaged 1.14 to 2.39 in the 2.5 standoff bores over every tolerance, their heads at most 0.13
+  below the PCB bottom, the cell clear of them; the harness over its route
+  with its slack in one bow, its two turns at the wire bend radius, and the module able to tilt up
+  45° about its rear edge with the harness soldered;
+- the controls: the wheel rims 1.0 to 3.0 beyond the side wall and 0.2 inside their guard ribs,
+  each wheel sagged 0.5 on its hex until the shaft end meets the PCB, the cap and knob heights,
+  and the knob skirt covering the filter slot in all three positions;
+- the tolerances of the board: an outline 0.2 larger on every edge (JLCPCB regular tolerance),
+  shifted 0.1 towards each wall by the play of the screws in the holes, keeps 0.05 to the shells;
+  with a board 1.6 ± 0.16 thick and both printed boss heights 0.15 off the split between the
+  shells stays open, so the bosses clamp the board; the cell after cycling keeps 1.0 to the PCB and 0.4 to the J3 contact tails with both
+  printed heights 0.15 off;
+- patient protection, as a design target: every path from the chestpiece, its stem and the adapter
+  screws and inserts to a conductor of the electronics, through any chain of screws and inserts on
+  no net, counts 8.0 or more; the copper around the mounting holes comes from the interface
+  requirement, or from the Gerber files beside a board STEP (see Patient protection);
+- the leaded NTC on the rear face of the cell and its wire channel are free;
 - the assembly nest: the top shell rests on it, no other part enters it, and the cap, the knob in
   its three positions and the status light pipe keep 0.5 to it, seated and while still loose;
 - the build volume, the wall thickness (voxel analysis, 1.2 minimum) and the overhangs of every
@@ -131,12 +157,24 @@ board STEP does not contain. The microphone is U10 on the board. The Start/Stop 
 on the plunger, so it is seated on the plunger top of SW1 in the STEP. A board STEP also models
 the encoder bore, so the check measures that the bore of E1 and E2 lies on the wheel axis.
 
-Results against the board STEP:
-[exports/rev-B/fit-check-board.md](exports/rev-B/fit-check-board.md).
+Results against the board STEP of the release rev B:
+[exports/rev-B/fit-check-board.md](exports/rev-B/fit-check-board.md). The housing follows the board
+changes of the interface before the board does, so these checks fail against that release, each
+cleared by a board change of the interface:
+
+| Check that fails | Board change that clears it |
+|---|---|
+| Copper within Ø8.0 of H2 to H5 | no copper on any layer within Ø8.0 around H2 to H5 (interface, section 13) |
+| Display module against SW2 | SW2 at x 24.0 |
+| Display spacers and screws against C14, R10, R21, R38, R44 and Q4, and the PCB step of the assembly order | pads Ø5.0 around the four screw holes at x 41.7 and 60.3, y ±13.35 free of parts |
+| PCB without the countersunk display screw holes | four holes Ø2.2 with a 90° countersink to Ø4.3 on the bottom at x 41.7 and 60.3, y ±13.35 |
+| Harness and its drop against C17, C18, C19 and C22 | the drop x 32.2…36.2, y ±6.0 free of parts and parts under the harness at most 2.2 high |
+| J4 missing from the assembly order | the J4 pads at x 30.8…32.2, y ±6.0 |
+| E1 and E2 shaft bores on the wheel axes, 1.0 off | E1 and E2 at y ±15.5 |
 
 - The footprint of the EC05E1220401 matches the land pattern of Alps drawing No. 3: the shaft
   axis runs through the centres of the two mounting-tab lands, 2.7 from the two Ø0.62 locating
-  holes [1]. On the board that axis lies at x 84.0, y ±14.5, the wheel axis. The wheel hex, 1.65
+  holes [1]. The interface puts that axis at x 84.0, y ±15.5, the wheel axis. The wheel hex, 1.65
   across flats, fits the bore hex of 1.72 +0.03/−0.02 across flats [1].
 - KiCad exports only the laminate of the board, 1.52 thick; the copper and mask layers make up
   the rest of the 1.6 board, on which the components stand. The PCB rests on the top-shell
@@ -146,6 +184,132 @@ Results against the board STEP:
 drawing No. 3, dimensions and mounting hole and land dimensions.
 https://tech.alpsalpine.com/cms.media/product_catalog_ec_03_ec05e_en_2ceb5ed543.pdf, accessed
 2026-12-03.
+
+## Patient protection
+
+The metal chestpiece is the only part that touches the patient. The housing is designed so that two
+means of patient protection (2 × MOPP) for a working voltage of 250 V rms separate it from the
+electronics while a USB-C supply charges the device. This is a design target. The values are those
+that published summaries [2][3] quote from IEC 60601-1, not values read from the standard's text:
+creepage 8.0 and air clearance 5.0 (Table 12), a dielectric test at 4000 V (Table 6), patient
+leakage of a type BF applied part 100 µA in normal condition and 500 µA in single fault (Table 3)
+[2][4]. Two means of patient protection are shown only when the assembled device passes the
+dielectric-strength and leakage tests; until then the device is not used on a patient while USB-C
+is connected.
+
+| Path from the patient to the electronics | Distance or barrier | Shown by |
+|---|---|---|
+| Chestpiece metal to the PCB copper | 15.0 | CAD, fit check |
+| Chestpiece metal to the microphone | 16.6 | CAD, fit check |
+| Adapter screws and inserts, counted with the chestpiece, to the electronics | 9.8 nominal, adapter insert to the SW1 leads; 9.45 with every gap 0.35 shorter: screw play in the PCB holes 0.1, print tolerance 0.15, insert seat 0.1. The inserts are modelled at their knurl diameter, Ø3.6 for RX-M2x4 and Ø4.6 for RX-M2.5x5.7 [5] | CAD, fit check |
+| Screws and inserts on no net | the H2 to H5 screws are polyamide 66, the H1 screw is steel and lies outside every path; each metal part bridges a path, the gaps along a chain add, and a gap under 1.5 after the tolerance counts as zero. The standard's rule for such parts is not confirmed from its text | CAD, fit check; non-plated holes from the board drill file |
+| Copper around the mounting holes | read from the Gerber files beside the board STEP, all four layers | fit check |
+| Acoustic bore, dry | 25.5 along the centre line of the channel, 23.4 along its wall round the inner corner, nominal | CAD, fit check |
+| Shell seam, dry | 10.7 to the seam and 0.9 from the seam inside, nominal | CAD, fit check |
+| Acoustic bore and shell seam wet after cleaning or condensation | no barrier other than their length | test |
+| Solid insulation, dielectric strength, leakage current | the printed adapter, bottom wall and pad in series with the air paths; FDM porosity unknown | test on the assembled device with the intended supply |
+
+The fit check measures straight lines between conductors, which no air or surface path undercuts;
+it shows the dry geometry only, nominal and with the tolerances above. The interface also asks for
+no copper on any layer within Ø8.0 around H2 to H5, so that the target holds if a steel screw
+replaces a polyamide one. The board release rev B fails that requirement: its inner layers have
+copper 1.55 from every mounting-hole axis. With the polyamide screws its shortest path is still 9.45.
+
+The four polyamide 66 screws clamp the PCB and join the shells with the steel one at H1. The thumb
+force reaches the support pad through the bosses in compression; a drop on the chestpiece pulls the
+shells apart and loads the screws in tension. No clamp force, tensile strength or creep figure for
+M2.5 polyamide 66 screws has been found from a supplier, so the clamp and a drop test on the
+assembled device show whether they hold.
+
+[2] Biersach, B., *IEC 60601-1:2012 (Ed 3.1) MECA Evaluation Package*, beta, Medical Equipment
+Compliance Associates, 2018-11-24, p. 3 (Tables 3, 6 and 12) and pp. 29–30 (subclause 8.8.2).
+https://60601-1.com/wp-content/uploads/2019/04/meca-60601-1-ed3.1-evaluation-package-beta-2018-11-24.pdf,
+accessed 2026-12-03.
+[3] Marwat, S., *Distance Through Insulation: How Digital Isolators Meet Certification
+Requirements*, Texas Instruments, SLLA563, June 2021, Tables 5-2 and 5-3. https://www.ti.com/lit/pdf/slla563,
+accessed 2026-12-03.
+[4] Delta Electronics, *Leakage Current Considerations for Medical Power Supplies*, 2026.
+https://psu.deltaww.com/uploads_delta/698ec66eab0aaLeakageCurrentConsiderationsforMedicalPowerSupplies.pdf,
+accessed 2026-12-03.
+[5] 3DJake, *ruthex Threaded Insert M2 (70 pieces)* and *ruthex Threaded Insert M2.5 (70 pieces)*,
+dimension tables (M2: D1 3.6, D3 3.2, L 4.0; M2.5: D1 4.6, D3 4.0, L 5.7).
+https://www.3djake.com/ruthex/threaded-insert-m2-70-pieces and
+https://www.3djake.com/ruthex/threaded-insert-m25-70-pieces, accessed 2026-12-03.
+
+## Cell temperature
+
+The charge-temperature sensors RT1 and U14 measure the board: RT1 on the PCB top, U14 on the PCB
+bottom over the middle of the cell, inside a zone the interface keeps for it (x 20…55, y ±15, at
+most 0.6 below the PCB). A pad that pressed the cell against the board would load the cell: the gap
+over the cell closes from 2.4 to 1.1 as the cell swells, and the cell data sheet gives no allowed
+face load. Nothing therefore presses on the cell. The leaded NTC Murata NXFT15XH103FEAB050 (epoxy
+head 1.2 ± 0.4, 50 mm leads) is soldered to two pads on the PCB bottom and taped to the rear face of
+the cell beside its leads, in the rear zone, x 8.0…10.0, y +3.5…+7.5; it touches every cell whatever
+its thickness. Its leads run in x 2.5…10.0, y +3.0…+8.0; the fit check keeps both free. Whether the
+charge cutoff follows the cell temperature, through this NTC or the board sensors, is shown only by
+a test with a heated and a cooled cell.
+
+## Display
+
+The Waveshare 1.28inch LCD Module (SKU 19192) lies behind Start/Stop and the wheels, its centre at
+x 51.0 on the centre line, its display face up and its board tab towards the front. At x 51.0 the
+board keeps 0.8 to the H2 and H3 top bosses and to the Start/Stop cap; further forward it touches
+them. The outline and the stack come from Waveshare's 3D model of the module [6]: a Ø37.5 × 1.6
+board with a tab to 21.7, the Ø35.5 × 2.0 display glass in front of it and four M2 standoffs,
+3.5 × 2.5, behind it at the vendor's mounting points.
+
+- **Mount:** the module is screwed to the PCB. Four ISO 7046-1 M2 × 6 countersunk screws [9] come up
+  through the PCB and printed PETG spacers, 2.59 long, into the standoffs. Their heads seat in 90°
+  countersinks Ø4.3 in the PCB bottom [10]: the head cone, Ø4.4 theoretical at its top face [9],
+  puts the top face 0.05 below the PCB bottom, ±0.075 for a countersink tolerance of ±0.15, which
+  JLCPCB does not state and the budget assumes. The cell keeps 1.35 to the heads. Engagement in the
+  2.5 standoff bores, measured in Waveshare's model since Waveshare publishes no depth: 1.76, and
+  1.14 to 2.39 with the screw length (5.76 to 6.24 [9]), the head seat, the PCB thickness (±0.16) and
+  the spacer length (±0.15) at their worst, so the screws hold at least 2.5 thread pitches and never
+  reach the module board before the spacers clamp. The rear
+  spacers are joined by a cross bar, the harness guide DSPG; the front spacers DSPF are single. The
+  module carries no load from the housing: its glass stays 0.71 below the top wall, 0.05 at the
+  worst case of the top boss and spacer lengths (±0.15 each) and the module stack. Waveshare
+  publishes no tolerances for the module; the budget takes ±0.36 for its board, glass and standoffs.
+  Drop loads go from the module through its standoffs and the screws into the PCB, which the bosses
+  clamp. No allowed load on the display glass is published, and none is applied.
+- **Window and lens:** a Ø33.6 window through the top wall over the Ø32.4 active area, 0.6 per side
+  for the module's lateral tolerance on the PCB and the PCB's in the housing, and a Ø36.0 × 0.76
+  pocket around it in the top face. A soda-lime glass lens, Ø35.8 × 0.7, lies in the pocket on a
+  ring of 3M 467MP transfer adhesive outside the window [7] and stays flush with the top face. Glass
+  takes alcohol and disinfectant wipes without crazing. A printed ring carries the pocket floor while
+  the top shell prints face down and breaks out before the lens goes in.
+- **Harness:** the module's vertical PH2.0 connector ends 0.2 above the PCB, so no plug fits it. The
+  connector is removed, and eight wires Cooner AS155-30 (30 AWG, silicone, Ø0.81 [8]), each
+  16.0 ± 0.3 between its joints, are soldered to its pads and to the eight SMD pads of J4 at 1.5
+  pitch, which lie on the PCB top just behind the rear edge of the module board, x 30.8…32.2. The
+  wires run along the module back, held there by the cross bar of DSPG, turn down behind the module
+  board through x 32.2…36.2, which stays free of parts, and turn onto the J4 pads, each turn 90° at
+  2.0. AS155 has no published bend radius; 2.0 is about 2.5 times the wire diameter, and each wire
+  is bent once, at assembly. The installed route is 14.6;
+  the 1.1 to 1.7 of slack bows the stretch along the module back by at most 2.3. With J4 soldered and
+  the screws out, the module tilts up 45° about its rear edge. Because module and PCB go into the
+  housing together, closing the shells puts no load on the joints. The wires and joints count as
+  conductors in the patient-protection distances and as metal in the antenna clearance.
+- **PCB under the module:** parts at most 4.5 high; under the harness at most 2.2 and under the guide
+  cross bar at most 1.0; pads Ø5.0 around the four screw holes free of parts.
+- **Model:** the fit check places Waveshare's model of the module [6], kept in
+  [vendor/waveshare-1.28inch-lcd-module](vendor/waveshare-1.28inch-lcd-module), with its connector
+  removed.
+
+[6] Waveshare, *1.28inch LCD Module*, wiki and 3D drawing 0508.stp.
+https://www.waveshare.com/wiki/1.28inch_LCD_Module and
+https://files.waveshare.com/upload/4/49/1.28inch_LCD_Module_3D_Drawing.zip, accessed 2026-12-03.
+[7] 3M, *467MP Adhesive Transfer Tape*, technical data sheet, June 2024.
+https://www.customfabricate.com/media/asset/s/p/spec_sheet_-_3m467mp_adhesive_transfer_tape.pdf,
+accessed 2026-12-03.
+[8] Cooner Wire, *Silicone Wire – AS155*, product data. https://www.coonerwire.com/silicone-wire-as/,
+accessed 2026-12-03.
+[9] ISO 7046-1:2011, *Countersunk flat head screws (common head style) with type H or type Z cross
+recess — Product grade A — Part 1: Steel screws of property class 4.8*, Table 1. Copy:
+https://www.finesz.com/pic/ISO7046-1.pdf, accessed 2026-12-04.
+[10] JLCPCB, *Countersink Hole Process*, help article, updated 2026-11-16.
+https://jlcpcb.com/help/article/countersink-hole-process, accessed 2026-12-03.
 
 ## Assembly
 
@@ -165,16 +329,22 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    RX-M2.5x5.7 into the top-shell bosses; into the loose bottom shell one RX-M2.5x5.7 into the
    cover-screw boss and two RX-M2x4 flush into the adapter bosses from below. The insert holes
    have a 0.4 lead-in chamfer.
-3. With the top shell face up, press the status light pipe PLP2-375 in from outside. Then lay the
-   top shell face down into the nest.
+3. With the top shell face up, press the status light pipe PLP2-375 in from outside. Break the
+   printed support ring out of the lens pocket, put a ring of 3M 467MP on the pocket floor around the
+   window and press the glass lens in flush. Then lay the top shell face down into the nest.
 4. Put the Start/Stop cap and the knob extender, in its middle position, into their openings from
    inside.
 5. Lay the wheels, hex shaft up, onto their bearing collars; the rims drop into the slots from
    the open split side.
-6. Set the filter slide to its middle position and lay the PCB in face down; turn each wheel until
-   its hex enters the encoder.
+6. Mount the display on the PCB: solder the eight 16 mm wires to the former connector pads of the
+   module and tape them flat beside the joints with polyimide tape. Set the harness guide and the
+   two front spacers on the PCB over the screw holes, lay the module on them, the wires over the
+   guide cross bar, and drive the four M2 × 6 countersunk screws in from the PCB bottom until the
+   heads sit flush. Solder the wires to the J4 pads behind the module and tape them flat. Set the
+   filter slide to its middle position and lay the PCB in face down; turn each wheel until its hex
+   enters the encoder.
 7. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
-   M2.5 × 16 screws from the underside.
+   M2.5 × 16 screws from the underside: steel at H1, polyamide 66 at H2 to H5.
 8. USB check: connect a USB-C cable. The device runs, and Start/Stop, the filter knob in its three
    positions and both wheels act through the housing.
 9. Leave the housing upside down and press the charge light pipe PLP2-100-D horizontally into the
@@ -184,7 +354,10 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     M2 × 6.
 11. Bond the support pad under the front end with Loctite 406; press the chestpiece stem into the
     adapter with the diaphragm down.
-12. Plug the cell and lay it into the bay with its leads to the rear, on the polyimide pull tab.
+12. Tape the leaded NTC, soldered to its two pads on the PCB bottom, to the rear face of the cell
+    beside its leads with polyimide tape; plug the cell and lay it into the bay with its leads to
+    the rear, on the polyimide pull tab. To change the cell, peel the NTC off the old cell and tape
+    it to the new one; it stays with the device.
     Cell check: without the USB-C cable the device starts from the cell; with the cable the charge
     light comes on.
 13. Hook the cover in at the front, swing it up and fasten the screw.
@@ -205,11 +378,12 @@ their designed supports. Elephant-foot compensation 0.15; thick bridges on. The 
 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
-| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 50 min | 46.3 g |
-| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 38 min | 4.5 g |
-| [plate-3-start-stop-cap](exports/rev-B/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 8 min | 0.5 g |
-| [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.5 g |
+| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 47 min | 43.8 g |
+| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1, DSPG, DSPF | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 39 min | 4.8 g |
+| [plate-3-start-stop-cap](exports/rev-B/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 7 min | 0.5 g |
+| [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.6 g |
 | [plate-5-assembly-nest](exports/rev-B/print/plate-5-assembly-nest.gcode.3mf) | FIX1 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 30 min | 20.0 g |
+| [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 20 min | 6.3 g |
 
 Times and weights are the slicer's estimates in the sliced files. TPU prints from the external
 spool holder, not through the AMS. The plate models without slicing are in
@@ -241,11 +415,11 @@ files. The adapter archive is fully parametric either way.
 
 | Detail | Design | Reason |
 |---|---|---|
-| Filter positions | R, M, B (Raw, Murmur, BPM) debossed 0.4 beside the slot with a tick at each knob position, rear to front | The position reads without the app; the interface, section 10, maps the positions to the switch terminals in the same order |
+| Filter positions | R, M, B (Raw, Murmur, BPM), 3.2 high and 0.6 deep, with a tick at each knob position, rear to front; R and B on the right of the slot, M on the left | The position reads without the app. Staggering the letters gives each 4 mm along the slot instead of the 2 mm between positions, and the deep floors stay in shadow against the face; strokes of 0.5 and more wipe clean. The interface, section 10, maps the positions to the switch terminals in the same order |
 | Filter knob | Stem 4.0 × 3.6, 2.0 proud, 0.4 top chamfer, in an 8.5 × 4.0 slot; a 13.0 × 6.0 skirt under the top wall covers the slot in every position | The side faces give the fingertip a 1.6 high push face against the detent of the switch; a taller knob would sit under the palm and switch by accident. The skirt keeps liquid and dust that pass the slot off the switch and the PCB |
-| Wheel guards | Ribs along the upper and lower edge of each wheel window, 0.2 beyond the rim; a 4.0 high channel between them | A flat surface or the palm against the side wall rests on the ribs, so it does not turn a wheel whose detent holds with as little as 0.03 N at the rim; the thumb pad reaches the rim between the ribs. In a fall on the side the ribs take the impact instead of the rim |
+| Wheel guards | Ribs along the upper and lower edge of each wheel window, 0.2 beyond the rim, 3.1 beyond the side wall; a 4.5 high channel between them; the upper rib's 45° face runs up to the top face | A flat surface or the palm against the side wall rests on the ribs, so it does not turn a wheel whose detent holds with as little as 0.03 N at the rim; the thumb pad reaches the rim between the ribs. In a fall on the side the ribs take the impact instead of the rim |
 | Rear openings | Jack in a Ø10.0 × 0.4 counterbore, USB-C in a 13.2 × 7.4 × 0.4 recess | A plug body up to Ø9.9 reaches the jack nose, and the largest USB-C overmould of the specification stays clear of the housing, so both plugs mate fully |
-| Volume direction | "+" at the front end and "–" at the rear end of each wheel slot, debossed 0.4 | Rolling the rim forwards raises the volume on either side; the two encoders then turn in opposite senses, and the interface, section 10, gives the sign of each |
+| Volume direction | "+" at the front end and "–" at the rear end of each wheel slot, 4.0 high, debossed 0.6 | Rolling the rim forwards raises the volume on either side; the two encoders then turn in opposite senses, and the interface, section 10, gives the sign of each |
 | Rear symbols | "USB" and a headphone pictogram debossed under the openings | Jack and USB-C sit side by side on the rear face |
 | Cell orientation | "CELL LEADS" and an arrow to the rear debossed inside the cover | Shows how the cell goes in; the keyed JST PH plug fixes the polarity, so no polarity mark is needed |
 | Device label | Recess 39 × 22 × 0.2 on the outer face of the battery cover for a 38.1 × 21.2 label (CE, UDI, serial number, ISO 15223-1 symbols, WEEE bin) | The cover is the only flat face outside the hand and patient contact zones that is large enough for a standard label; the serial number also belongs on the PCB silkscreen, because the cover is replaceable |
@@ -255,12 +429,18 @@ files. The adapter archive is fully parametric either way.
 | Cover screw | ISO 7045 pan head flush in a counterbore; held captive by a Ø2.2 ring in the cover that the M2.5 thread passes once | The screw does not get lost when the cell is changed; a Phillips driver opens it |
 | Rear edge over the cell bay | The battery cover forms the rear R3 edge up to the bottom-wall top; four feet of the bottom shell come down to the underside through notches in the cover's rear edge, at y −19.5…−16.3, −7.7…+0.5, +9.45…+11.1 and +17.9…+19.5. The foot at y −7.7…+0.5 lies under the cell connector and ends at x 2.0, under the rear wall, so the plug comes out downwards past it; the others reach x 4.5. The nail notch for opening the cover sits between two feet, at y +1…+9 | The rear wall of the bottom shell ends 1.4 thick above the cover instead of in a feather edge, and it stands on the print plate at the feet, so it spans at most 9 mm in the air; the gaps between the feet keep the cell plug, the cover-screw pad and the support tubes free |
 | Edges | R3 on all outer edges, R8 plan corners; 0.4 chamfers on the cap hole, the knob slot, the wheel windows, the jack counterbore and the screw counterbores; 0.5 chamfer on the cap, 0.4 on the knob, 0.3 on the wheel rims | No sharp edge under the hand; chamfered openings wipe clean |
-| Crevices | The shell split is a flush 0.15 joint over a 1.5 lip; no grooves, no lanyard hole | Wipe disinfection reaches every outer face |
+| Crevices | The shell split is an open 0.5 joint over a 1.5 lip; no grooves, no lanyard hole | Wipe disinfection reaches every outer face |
+| Board clamp | The screws clamp the PCB between the bosses of both shells; the bottom shell ends 0.5 below the split, so the split stays open from 0.04 to 0.96 for a 1.6 ± 0.16 board and boss heights ± 0.15 | One stop only: the board, not the split, sets how far the shells close. After the board is measured, `SPLIT_GAP` in the interface model sets the gap for the next print |
+| PCB edge | The walls have a 0.4 relief around the board edge, 0.2 deep into the rear wall | A board at the maximum outline tolerance, shifted by the screw play, still clears the walls without preload |
+| Cell seat | The cell lies in a 0.4 recess of the cover's inside face; 1.6 of cover remains under it | The cell after cycling keeps 1.0 to the PCB and 0.4 to the J3 tails at the worst case of the printed heights |
+| Chestpiece support | The pad is widened to Ø42 over the rear half and carries a 0.8 high half ring around the rear half of the bell, 0.2 from its flank; the front half is open. Pad and ring are trimmed to the flat underside, so all of them are bonded | A side or rearward blow on the head goes into the pad and the housing instead of the stem and the adapter neck; the head still slides onto the pad along its stem. The pad is reprinted to fit the measured head |
+| Patient protection | Polyamide 66 screws at H2 to H5; adapter inserts at y ±10.5, clear of the SW1 leads; non-plated mounting holes, with no copper within Ø8.0 around H2 to H5 on the board | The design target is 8.0 from the chestpiece to every conductor of the electronics; the tests on the assembled device decide whether it may be used on a patient while USB-C is connected |
+| Test sections | Plate 6: the rear wall with the jack and USB-C openings and stand-ins at the board positions of the jack nose and the receptacle face; the thumb dish and the label recess cut from their parts | Printed before the shells with the shells' settings: real plugs show whether they seat fully, and the two long bridges show their surface |
 | Split seal | The lip is a labyrinth: liquid running along the joint meets the lip before the PCB | The cleaning requirement is wiping, not immersion, so a labyrinth suffices and keeps the shells screw-only |
 | Alignment | 1.5 lip of the bottom shell inside the top-shell wall, five through-screws into inserts | Lip and screws locate the shells; separate pins add nothing |
-| Wheels | Ø18.8, rim 1.9 beyond the side wall; 36 knurl grooves, encoder detents (12 per turn); Ø11.0 × 0.3 relief in the underside over the encoder, the hex shaft rising from its floor; the wheel turns on the Ø5.0 collar of the top shell | Grip with a wet glove and a defined step per detent; the relief keeps 0.6 between the wheel and the 2.8 encoder top; the Ø5.0 collar takes side load on the rim with about 15 times the bending strength of a Ø2.0 pin |
+| Wheels | Ø18.8 on axes at y ±15.5, rim 2.9 beyond the side wall; 36 knurl grooves, encoder detents (12 per turn); Ø11.0 × 0.3 relief in the underside over the encoder, the hex shaft rising from its floor; the wheel turns on the Ø5.0 collar of the top shell | Grip with a wet glove and a defined step per detent; the relief keeps 0.6 between the wheel and the 2.8 encoder top; the Ø5.0 collar takes side load on the rim with about 15 times the bending strength of a Ø2.0 pin |
 | Start/Stop | Ø7 × 0.3 tactile dish in the cap, cap 0.6 proud; the 20 mm thumb dish over the chestpiece is larger and flat; socket 4.7 × 6.2 × 1.4 over the plunger prongs and their snap hooks | The thumb tells button and thumb rest apart without looking; the rectangular socket keeps the round cap from turning |
-| Light pipes | PLP2 press fit with crush ribs; Ø6 shroud from the top wall down to 3.0 above the PCB around the status LED | The panel hole holds the pipe; the shroud keeps the RGB light out of the slots and the cap ring |
+| Light pipes | PLP2 press fit with crush ribs; Ø6 shroud from the top wall down to 0.4 above the USB-C receptacle beside the status LED at x 12 | The panel hole holds the pipe; the shroud keeps the RGB light out of the slots and the cap ring |
 | Adapter mounting | Column free in its opening, flange screwed to the underside, gasket at the PCB | The microphone sits on the PCB, which the housing clamps; a soft adapter mount would not break that path. The acoustic test of each adapter revision measures handling noise |
 | Lanyard | None | A lanyard and its eyelet are hard to disinfect |
 | Insert bosses | 1.6 wall around every insert, ribs from the top bosses to the side walls, Ø8.4 bases around the underside counterbores, 0.4 lead-in at every insert hole | Inserts stay straight when pressed and do not twist out under torque |
