@@ -1,17 +1,24 @@
 """Brings copper routed in Altium Designer back onto the KiCad board and checks the board.
 
-    "<KiCad 9>/bin/python.exe" altium_copper_import.py [PcbDoc] [--copper <file>]
+    "<KiCad 9>/bin/python.exe" altium_copper_import.py [PcbDoc] [--copper <file>] [--board <kicad_pcb>]
 
-1. Export: Altium Designer 26 opens the PcbDoc (default altium/DigitalStethoscope.PcbDoc) with
+1. Placement: the component records of the PcbDoc (altium_document.py, read without Altium) are compared with
+   the footprints of the KiCad board. A part that differs in position, rotation or side stops the import with
+   a list and exit code 2, because placement comes from design.py and the housing fit check.
+2. Export: Altium Designer 26 opens the PcbDoc (default altium/DigitalStethoscope.PcbDoc) with
    altium/scripts/export_copper.pas and writes its tracks, arcs and vias. Altium must not be running; the
    script ends only the Altium process it started. --copper reads an earlier export instead.
-2. Import: every track, arc and via of the export that the KiCad board does not have is added with its net,
-   layer and width; the copper already on the board stays as it is. The layers map back through the names of
-   altium_export.py (MID1 is In2.Cu). Copper on a plane layer (the split line of the power plane) and copper
-   without a net are left out and counted. KiCad copper that the PcbDoc lacks is listed, not removed. The
-   zones are refilled and the board is saved.
-3. Checks: kicad-cli pcb drc with schematic parity and board_checks.py run on the board before and after the
-   import; the findings that the import adds are printed. The exit code is 1 if it adds any.
+3. Import: the PcbDoc's copper replaces the KiCad board's tracks, arcs and vias; zones stay as they are. An
+   item the board already has, exactly or as collinear pieces of the same net, layer and width that cover
+   it, stays; a track that Altium only split or merged is therefore not replaced. Copper of the export that
+   the board lacks is added with its net, layer and width; board copper that the export lacks is removed.
+   The layers map back through the names of altium_export.py (MID1 is In2.Cu). Copper on a plane layer (the
+   split line of the power plane) and copper without a net are left out and counted. Removed copper laid by
+   construction (locked, or the USB pair) is reported as a finding apart from the agreed corrections in
+   EXPECTED_CORRECTIONS. The zones are refilled and the board is saved. --board works on another board file.
+4. Checks: kicad-cli pcb drc with schematic parity and board_checks.py run on the board before and after the
+   import; the findings that the import adds are printed. The exit code is 1 if it adds any or if it removed
+   constructed copper outside the agreed corrections.
 """
 
 from __future__ import annotations
@@ -30,6 +37,7 @@ import pcbnew
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent.parent / "altium" / "scripts"))
+import altium_document  # noqa: E402
 import altium_export  # noqa: E402
 import board_checks  # noqa: E402
 import run_altium  # noqa: E402
@@ -43,6 +51,14 @@ TOLERANCE = 5
 # Arc angles come in whole millidegrees, which moves an arc end by less than 20 nm per millimetre of radius.
 ARC_TOLERANCE = 100
 KICAD_LAYERS = {name: layer for layer, name in altium_export.COPPER_LAYERS.items()}
+# A part whose position differs by more than this, or whose rotation differs by more than ROTATION_TOLERANCE,
+# has moved; smaller differences are rounding between Altium's mil-based and KiCad's nanometre coordinates.
+POSITION_TOLERANCE = 10_000
+ROTATION_TOLERANCE = 0.01
+CONSTRUCTED_NETS = ("USB_DATA_PLUS", "USB_DATA_MINUS")
+# Constructed copper the hand-over asks to correct, by net and one end (u, v) in mm.
+EXPECTED_CORRECTIONS = [("VSYS", 15.70, 26.55), ("VBAT", 16.10, 26.55), ("VBUS", 7.49, 21.25), ("3V3", 36.74, 33.86),
+                        ("3V3", 33.19, 33.86)]
 
 
 def export_copper(document: pathlib.Path, work: pathlib.Path) -> pathlib.Path:
@@ -91,6 +107,59 @@ class Anchors:
         return pcbnew.VECTOR2I(int(round(point.x / 10)) * 10, int(round(point.y / 10)) * 10)
 
 
+def placement_differences(board, document: pathlib.Path) -> list[str]:
+    """Parts whose position, rotation or side differs between the PcbDoc and the KiCad board."""
+    altium = altium_document.placements(document)
+    differences = []
+    for footprint in board.GetFootprints():
+        reference = footprint.GetReference()
+        placement = altium.pop(reference, None)
+        if placement is None:
+            differences.append(f"{reference}: on the KiCad board, not in the PcbDoc")
+            continue
+        x, y = footprint.GetPosition().x - ORIGIN_X, ORIGIN_Y - footprint.GetPosition().y
+        rotation = footprint.GetOrientationDegrees() % 360
+        turn = abs(rotation - placement.rotation) % 360
+        if (abs(x - placement.x) > POSITION_TOLERANCE or abs(y - placement.y) > POSITION_TOLERANCE
+                or min(turn, 360 - turn) > ROTATION_TOLERANCE or footprint.IsFlipped() != placement.bottom):
+            differences.append(
+                f"{reference}: KiCad u {pcbnew.ToMM(x):.4f} v {pcbnew.ToMM(y):.4f} {rotation:.2f} deg "
+                f"{'bottom' if footprint.IsFlipped() else 'top'}; PcbDoc u {pcbnew.ToMM(placement.x):.4f} "
+                f"v {pcbnew.ToMM(placement.y):.4f} {placement.rotation:.2f} deg {'bottom' if placement.bottom else 'top'}")
+    differences += [f"{reference}: in the PcbDoc, not on the KiCad board" for reference in altium if reference]
+    return differences
+
+
+def covered(start: pcbnew.VECTOR2I, end: pcbnew.VECTOR2I, pieces: list) -> bool:
+    """True where collinear pieces (start, end) together cover the segment from start to end."""
+    length = math.hypot(end.x - start.x, end.y - start.y)
+    if length == 0:
+        return any(close(piece_start, start, TOLERANCE) or close(piece_end, start, TOLERANCE) for piece_start, piece_end in pieces)
+    direction_x, direction_y = (end.x - start.x) / length, (end.y - start.y) / length
+    intervals = []
+    for piece_start, piece_end in pieces:
+        offsets = [((point.x - start.x) * direction_x + (point.y - start.y) * direction_y,
+                    abs((point.x - start.x) * direction_y - (point.y - start.y) * direction_x)) for point in (piece_start, piece_end)]
+        if all(distance <= TOLERANCE for _along, distance in offsets):
+            intervals.append(sorted(along for along, _distance in offsets))
+    reach = 0.0
+    for low, high in sorted(intervals):
+        if low > reach + TOLERANCE:
+            break
+        reach = max(reach, high)
+    return reach >= length - TOLERANCE
+
+
+def is_constructed(item) -> bool:
+    return item.IsLocked() or item.GetNetname() in CONSTRUCTED_NETS
+
+
+def is_expected_correction(item) -> bool:
+    ends = [item.GetPosition()] if isinstance(item, pcbnew.PCB_VIA) else [item.GetStart(), item.GetEnd()]
+    return any(item.GetNetname() == net and any(close(point, kicad_point(pcbnew.FromMM(u), pcbnew.FromMM(v)), pcbnew.FromMM(0.01))
+                                                 for point in ends) for net, u, v in EXPECTED_CORRECTIONS)
+
+
 def close(a: pcbnew.VECTOR2I, b: pcbnew.VECTOR2I, tolerance: int) -> bool:
     return abs(a.x - b.x) <= tolerance and abs(a.y - b.y) <= tolerance
 
@@ -116,6 +185,8 @@ def describe(item) -> str:
 def import_copper(board, copper: pathlib.Path) -> tuple[list, collections.Counter, list]:
     """Adds the copper of the export that the board lacks. Returns the added items, the counts of the left-out
     objects by reason and the board copper that the export lacks."""
+    export_tracks = collections.defaultdict(list)
+    covered_tracks = []
     anchors = Anchors(board)
     existing = collections.defaultdict(list)
     for item in board.GetTracks():
@@ -163,13 +234,15 @@ def import_copper(board, copper: pathlib.Path) -> tuple[list, collections.Counte
             layer = KICAD_LAYERS[fields[1]]
             start, end = kicad_point(int(fields[2]), int(fields[3])), kicad_point(int(fields[4]), int(fields[5]))
             width = int(fields[6])
+            export_tracks[(net, layer, width)].append((start, end))
             if find(("PCB_TRACK", net, layer), lambda track: same_track(track, start, end, width)):
                 continue
-            item = pcbnew.PCB_TRACK(board)
-            item.SetStart(anchors.snap(start))
-            item.SetEnd(anchors.snap(end))
-            item.SetWidth(width)
-            item.SetLayer(layer)
+            # A piece of a board track that Altium split, or a track that merges several board tracks. Whether
+            # it is new depends on which board tracks stay, which is known once the whole export is read.
+            if covered(start, end, board_pieces(existing, net, layer, width)):
+                covered_tracks.append((net_item, layer, start, end, width))
+                continue
+            item = new_track(board, anchors, layer, start, end, width)
         else:
             layer = KICAD_LAYERS[fields[1]]
             centre_x, centre_y, radius = int(fields[2]), int(fields[3]), int(fields[4])
@@ -194,22 +267,54 @@ def import_copper(board, copper: pathlib.Path) -> tuple[list, collections.Counte
         item.SetNet(net_item)
         board.Add(item)
         added.append(item)
-    missing = [item for items in existing.values() for item in items if id(item) not in matched]
+    missing = []
+    for items in existing.values():
+        for item in items:
+            if id(item) in matched:
+                continue
+            if isinstance(item, pcbnew.PCB_TRACK) and not isinstance(item, (pcbnew.PCB_VIA, pcbnew.PCB_ARC)):
+                pieces = [piece for (net, layer, width), found in export_tracks.items()
+                          if net == item.GetNetname() and layer == item.GetLayer() and abs(width - item.GetWidth()) <= TOLERANCE
+                          for piece in found]
+                if covered(item.GetStart(), item.GetEnd(), pieces):
+                    continue
+            missing.append(item)
+    removed = {id(item) for item in missing}
+    for net_item, layer, start, end, width in covered_tracks:
+        if not covered(start, end, board_pieces(existing, net_item.GetNetname(), layer, width, removed)):
+            item = new_track(board, anchors, layer, start, end, width)
+            item.SetNet(net_item)
+            board.Add(item)
+            added.append(item)
     return added, counts, missing
 
 
-def save_board(board, added_nets: list[tuple[str, str]], work: pathlib.Path) -> None:
+def board_pieces(existing, net: str, layer: int, width: int, removed=frozenset()) -> list:
+    return [(track.GetStart(), track.GetEnd()) for track in existing[("PCB_TRACK", net, layer)]
+            if abs(track.GetWidth() - width) <= TOLERANCE and id(track) not in removed]
+
+
+def new_track(board, anchors: Anchors, layer: int, start, end, width: int):
+    item = pcbnew.PCB_TRACK(board)
+    item.SetStart(anchors.snap(start))
+    item.SetEnd(anchors.snap(end))
+    item.SetWidth(width)
+    item.SetLayer(layer)
+    return item
+
+
+def save_board(board, added_nets: list[tuple[str, str]], work: pathlib.Path, board_file: pathlib.Path) -> None:
     """Saves the board into the work folder, confirms there the net of every added item and only then copies
     it over the board file. Saving runs KiCad's connectivity, which gives a track that touches copper of
     another net that net; such a short would otherwise vanish without a DRC finding."""
-    saved = work / BOARD_FILE.name
+    saved = work / board_file.name
     pcbnew.SaveBoard(str(saved), board)
     nets = {item.m_Uuid.AsString(): item.GetNetname() for item in pcbnew.LoadBoard(str(saved)).GetTracks()}
     changed = [(uuid, net, nets.get(uuid)) for uuid, net in added_nets if nets.get(uuid) != net]
     if changed:
         raise SystemExit("added copper touches copper of another net; KiCad changed its net (uuid, net in the "
                          f"PcbDoc, net after saving): {changed}. The board file is unchanged.")
-    shutil.copyfile(saved, BOARD_FILE)
+    shutil.copyfile(saved, board_file)
 
 
 def design_rule_check(board_file: pathlib.Path, work: pathlib.Path, name: str) -> tuple[collections.Counter, int]:
@@ -232,30 +337,54 @@ def main() -> int:
         index = arguments.index("--copper")
         copper = pathlib.Path(arguments[index + 1])
         del arguments[index:index + 2]
+    board_file = BOARD_FILE
+    if "--board" in arguments:
+        index = arguments.index("--board")
+        board_file = pathlib.Path(arguments[index + 1]).resolve()
+        del arguments[index:index + 2]
     document = pathlib.Path(arguments[0]).resolve() if arguments else PCB_DOCUMENT
     work = pathlib.Path(tempfile.mkdtemp(prefix="altium-copper-"))
+
+    moved = placement_differences(pcbnew.LoadBoard(str(board_file)), document)
+    if moved:
+        print(f"{len(moved)} parts differ between the PcbDoc and the KiCad board; nothing is imported:")
+        for line in moved:
+            print("  " + line)
+        return 2
     if copper is None:
         copper = export_copper(document, work)
 
-    before_drc, before_open = design_rule_check(BOARD_FILE, work, "drc-before")
-    before_checks = collections.Counter(board_checks.board_violations(pcbnew.LoadBoard(str(BOARD_FILE))))
+    before_drc, before_open = design_rule_check(board_file, work, "drc-before")
+    before_checks = collections.Counter(board_checks.board_violations(pcbnew.LoadBoard(str(board_file))))
 
-    board = pcbnew.LoadBoard(str(BOARD_FILE))
+    board = pcbnew.LoadBoard(str(board_file))
     added, skipped, missing = import_copper(board, copper)
     for item in added:
         print("added", describe(item))
-    print(f"{len(added)} tracks, arcs and vias added from {copper}")
     for reason, count in sorted(skipped.items()):
         print(f"{count} objects of the export left out: {reason}")
+    constructed = [item for item in missing if is_constructed(item) and not is_expected_correction(item)]
+    corrections = [item for item in missing if is_constructed(item) and is_expected_correction(item)]
     for item in missing:
-        print("not in the PcbDoc, kept on the board:", describe(item))
-    if added:
+        if not is_constructed(item):
+            print("removed", describe(item))
+    for item in corrections:
+        print("removed, agreed correction of constructed copper:", describe(item))
+    if constructed:
+        print(f"FINDING: {len(constructed)} items of the copper laid by construction are not in the PcbDoc; "
+              "they are removed, look at them before the release:")
+        for item in constructed:
+            print("  removed constructed copper:", describe(item))
+    print(f"{len(added)} tracks, arcs and vias added and {len(missing)} removed from {copper}")
+    for item in missing:
+        board.Remove(item)
+    if added or missing:
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-        save_board(board, [(item.m_Uuid.AsString(), item.GetNetname()) for item in added], work)
-        print("saved", BOARD_FILE)
+        save_board(board, [(item.m_Uuid.AsString(), item.GetNetname()) for item in added], work, board_file)
+        print("saved", board_file)
 
-    after_drc, after_open = design_rule_check(BOARD_FILE, work, "drc-after")
-    after_checks = collections.Counter(board_checks.board_violations(pcbnew.LoadBoard(str(BOARD_FILE))))
+    after_drc, after_open = design_rule_check(board_file, work, "drc-after")
+    after_checks = collections.Counter(board_checks.board_violations(pcbnew.LoadBoard(str(board_file))))
     new_drc = after_drc - before_drc
     new_checks = after_checks - before_checks
     print(f"open connections: {before_open} before, {after_open} after")
@@ -267,7 +396,7 @@ def main() -> int:
           f"{sum(new_checks.values())} new")
     for violation in sorted(new_checks):
         print("  new board check:", violation)
-    return 1 if new_drc or new_checks else 0
+    return 1 if new_drc or new_checks or constructed else 0
 
 
 if __name__ == "__main__":

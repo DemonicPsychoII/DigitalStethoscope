@@ -69,8 +69,10 @@ The Altium PCB carries the rules of `board.py` and the `.kicad_dru` file: the cl
 of the custom rules (the fine-pitch exception as a rule on the pads of U3, U4, U5 and J2), the hole and edge
 clearances, the class track widths with neck-downs shorter than 1 mm, vias, holes and the keep-outs. Its online and batch design rule checks test only these rules. L2, L4 and L5 are internal planes;
 the keep-outs that hold no copper on every layer are voids in them. Copper laid by construction is locked.
-Copper routed in Altium comes back onto the KiCad board with one command, which then runs the KiCad DRC with
-schematic parity and `board_checks.py` and prints the findings the new copper adds:
+Copper routed in Altium comes back onto the KiCad board with one command. The PcbDoc's tracks, arcs and vias
+replace those of the KiCad board, zones excepted, and removed constructed copper is reported; a part placed
+differently in the PcbDoc stops the import. It then runs the KiCad DRC with schematic parity and
+`board_checks.py` and prints the findings the new copper adds:
 
 ```sh
 $KICAD/bin/python.exe altium_copper_import.py      # Altium must be closed; reads ../../altium/DigitalStethoscope.PcbDoc

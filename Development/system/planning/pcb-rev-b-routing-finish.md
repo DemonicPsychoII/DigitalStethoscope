@@ -92,10 +92,13 @@ Save the PcbDoc and close Altium. Then, from `Product/hardware/kicad/generator`:
 "$LOCALAPPDATA/Programs/KiCad/9.0/bin/python.exe" altium_copper_import.py
 ```
 
-It exports your copper from the PcbDoc and adds every new track and via to the KiCad board, without
-touching what is already there. It fills the zones, saves, and runs KiCad DRC with schematic parity
-and `board_checks.py` (angles, hole insulation, display zones, planes, decoupling). It prints only the
-findings your copper adds. Zero unconnected items and no new copper finding mean the board is closed.
+It first compares the part placement of the PcbDoc with the KiCad board; if any part moved, rotated or
+changed side, it stops with the list and changes nothing. Otherwise the PcbDoc's tracks and vias replace
+the KiCad board's: new copper is added and copper you ripped up is removed, while tracks Altium only split
+or merged stay as they are and the zones are left alone. Removed constructed copper (locked copper and the
+USB pair) is printed as a FINDING, apart from the agreed corrections at U3, J2.B4 and the 3V3 top track.
+It then fills the zones, saves, and runs KiCad DRC with schematic parity and `board_checks.py` (angles,
+hole insulation, display zones, planes, decoupling), printing only the findings your copper adds. Zero unconnected items and no new copper finding mean the board is closed.
 The finishing step, the release and the housing fit check then run from the KiCad board, as in
 `Product/hardware/README.md`.
 
