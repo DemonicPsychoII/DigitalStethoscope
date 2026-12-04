@@ -18,18 +18,32 @@ import board as board_builder  # noqa: E402
 import complete_routes  # noqa: E402
 
 RETURN_DISTANCE = 1.2
+VIA_DIAMETER = 0.6
+VIA_DRILL = 0.3
+HOLE_TO_HOLE = 0.25
+CLEARANCE = 0.2
 
 
-def via_blocked(grid, net, x, y):
-    """Like complete_routes.via_blocked, but the In2 track keep-outs (marked -1 on In2 only) do not stop a via."""
-    j, i = grid.index(x, y)
-    if not (0 <= j < grid.ny and 0 <= i < grid.nx) or grid.blocked[j, i]:
+def via_blocked(board, net, x, y, copper, keepouts):
+    """True where a via of the net would touch other copper or lie in a rule area that forbids vias."""
+    point = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
+    reach = pcbnew.FromMM(VIA_DIAMETER / 2 + CLEARANCE)
+    for item, layers in copper:
+        if isinstance(item, pcbnew.PCB_VIA):
+            # Drills keep the 0.25 mm hole-to-hole distance whatever their net.
+            centre = item.GetPosition()
+            if ((centre.x - point.x) ** 2 + (centre.y - point.y) ** 2) ** 0.5 < pcbnew.FromMM(VIA_DRILL + HOLE_TO_HOLE):
+                return True
+        if item.GetNetCode() == net:
+            continue
+        for layer in layers:
+            if item.GetEffectiveShape(layer).Collide(point, reach):
+                return True
+    edge = board.GetBoardEdgesBoundingBox()
+    if not edge.Contains(point) or min(abs(point.x - edge.GetLeft()), abs(point.x - edge.GetRight()),
+                                       abs(point.y - edge.GetTop()), abs(point.y - edge.GetBottom())) < pcbnew.FromMM(0.6):
         return True
-    for layer in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
-        value = grid.maps[layer][j, i]
-        if value not in (0, net) and not (layer == pcbnew.In2_Cu and value == -1):
-            return True
-    return False
+    return any(outline.Collide(point, pcbnew.FromMM(VIA_DIAMETER / 2)) for outline in keepouts)
 
 
 def long_signal_nets():
@@ -39,7 +53,11 @@ def long_signal_nets():
 def main() -> None:
     board = pcbnew.LoadBoard(str(board_builder.BOARD_FILE))
     ground = board.FindNet("GND").GetNetCode()
-    grid = complete_routes.build_grid(board, complete_routes.VIA_DIAMETER / 2 + 0.2)
+    layers = list(board_builder.ALL_COPPER)
+    copper = [(item, [layer for layer in layers if item.IsOnLayer(layer)])
+              for item in list(board.GetTracks()) + [pad for footprint in board.GetFootprints() for pad in footprint.Pads()]]
+    zones = list(board.Zones()) + [zone for footprint in board.GetFootprints() for zone in footprint.Zones()]
+    keepouts = [zone.Outline() for zone in zones if zone.GetIsRuleArea() and zone.GetDoNotAllowVias()]
     nets = long_signal_nets()
     signal_vias = [item for item in board.GetTracks() if isinstance(item, pcbnew.PCB_VIA) and item.GetNetname() in nets]
     ground_vias = [item for item in board.GetTracks() if isinstance(item, pcbnew.PCB_VIA) and item.GetNetCode() == ground]
@@ -55,7 +73,7 @@ def main() -> None:
             for step in range(16):
                 angle = 2 * math.pi * step / 16
                 candidate = (x + radius * math.cos(angle), y + radius * math.sin(angle))
-                if not via_blocked(grid, ground, *candidate):
+                if not via_blocked(board, ground, *candidate, copper, keepouts):
                     placed = candidate
                     break
             if placed:
@@ -64,8 +82,11 @@ def main() -> None:
             missing.append((via.GetNetname(), round(x - board_builder.ORIGIN_X, 2), round(board_builder.ORIGIN_Y - y, 2)))
             continue
         complete_routes.add_via(board, ground, *placed)
-        for layer in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
-            grid.add_segment(layer, ground, placed, placed, complete_routes.VIA_DIAMETER, complete_routes.VIA_DIAMETER / 2 + 0.2)
+        position = pcbnew.VECTOR2I(pcbnew.FromMM(placed[0]), pcbnew.FromMM(placed[1]))
+        new_via = next(item for item in board.GetTracks()
+                       if isinstance(item, pcbnew.PCB_VIA) and item.GetPosition() == position)
+        copper.append((new_via, layers))
+        ground_vias.append(new_via)
         added += 1
     pcbnew.SaveBoard(str(board_builder.BOARD_FILE), board)
     print(f"{added} return vias added; {len(signal_vias)} long-signal vias; without a return via: {missing}")

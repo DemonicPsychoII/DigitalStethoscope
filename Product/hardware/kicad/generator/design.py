@@ -372,9 +372,9 @@ part("U13", "TPD1E10B06", "TPD1E10B06_X1SON-2", "TPD1E10B06DPYR", {"1": "START_S
 part("D1", "LTST-C19HE1WT", "LTST-C19HE1WT", "LTST-C19HE1WT",
      {"4": "3V3", "1": "STATUS_RED_CATHODE", "2": "STATUS_GREEN_CATHODE", "3": "STATUS_BLUE_CATHODE"},
      "interface", "C458749", "LTST-C19HE1WT", "Lite-On", place=(10.3, 18.0, 0))
-passive("R28", R_330, "STATUS_RED", "STATUS_RED_CATHODE", "interface", (92.6, 12.3, 180))
-passive("R29", R_100, "STATUS_GREEN", "STATUS_GREEN_CATHODE", "interface", (92.6, 13.5, 180))
-passive("R30", R_100, "STATUS_BLUE", "STATUS_BLUE_CATHODE", "interface", (92.6, 14.7, 180))
+passive("R28", R_330, "STATUS_RED", "STATUS_RED_CATHODE", "interface", (13.99, 16.2, -90))
+passive("R29", R_100, "STATUS_GREEN", "STATUS_GREEN_CATHODE", "interface", (7.22, 17.12, 180))
+passive("R30", R_100, "STATUS_BLUE", "STATUS_BLUE_CATHODE", "interface", (6.2, 15.45, -90))
 part("SW2", "JS203011SCQN", "JS203011SCQN", "JS203011SCQN",
      {"3": GND, "7": GND, "1": "FILTER_RAW", "5": "FILTER_RAW", "2": "FILTER_MURMUR", "6": "FILTER_MURMUR",
       "4": "FILTER_BPM", "8": "FILTER_BPM"},
@@ -444,11 +444,11 @@ for reference, net, place, *bottom in [
     ("TP1", "VBUS", (10.4, 33.0)), ("TP2", "VSYS", (20.0, 33.6)), ("TP3", "VBAT", (13.0, 33.6)),
     ("TP4", "CELL_POSITIVE", (11.72, 14.59)), ("TP5", "3V3", (37.26, 34.28)), ("TP6", "1V8", (42.5, 10.5)),
     ("TP7", GND, (29.23, 34.65)), ("TP8", GND, (46.0, 7.5)), ("TP9", "3V3_AUDIO", (48.2, 8.29)),
-    ("TP10", "1V8_MICROPHONE", (57.24, 10.06)), ("TP11", "I2C_DATA", (74.0, 7.0), True), ("TP12", "I2C_CLOCK", (77.0, 7.0), True),
+    ("TP10", "1V8_MICROPHONE", (57.24, 10.06)), ("TP11", "I2C_DATA", (89.5, 7.5), True), ("TP12", "I2C_CLOCK", (92.0, 8.5), True),
     ("TP13", "MICROPHONE_CLOCK", (80.0, 7.0), True), ("TP14", "MICROPHONE_WORD_SELECT", (83.0, 7.0), True),
-    ("TP15", "MICROPHONE_DATA", (86.0, 7.0), True), ("TP16", "DAC_BIT_CLOCK", (89.0, 7.0), True),
-    ("TP17", "DAC_WORD_CLOCK", (74.0, 10.0), True), ("TP18", "DAC_DATA", (77.0, 10.0), True),
-    ("TP19", "DAC_MASTER_CLOCK", (80.0, 10.0), True), ("TP22", "MODULE_ENABLE", (47.5, 31.0)),
+    ("TP15", "MICROPHONE_DATA", (86.0, 7.0), True), ("TP16", "DAC_BIT_CLOCK", (89.55, 12.2), True),
+    ("TP17", "DAC_WORD_CLOCK", (92.0, 11.5), True), ("TP18", "DAC_DATA", (89.5, 14.4), True),
+    ("TP19", "DAC_MASTER_CLOCK", (92.0, 14.5), True), ("TP22", "MODULE_ENABLE", (47.5, 31.0)),
     ("TP23", "BOOT", (50.0, 31.0)), ("TP24", "UART_TRANSMIT", (45.19, 31.24)), ("TP25", "UART_RECEIVE", (52.25, 31.24)),
     ("TP27", "HEADPHONE_LEFT", (83.0, 10.0), True),
     ("TP28", "HEADPHONE_RIGHT", (86.0, 10.0), True), ("TP29", GND, (101.0, 2.0)),
@@ -482,8 +482,8 @@ DISPLAY_PART_FREE = [(30.5, 12.0, 34.5, 24.0)]
 # Height limits on the top side under the display harness and the guide cross bar: (u0, v0, u1, v1, height).
 DISPLAY_HEIGHT_LIMITS = [(30.55, 8.0, 43.3, 28.0, 2.2), (38.8, 4.65, 40.3, 31.35, 1.0)]
 # Long signals that cross the board; long_signal_copper.py lays them on In2 (L3) before the autorouter.
-LONG_SIGNALS = ("STATUS_RED", "BOOT", "DAC_WORD_CLOCK", "DAC_MASTER_CLOCK", "DISPLAY_CLOCK", "DISPLAY_DATA",
-                "DISPLAY_DATA_COMMAND")
+LONG_SIGNALS = ("STATUS_RED", "STATUS_GREEN", "STATUS_BLUE", "BOOT", "DAC_MASTER_CLOCK", "DAC_BIT_CLOCK",
+                "DISPLAY_CLOCK", "DISPLAY_DATA", "DISPLAY_DATA_COMMAND", "UART_RECEIVE", "UART_TRANSMIT")
 # In2 (L3) carries no track under the converter's switch node and inductor, the microphone and the DAC's
 # headphone outputs (u0, v0, u1, v1).
 INNER_SIGNAL_KEEPOUTS = [(28.5, 26.5, 34.6, 30.2), (64.5, 16.3, 69.0, 19.7), (44.5, 14.0, 47.0, 20.0)]

@@ -432,7 +432,16 @@ def write_project():
         "# The 0.4 mm pitch UQFN of U15 leaves 0.1975 mm between its corner pads, below the Supply class clearance.\n"
         "(rule \"Translator pads\"\n"
         "  (condition \"A.Parent == 'U15' && B.Parent == 'U15'\")\n"
-        "  (constraint clearance (min 0.15mm)))\n", encoding="utf-8")
+        "  (constraint clearance (min 0.15mm)))\n"
+        "# The fine-pitch supply pins of the converter U5, the charger U3, the fuel gauge U4 and the USB-C\n"
+        "# receptacle J2 leave 0.2 to 0.25 mm between pads; copper that reaches into these courtyards keeps\n"
+        "# 0.1 mm, above JLCPCB's 0.09 mm (3.5 mil) minimum spacing.\n"
+        "(rule \"Fine-pitch supply pins\"\n"
+        "  (condition \"A.intersectsCourtyard('U5') || B.intersectsCourtyard('U5') || "
+        "A.intersectsCourtyard('U3') || B.intersectsCourtyard('U3') || "
+        "A.intersectsCourtyard('U4') || B.intersectsCourtyard('U4') || "
+        "A.intersectsCourtyard('J2') || B.intersectsCourtyard('J2')\")\n"
+        "  (constraint clearance (min 0.1mm)))\n", encoding="utf-8")
 
 
 def main():

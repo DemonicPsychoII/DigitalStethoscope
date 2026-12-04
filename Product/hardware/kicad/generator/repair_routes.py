@@ -284,7 +284,8 @@ def obstacle_maps(board, window, net_code, width, ripped_box=None, include_track
         a, b = track_ends(track)
         window.draw_segment(track_draws[index], a, b, mm(track.GetWidth()) + 2 * reach)
         window.draw_segment(via_draw, a, b, mm(track.GetWidth()) + 2 * via_reach)
-    for zone in board.Zones():
+    # Rule areas of the board and of footprints (the Tag-Connect legs keep vias out under its pads).
+    for zone in list(board.Zones()) + [zone for footprint in board.GetFootprints() for zone in footprint.Zones()]:
         if not zone.GetIsRuleArea():
             continue
         outline = zone.Outline()

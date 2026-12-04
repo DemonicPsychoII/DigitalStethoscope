@@ -21,7 +21,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import board as board_builder  # noqa: E402
 
-GUARD_U = (44.0, 86.0)
+GUARD_U = (61.0, 88.0)  # between the DAC, the expander and the microphone block on one side and the module
 GUARD_NAME = "temporary long-signal guard"
 JOB = HERE / "repairs" / "30-long-signals.json"
 
