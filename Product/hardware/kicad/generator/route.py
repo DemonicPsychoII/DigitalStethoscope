@@ -18,6 +18,43 @@ HERE = pathlib.Path(__file__).resolve().parent
 BOARD_FILE = HERE.parent / "DigitalStethoscope.kicad_pcb"
 
 
+CONSTRUCTED_NETS = ("USB_DATA_PLUS", "USB_DATA_MINUS")
+
+
+def is_constructed(track) -> bool:
+    return track.IsLocked() or track.GetNetname() in CONSTRUCTED_NETS
+
+
+def copper_record(track) -> tuple:
+    if isinstance(track, pcbnew.PCB_VIA):
+        position = track.GetPosition()
+        return ("via", track.GetNetname(), position.x, position.y, track.GetWidth(pcbnew.F_Cu), track.GetDrill(),
+                track.TopLayer(), track.BottomLayer(), track.IsLocked())
+    return ("track", track.GetNetname(), track.GetStart().x, track.GetStart().y, track.GetEnd().x,
+            track.GetEnd().y, track.GetWidth(), track.GetLayer(), track.IsLocked())
+
+
+def add_copper(board, record) -> None:
+    kind, net = record[0], board.FindNet(record[1])
+    if kind == "via":
+        _, _, x, y, width, drill, top, bottom, locked = record
+        item = pcbnew.PCB_VIA(board)
+        item.SetPosition(pcbnew.VECTOR2I(x, y))
+        item.SetWidth(width)
+        item.SetDrill(drill)
+        item.SetLayerPair(top, bottom)
+    else:
+        _, _, start_x, start_y, end_x, end_y, width, layer, locked = record
+        item = pcbnew.PCB_TRACK(board)
+        item.SetStart(pcbnew.VECTOR2I(start_x, start_y))
+        item.SetEnd(pcbnew.VECTOR2I(end_x, end_y))
+        item.SetWidth(width)
+        item.SetLayer(layer)
+    item.SetNet(net)
+    item.SetLocked(locked)
+    board.Add(item)
+
+
 def main() -> None:
     action, path = sys.argv[1], sys.argv[2]
     board = pcbnew.LoadBoard(str(BOARD_FILE))
@@ -46,8 +83,16 @@ def main() -> None:
         # The board object lost zones through Remove(); its destructor crashes, so leave without it.
         os._exit(0)
     if action == "import":
+        # The session replaces every track and leaves out the router's fixed wires, so the copper laid by
+        # construction is recorded first and put back where the session does not carry it.
+        constructed = [copper_record(track) for track in board.GetTracks() if is_constructed(track)]
         if not pcbnew.ImportSpecctraSES(board, path):
             raise SystemExit("SES import failed")
+        present = {copper_record(track)[:-1] for track in board.GetTracks()}
+        restored = [record for record in constructed if record[:-1] not in present]
+        for record in restored:
+            add_copper(board, record)
+        print(f"{len(restored)} constructed tracks and vias restored", flush=True)
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
     pcbnew.SaveBoard(str(BOARD_FILE), board)
