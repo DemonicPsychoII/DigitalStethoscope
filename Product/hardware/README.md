@@ -35,7 +35,7 @@ $KICAD/bin/python.exe neck_downs.py                  # 0.25 mm stubs from fine-p
 $KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer
 $KICAD/bin/python.exe long_signal_copper.py          # the long signals on In2 (L3), then locked
 $KICAD/bin/python.exe route.py export board.dsn      # Specctra export; In1, In3, In4 are planes, laid copper is fixed
-java -jar freerouting.jar -de board.dsn -do board.ses -mp 30
+APPDATA=freerouting-home java -jar freerouting.jar -de board.dsn -do board.ses -mp 25   # settings below: optimiser off
 $KICAD/bin/python.exe route.py import board.ses
 $KICAD/bin/python.exe route_usb_pair.py              # lays the pair again where the session dropped it
 $KICAD/bin/python.exe long_signal_copper.py          # restores long-signal copper the session dropped
@@ -56,6 +56,10 @@ $KICAD/bin/python.exe altium_export.py altium-data.txt
 python ../../altium/scripts/altium_project.py        # PrjPcb and OutJob
 python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, rules, compile, outputs
 ```
+
+Freerouting reads its settings from `%APPDATA%reeroutingreerouting.json`; pointing `APPDATA` at
+`generator/freerouting-home` uses the project's settings, which switch the optimiser off. Freerouting's
+optimiser has no time limit, and on this board it runs for hours without writing a session.
 
 `library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad
 output) and KiCad's library; the library is committed, so they run only when a part changes.
