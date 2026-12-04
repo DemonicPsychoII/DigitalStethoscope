@@ -200,7 +200,7 @@ def supply_planes(board):
 
 
 def inner_signal_keepouts(board):
-    """In2, the inner signal layer, runs no track under the converter, the DAC or the microphone block."""
+    """In2 (L3) runs no track under the converter's switch node, the microphone or the DAC's headphone outputs."""
     for index, (u0, v0, u1, v1) in enumerate(design.INNER_SIGNAL_KEEPOUTS, start=1):
         rule_area(board, f"In2 without tracks {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [SIGNAL_INNER_LAYER],
                   tracks=True, vias=False, footprints=False, pour=False)

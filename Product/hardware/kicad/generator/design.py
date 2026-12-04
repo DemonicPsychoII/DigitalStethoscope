@@ -88,8 +88,8 @@ def passive(reference, kind, net_1, net_2, sheet, place, description=""):
          manufacturer, SMT, place, description=description)
 
 
-def test_point(reference, net, place):
-    part(reference, "TestPoint", "TestPoint_D1.0", net, {"1": net}, "test", assembly=NONE, place=place)
+def test_point(reference, net, place, bottom=False):
+    part(reference, "TestPoint", "TestPoint_D1.0", net, {"1": net}, "test", assembly=NONE, place=place, bottom=bottom)
 
 
 GND = "GND"
@@ -438,28 +438,30 @@ part("U11", "SRV05-4", "SRV05-4_SOT-23-6", "SRV05-4",
      "interface", "C85364", "SRV05-4-P-T7", "ProTek Devices", place=(88.5, 18.0, 90))
 
 # ---------------------------------------------------------------- test points (top side, outside the cell keep-out on the bottom)
-for reference, net, place in [
+# Test points: power rails, enable, boot and the console stay on the top side, where the bring-up reaches
+# them with the board in the bottom shell; the others sit on the bottom outside the cell bay and the seal land.
+for reference, net, place, *bottom in [
     ("TP1", "VBUS", (10.4, 33.0)), ("TP2", "VSYS", (20.0, 33.6)), ("TP3", "VBAT", (13.0, 33.6)),
     ("TP4", "CELL_POSITIVE", (11.72, 14.59)), ("TP5", "3V3", (37.26, 34.28)), ("TP6", "1V8", (42.5, 10.5)),
     ("TP7", GND, (29.23, 34.65)), ("TP8", GND, (46.0, 7.5)), ("TP9", "3V3_AUDIO", (48.2, 8.29)),
-    ("TP10", "1V8_MICROPHONE", (57.24, 10.06)), ("TP11", "I2C_DATA", (42.76, 34.27)), ("TP12", "I2C_CLOCK", (45.0, 33.5)),
-    ("TP13", "MICROPHONE_CLOCK", (47.5, 33.5)), ("TP14", "MICROPHONE_WORD_SELECT", (50.0, 33.5)),
-    ("TP15", "MICROPHONE_DATA", (52.5, 33.5)), ("TP16", "DAC_BIT_CLOCK", (55.0, 33.5)),
-    ("TP17", "DAC_WORD_CLOCK", (60.83, 34.6)), ("TP18", "DAC_DATA", (63.07, 34.37)),
-    ("TP19", "DAC_MASTER_CLOCK", (62.17, 31.29)), ("TP22", "MODULE_ENABLE", (47.5, 31.0)),
+    ("TP10", "1V8_MICROPHONE", (57.24, 10.06)), ("TP11", "I2C_DATA", (74.0, 7.0), True), ("TP12", "I2C_CLOCK", (77.0, 7.0), True),
+    ("TP13", "MICROPHONE_CLOCK", (80.0, 7.0), True), ("TP14", "MICROPHONE_WORD_SELECT", (83.0, 7.0), True),
+    ("TP15", "MICROPHONE_DATA", (86.0, 7.0), True), ("TP16", "DAC_BIT_CLOCK", (89.0, 7.0), True),
+    ("TP17", "DAC_WORD_CLOCK", (74.0, 10.0), True), ("TP18", "DAC_DATA", (77.0, 10.0), True),
+    ("TP19", "DAC_MASTER_CLOCK", (80.0, 10.0), True), ("TP22", "MODULE_ENABLE", (47.5, 31.0)),
     ("TP23", "BOOT", (50.0, 31.0)), ("TP24", "UART_TRANSMIT", (45.19, 31.24)), ("TP25", "UART_RECEIVE", (52.25, 31.24)),
-    ("TP27", "HEADPHONE_LEFT", (45.98, 12.7)),
-    ("TP28", "HEADPHONE_RIGHT", (43.5, 7.5)), ("TP29", GND, (101.0, 2.0)),
-    ("TP30", "BUCK_ENABLE", (45.0, 10.5)), ("TP31", "POWER_BUTTON_GATE", (47.5, 10.5)),
-    ("TP32", "POWER_HOLD", (50.0, 10.5)), ("TP33", "CHARGER_FAULT", (52.5, 10.5)),
-    ("TP34", "CHARGER_STATUS", (52.6, 7.6)), ("TP35", "CHARGE_HOT_SET", (57.28, 13.95)),
-    ("TP36", "BATTERY_TEMPERATURE", (38.49, 10.92)), ("TP37", "CHARGE_ENABLE", (43.61, 12.71)),
-    ("TP38", "POWER_KILL", (41.52, 14.93)), ("TP39", "USB_POWER_SENSE", (43.79, 14.93)),
-    ("TP40", "EXPANDER_INTERRUPT", (59.77, 25.14)), ("TP41", "3V3_CONVERTER", (35.0, 32.6)),
-    ("TP42", "START_STOP_SWITCH", (72.0, 12.0)), ("TP43", "MICROPHONE_CLOCK_1V8", (70.0, 12.0)),
-    ("TP44", "MICROPHONE_WORD_SELECT_1V8", (68.0, 12.0)), ("TP45", "MICROPHONE_DATA_1V8", (66.0, 12.0)),
+    ("TP27", "HEADPHONE_LEFT", (83.0, 10.0), True),
+    ("TP28", "HEADPHONE_RIGHT", (86.0, 10.0), True), ("TP29", GND, (101.0, 2.0)),
+    ("TP30", "BUCK_ENABLE", (45.0, 10.5)), ("TP31", "POWER_BUTTON_GATE", (89.0, 10.0), True),
+    ("TP32", "POWER_HOLD", (74.0, 26.0), True), ("TP33", "CHARGER_FAULT", (77.0, 26.0), True),
+    ("TP34", "CHARGER_STATUS", (80.0, 26.0), True), ("TP35", "CHARGE_HOT_SET", (57.28, 13.95)),
+    ("TP36", "BATTERY_TEMPERATURE", (83.0, 26.0), True), ("TP37", "CHARGE_ENABLE", (86.0, 26.0), True),
+    ("TP38", "POWER_KILL", (89.0, 26.0), True), ("TP39", "USB_POWER_SENSE", (74.0, 29.0), True),
+    ("TP40", "EXPANDER_INTERRUPT", (77.0, 29.0), True), ("TP41", "3V3_CONVERTER", (35.0, 32.6)),
+    ("TP42", "START_STOP_SWITCH", (80.0, 29.0), True), ("TP43", "MICROPHONE_CLOCK_1V8", (83.0, 29.0), True),
+    ("TP44", "MICROPHONE_WORD_SELECT_1V8", (86.0, 29.0), True), ("TP45", "MICROPHONE_DATA_1V8", (89.0, 29.0), True),
 ]:
-    test_point(reference, net, place)
+    test_point(reference, net, place, bool(bottom and bottom[0]))
 
 # Board-only items: mounting holes from the interface contract (section 4), fiducials for assembly
 MOUNTING_HOLES = {"H1": (3.8, 32.5), "H2": (68.3, 31.5), "H3": (68.3, 4.5), "H4": (95.8, 31.5), "H5": (95.8, 4.5)}
@@ -482,8 +484,9 @@ DISPLAY_HEIGHT_LIMITS = [(30.55, 8.0, 43.3, 28.0, 2.2), (38.8, 4.65, 40.3, 31.35
 # Long signals that cross the board; long_signal_copper.py lays them on In2 (L3) before the autorouter.
 LONG_SIGNALS = ("STATUS_RED", "BOOT", "DAC_WORD_CLOCK", "DAC_MASTER_CLOCK", "DISPLAY_CLOCK", "DISPLAY_DATA",
                 "DISPLAY_DATA_COMMAND")
-# In2 (L3) carries no track under the converter, the DAC with its outputs or the microphone block (u0, v0, u1, v1).
-INNER_SIGNAL_KEEPOUTS = [(24.0, 21.0, 36.0, 34.0), (43.0, 11.0, 54.0, 23.0), (59.0, 10.0, 76.0, 26.0)]
+# In2 (L3) carries no track under the converter's switch node and inductor, the microphone and the DAC's
+# headphone outputs (u0, v0, u1, v1).
+INNER_SIGNAL_KEEPOUTS = [(28.5, 26.5, 34.6, 30.2), (64.5, 16.3, 69.0, 19.7), (44.5, 14.0, 47.0, 20.0)]
 DISPLAY_FOOT_PAD_DIAMETER = 5.0  # part-free circles on the top side under the display spacers
 DISPLAY_SCREW_HOLE = 2.2  # NPTH, 90 degree countersink to 4.3 on the bottom for ISO 7046-1 M2 screws
 DISPLAY_COUNTERSINK = 4.3
