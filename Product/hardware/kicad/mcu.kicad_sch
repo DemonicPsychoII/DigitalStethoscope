@@ -2385,7 +2385,7 @@
 		)
 		(uuid "84d3804e-6154-5bf6-a6f5-fcbee90e2e72")
 	)
-	(global_label "DAC_MASTER_CLOCK"
+	(global_label "DAC_MASTER_CLOCK_MCU"
 		(shape passive)
 		(at 44.45 62.23 180)
 		(fields_autoplaced yes)
@@ -5582,32 +5582,34 @@
 		)
 	)
 	(symbol
-		(lib_id "DigitalStethoscope:Conn_02x03")
-		(at 335.28 33.02 0)
+		(lib_id "DigitalStethoscope:R")
+		(at 312.42 58.42 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "6d56a4b7-64b3-585c-b18c-389e0ceada16")
-		(property "Reference" "J5"
-			(at 335.28 25.98 0)
+		(uuid "d71005ad-91a5-50a8-8c6a-ef9eed97948e")
+		(property "Reference" "R72"
+			(at 314.96 57.15 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Value" "TC2030-IDC-NL"
-			(at 335.28 27.78 0)
+		(property "Value" "33"
+			(at 314.96 59.69 0)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
-		(property "Footprint" "DigitalStethoscope:TC2030-IDC-NL"
-			(at 335.28 33.02 0)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 312.42 58.42 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5616,7 +5618,174 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 335.28 33.02 0)
+			(at 312.42 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Series termination of MCLK at the module; rework point for its edge rate"
+			(at 312.42 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C25105"
+			(at 312.42 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF330JTCE"
+			(at 312.42 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 312.42 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 312.42 58.42 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "65f7be98-db7e-50fc-958a-cbe5130e1f0d")
+		)
+		(pin "2"
+			(uuid "bd381e6c-c33c-53e5-b5fa-270ff142112f")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/9f60116c-9cfd-5e13-85e3-1f0e09ca53cd"
+					(reference "R72")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 312.42 54.61)
+			(xy 312.42 52.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2a32093c-5b07-5487-a167-a34634711dfe")
+	)
+	(global_label "DAC_MASTER_CLOCK_MCU"
+		(shape passive)
+		(at 312.42 52.07 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ffd6655d-a148-5c6e-aa76-6b91c5805de4")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 312.42 52.07 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 312.42 62.23)
+			(xy 312.42 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ed69dacb-5aae-51dc-811b-b49380660fa3")
+	)
+	(global_label "DAC_MASTER_CLOCK"
+		(shape passive)
+		(at 312.42 64.77 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "b4b547b8-41ec-5084-98d1-c019a9eb0a15")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 312.42 64.77 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:Conn_02x03")
+		(at 340.36 33.02 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "6d56a4b7-64b3-585c-b18c-389e0ceada16")
+		(property "Reference" "J5"
+			(at 340.36 25.98 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TC2030-IDC-NL"
+			(at 340.36 27.78 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:TC2030-IDC-NL"
+			(at 340.36 33.02 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 340.36 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5625,7 +5794,7 @@
 			)
 		)
 		(property "Description" "Tag-Connect TC2030-IDC-NL programming and console pads"
-			(at 335.28 33.02 0)
+			(at 340.36 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5634,7 +5803,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 335.28 33.02 0)
+			(at 340.36 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5643,7 +5812,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 335.28 33.02 0)
+			(at 340.36 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5652,7 +5821,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 335.28 33.02 0)
+			(at 340.36 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5661,7 +5830,7 @@
 			)
 		)
 		(property "Assembly" "none"
-			(at 335.28 33.02 0)
+			(at 340.36 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5698,8 +5867,8 @@
 	)
 	(wire
 		(pts
-			(xy 330.2 30.48)
-			(xy 327.66 30.48)
+			(xy 335.28 30.48)
+			(xy 332.74 30.48)
 		)
 		(stroke
 			(width 0)
@@ -5709,7 +5878,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 327.66 30.48 180)
+		(at 332.74 30.48 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5719,7 +5888,7 @@
 		)
 		(uuid "4722827c-6c88-5ccf-bb70-ddede5869c35")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 327.66 30.48 0)
+			(at 332.74 30.48 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5730,8 +5899,8 @@
 	)
 	(wire
 		(pts
-			(xy 330.2 33.02)
-			(xy 327.66 33.02)
+			(xy 335.28 33.02)
+			(xy 332.74 33.02)
 		)
 		(stroke
 			(width 0)
@@ -5741,7 +5910,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 327.66 33.02 180)
+		(at 332.74 33.02 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5751,7 +5920,7 @@
 		)
 		(uuid "f82fbf5e-dd8c-5fe7-8a71-cc7bffe985c3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 327.66 33.02 0)
+			(at 332.74 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5762,8 +5931,8 @@
 	)
 	(wire
 		(pts
-			(xy 330.2 35.56)
-			(xy 327.66 35.56)
+			(xy 335.28 35.56)
+			(xy 332.74 35.56)
 		)
 		(stroke
 			(width 0)
@@ -5773,7 +5942,7 @@
 	)
 	(global_label "UART_TRANSMIT"
 		(shape passive)
-		(at 327.66 35.56 180)
+		(at 332.74 35.56 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5783,7 +5952,7 @@
 		)
 		(uuid "e415884f-2bda-5459-b324-f622f4780997")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 327.66 35.56 0)
+			(at 332.74 35.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5794,8 +5963,8 @@
 	)
 	(wire
 		(pts
-			(xy 342.9 30.48)
-			(xy 345.44 30.48)
+			(xy 347.98 30.48)
+			(xy 350.52 30.48)
 		)
 		(stroke
 			(width 0)
@@ -5805,7 +5974,7 @@
 	)
 	(global_label "MODULE_ENABLE"
 		(shape passive)
-		(at 345.44 30.48 0)
+		(at 350.52 30.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5815,7 +5984,7 @@
 		)
 		(uuid "364d37e1-91a2-5f96-bc46-b52d4a405744")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 345.44 30.48 0)
+			(at 350.52 30.48 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5826,8 +5995,8 @@
 	)
 	(wire
 		(pts
-			(xy 342.9 33.02)
-			(xy 345.44 33.02)
+			(xy 347.98 33.02)
+			(xy 350.52 33.02)
 		)
 		(stroke
 			(width 0)
@@ -5837,7 +6006,7 @@
 	)
 	(global_label "BOOT"
 		(shape passive)
-		(at 345.44 33.02 0)
+		(at 350.52 33.02 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5847,7 +6016,7 @@
 		)
 		(uuid "af0352d5-3d39-5a0f-a611-51025d52304e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 345.44 33.02 0)
+			(at 350.52 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5858,8 +6027,8 @@
 	)
 	(wire
 		(pts
-			(xy 342.9 35.56)
-			(xy 345.44 35.56)
+			(xy 347.98 35.56)
+			(xy 350.52 35.56)
 		)
 		(stroke
 			(width 0)
@@ -5869,7 +6038,7 @@
 	)
 	(global_label "UART_RECEIVE"
 		(shape passive)
-		(at 345.44 35.56 0)
+		(at 350.52 35.56 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -5879,7 +6048,7 @@
 		)
 		(uuid "abcea12c-8019-530f-b1eb-82f0ad0aec5c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 345.44 35.56 0)
+			(at 350.52 35.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)

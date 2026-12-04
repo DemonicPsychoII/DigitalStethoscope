@@ -33,14 +33,15 @@ $KICAD/bin/kicad-cli.exe sch erc ../DigitalStethoscope.kicad_sch
 $KICAD/bin/python.exe converter_copper.py            # TPS63802 input, inductor and output copper on the top layer
 $KICAD/bin/python.exe neck_downs.py                  # 0.25 mm stubs from fine-pitch pads of the 0.5 mm supply nets
 $KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer
-$KICAD/bin/python.exe route.py export board.dsn      # Specctra export; In1 and In2 are planes, laid copper is fixed
-java -jar freerouting.jar -de board.dsn -do board.ses -mp 20
+$KICAD/bin/python.exe long_signal_copper.py          # the long signals on In2 (L3), then locked
+$KICAD/bin/python.exe route.py export board.dsn      # Specctra export; In1, In3, In4 are planes, laid copper is fixed
+java -jar freerouting.jar -de board.dsn -do board.ses -mp 30
 $KICAD/bin/python.exe route.py import board.ses
 $KICAD/bin/python.exe route_usb_pair.py              # lays the pair again where the session dropped it
-$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/30-in2-corridors.json   # the long signals through the In2 corridors
+$KICAD/bin/python.exe long_signal_copper.py          # restores long-signal copper the session dropped
 $KICAD/bin/kicad-cli.exe pcb drc --format json -o drc.json ../DigitalStethoscope.kicad_pcb
-$KICAD/bin/python.exe complete_routes.py drc.json      # open connections on the bottom layer
-$KICAD/bin/python.exe corridor_return_vias.py         # a ground via beside every via of a corridor signal
+$KICAD/bin/python.exe complete_routes.py drc.json      # open connections on the bottom layer and In2
+$KICAD/bin/python.exe long_signal_return_vias.py     # a ground via beside every via of a long signal
 $KICAD/bin/python.exe octilinear.py                  # bends every track piece onto 0, 45 or 90 degrees
 $KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper, stack-up
 $KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB

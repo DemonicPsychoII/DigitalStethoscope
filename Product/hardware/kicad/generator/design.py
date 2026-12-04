@@ -194,15 +194,15 @@ passive("C5", C_10U_0603, "VSYS", GND, "power", (30.04, 31.2, 180))
 part("L1", "L", "L_1008", "0.47uH", {"1": "BUCK_SWITCH_INPUT", "2": "BUCK_SWITCH_OUTPUT"},
      "power", "C703140", "DFE252012F-R47M=P2", "Murata", place=(32.95, 28.25, -90))
 passive("C6", C_22U_0603, "3V3_CONVERTER", GND, "power", (30.04, 25.8, 180))
-passive("C7", C_22U_0603, "3V3_CONVERTER", GND, "power", (30.04, 24.2, 180))
-passive("R8", R_511K, "3V3_CONVERTER", "BUCK_FEEDBACK", "power", (27.0, 26.6, 90))
+passive("C7", C_22U_0603, "3V3_CONVERTER", GND, "power", (26.84, 26.38, 0))
+passive("R8", R_511K, "3V3_CONVERTER", "BUCK_FEEDBACK", "power", (24.6, 26.6, 90))
 part("JP2", "SolderJumper_2_Bridged", "SolderJumper_2", "Jumper", {"1": "3V3_CONVERTER", "2": "3V3"},
      "power", assembly=NONE, place=(32.08, 33.4, 0),
      description="3.3 V rail link: cut to isolate the loads or to measure their current")
 part("JP3", "SolderJumper_3_Bridged12", "SolderJumper_3", "Jumper", {"1": "VSYS", "2": "CONVERTER_MODE", "3": GND},
      "power", assembly=NONE, place=(25.56, 29.07, 0),
      description="TPS63802 MODE: bridged 1-2 for forced PWM; cut and bridge 2-3 for power-save mode")
-passive("R9", R_91K, "BUCK_FEEDBACK", GND, "power", (27.0, 24.4, 90))
+passive("R9", R_91K, "BUCK_FEEDBACK", GND, "power", (27.0, 24.0, 90))
 part("Q1", "AO3401A", "AO3401A_SOT-23", "AO3401A",
      {"2": "VSYS", "3": "BUCK_ENABLE_SWITCH", "1": "POWER_BUTTON_GATE"},
      "power", "C15127", "AO3401A", "Alpha & Omega", place=(41.87, 26.01, 90),
@@ -229,12 +229,12 @@ passive("R39", R_100, "BUCK_ENABLE", "BUCK_ENABLE_HOLD", "power", (43.4, 28.4, 0
 passive("C8", C_22U_25V, "BUCK_ENABLE_HOLD", GND, "power", (46.1, 28.4, 0))
 part("Q2", "AO3400A", "AO3400A_SOT-23", "AO3400A",
      {"3": "POWER_BUTTON_GATE", "2": GND, "1": "POWER_HOLD"},
-     "power", "C20917", "AO3400A", "Alpha & Omega", place=(31.12, 21.8, 0),
+     "power", "C20917", "AO3400A", "Alpha & Omega", place=(24.68, 23.95, 0),
      description="Power hold: the firmware keeps the gate of Q1 low")
 passive("R12", R_100K, "POWER_HOLD", GND, "power", (43.0, 22.4, 90))
 part("D3", "BAT54C", "BAT54C_SOT-23", "BAT54C",
      {"3": "START_STOP_SWITCH", "1": "START_STOP_BUTTON", "2": "POWER_BUTTON_GATE"},
-     "power", "C37704", "BAT54C,215", "Nexperia", place=(37.2, 26.8, 0),
+     "power", "C37704", "BAT54C,215", "Nexperia", place=(37.17, 26.7, 0),
      description="Separates the Start/Stop GPIO (3.3 V) from the power switch gate (VSYS)")
 part("FB1", "FerriteBead", "L_0603", "120R@100MHz", {"1": "3V3", "2": "3V3_AUDIO"}, "power",
      "C14709", "BLM18PG121SN1D", "Murata", place=(41.88, 20.29, 0))
@@ -323,8 +323,8 @@ passive("R38", R_15K, "HEADPHONE_SWITCH", "HEADPHONE_DETECT", "audio", (23.67, 9
 part("D5", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": None, "3": "HEADPHONE_DETECT"},
      "audio", "C37704", "BAT54C,215", "Nexperia", place=(20.25, 4.74, 0),
      description="Clamps GPIO11 above -0.3 V while the headphone signal swings below ground; diode 2 is not connected")
-passive("R23", R_4K7, "3V3", "I2C_DATA", "audio", (32.7, 10.98, 0))
-passive("R24", R_4K7, "3V3", "I2C_CLOCK", "audio", (34.2, 24.86, 0))
+passive("R23", R_4K7, "3V3", "I2C_DATA", "audio", (32.6, 10.0, 0))
+passive("R24", R_4K7, "3V3", "I2C_CLOCK", "audio", (34.15, 25.6, 0))
 # Microphone block: T5848 on its own 1.8 V regulator, behind a fixed-direction translator
 part("U10", "T5848", "T5848", "MMICT5848-00-012",
      {"1": "MICROPHONE_WORD_SELECT_1V8", "2": "MICROPHONE_CHANNEL_SELECT", "3": GND, "4": None, "5": None,
@@ -414,7 +414,7 @@ passive("R59", R_10K, "3V3", "EXPANDER_RESET", "interface", (58.13, 28.31, 0))
 part("J4", "Conn_01x08", "Display_WirePads", "Display cable",
      {"1": "DISPLAY_SUPPLY", "2": GND, "3": "DISPLAY_DATA", "4": "DISPLAY_CLOCK", "5": "DISPLAY_CHIP_SELECT",
       "6": "DISPLAY_DATA_COMMAND", "7": "DISPLAY_RESET", "8": "DISPLAY_BACKLIGHT"},
-     "interface", assembly=NONE, place=(34.4, 17.9, 0),
+     "interface", assembly=NONE, place=(29.75, 17.45, 0),
      description="Solder pads for the eight wires of the display cable: VCC, GND, DIN, CLK, CS, DC, RST, BL")
 passive("R60", R_33, "DISPLAY_DATA_MCU", "DISPLAY_DATA", "interface", (93.4, 19.9, 90),
         description="Damps the edges of the display SPI data line")
@@ -467,23 +467,27 @@ BATTERY_COVER_BOSS = (3.8, 6.0)
 BOSS_KEEPOUT_DIAMETER = 7.4
 INSULATED_HOLES = ("H2", "H3", "H4", "H5")  # screws in the insulation path from the chestpiece
 INSULATION_KEEPOUT_DIAMETER = 8.0  # no copper on any layer within this diameter around an insulated hole
-FIDUCIALS = {"FID1": (8.2, 1.4), "FID2": (111.5, 2.0), "FID3": (42.7, 1.6)}
+FIDUCIALS = {"FID1": (8.2, 1.4), "FID2": (111.5, 2.0), "FID3": (44.2, 1.4)}
 ACOUSTIC_HOLE = (67.3, 18.0)
 SEAL_LAND_DIAMETER = 10.0
 LIGHT_PIPE_NOTCH = (0.0, 1.3, 13.1, 16.9)
 CELL_BAY = (7.8, 60.8)  # u range of the cell swelling keep-out on the bottom side
 CELL_BAY_RULE_START = 10.0  # the J3 contact tails reach u 9.9, see design-notes.md
 WHEEL_CENTRES = [(82.3, 33.5), (82.3, 2.5)]
-DISPLAY_FOOT_PADS = [(40.0, 4.65), (40.0, 31.35), (58.6, 4.65), (58.6, 31.35)]  # TPU feet of the display posts
-# Part-free rectangles on the top side (u0, v0, u1, v1): the harness rise beside J4 and the pad under the
-# display harness guide leg.
-DISPLAY_PART_FREE = [(36.6, 12.0, 40.2, 24.0), (40.2, 16.5, 41.7, 19.5)]
+DISPLAY_FOOT_PADS = [(40.0, 4.65), (40.0, 31.35), (58.6, 4.65), (58.6, 31.35)]  # M2 screw holes of the display module
+# Part-free rectangles on the top side (u0, v0, u1, v1): the drop of the display harness beside J4.
+DISPLAY_PART_FREE = [(30.5, 12.0, 34.5, 24.0)]
 # Height limits on the top side under the display harness and the guide cross bar: (u0, v0, u1, v1, height).
-DISPLAY_HEIGHT_LIMITS = [(37.8, 8.0, 45.8, 28.0, 3.0), (40.2, 4.65, 41.7, 31.35, 1.5)]
-# In2 corridors: straight strips in the supply layer for the named long signals, with In1 as reference.
-IN2_CORRIDORS = [((37.0, 8.6, 93.0, 9.9), ("STATUS_RED", "BOOT", "DAC_WORD_CLOCK")),
-                 ((37.0, 26.0, 98.0, 27.4), ("DAC_MASTER_CLOCK", "DISPLAY_CLOCK", "DISPLAY_DATA", "DISPLAY_DATA_COMMAND"))]
-DISPLAY_FOOT_PAD_DIAMETER = 5.0  # part-free circles on the top side under the display posts
+DISPLAY_HEIGHT_LIMITS = [(30.55, 8.0, 43.3, 28.0, 2.2), (38.8, 4.65, 40.3, 31.35, 1.0)]
+# Long signals that cross the board; long_signal_copper.py lays them on In2 (L3) before the autorouter.
+LONG_SIGNALS = ("STATUS_RED", "BOOT", "DAC_WORD_CLOCK", "DAC_MASTER_CLOCK", "DISPLAY_CLOCK", "DISPLAY_DATA",
+                "DISPLAY_DATA_COMMAND")
+# In2 (L3) carries no track under the converter, the DAC with its outputs or the microphone block (u0, v0, u1, v1).
+INNER_SIGNAL_KEEPOUTS = [(24.0, 21.0, 36.0, 34.0), (43.0, 11.0, 54.0, 23.0), (59.0, 10.0, 76.0, 26.0)]
+DISPLAY_FOOT_PAD_DIAMETER = 5.0  # part-free circles on the top side under the display spacers
+DISPLAY_SCREW_HOLE = 2.2  # NPTH, 90 degree countersink to 4.3 on the bottom for ISO 7046-1 M2 screws
+DISPLAY_COUNTERSINK = 4.3
+DISPLAY_SCREW_COPPER_KEEPOUT = 4.9  # countersink and 0.3 mm on every layer; the screws touch the module standoffs
 CELL_BAY_SENSOR_WINDOW = (49.9, 4.9, 53.1, 8.1)  # (u0, v0, u1, v1) under the cell where U14 sits on the bottom
 VSYS_PLANE = [(14.5, 20.5), (33.4, 20.5), (33.4, 37.0), (14.5, 37.0)]  # In2 region of VSYS; 3V3 fills the rest
 WHEEL_KEEPOUT_RADIUS = 9.5

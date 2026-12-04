@@ -9431,7 +9431,7 @@
 		(at 142.24 100.33 0)
 		(unit 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(dnp no)
 		(uuid "fb96001a-735a-5c39-8d51-b1309d12cd4f")
@@ -9443,7 +9443,7 @@
 				)
 			)
 		)
-		(property "Value" "SM08B-SRSS-TB"
+		(property "Value" "Display cable"
 			(at 142.24 90.01 0)
 			(effects
 				(font
@@ -9451,7 +9451,7 @@
 				)
 			)
 		)
-		(property "Footprint" "DigitalStethoscope:SM08B-SRSS-TB"
+		(property "Footprint" "DigitalStethoscope:Display_WirePads"
 			(at 142.24 100.33 0)
 			(effects
 				(font
@@ -9469,7 +9469,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Display cable, JST SH side entry towards +x: VCC, GND, DIN, CLK, CS, DC, RST, BL"
+		(property "Description" "Solder pads for the eight wires of the display cable: VCC, GND, DIN, CLK, CS, DC, RST, BL"
 			(at 142.24 100.33 0)
 			(effects
 				(font
@@ -9478,7 +9478,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C160407"
+		(property "LCSC" ""
 			(at 142.24 100.33 0)
 			(effects
 				(font
@@ -9487,7 +9487,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "SM08B-SRSS-TB(LF)(SN)"
+		(property "MPN" ""
 			(at 142.24 100.33 0)
 			(effects
 				(font
@@ -9496,7 +9496,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "JST"
+		(property "Manufacturer" ""
 			(at 142.24 100.33 0)
 			(effects
 				(font
@@ -9505,7 +9505,7 @@
 				(hide yes)
 			)
 		)
-		(property "Assembly" "smt"
+		(property "Assembly" "none"
 			(at 142.24 100.33 0)
 			(effects
 				(font

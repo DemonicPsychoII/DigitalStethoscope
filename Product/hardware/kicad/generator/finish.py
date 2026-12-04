@@ -1,7 +1,7 @@
 """Adds the copper pours and the ground stitching vias after routing, fills all zones and writes the stack-up.
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" finish.py
-GND pours on the top and bottom layers and the 3V3 and VSYS pours on In2 fill the space the tracks leave.
+GND pours on the top and bottom layers fill the space the tracks leave; the planes come from board.py.
 Track pieces that end in nothing once the pours are filled are deleted afterwards.
 Ground vias follow the board edge every 2.5 mm, 0.9 mm inside the outline, wherever they keep
 clearance to every other net. Every piece of the top and bottom GND pours that holds no ground via
@@ -173,7 +173,7 @@ def remove_spurs(board_file):
     removed = 0
     for _ in range(20):
         board = pcbnew.LoadBoard(str(board_file))
-        layers = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+        layers = tuple(board_builder.ALL_COPPER)
         items_by_net = {}
         for track in board.GetTracks():
             items_by_net.setdefault(track.GetNetCode(), []).append(track)
@@ -351,7 +351,7 @@ def main():
     for net, layer in (("GND", pcbnew.F_Cu), ("GND", pcbnew.B_Cu)):
         if (net, layer) not in poured:
             board_builder.copper_zone(board, net, layer)
-    if ("3V3", pcbnew.In2_Cu) not in poured:
+    if ("3V3", board_builder.POWER_LAYER) not in poured:
         board_builder.supply_planes(board)
     gnd = board.FindNet("GND").GetNetCode()
     grid = complete_routes.build_grid(board, complete_routes.VIA_DIAMETER / 2 + 0.2)
@@ -376,7 +376,7 @@ def main():
             continue
         avoid.append((x, y, 0.9))
         complete_routes.add_via(board, gnd, x, y)
-        for layer in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        for layer in board_builder.SIGNAL_LAYERS:
             grid.add_segment(layer, gnd, (x, y), (x, y), complete_routes.VIA_DIAMETER, complete_routes.VIA_DIAMETER / 2 + 0.2)
         placed += 1
     filler = pcbnew.ZONE_FILLER(board)

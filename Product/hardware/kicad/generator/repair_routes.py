@@ -190,9 +190,10 @@ def net_items(board, net_code):
 
 def item_layers(item):
     if is_via(item):
-        return [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+        return [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
     if isinstance(item, pcbnew.PAD):
-        return [layer for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu) if item.IsOnLayer(layer)]
+        return [layer for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu)
+                if item.IsOnLayer(layer)]
     return [item.GetLayer()]
 
 

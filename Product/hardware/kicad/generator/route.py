@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 import re
 import sys
@@ -26,22 +27,22 @@ def main() -> None:
             track.SetLocked(True)
         # The Specctra export turns every rule area into a full keep-out; rule areas that only keep parts
         # out (the cell swelling space on the bottom) must not stop tracks and vias.
-        # The In2 track limits concern only the plane layer, which the router does not use; exported, they
-        # would stop every via.
         for zone in list(board.Zones()):
-            in2_only = zone.GetLayerSet().Seq() and all(layer == pcbnew.In2_Cu for layer in zone.GetLayerSet().Seq())
-            if zone.GetIsRuleArea() and (in2_only or (not zone.GetDoNotAllowTracks() and not zone.GetDoNotAllowVias())):
+            if zone.GetIsRuleArea() and not zone.GetDoNotAllowTracks() and not zone.GetDoNotAllowVias():
                 board.Remove(zone)
         if not pcbnew.ExportSpecctraDSN(board, path):
             raise SystemExit("DSN export failed")
         text = pathlib.Path(path).read_text(encoding="utf-8")
-        for layer in ("In1.Cu", "In2.Cu"):
-            # In1 is the solid GND plane and In2 the VSYS and 3V3 regions; the router reaches them only
-            # through vias, so signals run on the top and bottom layers.
+        for layer in ("In1.Cu", "In3.Cu", "In4.Cu"):
+            # In1 and In3 are the ground planes and In4 the power layer; the router reaches them only through
+            # vias. Signals run on F.Cu, In2.Cu and B.Cu.
             text = re.sub(rf"(\(layer {re.escape(layer)}\s+\(type )signal\)", r"\1power)", text)
+        # The In2 rule areas forbid tracks only: as wire keep-outs they leave vias through In2 free.
+        text = re.sub(r"\(keepout (\"[^\"]*\") \(polygon In2\.Cu", r"(wire_keepout \1 (polygon In2.Cu", text)
         pathlib.Path(path).write_text(text, encoding="utf-8")
-        print("exported", path)
-        return
+        print("exported", path, flush=True)
+        # The board object lost zones through Remove(); its destructor crashes, so leave without it.
+        os._exit(0)
     if action == "import":
         if not pcbnew.ImportSpecctraSES(board, path):
             raise SystemExit("SES import failed")

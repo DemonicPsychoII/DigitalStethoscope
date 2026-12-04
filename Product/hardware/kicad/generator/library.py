@@ -101,6 +101,7 @@ FOOTPRINTS = {
     "TC2030-IDC-NL": ("kicad", "Connector.pretty/Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", None),
     "Fiducial_1.0": ("kicad", "Fiducial.pretty/Fiducial_1mm_Mask2mm", None),
     "MountingHole_2.7": ("kicad", "MountingHole.pretty/MountingHole_2.7mm", None),
+    "MountingHole_2.2": ("kicad", "MountingHole.pretty/MountingHole_2.2mm_M2", None),
     "FC-135_3215": ("easyeda", "FC-135R_L3.2-W1.5", "FC-135R_L3.2-W1.5"),
     "SN74AXC4T774_UQFN-16": ("easyeda", "UQFN-16_L2.6-W1.8-P0.40-BL", "UQFN-16_L2.6-W1.8-H0.5-P0.40-BL"),
     "TCA6416A_WQFN-24": ("easyeda", "WQFN-24_L4.0-W4.0-P0.50-TL-EP2.5", "WQFN-24_L4.0-W4.0-H0.8-P0.50"),
@@ -308,7 +309,7 @@ def mic_footprint() -> str:
 
 
 def display_wire_pads_footprint() -> str:
-    """Eight 0.9 x 2.4 mm wire pads at 1.5 mm pitch in one row for the soldered display cable. Surface
+    """Eight 1.3 x 0.9 mm wire pads at 1.5 mm pitch in one row for the 30 AWG display harness. Surface
     pads keep the cell bay below free of leads. The 3D body stands for the soldered wire ends."""
     lines = [
         '(footprint "Display_WirePads" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
@@ -316,10 +317,10 @@ def display_wire_pads_footprint() -> str:
         '	(attr smd exclude_from_pos_files)',
         '	(property "Reference" "REF**" (at 0 -7.0 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))))',
         '	(property "Value" "Display cable" (at 0 7.0 0) (layer "F.Fab") (effects (font (size 0.8 0.8) (thickness 0.12))))',
-        '	(fp_rect (start -1.5 -6.25) (end 1.5 6.25) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
+        '	(fp_rect (start -0.7 -6.25) (end 0.7 6.25) (stroke (width 0.05) (type solid)) (fill no) (layer "F.CrtYd"))',
     ]
     for index in range(8):
-        lines.append(f'	(pad "{index + 1}" smd roundrect (at 0 {-5.25 + 1.5 * index:.2f}) (size 2.4 0.9) '
+        lines.append(f'	(pad "{index + 1}" smd roundrect (at 0 {-5.25 + 1.5 * index:.2f}) (size 1.3 0.9) '
                      f'(roundrect_rratio 0.15) (layers "F.Cu" "F.Mask"))')
     lines.append('	(model "${KIPRJMOD}/3dmodels/Display_WirePads.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
     lines.append(")")

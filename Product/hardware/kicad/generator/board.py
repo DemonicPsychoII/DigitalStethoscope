@@ -181,34 +181,29 @@ def rule_area(board, name, points, layers, tracks=True, vias=True, pads=False, f
     board.Add(zone)
 
 
+# Copper layers: L1 F.Cu, L2 In1.Cu, L3 In2.Cu, L4 In3.Cu, L5 In4.Cu, L6 B.Cu.
+ALL_COPPER = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
+GROUND_LAYERS = [pcbnew.In1_Cu, pcbnew.In3_Cu]
+SIGNAL_INNER_LAYER = pcbnew.In2_Cu
+POWER_LAYER = pcbnew.In4_Cu
+SIGNAL_LAYERS = [pcbnew.F_Cu, SIGNAL_INNER_LAYER, pcbnew.B_Cu]
+
+
 def supply_planes(board):
-    """In2: VSYS over the charger and the converter, 3V3 everywhere else, around the tracks on In2."""
+    """In4 (L5), the power layer: VSYS over the charger and the converter, 3V3 everywhere else."""
     u0, v0 = design.VSYS_PLANE[0]
     u1 = design.VSYS_PLANE[2][0]
     edge_u, edge_v = design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1
-    copper_zone(board, "VSYS", pcbnew.In2_Cu, outline=design.VSYS_PLANE)
-    copper_zone(board, "3V3", pcbnew.In2_Cu, outline=[(-1, -1), (edge_u, -1), (edge_u, edge_v), (u1, edge_v), (u1, v0),
+    copper_zone(board, "VSYS", POWER_LAYER, outline=design.VSYS_PLANE)
+    copper_zone(board, "3V3", POWER_LAYER, outline=[(-1, -1), (edge_u, -1), (edge_u, edge_v), (u1, edge_v), (u1, v0),
                                                        (u0, v0), (u0, edge_v), (-1, edge_v)])
 
 
-def in2_corridors(board):
-    """In2 carries tracks only inside the corridors of design.IN2_CORRIDORS; the supply pours leave them free."""
-    edge_u, edge_v = design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1
-    corridors = sorted((box for box, _ in design.IN2_CORRIDORS), key=lambda box: box[1])
-    bands = []
-    v = -1
-    for u0, v0, u1, v1 in corridors:
-        bands.append((-1, v, edge_u, v0))
-        bands.append((-1, v0, u0, v1))
-        bands.append((u1, v0, edge_u, v1))
-        v = v1
-    bands.append((-1, v, edge_u, edge_v))
-    for index, (u0, v0, u1, v1) in enumerate(bands, start=1):
-        rule_area(board, f"In2 without tracks {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [pcbnew.In2_Cu],
+def inner_signal_keepouts(board):
+    """In2, the inner signal layer, runs no track under the converter, the DAC or the microphone block."""
+    for index, (u0, v0, u1, v1) in enumerate(design.INNER_SIGNAL_KEEPOUTS, start=1):
+        rule_area(board, f"In2 without tracks {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [SIGNAL_INNER_LAYER],
                   tracks=True, vias=False, footprints=False, pour=False)
-    for index, (u0, v0, u1, v1) in enumerate(corridors, start=1):
-        rule_area(board, f"In2 corridor {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [pcbnew.In2_Cu],
-                  tracks=False, vias=False, footprints=False, pour=True)
 
 
 def copper_zone(board, net_name, layer, priority=0, outline=None):
@@ -230,7 +225,7 @@ def copper_zone(board, net_name, layer, priority=0, outline=None):
 
 
 def keepouts(board):
-    all_copper = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+    all_copper = ALL_COPPER
     radius = design.BOSS_KEEPOUT_DIAMETER / 2
     for reference, centre in design.MOUNTING_HOLES.items():
         if reference in design.INSULATED_HOLES:
@@ -250,14 +245,22 @@ def keepouts(board):
             u, v = item.place[0], item.place[1]
             rule_area(board, f"crystal {item.reference}", [(u - 0.75, v - 0.9), (u + 0.75, v - 0.9), (u + 0.75, v + 0.9), (u - 0.75, v + 0.9)],
                       [pcbnew.F_Cu], footprints=False)
-    in2_corridors(board)
+    inner_signal_keepouts(board)
     for index, (u0, v0, u1, v1) in enumerate(design.DISPLAY_PART_FREE, start=1):
         rule_area(board, f"display part-free {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)],
                   [pcbnew.F_Cu], tracks=False, vias=False, footprints=True, pour=False)
     for index, centre in enumerate(design.DISPLAY_FOOT_PADS, start=1):
+        # The display screws touch the module's standoffs: no copper on any layer within the countersink
+        # and 0.3 mm around it, more than the 0.2 mm JLCPCB keeps for countersink machining.
+        keepout = design.DISPLAY_SCREW_COPPER_KEEPOUT / 2
+        rule_area(board, f"display screw {index}", circle_points(centre, keepout / math.cos(math.pi / 48)),
+                  all_copper, footprints=False)
+    for index, centre in enumerate(design.DISPLAY_FOOT_PADS, start=1):
         # The TPU feet of the display posts stand here: no part and no test point.
-        rule_area(board, f"display foot {index}", circle_points(centre, design.DISPLAY_FOOT_PAD_DIAMETER / 2),
-                  [pcbnew.F_Cu], tracks=False, vias=False, footprints=True, pour=False)
+        # Part-free around the display spacer; board_checks.py enforces it, because the screw hole itself
+        # is a footprint inside the circle.
+        rule_area(board, f"display spacer {index}", circle_points(centre, design.DISPLAY_FOOT_PAD_DIAMETER / 2),
+                  [pcbnew.F_Cu], tracks=False, vias=False, footprints=False, pour=False)
     u_min, u_max = design.CELL_BAY_RULE_START, design.CELL_BAY[1]
     top = design.BOARD_WIDTH + 1
     # The cell swelling space keeps parts off the bottom, except the window of the TMP390 under the cell.
@@ -295,8 +298,8 @@ def silkscreen(board):
 
 def design_rules(board):
     settings = board.GetDesignSettings()
-    settings.SetCopperLayerCount(4)
-    board.SetCopperLayerCount(4)
+    settings.SetCopperLayerCount(6)
+    board.SetCopperLayerCount(6)
     settings.SetBoardThickness(millimetres(1.6))
     settings.m_TrackMinWidth = millimetres(0.15)
     settings.m_MinClearance = millimetres(0.15)
@@ -312,19 +315,26 @@ def design_rules(board):
     settings.SetGridOrigin(point(0, 0))
 
 
-# JLCPCB JLC04161H-7628, 1.6 mm, 1 oz outer and 0.5 oz inner copper; thicknesses in mm and dielectric
-# constants from JLCPCB, "Controlled Impedance PCB Parameters and Stackup", https://jlcpcb.com/impedance.
+# JLCPCB's 6-layer build without a stack-up requirement, 1.6 mm, 1 oz outer and 0.5 oz inner copper;
+# thicknesses in mm and dielectric constants from JLCPCB, "Controlled Impedance PCB Parameters and Stackup",
+# https://jlcpcb.com/impedance ("No requirement Stackup"). L1 signals, L2 ground, L3 the long signals,
+# L4 ground, L5 power, L6 signals: L1 lies 0.099 mm above L2 and L3 0.116 mm above L4; L6 lies 0.099 mm
+# under the power layer L5 and carries few, slow signals under a ground pour.
 # The solder mask thickness is the coating above a trace, 0.6 mil.
 STACKUP = [
     ("F.SilkS", "Top Silk Screen", None, None, None),
     ("F.Paste", "Top Solder Paste", None, None, None),
     ("F.Mask", "Top Solder Mask", 0.01524, None, 3.8),
     ("F.Cu", "copper", 0.035, None, None),
-    ("dielectric 1", "prepreg", 0.2104, "7628", 4.4),
+    ("dielectric 1", "prepreg", 0.0994, "3313", 4.1),
     ("In1.Cu", "copper", 0.0152, None, None),
-    ("dielectric 2", "core", 1.065, "FR4", 4.6),
+    ("dielectric 2", "core", 0.55, "FR4", 4.6),
     ("In2.Cu", "copper", 0.0152, None, None),
-    ("dielectric 3", "prepreg", 0.2104, "7628", 4.4),
+    ("dielectric 3", "prepreg", 0.1164, "2116", 4.16),
+    ("In3.Cu", "copper", 0.0152, None, None),
+    ("dielectric 4", "core", 0.55, "FR4", 4.6),
+    ("In4.Cu", "copper", 0.0152, None, None),
+    ("dielectric 5", "prepreg", 0.0994, "3313", 4.1),
     ("B.Cu", "copper", 0.035, None, None),
     ("B.Mask", "Bottom Solder Mask", 0.01524, None, 3.8),
     ("B.Paste", "Bottom Solder Paste", None, None, None),
@@ -350,7 +360,7 @@ def stackup_text() -> str:
 
 
 def write_stackup(board_file=None):
-    """Writes the JLC04161H-7628 stack-up into the setup section of the board file, replacing any other.
+    """Writes JLCPCB's default 6-layer stack-up into the setup section of the board file, replacing any other.
 
     pcbnew's Python binding does not expose the stack-up items, so the block is written as text."""
     board_file = board_file or BOARD_FILE
@@ -383,7 +393,7 @@ NET_CLASSES = {
     "Audio": {"track_width": 0.25, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
 }
 NET_CLASS_PATTERNS = {
-    # 3V3 runs in its In2 region; its tracks are the stubs from pads to vias.
+    # 3V3 runs in its region on In4 (L5); its tracks are the stubs from pads to vias.
     "Power": ["3V3_AUDIO", "3V3_MICROPHONE", "1V8_MICROPHONE", "1V8", "GND", "DISPLAY_SUPPLY", "3V3"],
     "Supply": ["VBUS", "VBAT", "VSYS", "VBAT_PROTECTED", "CELL_POSITIVE", "3V3_CONVERTER", "BUCK_SWITCH_INPUT",
                "BUCK_SWITCH_OUTPUT"],
@@ -432,10 +442,14 @@ def main():
     place_parts(board)
     for reference, (u, v) in design.MOUNTING_HOLES.items():
         board_only(board, reference, "MountingHole_2.7", u, v, "M2.5")
+    for index, (u, v) in enumerate(design.DISPLAY_FOOT_PADS, start=6):
+        # Display screws, ISO 7046-1 M2 countersunk from the bottom; the countersink is a drill note.
+        board_only(board, f"H{index}", "MountingHole_2.2", u, v, "M2 countersunk")
     for reference, (u, v) in design.FIDUCIALS.items():
         board_only(board, reference, "Fiducial_1.0", u, v, "Fiducial")
     keepouts(board)
-    copper_zone(board, "GND", pcbnew.In1_Cu)
+    for layer in GROUND_LAYERS:
+        copper_zone(board, "GND", layer)
     supply_planes(board)
     silkscreen(board)
     board.SetFileName(str(BOARD_FILE))

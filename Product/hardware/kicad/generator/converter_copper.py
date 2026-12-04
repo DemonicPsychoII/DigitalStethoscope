@@ -4,7 +4,7 @@ Run with KiCad's Python after board.py:  "<KiCad 9>/bin/python.exe" converter_co
 TI's layout guidance for the TPS63802 (SLVSEU9D, section 12) keeps the input capacitor, the inductor and
 the output capacitor on the component side next to their pins, with short and wide connections and
 the ground returns close to the IC. C5 sits above VIN (pin 10), L1 beside L1 (pin 9) and L2 (pin 7), C6
-and C7 below VOUT (pin 6). Each connection leaves the 0.5 mm pitch pad with a 0.3 mm neck and continues
+below VOUT (pin 6) and C7 beside the feedback divider. Each connection leaves the 0.5 mm pitch pad with a 0.3 mm neck and continues
 at 0.5 mm under a top-layer pour of its net; GND pins 3 and 8 and the capacitor grounds join vias to the
 In1 plane. The tracks are locked, so the autorouter keeps them.
 """
@@ -76,11 +76,11 @@ def main() -> None:
     inductor_output = pad_position(board, "L1", "2")
     input_capacitor = pad_position(board, "C5", "1")
     output_capacitor = pad_position(board, "C6", "1")
-    second_output_capacitor = pad_position(board, "C7", "1")
 
-    # VIN straight up to C5, VOUT straight down to C6 and C7: the capacitor pads sit on the pin column.
+    # VIN straight up to C5, VOUT straight down to C6: the capacitor pads sit on the pin column.
     path(board, "VSYS", [vin, (vin[0], vin[1] + 0.6), input_capacitor], neck_length=0.6)
-    path(board, "3V3_CONVERTER", [vout, (vout[0], vout[1] - 0.6), output_capacitor, second_output_capacitor], neck_length=0.6)
+    # C7, the second output capacitor, sits left of the feedback divider; the router joins it.
+    path(board, "3V3_CONVERTER", [vout, (vout[0], vout[1] - 0.6), output_capacitor], neck_length=0.6)
     # L1 and L2 leave sideways with a neck, then run at 45 degrees onto the inductor pads.
     for start, end, net in ((switch_input, inductor_input, "BUCK_SWITCH_INPUT"),
                             (switch_output, inductor_output, "BUCK_SWITCH_OUTPUT")):
@@ -90,7 +90,7 @@ def main() -> None:
         path(board, net, points, neck_length=0.55)
     # Each loop section also gets a top-layer pour over its path, so the copper is as wide as the pads allow.
     sections = [("VSYS", [(vin[0], vin[1] + 0.6), input_capacitor]),
-                ("3V3_CONVERTER", [(vout[0], vout[1] - 0.6), output_capacitor, second_output_capacitor]),
+                ("3V3_CONVERTER", [(vout[0], vout[1] - 0.6), output_capacitor]),
                 ("BUCK_SWITCH_INPUT", [(switch_input[0] + 0.55, switch_input[1]), inductor_input]),
                 ("BUCK_SWITCH_OUTPUT", [(switch_output[0] + 0.55, switch_output[1]), inductor_output])]
     for net, points in sections:
@@ -103,7 +103,7 @@ def main() -> None:
     ground_via = (ground_outer[0] - 0.85, ground_outer[1])
     track(board, "GND", ground_outer, ground_via, 0.25)
     via(board, "GND", ground_via)
-    for reference in ("C5", "C6", "C7"):
+    for reference in ("C5", "C6"):
         pad = pad_position(board, reference, "2")
         site = (pad[0] - 0.9, pad[1])
         track(board, "GND", pad, site, WIDE)

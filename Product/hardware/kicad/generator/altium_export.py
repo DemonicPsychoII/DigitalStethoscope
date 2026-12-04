@@ -28,7 +28,7 @@ BOARD_FILE = PROJECT / "DigitalStethoscope.kicad_pcb"
 ORIGIN = pcbnew.VECTOR2I(pcbnew.FromMM(100.0), pcbnew.FromMM(100.0))
 
 LAYERS = {
-    pcbnew.F_Cu: "TOP", pcbnew.In1_Cu: "MID1", pcbnew.In2_Cu: "MID2", pcbnew.B_Cu: "BOTTOM",
+    pcbnew.F_Cu: "TOP", pcbnew.In1_Cu: "MID1", pcbnew.In2_Cu: "MID2", pcbnew.In3_Cu: "MID3", pcbnew.In4_Cu: "MID4", pcbnew.B_Cu: "BOTTOM",
     pcbnew.F_SilkS: "TOPOVERLAY", pcbnew.B_SilkS: "BOTTOMOVERLAY",
     pcbnew.F_Paste: "TOPPASTE", pcbnew.B_Paste: "BOTTOMPASTE",
     pcbnew.F_Mask: "TOPSOLDER", pcbnew.B_Mask: "BOTTOMSOLDER",

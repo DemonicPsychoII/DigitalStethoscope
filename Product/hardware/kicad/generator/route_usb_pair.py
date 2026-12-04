@@ -2,8 +2,9 @@
 the top layer, over the unbroken GND plane on In1.
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" route_usb_pair.py
-Track width 0.26 mm and gap 0.15 mm give 90 ohm differential on the JLC04161H-7628 stack (0.2104 mm
-7628 prepreg, er 4.4, 35 um copper) by the edge-coupled microstrip formulas of IPC-2141. The router
+The ESP32-S3 USB runs at full speed, 12 Mbit/s, whose edges need no controlled impedance on a run of
+this length: the pair runs as a short, length-matched, coupled pair, 0.2 mm wide with a 0.2 mm gap, over
+the ground plane on In1. The router
 finds one centre line on F.Cu for a band as wide as both tracks and the gap, straightened to the fewest
 pieces along 0, 45 and 90 degrees in line of sight; D+ and D- are its two offsets, so they stay coupled along the whole run and need no
 via. Short fan-outs join the band to the U2 pins and to the resistor pads. The existing copper of both nets
@@ -24,8 +25,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board as board_builder  # noqa: E402
 import repair_routes  # noqa: E402
 
-WIDTH = 0.26
-GAP = 0.15
+WIDTH = 0.2
+GAP = 0.20
 PITCH = WIDTH + GAP
 BAND = 2 * WIDTH + GAP
 POSITIVE, NEGATIVE = "USB_DATA_PLUS", "USB_DATA_MINUS"

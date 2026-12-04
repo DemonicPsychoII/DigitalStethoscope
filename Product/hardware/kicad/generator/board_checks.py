@@ -9,6 +9,7 @@ Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" board_checks.py [board.kica
 - No copper on any layer, planes included, lies within design.INSULATION_KEEPOUT_DIAMETER around a
   mounting hole whose screw belongs to the insulation path (design.INSULATED_HOLES), and every mounting
   hole is non-plated.
+- No part lies on the display spacer pads or in the harness drop.
 - The planes and supply nets meet plane_checks.py, and every supply pin has its capacitor within the
   distance of decoupling_checks.py.
 """
@@ -95,7 +96,7 @@ def copper_distances(board, centre):
     """Smallest distance in mm from the centre of a hole to copper, per copper layer."""
     point = pcbnew.VECTOR2I(pcbnew.FromMM(board_builder.ORIGIN_X + centre[0]), pcbnew.FromMM(board_builder.ORIGIN_Y - centre[1]))
     nearest = {}
-    layers = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+    layers = list(board_builder.ALL_COPPER)
 
     def note(layer, shape):
         if shape is None:
@@ -148,12 +149,39 @@ def hole_insulation_violations(board, report=False):
     return violations
 
 
+def display_zone_violations(board):
+    """No part on the spacer pads around the display screw holes or in the harness drop beside J4."""
+    import math
+    violations = []
+    design = board_builder.design
+    screw_holes = {f"H{index}" for index in range(6, 6 + len(design.DISPLAY_FOOT_PADS))}
+    for footprint in board.GetFootprints():
+        reference = footprint.GetReference()
+        if footprint.IsFlipped() or reference in screw_holes:
+            continue
+        courtyard = footprint.GetCourtyard(pcbnew.F_CrtYd)
+        if not courtyard.OutlineCount():
+            continue
+        box = courtyard.BBox()
+        u0, u1 = pcbnew.ToMM(box.GetLeft()) - board_builder.ORIGIN_X, pcbnew.ToMM(box.GetRight()) - board_builder.ORIGIN_X
+        v0, v1 = board_builder.ORIGIN_Y - pcbnew.ToMM(box.GetBottom()), board_builder.ORIGIN_Y - pcbnew.ToMM(box.GetTop())
+        for centre in design.DISPLAY_FOOT_PADS:
+            nearest = (min(max(centre[0], u0), u1), min(max(centre[1], v0), v1))
+            if math.hypot(nearest[0] - centre[0], nearest[1] - centre[1]) < design.DISPLAY_FOOT_PAD_DIAMETER / 2 - 1e-3:
+                violations.append(f"{reference} lies on the display spacer pad at u {centre[0]}, v {centre[1]}")
+        for z0, w0, z1, w1 in design.DISPLAY_PART_FREE:
+            if u0 < z1 - 1e-3 and z0 < u1 - 1e-3 and v0 < w1 - 1e-3 and w0 < v1 - 1e-3:
+                violations.append(f"{reference} lies in the display harness drop")
+    return violations
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else str(board_builder.BOARD_FILE)
     board = pcbnew.LoadBoard(path)
     violations = track_angle_violations(board) + silkscreen_violations(board) + hole_insulation_violations(board, report=True)
     violations += plane_checks.plane_violations(board, report=True)
     violations += decoupling_checks.decoupling_violations(board, report=True)
+    violations += display_zone_violations(board)
     for violation in violations:
         print(violation)
     print(f"board checks: {len(violations)} violations")

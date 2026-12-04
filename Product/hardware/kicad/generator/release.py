@@ -34,7 +34,7 @@ SCHEMATIC = PROJECT / "DigitalStethoscope.kicad_sch"
 KICAD_CLI = pathlib.Path(sys.executable).parent / "kicad-cli.exe"
 NAME = f"DigitalStethoscope-rev{design.REVISION}"
 PARTS_CHECK = PROJECT / "jlcpcb-parts.json"
-GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 
 
 def cli(*arguments):
