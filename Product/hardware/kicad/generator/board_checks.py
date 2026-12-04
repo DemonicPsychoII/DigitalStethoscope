@@ -175,13 +175,17 @@ def display_zone_violations(board):
     return violations
 
 
+def board_violations(board, report=False):
+    violations = track_angle_violations(board) + silkscreen_violations(board) + hole_insulation_violations(board, report=report)
+    violations += plane_checks.plane_violations(board, report=report)
+    violations += decoupling_checks.decoupling_violations(board, report=report)
+    violations += display_zone_violations(board)
+    return violations
+
+
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else str(board_builder.BOARD_FILE)
-    board = pcbnew.LoadBoard(path)
-    violations = track_angle_violations(board) + silkscreen_violations(board) + hole_insulation_violations(board, report=True)
-    violations += plane_checks.plane_violations(board, report=True)
-    violations += decoupling_checks.decoupling_violations(board, report=True)
-    violations += display_zone_violations(board)
+    violations = board_violations(pcbnew.LoadBoard(path), report=True)
     for violation in violations:
         print(violation)
     print(f"board checks: {len(violations)} violations")

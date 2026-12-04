@@ -4,7 +4,7 @@
 |---|---|
 | [design-notes.md](design-notes.md) | Block diagram, power tree, pin map, design decisions with their data-sheet references, differences from the housing interface |
 | `altium/` | Altium Designer project `DigitalStethoscope.PrjPcb`: five schematic sheets, PCB, `DigitalStethoscope.SchLib` and `DigitalStethoscope.PcbLib`, output job `DigitalStethoscope.OutJob`. The PCB embeds the module's 3D model and every model under 1 MB; the complete board model is the release STEP |
-| [altium/scripts/](altium/scripts/) | Script that builds the Altium project from the KiCad design inside Altium Designer 26 |
+| [altium/scripts/](altium/scripts/) | Scripts that build the Altium project from the KiCad design inside Altium Designer 26 and export its copper |
 | `kicad/` | Source design in KiCad 9: schematic, PCB, project library, 3D models |
 | [kicad/generator/](kicad/generator/) | Generator scripts; `design.py` holds every part, net and position |
 | [releases/rev-B/](releases/rev-B/README.md) | JLCPCB order files of revision B |
@@ -53,6 +53,7 @@ uv run --python 3.12 --with build123d python check_interface.py check features.j
 $KICAD/bin/python.exe altium_export.py altium-data.txt
 python ../../altium/scripts/altium_project.py        # PrjPcb and OutJob
 python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, rules, compile, outputs
+python ../../altium/scripts/run_altium.py altium-data.txt verify,drc   # rule tests and design rule check of the PCB
 ```
 
 Freerouting reads its settings from `%APPDATA%\freerouting\freerouting.json` and writes them back with its
@@ -62,6 +63,17 @@ optimiser has no time limit, and on this board it runs for hours without writing
 
 `library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad
 output) and KiCad's library; the library is committed, so they run only when a part changes.
+The Altium PCB carries the rules of `board.py` and the `.kicad_dru` file: the clearances of the net classes and
+of the custom rules (the fine-pitch exception as a rule on the pads of U3, U4, U5 and J2), the hole and edge
+clearances, the class track widths with neck-downs shorter than 1 mm, vias, holes and the keep-outs. Its online and batch design rule checks test only these rules. L2, L4 and L5 are internal planes;
+the keep-outs that hold no copper on every layer are voids in them. Copper laid by construction is locked.
+Copper routed in Altium comes back onto the KiCad board with one command, which then runs the KiCad DRC with
+schematic parity and `board_checks.py` and prints the findings the new copper adds:
+
+```sh
+$KICAD/bin/python.exe altium_copper_import.py      # Altium must be closed; reads ../../altium/DigitalStethoscope.PcbDoc
+```
+
 `board_checks.py` fails on any track piece that is not at a multiple of 45 degrees, on silkscreen text
 that does not read from the bottom or the right edge, and on silkscreen text that overlaps another text,
 a solder-mask opening, a via, a part body or the edge zone; `release.py` runs it first.

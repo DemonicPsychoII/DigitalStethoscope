@@ -9,8 +9,10 @@ millidegrees counter-clockwise.
 
 from __future__ import annotations
 
+import fnmatch
 import math
 import pathlib
+import re
 import sys
 
 import pcbnew
@@ -19,16 +21,36 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board as board_builder  # noqa: E402
 import design  # noqa: E402
 import library  # noqa: E402
+import route  # noqa: E402
 import schematic  # noqa: E402
 import sexp  # noqa: E402
 
 HERE = pathlib.Path(__file__).resolve().parent
 PROJECT = HERE.parent
 BOARD_FILE = PROJECT / "DigitalStethoscope.kicad_pcb"
+RULES_FILE = PROJECT / "DigitalStethoscope.kicad_dru"
 ORIGIN = pcbnew.VECTOR2I(pcbnew.FromMM(100.0), pcbnew.FromMM(100.0))
+PLANE_LAYERS = [*board_builder.GROUND_LAYERS, board_builder.POWER_LAYER]
 
+
+def copper_layer_names() -> dict[int, str]:
+    """Altium names of the copper layers: the ground and power layers become internal planes PLANE1..n, the
+    other inner layers signal layers MID1..n, each numbered from the top."""
+    names = {pcbnew.F_Cu: "TOP", pcbnew.B_Cu: "BOTTOM"}
+    planes = signals = 0
+    for layer in board_builder.ALL_COPPER[1:-1]:
+        if layer in PLANE_LAYERS:
+            planes += 1
+            names[layer] = f"PLANE{planes}"
+        else:
+            signals += 1
+            names[layer] = f"MID{signals}"
+    return names
+
+
+COPPER_LAYERS = copper_layer_names()
 LAYERS = {
-    pcbnew.F_Cu: "TOP", pcbnew.In1_Cu: "MID1", pcbnew.In2_Cu: "MID2", pcbnew.In3_Cu: "MID3", pcbnew.In4_Cu: "MID4", pcbnew.B_Cu: "BOTTOM",
+    **COPPER_LAYERS,
     pcbnew.F_SilkS: "TOPOVERLAY", pcbnew.B_SilkS: "BOTTOMOVERLAY",
     pcbnew.F_Paste: "TOPPASTE", pcbnew.B_Paste: "BOTTOMPASTE",
     pcbnew.F_Mask: "TOPSOLDER", pcbnew.B_Mask: "BOTTOMSOLDER",
@@ -160,6 +182,9 @@ def graphic_records(item, transform, prefix, owner, writer):
                     writer.add(prefix + "TRACK", owner, layer, x1, y1, x2, y2, max(width, 50000))
 
 
+MICROPHONE_FOOTPRINT = "T5848"  # the footprint that library.mic_footprint() writes
+
+
 def custom_pad_extras(pad, transform, prefix, owner, writer, net):
     """The microphone GND ring (library.mic_footprint): copper and mask ring drawn as arcs around the sound hole."""
     ring_offset = ring_radius = library.MICROPHONE_RING_RADIUS
@@ -244,7 +269,7 @@ def export_library(writer):
         writer.add("LIBFP", path.stem, description)
         for pad in footprint.Pads():
             writer.add("LPAD", path.stem, *pad_record(pad, local))
-            if pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:
+            if path.stem == MICROPHONE_FOOTPRINT and pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:
                 custom_pad_extras(pad, local, "L", path.stem, writer, "")
         for item in footprint.GraphicalItems():
             if isinstance(item, pcbnew.PCB_SHAPE):
@@ -292,8 +317,139 @@ def export_stackup(writer):
             writer.add("STACKMASK", "TOP" if layer.startswith("F.") else "BOTTOM", round(thickness * 1e6), round(permittivity * 1000))
 
 
+def net_class_of(net_name: str) -> str:
+    for name, patterns in board_builder.NET_CLASS_PATTERNS.items():
+        if any(fnmatch.fnmatchcase(net_name, pattern) for pattern in patterns):
+            return name
+    return "Default"
+
+
+def plane_nets(board) -> dict[int, str]:
+    """The net of each plane layer: the net of its largest zone. Smaller zones on the layer are split planes."""
+    largest = {}
+    for zone in board.Zones():
+        if zone.GetIsRuleArea() or zone.GetLayer() not in PLANE_LAYERS:
+            continue
+        area = zone.Outline().Area()
+        if area > largest.get(zone.GetLayer(), (0, ""))[0]:
+            largest[zone.GetLayer()] = (area, zone.GetNetname())
+    return {layer: net for layer, (_, net) in largest.items()}
+
+
+def export_layers(board, writer):
+    """LAYER records for the copper layers from the top: Altium name, display name, plane net ('' for a signal
+    layer), pull-back of a plane from the board edge in nm (the copper-to-edge clearance, as in KiCad's fill)."""
+    nets = plane_nets(board)
+    pullback = board.GetDesignSettings().m_CopperEdgeClearance
+    for position, layer in enumerate(board_builder.ALL_COPPER, start=1):
+        net = nets.get(layer, "")
+        purpose = ("power " if layer == board_builder.POWER_LAYER else "") + net if net else "signals"
+        writer.add("LAYER", COPPER_LAYERS[layer], f"L{position} {board.GetLayerName(layer)} {purpose}", net, pullback if net else 0)
+
+
+def export_net_classes(board, writer):
+    """NETCLASS records: class name and its nets, in the order of board.NET_CLASSES."""
+    members = {name: [] for name in board_builder.NET_CLASSES}
+    for net_name in sorted(str(name) for name in board.GetNetsByName().keys()):
+        if net_name:
+            members[net_class_of(net_name)].append(net_name)
+    for name, nets in members.items():
+        writer.add("NETCLASS", name, ",".join(nets))
+
+
+def custom_rules() -> list[tuple[str, str, str, float]]:
+    """The rules of the .kicad_dru file in priority order (KiCad gives a later rule precedence): name, Altium
+    scope 1, Altium scope 2, constraint and value in mm. Footprint conditions become component scopes; an
+    unknown condition or constraint stops the export, so that no project rule is left out of the Altium board."""
+    text = RULES_FILE.read_text(encoding="utf-8")
+    rules = []
+    for name, condition, constraint, value in re.findall(
+            r'\(rule "([^"]+)"\s*\(condition "([^"]+)"\)\s*\(constraint (\w+) \(min ([\d.]+)mm\)\)\)', text):
+        references = re.findall(r"[AB]\.(?:Parent == |intersectsCourtyard\()'([^']+)'", condition)
+        terms = re.split(r"\s*(?:\|\||&&)\s*", condition)
+        if len(references) != len(terms) or constraint not in ("clearance", "hole_clearance"):
+            raise SystemExit(f"rule '{name}' has no Altium translation: {condition} / {constraint}")
+        components = " Or ".join(f"InComponent('{reference}')" for reference in dict.fromkeys(references))
+        if "&&" in condition:
+            scope1, scope2 = components, components
+        else:
+            scope1, scope2 = components, "All"
+        rules.append((name, scope1, scope2, constraint, float(value)))
+    if text.count("(rule ") != len(rules):
+        raise SystemExit("a rule of the .kicad_dru file has no Altium translation")
+    return list(reversed(rules))
+
+
+def export_rules(board, writer):
+    """RULE records: kind, name, scope 1, scope 2, values in nm as key=value;... . Within a kind the records come in
+    priority order, highest first. Every rule is checked by Altium's online and batch DRC."""
+    settings = board.GetDesignSettings()
+    millimetre = 1_000_000
+    hole_clearance = settings.m_HoleClearance
+    default = board_builder.NET_CLASSES["Default"]
+
+    def rule(kind, name, scope1="All", scope2="All", **values):
+        writer.add("RULE", kind, name, scope1, scope2, ";".join(f"{key}={int(round(value))}" for key, value in values.items()))
+
+    # A keep-out region holds no copper; with a gap above zero Altium tests copper that lies inside it.
+    rule("CLEARANCE", "KeepOutEdges", "IsKeepOut", "All", gap=1000, hole=1000)
+    hole_rules = [item for item in custom_rules() if item[3] == "hole_clearance"]
+    copper_rules = [item for item in custom_rules() if item[3] == "clearance"]
+    non_plated = "IsPad And OnMultiLayer And IsPadHoleValid And Not PadIsPlated"
+    # A non-plated hole is a pad whose copper is the hole itself, so the hole clearance is its copper gap too.
+    # KiCad does not test a footprint's pads against the footprint's own holes (USB4105 locating holes lie
+    # 0.14 mm from its shell pads), and neither do these rules.
+    for name, scope1, scope2, _, value in hole_rules:
+        # The land pattern exception concerns the component's own hole; other holes keep the board's hole clearance.
+        rule("CLEARANCE", name.title().replace(" ", ""), f"({scope1}) And {non_plated}", scope2,
+             gap=value * millimetre, hole=value * millimetre, footprint_pads_exempt=1)
+    rule("CLEARANCE", "NonPlatedHoles", non_plated, "All", gap=hole_clearance, hole=hole_clearance, footprint_pads_exempt=1)
+    for name, scope1, scope2, _, value in copper_rules:
+        rule("CLEARANCE", name.title().replace(" ", "").replace("-", ""), scope1, scope2, gap=value * millimetre,
+             hole=hole_clearance)
+    for name, values in board_builder.NET_CLASSES.items():
+        if values["clearance"] > default["clearance"]:
+            rule("CLEARANCE", f"Clearance_{name}", f"InNetClass('{name}')", "All", gap=values["clearance"] * millimetre,
+                 hole=hole_clearance)
+    rule("CLEARANCE", "Clearance", gap=settings.m_MinClearance, hole=hole_clearance)
+
+    # The microphone's ring land is drawn as a copper arc of the footprint (custom_pad_extras).
+    rule("WIDTH", "MicrophoneRingWidth", "InComponent('U10')", minimum=0.1 * millimetre,
+         preferred=library.MICROPHONE_RING_WIDTH * millimetre, maximum=2 * millimetre)
+    # Copper laid by construction (converter loop, neck-downs, USB pair) has its own widths.
+    rule("WIDTH", "ConstructedCopperWidth", "(IsTrack Or IsArc) And Locked", minimum=settings.m_TrackMinWidth,
+         preferred=default["track_width"] * millimetre, maximum=2 * millimetre)
+    # A neck-down is a piece shorter than plane_checks.NECK_LIMIT (1 mm); Altium's TraceLength counts in mil.
+    neck_mils = 1.0 / 0.0254
+    for name, values in board_builder.NET_CLASSES.items():
+        rule("WIDTH", f"NeckDown_{name}", f"InNetClass('{name}') And (IsTrack Or IsArc) And (TraceLength < {neck_mils:.2f})",
+             minimum=settings.m_TrackMinWidth, preferred=values["track_width"] * millimetre, maximum=2 * millimetre)
+    for name, values in board_builder.NET_CLASSES.items():
+        if name != "Default":
+            rule("WIDTH", f"Width_{name}", f"InNetClass('{name}')", minimum=values["track_width"] * millimetre,
+                 preferred=values["track_width"] * millimetre, maximum=2 * millimetre)
+    rule("WIDTH", "Width", minimum=default["track_width"] * millimetre, preferred=default["track_width"] * millimetre,
+         maximum=2 * millimetre)
+
+    vias = [track for track in board.GetTracks() if isinstance(track, pcbnew.PCB_VIA)]
+    via_size, via_hole = default["via_diameter"] * millimetre, default["via_drill"] * millimetre
+    rule("VIA", "RoutingVias", minimum=settings.m_ViasMinSize, preferred=via_size,
+         maximum=max([via_size] + [via.GetWidth(pcbnew.F_Cu) for via in vias]),
+         hole_minimum=settings.m_MinThroughDrill, hole_preferred=via_hole,
+         hole_maximum=max([via_hole] + [via.GetDrillValue() for via in vias]))
+    holes = [max(pad.GetDrillSize().x, pad.GetDrillSize().y) for footprint in board.GetFootprints() for pad in footprint.Pads()]
+    rule("HOLESIZE", "HoleSize", minimum=settings.m_MinThroughDrill, maximum=max(holes + [via_hole]))
+    rule("ANNULARRING", "MinimumAnnularRing", minimum=settings.m_ViasMinAnnularWidth)
+    rule("HOLETOHOLE", "HoleToHoleClearance", gap=settings.m_HoleToHoleMin)
+    # Copper on the signal layers; the plane layers keep their own pull-back from the edge.
+    rule("OUTLINE", "BoardOutlineClearance", "OnSignal", gap=settings.m_CopperEdgeClearance)
+    rule("SHORTCIRCUIT", "ShortCircuit")
+    rule("UNROUTEDNET", "UnRoutedNet")
+
+
 def export_board(writer):
     board = pcbnew.LoadBoard(str(BOARD_FILE))
+    export_layers(board, writer)
     export_stackup(writer)
 
     def absolute(point):
@@ -302,6 +458,8 @@ def export_board(writer):
     for net_code, net in board.GetNetsByNetcode().items():
         if net_code > 0:
             writer.add("NET", net.GetNetname())
+    export_net_classes(board, writer)
+    export_rules(board, writer)
     for drawing in board.GetDrawings():
         if isinstance(drawing, pcbnew.PCB_SHAPE) and drawing.GetLayer() == pcbnew.Edge_Cuts:
             graphic_records(drawing, absolute, "OUTLINE_", "board", writer)
@@ -324,10 +482,10 @@ def export_board(writer):
                    footprint.GetValue(), item.lcsc if item else "", item.manufacturer_part if item else "",
                    item.manufacturer if item else "", item.assembly if item else "none",
                    1 if footprint.GetAttributes() & pcbnew.FP_BOARD_ONLY else 0,
-                   *designator_record(footprint, absolute))
+                   *designator_record(footprint, absolute), 1 if footprint.IsNetTie() else 0)
         for pad in footprint.Pads():
             writer.add("PAD", reference, *pad_record(pad, absolute), pad.GetNetname())
-            if pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:
+            if footprint.GetFPID().GetLibItemName().wx_str() == MICROPHONE_FOOTPRINT and pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:
                 custom_pad_extras(pad, absolute, "C", reference, writer, pad.GetNetname())
         for graphic in footprint.GraphicalItems():
             if isinstance(graphic, pcbnew.PCB_SHAPE):
@@ -335,9 +493,10 @@ def export_board(writer):
         model_records(footprint, "C", reference, writer, footprint.IsFlipped())
     for track in board.GetTracks():
         net = track.GetNetname()
+        locked = 1 if route.is_constructed(track) else 0
         if isinstance(track, pcbnew.PCB_VIA):
             x, y = absolute(track.GetPosition())
-            writer.add("VIA", x, y, nm(track.GetWidth(pcbnew.F_Cu)), nm(track.GetDrillValue()), net)
+            writer.add("VIA", x, y, nm(track.GetWidth(pcbnew.F_Cu)), nm(track.GetDrillValue()), net, locked)
         elif isinstance(track, pcbnew.PCB_ARC):
             cx, cy = absolute(track.GetCenter())
             sx, sy = absolute(track.GetStart())
@@ -348,20 +507,27 @@ def export_board(writer):
             am = math.degrees(math.atan2(my - cy, mx - cx))
             if not ((am - a1) % 360 <= (a2 - a1) % 360):
                 a1, a2 = a2, a1
-            writer.add("ARC", LAYERS[track.GetLayer()], cx, cy, nm(int(track.GetRadius())), angle(a1), angle(a2), nm(track.GetWidth()), net)
+            writer.add("ARC", LAYERS[track.GetLayer()], cx, cy, nm(int(track.GetRadius())), angle(a1), angle(a2), nm(track.GetWidth()), net,
+                       locked)
         else:
             x1, y1 = absolute(track.GetStart())
             x2, y2 = absolute(track.GetEnd())
-            writer.add("TRACK", LAYERS[track.GetLayer()], x1, y1, x2, y2, nm(track.GetWidth()), net)
+            writer.add("TRACK", LAYERS[track.GetLayer()], x1, y1, x2, y2, nm(track.GetWidth()), net, locked)
+    nets_of_planes = plane_nets(board)
     for zone in board.Zones():
         outline = zone.Outline().Outline(0)
         points = [absolute(outline.CPoint(index)) for index in range(outline.PointCount())]
         flat = [value for point in points for value in point]
         if zone.GetIsRuleArea():
-            layers = [LAYERS[layer] for layer in zone.GetLayerSet().Seq() if layer in LAYERS]
-            for layer in (["ALL"] if len(layers) == 4 else layers):
+            # ALL stands for every copper layer, the planes included.
+            layers = [layer for layer in zone.GetLayerSet().Seq() if layer in COPPER_LAYERS]
+            names = ["ALL"] if set(layers) == set(COPPER_LAYERS) else [COPPER_LAYERS[layer] for layer in layers]
+            for layer in names:
                 writer.add("KEEPOUT", zone.GetZoneName(), layer, int(zone.GetDoNotAllowTracks()), int(zone.GetDoNotAllowVias()),
                            int(zone.GetDoNotAllowCopperPour()), int(zone.GetDoNotAllowFootprints()), len(points), *flat)
+        elif zone.GetLayer() in PLANE_LAYERS:
+            if zone.GetNetname() != nets_of_planes[zone.GetLayer()]:
+                writer.add("SPLIT", LAYERS[zone.GetLayer()], zone.GetNetname(), len(points), *flat)
         else:
             writer.add("POLY", LAYERS[zone.GetLayer()], zone.GetNetname(), zone.GetAssignedPriority(), len(points), *flat)
             for layer in zone.GetLayerSet().Seq():
