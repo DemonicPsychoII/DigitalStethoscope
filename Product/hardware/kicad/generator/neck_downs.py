@@ -3,8 +3,8 @@
 Run with KiCad's Python after converter_copper.py:  "<KiCad 9>/bin/python.exe" neck_downs.py
 A supply net is routed 0.5 mm wide (net class Supply). A 0.5 mm track cannot enter a pad of a 0.5 mm
 pitch package without breaking the clearance to the neighbouring pins, so each such pad gets a straight
-0.25 mm stub away from its package, at most 0.8 mm long, and the autorouter joins the wide track at the
-stub's end. The stubs are locked.
+0.25 mm stub away from its package, at most 0.8 mm past the pad edge and under 1 mm from the pad centre,
+and the autorouter joins the wide track at the stub's end. The stubs are locked.
 """
 
 from __future__ import annotations
@@ -19,12 +19,14 @@ import board as board_builder  # noqa: E402
 
 NECK_WIDTH = 0.25
 NECK_LENGTH = 0.8  # from the pad edge
+NECK_LIMIT = 0.95  # from the pad centre; plane_checks.py allows narrow supply pieces only under 1 mm
 BRIDGE_LENGTH = 1.0  # centre to centre
 CLEARANCE = 0.2  # Supply net class
 FINE_PITCH_CLEARANCE = 0.12  # the DRC rule "Fine-pitch supply pins" of board.py allows 0.1 mm in these courtyards
 FINE_PITCH_PARTS = {"U3", "U4", "J2"}
 WIDE_NETS = set(board_builder.NET_CLASS_PATTERNS["Supply"])
 LAID_BY_CONVERTER_COPPER = {"U5"}
+LAID_BY_HARD_NET_COPPER = {"U3.1", "U3.2"}  # repairs/31-hard-nets.json lays the charger outputs
 
 
 def row_neighbour(footprint, pad, direction) -> bool:
@@ -52,6 +54,8 @@ def main() -> None:
         for pad in footprint.Pads():
             if pad.GetNetname() not in WIDE_NETS or pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
                 continue
+            if f"{footprint.GetReference()}.{pad.GetNumber()}" in LAID_BY_HARD_NET_COPPER:
+                continue
             box = pad.GetBoundingBox()
             if min(pcbnew.ToMM(box.GetWidth()), pcbnew.ToMM(box.GetHeight())) >= 0.5:
                 continue
@@ -69,7 +73,7 @@ def main() -> None:
             end = None
             for direction in candidates:
                 half = pcbnew.ToMM(box.GetWidth() if direction[0] else box.GetHeight()) / 2
-                length = pcbnew.FromMM(half + NECK_LENGTH)
+                length = pcbnew.FromMM(min(half + NECK_LENGTH, NECK_LIMIT))
                 trial = pcbnew.VECTOR2I(position.x + direction[0] * length, position.y + direction[1] * length)
                 segment = pcbnew.SHAPE_SEGMENT(position, trial, pcbnew.FromMM(NECK_WIDTH))
                 layer = pcbnew.B_Cu if footprint.IsFlipped() else pcbnew.F_Cu

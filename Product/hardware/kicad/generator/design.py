@@ -470,6 +470,7 @@ BOSS_KEEPOUT_DIAMETER = 7.4
 INSULATED_HOLES = ("H2", "H3", "H4", "H5")  # screws in the insulation path from the chestpiece
 INSULATION_KEEPOUT_DIAMETER = 8.0  # no copper on any layer within this diameter around an insulated hole
 FIDUCIALS = {"FID1": (8.2, 1.4), "FID2": (111.5, 2.0), "FID3": (44.2, 1.4)}
+FIDUCIAL_CLEAR_DIAMETER = 3.0  # the 2 mm mask opening of the fiducial and 0.5 mm of copper-free margin
 ACOUSTIC_HOLE = (67.3, 18.0)
 SEAL_LAND_DIAMETER = 10.0
 LIGHT_PIPE_NOTCH = (0.0, 1.3, 13.1, 16.9)
@@ -482,8 +483,10 @@ DISPLAY_PART_FREE = [(30.5, 12.0, 34.5, 24.0)]
 # Height limits on the top side under the display harness and the guide cross bar: (u0, v0, u1, v1, height).
 DISPLAY_HEIGHT_LIMITS = [(30.55, 8.0, 43.3, 28.0, 2.2), (38.8, 4.65, 40.3, 31.35, 1.0)]
 # Long signals that cross the board; long_signal_copper.py lays them on In2 (L3) before the autorouter.
-LONG_SIGNALS = ("STATUS_RED", "STATUS_GREEN", "STATUS_BLUE", "BOOT", "DAC_MASTER_CLOCK", "DAC_BIT_CLOCK",
-                "DISPLAY_CLOCK", "DISPLAY_DATA", "DISPLAY_DATA_COMMAND", "UART_RECEIVE", "UART_TRANSMIT")
+# In routing order: the DAC lines leave the densest cluster and go first, the slow status lines last.
+LONG_SIGNALS = ("DAC_MASTER_CLOCK", "DAC_BIT_CLOCK", "DAC_WORD_CLOCK", "DAC_DATA", "DISPLAY_CLOCK", "DISPLAY_DATA",
+                "DISPLAY_DATA_COMMAND", "UART_RECEIVE", "UART_TRANSMIT", "BOOT", "STATUS_RED", "STATUS_GREEN",
+                "STATUS_BLUE")
 # In2 (L3) carries no track under the converter's switch node and inductor, the microphone and the DAC's
 # headphone outputs (u0, v0, u1, v1).
 INNER_SIGNAL_KEEPOUTS = [(28.5, 26.5, 34.6, 30.2), (64.5, 16.3, 69.0, 19.7), (44.5, 14.0, 47.0, 20.0)]

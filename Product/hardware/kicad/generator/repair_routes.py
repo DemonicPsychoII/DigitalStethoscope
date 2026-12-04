@@ -33,6 +33,7 @@ import board as board_builder  # noqa: E402
 GRID = 0.05
 CLEARANCE = 0.15
 MARGIN = 0.02
+VIA_MARGIN = 0.04  # a via centre lies up to half a grid cell's diagonal (0.035 mm) inside a free cell
 VIA_DIAMETER = 0.6
 VIA_DRILL = 0.3
 EDGE_CLEARANCE = 0.3
@@ -40,8 +41,57 @@ HOLE_CLEARANCE = 0.2
 LAYERS = [pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 VIA_STEPS = int(2 * 1.2 / GRID)
 CLASS_WIDTH = {"Power": 0.25, "Supply": 0.5, "Audio": 0.25, "USB": 0.3}
+SUPPLY_CLEARANCE = 0.2
+FINE_PITCH_CLEARANCE = 0.12  # the DRC rule "Fine-pitch supply pins" allows 0.1 mm in these courtyards
+FINE_PITCH_PARTS = ("U3", "U4", "U5", "J2")
+# Nets with a plane: GND on In1 and In3 everywhere, VSYS and 3V3 in their regions on In4. A copper island
+# of such a net is complete once it reaches a via inside the plane.
+PLANE_LAYERS = {"GND": pcbnew.In1_Cu, "VSYS": pcbnew.In4_Cu, "3V3": pcbnew.In4_Cu}
 DIRECTIONS = [(0, 1, 1.0), (0, -1, 1.0), (1, 0, 1.0), (-1, 0, 1.0),
               (1, 1, math.sqrt(2)), (1, -1, math.sqrt(2)), (-1, 1, math.sqrt(2)), (-1, -1, math.sqrt(2))]
+
+
+def class_of(net_name):
+    """The board file resolves net-class patterns only through the project, so they are read from board.py."""
+    for name, nets in board_builder.NET_CLASS_PATTERNS.items():
+        if net_name in nets:
+            return name
+    return "Default"
+
+
+def plane_outline(board, net_name):
+    """Region of the net's plane, or None where the plane covers the whole board (GND)."""
+    if net_name == "GND":
+        return None
+    outline = pcbnew.SHAPE_POLY_SET()
+    for zone in board.Zones():
+        if not zone.GetIsRuleArea() and zone.GetNetname() == net_name and zone.IsOnLayer(PLANE_LAYERS[net_name]):
+            outline.Append(zone.Outline())
+    return outline
+
+
+def on_plane(item, net_name, outline):
+    if PLANE_LAYERS[net_name] not in item_layers(item):
+        return False
+    return outline is None or outline.Contains(item.GetPosition())
+
+
+def fine_pitch_courtyards(board):
+    """Courtyards of the parts whose DRC rule allows the reduced clearance, with their copper layer."""
+    footprints = [board.FindFootprintByReference(reference) for reference in FINE_PITCH_PARTS]
+    return [(footprint.GetCourtyard(pcbnew.B_CrtYd if footprint.IsFlipped() else pcbnew.F_CrtYd),
+             pcbnew.B_Cu if footprint.IsFlipped() else pcbnew.F_Cu) for footprint in footprints if footprint]
+
+
+def intersects_courtyard(item, courtyards):
+    """The DRC condition intersectsCourtyard() for one item."""
+    for courtyard, layer in courtyards:
+        if not item.GetBoundingBox().Intersects(courtyard.BBox()):
+            continue
+        shape_layer = item.GetLayer() if item.Type() == pcbnew.PCB_TRACE_T else layer
+        if courtyard.Collide(item.GetEffectiveShape(shape_layer)):
+            return True
+    return False
 
 
 def is_via(item):
@@ -198,8 +248,8 @@ def item_layers(item):
 
 
 def islands(board, net_code, plane_net, exclude=frozenset()):
-    """Groups the copper of a net into islands of touching items; for the plane net every item on
-    In1.Cu (vias, through-hole pads) belongs to one island. Items whose UUID is in exclude are left out."""
+    """Groups the copper of a net into islands of touching items; for a plane net every via and
+    through-hole pad inside its plane belongs to one island. Items whose UUID is in exclude are left out."""
     items = [item for item in net_items(board, net_code) if item.m_Uuid.AsString() not in exclude]
     parent = list(range(len(items)))
 
@@ -221,9 +271,11 @@ def islands(board, net_code, plane_net, exclude=frozenset()):
                     parent[find(a)] = find(b)
                     break
     if plane_net:
-        on_plane = [k for k, item in enumerate(items) if pcbnew.In1_Cu in item_layers(item)]
-        for k in on_plane[1:]:
-            parent[find(k)] = find(on_plane[0])
+        net_name = board.GetNetInfo().GetNetItem(net_code).GetNetname()
+        outline = plane_outline(board, net_name)
+        joined = [k for k, item in enumerate(items) if on_plane(item, net_name, outline)]
+        for k in joined[1:]:
+            parent[find(k)] = find(joined[0])
     groups = {}
     for k in range(len(items)):
         groups.setdefault(find(k), []).append(items[k])
@@ -231,9 +283,18 @@ def islands(board, net_code, plane_net, exclude=frozenset()):
 
 
 def obstacle_maps(board, window, net_code, width, ripped_box=None, include_tracks=True, include_vias=True):
-    """Per routing layer: cells where a track centre of this width may not lie; and the via map."""
-    reach = width / 2 + CLEARANCE + MARGIN
-    via_reach = VIA_DIAMETER / 2 + CLEARANCE + MARGIN
+    """Per routing layer: cells where a track centre of this width may not lie; and the via map.
+    Supply copper keeps the Supply class clearance to every other net; inside the fine-pitch courtyards
+    the clearance is that of the DRC rule for those parts."""
+    own_net = board.GetNetInfo().GetNetItem(net_code) if net_code > 0 else None
+    own_supply = own_net is not None and class_of(own_net.GetNetname()) == "Supply"
+    courtyards = fine_pitch_courtyards(board)
+
+    def clearance(item):
+        if intersects_courtyard(item, courtyards):
+            return FINE_PITCH_CLEARANCE
+        return SUPPLY_CLEARANCE if own_supply or class_of(item.GetNetname()) == "Supply" else CLEARANCE
+
     track_images = [window.blank() for _ in LAYERS]
     via_image = window.blank()
     track_draws = [ImageDraw.Draw(image) for image in track_images]
@@ -248,6 +309,8 @@ def obstacle_maps(board, window, net_code, width, ripped_box=None, include_track
             continue
         for pad in footprint.Pads():
             own = pad.GetNetCode() == net_code and net_code > 0
+            reach = width / 2 + clearance(pad) + MARGIN
+            via_reach = VIA_DIAMETER / 2 + clearance(pad) + VIA_MARGIN
             for index, layer in enumerate(LAYERS):
                 if not pad.IsOnLayer(layer):
                     continue
@@ -269,6 +332,8 @@ def obstacle_maps(board, window, net_code, width, ripped_box=None, include_track
         own = track.GetNetCode() == net_code
         if not include_tracks and not is_via(track) or not include_vias and is_via(track) and not own:
             continue
+        reach = width / 2 + clearance(track) + MARGIN
+        via_reach = VIA_DIAMETER / 2 + clearance(track) + VIA_MARGIN
         if is_via(track):
             x, y = mm(track.GetPosition().x), mm(track.GetPosition().y)
             if not own:
@@ -358,7 +423,7 @@ def shifted_union(mask, offsets):
     return grown
 
 
-def astar(window, blocked, via_blocked, sources, targets, target_any_via=False):
+def astar(window, blocked, via_blocked, sources, targets, target_any_via=False, via_goal=None):
     """Wavefront (Lee) search with integer octile costs from the source cells to any target cell,
     or to any via site when target_any_via. F.Cu grows on two of three steps, so the inner and
     bottom layers take the long runs; a layer change costs VIA_STEPS. Returns
@@ -372,7 +437,8 @@ def astar(window, blocked, via_blocked, sources, targets, target_any_via=False):
     goal = []
     for layer in range(layer_count):
         reachable = (targets[layer] & ~sources[layer]) if targets is not None else np.zeros_like(via_allowed)
-        goal.append(reachable | via_allowed if target_any_via else reachable)
+        via_sites = via_allowed if via_goal is None else via_allowed & via_goal
+        goal.append(reachable | via_sites if target_any_via else reachable)
     last_growth = 0
     step = 0
     while step - last_growth <= VIA_STEPS + DIAGONAL_COST + 3 and step < 40000:
@@ -582,25 +648,37 @@ def commit_path(board, window, net_code, path, width):
         add_via(board, net_code, x, y)
 
 
-def route_net(board, net_name, box, plane_net="GND", layers=None):
+def route_net(board, net_name, box, layers=None, area=None):
+    """Joins the islands of a net. For a plane net only the islands that do not reach the plane, and with
+    an area [u0, v0, u1, v1] only those with a pad inside it."""
     net = board.FindNet(net_name)
     code = net.GetNetCode()
-    netclass = net.GetNetClassName()
+    netclass = class_of(net_name)
     widths = [CLASS_WIDTH.get(netclass, 0.15)]
-    if widths[0] > 0.15:
+    if widths[0] > 0.15 and netclass != "Supply":
         widths.append(0.15)
-    is_plane = net_name == plane_net
-    for _round in range(40):
+    is_plane = net_name in PLANE_LAYERS
+    outline = plane_outline(board, net_name) if is_plane else None
+    tried = set()
+    for _round in range(200 if is_plane else 40):
         groups = islands(board, code, is_plane)
         if is_plane:
-            open_groups = [group for group in groups if not any(pcbnew.In1_Cu in item_layers(item) for item in group)]
+            open_groups = [group for group in groups if not any(on_plane(item, net_name, outline) for item in group)]
+            if area is not None:
+                (x0, y1), (x1, y0) = to_board(area[0], area[1]), to_board(area[2], area[3])
+                open_groups = [group for group in open_groups if any(
+                    isinstance(item, pcbnew.PAD)
+                    and x0 <= mm(item.GetPosition().x) <= x1 and y0 <= mm(item.GetPosition().y) <= y1
+                    for item in group)]
+            open_groups = [group for group in open_groups if group_key(group) not in tried]
         else:
             open_groups = groups[1:] if len(groups) > 1 else []
         if not open_groups:
-            return True
+            return not tried
         if is_plane:
             source = open_groups[0]
-            targets_group = [item for group in groups if group not in open_groups for item in group] or None
+            targets_group = [item for group in groups if any(on_plane(item, net_name, outline) for item in group)
+                             for item in group] or None
         else:
             groups.sort(key=len, reverse=True)
             source, targets_group = groups[0], [item for group in groups[1:] for item in group]
@@ -629,7 +707,16 @@ def route_net(board, net_name, box, plane_net="GND", layers=None):
                 sources, _ = island_cells(window, source)
                 if is_plane:
                     targets = island_cells(window, targets_group)[0] if targets_group else None
-                    path = astar(window, blocked, via_blocked, sources, targets, target_any_via=True)
+                    via_goal = None
+                    if outline is not None:
+                        image = window.blank()
+                        inner = pcbnew.SHAPE_POLY_SET(outline)
+                        inner.Deflate(pcbnew.FromMM(VIA_DIAMETER / 2), pcbnew.CORNER_STRATEGY_ROUND_ALL_CORNERS,
+                                      pcbnew.FromMM(0.005))
+                        window.draw_polyset(ImageDraw.Draw(image), inner)
+                        via_goal = np.array(image, dtype=bool)
+                    path = astar(window, blocked, via_blocked, sources, targets, target_any_via=True,
+                                 via_goal=via_goal)
                 else:
                     targets, _ = island_cells(window, targets_group)
                     if not any(cells.any() for cells in targets) or not any(cells.any() for cells in sources):
@@ -644,9 +731,24 @@ def route_net(board, net_name, box, plane_net="GND", layers=None):
             if done:
                 break
         if not done:
-            print(f"  {net_name}: no path")
-            return False
-    return False
+            print(f"  {net_name}: no path from {group_label(source)}")
+            if not is_plane:
+                return False
+            # A plane net goes on with its other islands; the failed one stays open.
+            tried.add(group_key(source))
+    return not (is_plane and tried)
+
+
+def group_key(group):
+    return min(item.m_Uuid.AsString() for item in group)
+
+
+def group_label(group):
+    pads = [item for item in group if isinstance(item, pcbnew.PAD)]
+    if pads:
+        return ", ".join(f"{pad.GetParentFootprint().GetReference()}.{pad.GetNumber()}" for pad in pads[:3])
+    x, y = mm(group[0].GetPosition().x), mm(group[0].GetPosition().y)
+    return f"({x - board_builder.ORIGIN_X:.2f}, {board_builder.ORIGIN_Y - y:.2f})"
 
 
 def add_fixed_copper(board, job):
@@ -692,7 +794,7 @@ def main():
     for job in jobs:
         for net_name in job["nets"]:
             print(f"job {job.get('box', 'open islands')}: {net_name}")
-            if not route_net(board, net_name, job_box(job), layers=job.get("layers")):
+            if not route_net(board, net_name, job_box(job), layers=job.get("layers"), area=job.get("area")):
                 failed.append(net_name)
     pcbnew.SaveBoard(str(board_file), board)
     print("failed:", failed if failed else "none")

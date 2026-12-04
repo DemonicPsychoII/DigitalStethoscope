@@ -1,17 +1,19 @@
 [
  {
   "nets": [
-   "STATUS_RED",
-   "STATUS_GREEN",
-   "STATUS_BLUE",
-   "BOOT",
    "DAC_MASTER_CLOCK",
    "DAC_BIT_CLOCK",
+   "DAC_WORD_CLOCK",
+   "DAC_DATA",
    "DISPLAY_CLOCK",
    "DISPLAY_DATA",
    "DISPLAY_DATA_COMMAND",
    "UART_RECEIVE",
-   "UART_TRANSMIT"
+   "UART_TRANSMIT",
+   "BOOT",
+   "STATUS_RED",
+   "STATUS_GREEN",
+   "STATUS_BLUE"
   ],
   "layers": [
    "F.Cu",

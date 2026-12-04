@@ -33,8 +33,10 @@ $KICAD/bin/kicad-cli.exe sch erc ../DigitalStethoscope.kicad_sch
 $KICAD/bin/python.exe converter_copper.py            # TPS63802 input, inductor and output copper on the top layer
 $KICAD/bin/python.exe neck_downs.py                  # 0.25 mm stubs from fine-pitch pads of the 0.5 mm supply nets
 $KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer
+$KICAD/bin/python.exe hard_net_copper.py repairs/31-hard-nets.json     # charger supply copper at U3
 $KICAD/bin/python.exe long_signal_copper.py          # the long signals on In2 (L3), then locked
 $KICAD/bin/python.exe long_signal_return_vias.py     # a ground via beside every via of a long signal
+$KICAD/bin/python.exe hard_net_copper.py repairs/32-hard-signals.json  # 1.8 V supplies, cluster ground vias, dense-cluster signals
 $KICAD/bin/python.exe route.py export board.dsn      # Specctra export; In1, In3, In4 are planes, laid copper is fixed
 rm -rf $TEMP/freerouting-home && cp -r freerouting-home $TEMP/ && APPDATA=$TEMP/freerouting-home java -jar freerouting.jar -de board.dsn -do board.ses -mp 25   # settings below: optimiser off
 $KICAD/bin/python.exe route.py import board.ses     # session wires; puts back laid copper the session lacks

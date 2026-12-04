@@ -23,7 +23,7 @@ import board as board_builder  # noqa: E402
 
 GUARD_U = (61.0, 88.0)  # between the DAC, the expander and the microphone block on one side and the module
 GUARD_NAME = "temporary long-signal guard"
-JOB = HERE / "repairs" / "30-long-signals.json"
+JOB = HERE / "repairs" / "30-long-signals.json"  # written from design.LONG_SIGNALS
 
 
 def remove_named_zones(path: pathlib.Path, name: str) -> int:
@@ -59,6 +59,8 @@ def main() -> None:
                             [pcbnew.F_Cu, pcbnew.B_Cu], tracks=True, vias=False, footprints=False, pour=False)
     pcbnew.SaveBoard(str(board_file), board)
     del board
+    JOB.write_text(json.dumps([{"nets": list(board_builder.design.LONG_SIGNALS), "layers": ["F.Cu", "In2.Cu", "B.Cu"]}],
+                              indent=1) + "\n", encoding="utf-8")
     kicad_python = sys.executable
     subprocess.run([kicad_python, str(HERE / "repair_routes.py"), str(board_file), str(JOB)], check=False)
     print(f"{remove_named_zones(board_file, GUARD_NAME)} guards removed")

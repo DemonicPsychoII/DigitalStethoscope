@@ -245,6 +245,10 @@ def keepouts(board):
             u, v = item.place[0], item.place[1]
             rule_area(board, f"crystal {item.reference}", [(u - 0.75, v - 0.9), (u + 0.75, v - 0.9), (u + 0.75, v + 0.9), (u - 0.75, v + 0.9)],
                       [pcbnew.F_Cu], footprints=False)
+    for reference, centre in design.FIDUCIALS.items():
+        # The camera of the assembly line needs a copper-free field around the fiducial's 2 mm mask opening.
+        rule_area(board, f"fiducial {reference}", circle_points(centre, design.FIDUCIAL_CLEAR_DIAMETER / 2),
+                  [pcbnew.F_Cu], footprints=False)
     inner_signal_keepouts(board)
     for index, (u0, v0, u1, v1) in enumerate(design.DISPLAY_PART_FREE, start=1):
         rule_area(board, f"display part-free {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)],
