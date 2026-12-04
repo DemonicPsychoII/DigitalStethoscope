@@ -1,8 +1,4 @@
-{
-  "profile": {"allow_telemetry": false, "allow_contact": false},
-  "gui": {"enabled": false},
-  "router": {
-    "autorouter": {"max_passes": 25},
-    "optimizer": {"enabled": false, "max_passes": 0}
-  }
-}
+{"version": "2.6.0",
+ "profile": {"id": "218ebc9a-4c7f-451b-8b52-1a34c4669623", "allow_telemetry": false, "allow_contact": false},
+ "gui": {"enabled": false},
+ "router": {"autorouter": {"max_passes": 25}, "optimizer": {"enabled": false, "max_passes": 0}}}
