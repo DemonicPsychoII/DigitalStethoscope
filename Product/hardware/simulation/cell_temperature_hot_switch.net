@@ -1,0 +1,28 @@
+* Hot limit in force: TMP390A2 U14 (trip set by R41, hysteresis by R42) pulls CHARGE_TEMPERATURE_OK low,
+* Q4 turns off and R45 pulls CE above its input-high level, which stops charging.
+* Corners: TMP390 trip tolerance, Q4 gate threshold and VBUS (gate drive through R43 / R44).
+* The node "temperature" carries the temperature of U14 in degrees Celsius as a voltage.
+.include params.inc
+.include models/datasheet_models.lib
+.options tnom=25
+.func corner_sign(index,bit) {2*(floor(index/2**bit)-2*floor(index/2**(bit+1)))-1}
+.step param corner 0 7 1
+.param trip={tmp390_trip_typical+tmp390_trip_tolerance*corner_sign(corner,0)}
+.param n_channel_threshold={if(corner_sign(corner,1)>0,n_channel_threshold_maximum,n_channel_threshold_minimum)}
+.param vbus={if(corner_sign(corner,2)>0,vbus_maximum,vbus_minimum)}
+.param p_channel_threshold=p_channel_threshold_typical
+Vtemperature temperature 0 0
+Vbus vbus 0 {vbus}
+Vsys vsys 0 {vsys_regulation}
+R43 vbus charge_temperature_ok {value_R43}
+R44 charge_temperature_ok 0 {value_R44}
+Soutput charge_temperature_ok 0 temperature 0 TMP390_OUTPUT
+.model TMP390_OUTPUT SW(Ron=100 Roff=1e12 Vt={trip-tmp390_hysteresis/2} Vh={tmp390_hysteresis/2})
+MQ4 charge_enable charge_temperature_ok 0 0 AO3400A_SWITCH
+R45 vsys charge_enable {value_R45}
+.dc Vtemperature 25 45 0.005
+.meas dc hot_cutoff FIND V(temperature) WHEN V(charge_enable)=ce_input_high
+.meas dc hot_cutoff_offset PARAM hot_cutoff-trip
+.meas dc charge_enable_below_trip FIND V(charge_enable) AT 25
+.meas dc charge_enable_above_trip FIND V(charge_enable) AT 45
+.end

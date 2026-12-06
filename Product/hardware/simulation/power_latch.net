@@ -1,0 +1,77 @@
+* Power button, power latch, firmware hold and TPS3420 forced switch-off, on the cell (no USB).
+* Behavioural parts (README.md): the TPS3420 timer U17, the TPS63802 converter U5 and the module's boot.
+* Scenarios (parameter "scenario"):
+*   1-6    on from off: 0.2 s press at 0.5 s, firmware asserts POWER_HOLD a boot delay after 3V3 is up;
+*          boot delays 0.3, 1.0, 2.0, 2.5, 3.0, 4.0 s at a cell voltage of 3.7 V
+*   7-9    on from off with a 2.0 s boot delay at 3.0 V (cut-off), 3.7 V and 4.2 V
+*   10-12  hold time after the press without firmware: cell at 3.0, 3.7 and 4.2 V
+*   13     normal off: firmware releases POWER_HOLD at 6 s
+*   14-16  forced off: button held from 0.5 s to 20.5 s, firmware hung with POWER_HOLD high;
+*          timer at its minimum, typical and maximum
+*   17     slow cell insertion: VSYS ramps from 0 to 4.2 V in 2 s, no press
+.include params.inc
+.include models/datasheet_models.lib
+.lib standard.dio
+.options tnom=25
+.param n_channel_threshold=n_channel_threshold_typical p_channel_threshold=p_channel_threshold_typical
+.step param scenario 1 17 1
+.param cell={table(scenario,1,3.7,6,3.7,7,cell_cut_off,8,3.7,9,cell_full,10,cell_cut_off,11,3.7,12,cell_full,13,3.7,16,3.7,17,cell_full)}
+.param boot_delay={table(scenario,1,0.3,2,1.0,3,2.0,4,2.5,5,3.0,6,4.0,7,2.0,9,2.0,10,1e3,12,1e3,13,0.5,16,0.5,17,0.5)}
+.param release_time={if(scenario==13,6,1e3)}
+.param press_end={if(scenario>=14&scenario<=16,20.5,0.7)} press_level={if(scenario==17,0,1)}
+.param timer_delay={table(scenario,1,tps3420_timer_typical,13,tps3420_timer_typical,14,tps3420_timer_minimum,15,tps3420_timer_typical,16,tps3420_timer_maximum,17,tps3420_timer_typical)}
+.param cell_ramp={if(scenario==17,2,1e-6)}
+* Cell (VSYS without USB: the BQ25185 connects BAT to SYS)
+Vcell vsys 0 PWL(0 0 {cell_ramp} {cell})
+C36 vsys 0 100n
+* Start/Stop button SW1 between the switch node and ground
+Vpress press 0 PWL(0 0 0.5 0 0.501 {press_level} {press_end} {press_level} {press_end+0.001} 0)
+Sbutton start_stop_switch 0 press 0 BUTTON
+.model BUTTON SW(Ron=0.1 Roff=1e12 Vt=0.5 Vh=0.1)
+Rpush_button_input start_stop_switch 0 10Meg
+* Power latch
+R10 vsys power_button_gate {value_R10}
+D3 power_button_gate start_stop_switch BAT54
+* GPIO3 input of the module with R27 to 3V3; diode 1 of D3 keeps the switch node high while 3V3 is up.
+R27 3v3 start_stop_button {value_R27}
+D3_button start_stop_button start_stop_switch BAT54
+MQ1 buck_enable_switch power_button_gate vsys vsys AO3401A_SWITCH
+R47 buck_enable_switch buck_enable_latch {value_R47}
+D6_latch buck_enable_latch buck_enable BAT54
+R11 buck_enable 0 {value_R11}
+R39 buck_enable buck_enable_hold {value_R39}
+C8 buck_enable_hold 0 {value_C8}
+R48 power_kill buck_enable {value_R48}
+MQ2 power_button_gate power_hold 0 0 AO3400A_SWITCH
+R12 power_hold 0 {value_R12}
+* TPS3420 U17: timer runs while PB1 (switch node) is below the input threshold and VCC is valid; RST is an
+* open drain with 60 ohm that pulls POWER_KILL low once the timer has expired, and releases at once with PB1.
+Ctimer timer 0 1
+Rtimer timer 0 1G
+Btimer 0 timer I=if(V(start_stop_switch)<tps3420_input_threshold&V(vsys)>tps3420_vcc_minimum,1,-1e3*V(timer))
+Bkill_control kill_control 0 V=if(V(timer)>timer_delay&V(start_stop_switch)<tps3420_input_threshold,1,0)
+Skill power_kill 0 kill_control 0 OPEN_DRAIN
+.model OPEN_DRAIN SW(Ron=60 Roff=1e12 Vt=0.5 Vh=0.1)
+* TPS63802 U5: EN comparator with the typical thresholds (1.10 V rising, 1.00 V falling), UVLO on VSYS,
+* output 3.3 V behind 0.5 ohm into 66 uF (C6, C7, C11) and an 80 mA load.
+Vone one 0 1
+Senable one enable_state buck_enable 0 ENABLE_COMPARATOR
+.model ENABLE_COMPARATOR SW(Ron=1 Roff=1e12 Vt={(enable_rising_typical+enable_falling_typical)/2} Vh={(enable_rising_typical-enable_falling_typical)/2})
+Renable_state enable_state 0 1Meg
+Bconverter converter_drive 0 V=converter_output*V(enable_state)*if(V(vsys)>converter_uvlo_rising,1,0)
+Rconverter converter_drive 3v3 0.5
+Coutput 3v3 0 66u
+Rload 3v3 0 {converter_output/module_load_current}
+* Module: firmware drives GPIO46 (POWER_HOLD) high a boot delay after 3V3 passed 3.0 V, follows 3V3,
+* and releases it at release_time.
+Cboot boot 0 1
+Rboot boot 0 1G
+Bboot 0 boot I=if(V(3v3)>3.0,1,-1e3*V(boot))
+Bgpio power_hold 0 V=if(V(boot)>boot_delay&time<release_time,V(3v3),0)
+.tran 0 30 0 2m uic
+.meas tran rail_peak MAX V(3v3)
+.meas tran rail_at_end FIND V(3v3) AT 29.5
+.meas tran rail_at_14s FIND V(3v3) AT 14
+.meas tran rail_off_time WHEN V(3v3)=1 FALL=1
+.meas tran enable_peak MAX V(buck_enable)
+.end

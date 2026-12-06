@@ -1,0 +1,32 @@
+* Cell plugged in reversed: CELL_POSITIVE at -4.2 V. Q3 (AO3401A, gate to GND through R17) sits between the
+* cell and VBAT; C3, the BQ25185 BAT pin and the MAX17048 hang on VBAT (JP1 bridged).
+* Scenarios: 1-3 charger inactive (no USB), Q3 threshold minimum / typical / maximum;
+*            4-6 USB present, the charger sources its trickle current into BAT, same thresholds.
+* Behavioural charger (README.md): below VBATSC it sources IBATSC, from VBATSC to VLOWV the precharge current,
+* above VLOWV ICHG, limited at VBATREG. Without USB the BAT pin is modelled as a 1 Mohm path and an ESD diode
+* to ground (an assumption; the data sheet gives no input structure). Q3's drain leakage at 55 C is added.
+.include params.inc
+.include models/datasheet_models.lib
+.lib standard.dio
+.options tnom=25
+.step param scenario 1 6 1
+.param p_channel_threshold={table(scenario,1,p_channel_threshold_minimum,2,p_channel_threshold_typical,3,p_channel_threshold_maximum,4,p_channel_threshold_minimum,5,p_channel_threshold_typical,6,p_channel_threshold_maximum)}
+.param charger_active={if(scenario>=4,1,0)} n_channel_threshold=n_channel_threshold_typical
+Vcell cell_source 0 {-cell_full}
+Rcell cell_source cell_positive 0.1
+MQ3 cell_positive cell_protection_gate vbat vbat AO3401A_SWITCH
+Bq3_leakage vbat cell_positive I={ao3401a_drain_leakage_55}
+R17 cell_protection_gate 0 {value_R17}
+C3 vbat 0 {value_C3}
+Rbat_pin vbat 0 1Meg
+Dbat_esd 0 vbat 1N4148
+Bcharger 0 vbat I=charger_active*if(V(vbat)<vbatsc_typical,ibatsc_typical,if(V(vbat)<vlowv_typical,0.2*charge_current,charge_current))*min(1,max(0,(vbatreg-V(vbat))/0.01))
+.tran 0 2 0 1m uic
+.meas tran vbat_end FIND V(vbat) AT 1.9
+.meas tran q3_current FIND I(Rcell) AT 1.9
+.meas tran q3_gate_source FIND V(cell_protection_gate,vbat) AT 1.9
+.meas tran q3_drain_source FIND V(cell_positive,vbat) AT 1.9
+.meas tran q3_power FIND abs(I(Rcell)*V(cell_positive,vbat)) AT 1.9
+.meas tran vbat_minimum MIN V(vbat)
+.meas tran vbat_maximum MAX V(vbat)
+.end

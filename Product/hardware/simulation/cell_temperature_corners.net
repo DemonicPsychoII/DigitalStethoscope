@@ -1,0 +1,22 @@
+* Cell temperature network on TS of the BQ25185 (U3): worst-case corners of the cold cut-off and cold resume.
+* Every combination of the limits of six tolerances: TS current, R40, NTC R25, NTC B, VCOLD entry and VCOLD exit.
+* sensor 1: leaded cell NTC RT2 (JP4 bridged 1-2); sensor 2: board NTC RT1 (JP4 bridged 2-3).
+.include params.inc
+.options tnom=25
+.func x(T) {1/(T+273.15)-1/298.15}
+.func corner_sign(index,bit) {2*(floor(index/2**bit)-2*floor(index/2**(bit+1)))-1}
+.step param sensor list 1 2
+.step param corner 0 63 1
+.param k_its={1+its_tolerance*corner_sign(corner,0)} k_r40={1+resistor_tolerance*corner_sign(corner,1)}
+.param k_r25={1+ntc_r25_tolerance*corner_sign(corner,2)} k_b={1+ntc_b_tolerance*corner_sign(corner,3)}
+.param vcold={vcold_typical*(1+vcold_tolerance*corner_sign(corner,4))}
+.param vcold_exit={vcold_exit_typical*(1+vcold_exit_tolerance*corner_sign(corner,5))}
+.param b1=if(sensor==1,ntc_cell_b1,ntc_board_b1) c1=if(sensor==1,ntc_cell_c1,ntc_board_c1)
+Vtemperature temperature 0 0
+Its 0 ts {its_typical*k_its}
+R40 ts ntc {value_R40*k_r40}
+Rntc ntc 0 R=ntc_r25*k_r25*exp(k_b*(b1*x(V(temperature))+c1*x(V(temperature))**2))
+.dc Vtemperature -15 30 0.005
+.meas dc cold_cutoff FIND V(temperature) WHEN V(ts)=vcold
+.meas dc cold_resume FIND V(temperature) WHEN V(ts)=vcold_exit
+.end
