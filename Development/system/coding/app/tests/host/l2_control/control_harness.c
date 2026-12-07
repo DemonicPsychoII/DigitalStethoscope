@@ -456,14 +456,6 @@ enum i2s_result i2s_transmitBlock(int32_t *transmitFrames)
     return I2S_RESULT_OK;
 }
 
-enum i2s_result i2s_getPoolUse(uint32_t *receivePoolHighestUse, uint32_t *transmitBlocksInDriver)
-{
-    *receivePoolHighestUse = 0U;
-    *transmitBlocksInDriver = 0U;
-
-    return I2S_RESULT_OK;
-}
-
 int physicalinterface_init(const struct physicalinterface_input_handlers *handlers)
 {
     ARG_UNUSED(handlers);

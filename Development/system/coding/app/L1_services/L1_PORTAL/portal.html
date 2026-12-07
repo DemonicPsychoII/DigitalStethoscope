@@ -14,20 +14,15 @@
 <body>
   <div id="portal-view"><p>Loading...</p></div>
   <script>
-    // The device owns setup state. Local views preserve an in-progress password form between polls.
     var viewElement = document.getElementById('portal-view');
     var networks = [], selectedNetwork = null, view = 'busy', last = '', lastActivityTime = 0;
 
-    // Nearby access points control network names, so escape them before inserting HTML.
     function escapeText(text) {
       return text.replace(/[&<>'"]/g, function(character) { return '&#' + character.charCodeAt(0) + ';'; });
     }
-
     function post(path, body) {
       return fetch(path, { method: 'POST', body: body || '' });
     }
-
-    // Typing extends selection time with at most one activity request per second.
     function activity() {
       var currentTime = Date.now();
       if (currentTime - lastActivityTime > 1000) {
@@ -35,12 +30,10 @@
         post('/activity');
       }
     }
-
     function showMessage(message, isComplete) {
       view = isComplete ? 'done' : 'busy';
       viewElement.innerHTML = '<p>' + message + '</p>';
     }
-
     function list(message) {
       view = 'list';
       selectedNetwork = null;
@@ -51,7 +44,6 @@
       });
       viewElement.innerHTML = markup + '<button onclick="rescan()">Rescan</button><button onclick="stop()">Cancel setup</button>';
     }
-
     function pick(index) {
       activity();
       selectedNetwork = networks[index];
@@ -60,14 +52,7 @@
         + (selectedNetwork.password ? '<input id="password-input" type="password" placeholder="Password" oninput="activity()">' : '')
         + '<button onclick="go()">Connect</button><button onclick="back()">Back</button>';
     }
-
-    function back() {
-      activity();
-      list();
-    }
-
-    // URLSearchParams encodes SSID/password bytes. A rejected form returns to selection.
-    // Connection and save results arrive through polling rather than the POST response.
+    function back() { activity(); list(); }
     function go() {
       var password = selectedNetwork.password ? document.getElementById('password-input').value : '';
       showMessage('Connecting to ' + escapeText(selectedNetwork.name) + '...');
@@ -76,17 +61,8 @@
           if (!response.ok) { list('The device did not accept the request.'); }
         });
     }
-
-    function rescan() {
-      showMessage('Scanning...');
-      post('/rescan');
-    }
-
-    function stop() {
-      showMessage('Closing setup...', true);
-      post('/cancel');
-    }
-
+    function rescan() { showMessage('Scanning...'); post('/rescan'); }
+    function stop() { showMessage('Closing setup...', true); post('/cancel'); }
     function show(data) {
       var statusName = data.status;
       var causeText = data.cause ? ' ' + escapeText(data.cause) : '';
@@ -111,9 +87,6 @@
         showMessage('Setup closed.' + causeText, true);
       }
     }
-
-    // Channel changes can drop the hotspot. Show guidance on errors, then keep polling
-    // so a restored connection can replace the message with current device state.
     function poll() {
       fetch('/status').then(function(response) { return response.json(); }).then(show)
         .catch(function() {

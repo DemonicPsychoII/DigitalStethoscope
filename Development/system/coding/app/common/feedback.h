@@ -6,24 +6,11 @@
 /** @defgroup COMMON_FEEDBACK FEEDBACK
  * @{
  * @file
- * Status and error codes of the feedback catalogue
- * (design/FEEDBACK/catalogue.md).
+ * Status and error codes of the feedback catalogue (design/FEEDBACK/catalogue.md).
  */
 
 #ifndef COMMON_FEEDBACK_H
 #define COMMON_FEEDBACK_H
-
-/***********************************************************************/
-/* INCLUDES                                                            */
-/***********************************************************************/
-
-/***********************************************************************/
-/* DEFINES                                                             */
-/***********************************************************************/
-
-/***********************************************************************/
-/* TYPES                                                               */
-/***********************************************************************/
 
 /** One row of the status and error catalogue. */
 enum feedback_code
@@ -67,18 +54,6 @@ enum feedback_code
     FEEDBACK_BUTTON_HOLD_ACKNOWLEDGED,    /**< Status overlay: button hold accepted; shown while the button stays down. */
     FEEDBACK_CODE_COUNT,                  /**< Number of codes; not a code. */
 };
-
-/***********************************************************************/
-/* GLOBAL CONSTANTS                                                    */
-/***********************************************************************/
-
-/***********************************************************************/
-/* GLOBAL VARIABLES                                                    */
-/***********************************************************************/
-
-/***********************************************************************/
-/* GLOBAL FUNCTION PROTOTYPES                                          */
-/***********************************************************************/
 
 #endif /* COMMON_FEEDBACK_H */
 
