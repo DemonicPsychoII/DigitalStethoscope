@@ -662,11 +662,6 @@ Begin
       L('layer ' + F(1) + ': ' + ExceptionMessage);
     End;
   End;
-  Try
-    Board.LayerIsDisplayed[eMechanical13] := True;
-    Board.LayerIsDisplayed[eMechanical15] := True;
-  Except
-  End;
 End;
 
 Procedure AddSplitLines(Board : IPCB_Board);
@@ -969,6 +964,30 @@ Begin
   End;
 End;
 
+Procedure SetRoutingView(Board : IPCB_Board);
+{ The saved view shows what hand routing needs: the six copper layers, Multi-Layer for through-hole pads and
+  vias, the Keep-Out layer and the system layers (connection lines, DRC markers, pad and via holes). Overlay,
+  paste, solder mask, drill guide and drawing and every mechanical layer, which carry the 3D bodies and the
+  assembly outlines, are hidden. TLayer runs from eTopLayer (1) to eViaHoleLayer (82), then Mechanical 17 to 32. }
+Var
+  Layer : Integer;
+Begin
+  For Layer := 1 To 98 Do
+    Try Board.LayerIsDisplayed[Layer] := False; Except End;
+  Board.LayerIsDisplayed[eTopLayer] := True;
+  Board.LayerIsDisplayed[eMidLayer1] := True;
+  Board.LayerIsDisplayed[eBottomLayer] := True;
+  Board.LayerIsDisplayed[eInternalPlane1] := True;
+  Board.LayerIsDisplayed[eInternalPlane2] := True;
+  Board.LayerIsDisplayed[eInternalPlane3] := True;
+  Board.LayerIsDisplayed[eMultiLayer] := True;
+  Board.LayerIsDisplayed[eKeepOutLayer] := True;
+  For Layer := eConnectLayer To eViaHoleLayer Do
+    Try Board.LayerIsDisplayed[Layer] := True; Except End;
+  Board.CurrentLayer := eTopLayer;
+  L('routing view set');
+End;
+
 Procedure BuildPcb(OutputFolder : String);
 Var
   Doc : IServerDocument;
@@ -1135,6 +1154,7 @@ Begin
   Try Board.DisplayUnit := eMetric; Except L('display unit: ' + ExceptionMessage); End;
   L('components ' + IntToStr(CompNames.Count) + ', nets ' + IntToStr(NetNames.Count));
   ReportPads(Board);
+  SetRoutingView(Board);
   Board.ViewManager_FullUpdate;
   DoSave(Doc, OutputFolder + 'DigitalStethoscope.PcbDoc', 'PCB');
 End;

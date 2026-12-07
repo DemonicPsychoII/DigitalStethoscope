@@ -21,7 +21,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import board as board_builder  # noqa: E402
 import design  # noqa: E402
 import library  # noqa: E402
-import route  # noqa: E402
 import schematic  # noqa: E402
 import sexp  # noqa: E402
 
@@ -493,7 +492,7 @@ def export_board(writer):
         model_records(footprint, "C", reference, writer, footprint.IsFlipped())
     for track in board.GetTracks():
         net = track.GetNetname()
-        locked = 1 if route.is_constructed(track) else 0
+        locked = 1 if track.IsLocked() else 0
         if isinstance(track, pcbnew.PCB_VIA):
             x, y = absolute(track.GetPosition())
             writer.add("VIA", x, y, nm(track.GetWidth(pcbnew.F_Cu)), nm(track.GetDrillValue()), net, locked)
