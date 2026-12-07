@@ -28,16 +28,18 @@ send usage data; batch runs wait until that dialog is answered.
 | `cell_temperature_faults.net` | same | TS voltage with a shorted NTC: between the 90 mV button-press level and the 105 mV hot entry, so that a short reads as a fault and not as a button press |
 | `cell_temperature_hot_switch.net` | TMP390 U14, Q4, R43 to R45, CE | Temperature at which CE rises above its input-high level and charging stops; CE below its input-low level under the trip |
 | `converter_enable.net` | D6, R46, R47, R11, Q1 on EN of the TPS63802 | EN from USB alone and from the latch alone at 0, 25 and 85 °C; EN with both sources off and the drain leakage of Q1; VBUS and USB_POWER_SENSE lifted by the reverse current of D6 on the cell |
-| `power_latch.net` | SW1, D3, R10, R27, Q1, Q2, R47, D6, R11, R39, C8, R48, TPS3420 U17 | Switch-on with the firmware asserting POWER_HOLD after a boot delay of 0.3 to 4 s at 3.0, 3.7 and 4.2 V; hold time after a 0.2 s press without firmware; switch-off by the firmware; forced switch-off with a hung firmware at the minimum, typical and maximum timer; slow cell insertion |
-| `reverse_cell.net` | Q3, R17, C3, BAT of the BQ25185 | A cell plugged in reversed: VBAT, Q3 voltages and the current into the cell, without USB and with the charger sourcing its trickle current |
+| `power_latch.net` | SW1, D3, R10, R27, Q1, Q2, R47, D6, R11, R39, C8, R48, TPS3420 U17 | The firmware sets POWER_HOLD once booted and the button has been held for 2 s since 3V3 came up. Button held 1.0, 2.5, 5 and 10 s with boot delays of 0.3, 1.0 and 2.0 s at 3.0 and 4.2 V; switch-off by the firmware and the hold time of C8 after it at 3.0, 3.7 and 4.2 V; forced switch-off with a hung firmware at the minimum, typical and maximum timer; slow cell insertion. C8 follows its DC-bias curve at its −20 % tolerance |
+| `reverse_cell.net` | Q3, R17, C3, the reversed-cell detector Q7, R73, R74, R75, the clamps D7 and D8, the charge permission U14, R43, R44, Q4, R45, CE and BAT of the BQ25185 | Forward cells of 2.5, 3.0 and 4.2 V, reversed cells of −2.5, −3.0 and −4.2 V, a pack at 0 V with its protection open and a forward cell above the U14 trip, each with and without USB at 0, 25 and 55 °C: charging stays enabled for forward cells and a dead pack, stops for a reversed cell, and every pin stays inside its absolute maximum |
 | `headphone_frequency_response.net` | C23 + C24, R56, R20, headphone | Low-frequency corner and level into 16, 32, 64 and 300 Ω at the coupling capacitance's tolerance limits |
 | `headphone_turn_on.net` | same | Voltage across the headphone while the driver ramps to its common mode in 1 ms to 1 s |
-| `converter_startup.net` | TPS63802 U5, L1, C5, C6 + C7, R8 / R9 | Start-up and a load step from 50 mA to 420 mA and back in forced PWM at 3.0, 3.7 and 4.2 V, with the nominal capacitance and with the data sheet's minimum effective capacitance; runs with `--vendor-models` only. Each scenario is a run of its own: 25 to 40 minutes with the nominal capacitance, more than 2 hours with the minimum capacitance in LTspice 26 |
+| `converter_startup.net` | TPS63802 U5, L1, C5, C6 + C7 (+ C11), R8 / R9 | Start-up peak in forced PWM at 3.0, 3.7 and 4.2 V with the smallest and the largest effective capacitance (DC bias and tolerance); runs with `--vendor-models` only, each scenario as a run of its own |
+| `converter_load_step.net` | same | Load step from 50 mA to 420 mA and back at 3.0 V with the smallest effective capacitance; runs with `--vendor-models` only |
 
 `run_simulations.py` also checks by calculation: the 3.3 V output voltage from R8 and R9, the low-side
-feedback resistor, the inductance of L1 against the converter's range, the effective capacitance the
-converter needs at its input and output, the charge current set by R4 against the cell and the input
-limit, the charge a reversed cell takes during the precharge timer, and the USB-C CC pull-downs.
+feedback resistor, the inductance of L1 against the converter's range, the effective input and output
+capacitance from the DC-bias data [17], the charge current set by R4 against the cell and the input limit,
+the off-state current of D8, USB_POWER_SENSE at VBUS 4.4 to 5.5 V, the jack-detect level without a plug,
+upper bounds of the LED currents and the USB-C CC pull-downs.
 
 ## Models
 
@@ -45,32 +47,34 @@ limit, the charge a reversed cell takes during the precharge timer, and the USB-
 |---|---|---|
 | NTC RT2 (NXFT15XH103FEAB050) and RT1 (NCP15XH103F03RC) | behavioural resistor, ln(R/R25) = b1·x + c1·x², x = 1/T − 1/298.15 K, fitted through R(0 °C) of the table and R(50 °C) of B25/50 = 3380 K; R25 and B tolerance ±1 % | [7]; the fit reproduces the table's 22.165 kΩ at 5 °C for RT2 within 0.1 % |
 | BQ25185 TS input | ideal current source of 36.5 to 39.5 µA; thresholds VCOLD entry 0.9575 to 1.0575 V, VCOLD exit 0.7775 to 0.86 V, VHOT entry 0.105 to 0.125 V, button press 90 mV | [1, §5.5] |
-| BQ25185 charger output (reversed cell) | behavioural current source: 7 mA below VBATSC = 1.8 V, 20 % of ICHG below VLOWV = 3.0 V, ICHG = 300 A·Ω / R4 above, limited at 4.2 V | [1, §5.5, §6.1.1, Table 6-1] |
-| BQ25185 BAT pin without USB | 1 MΩ and a 1N4148 diode to ground | an assumption: the data sheet gives no input structure of the pin |
+| BQ25185 charger output | behavioural current source while CE is below its 1.3 V input-high level: 7 mA below VBATSC = 1.8 V, 20 % of ICHG below VLOWV = 3.0 V, ICHG = 300 A·Ω / R4 above, limited at 4.2 V; with CE high the battery FET is off | [1, §5.5, §6.1.1, Table 6-1] |
+| BQ25185 BAT pin without USB | quiescent current of 4 µA; no input structure | [1, §5.5 IQ_BAT]; the clamp D8 sets the negative voltage |
+| MMBT3904 Q7 | LTspice standard library `2N3904`, the same die; emitter-base rating 6.0 V | LTspice `standard.bjt`; [18] |
+| Pack at 0 V with its protection open | 2.5 V cell behind a Schottky diode in the charge direction | the body diode of the pack's discharge switch, as a simplification |
+| C8 | Q = C0 · (1 ± 0.2) · (v + k1·v²/2 + k2·v³/3 + k3·v⁴/4), k1 to k3 fitted by least squares to Samsung's DC-bias points of CL21A226MAQNNN | [17] |
 | TMP390A2 U14 | switch on CHARGE_TEMPERATURE_OK, closed above the trip, open 5 °C lower; trip 38 °C ± 1.5 °C | [4, §1, Table 7-1] |
 | TPS3420D U17 | timer that runs while PB1 is below 0.85 V and VCC is above 1.6 V, resets when PB1 goes high; RST open drain of 60 Ω after 10, 12.5 or 15 s | [3, §6.3, §6.5, §6.6, §7.4] |
 | TPS63802 U5 in `power_latch.net` | EN comparator 1.10 V rising, 1.00 V falling; UVLO 1.7 V; 3.3 V behind 0.5 Ω into 66 µF with an 80 mA load | [2, §8.5]; the load and the output stage are simplifications that only set the rail's on and off times |
-| TPS63802 U5 in `converter_startup.net` | Texas Instruments' *TPS63802 Unencrypted PSpice Transient Model Package*, SLVMCX1C, file `TPS63802_TRANS.LIB` [14] | Its licence keeps it out of the repository: download the package, unzip it and pass the folder that holds `TPS63802_TRANS.LIB` with `--vendor-models`. The model writes the XOR of its XNOR2 gate as `^`, which LTspice reads as a power; the runner's copy states the same gate as an inequality of the two comparisons |
-| ESP32-S3 module | POWER_HOLD follows 3V3 a set boot delay after 3V3 passes 3.0 V and is released at a set time | swept, because the firmware sets it |
+| TPS63802 U5 in `converter_startup.net` and `converter_load_step.net` | Texas Instruments' *TPS63802 Unencrypted PSpice Transient Model Package*, SLVMCX1C, file `TPS63802_TRANS.LIB` [14] | Its licence keeps it out of the repository: download the package, unzip it and pass the folder that holds `TPS63802_TRANS.LIB` with `--vendor-models`. The model writes the XOR of its XNOR2 gate as `^`, which LTspice reads as a power; the runner's copy states the same gate as an inequality of the two comparisons |
+| ESP32-S3 module | the firmware sets POWER_HOLD, following 3V3, once a set boot delay has passed and the button has been held for 2 s since 3V3 came up, and releases it at a set time | swept, because the firmware sets it |
 | AO3400A (Q2, Q4) | VDMOS, VGS(th) 0.65 / 1.05 / 1.45 V, Kp for RDS(on) = 32 mΩ at 4.5 V | [5] |
 | AO3401A (Q1, Q3) | VDMOS, VGS(th) −0.5 / −0.9 / −1.3 V, Kp for RDS(on) = 60 mΩ at −4.5 V; drain leakage 1 µA at 25 °C, 5 µA at 55 °C | [6] |
-| BAT54C (D3, D6) | LTspice standard library `BAT54` (Vishay parameters); reverse current of D6 additionally from the data sheet's typical curve: 0.35 µA at 25 °C, 25 µA at 85 °C at 3.3 V | LTspice `standard.dio`; [8, Fig. 2] |
+| BAT54C (D3, D6, D7, D8) | LTspice standard library `BAT54` (Vishay parameters); reverse current of D6 additionally from the data sheet's typical curve: 0.35 µA at 25 °C, 25 µA at 85 °C at 3.3 V | LTspice `standard.dio`; [8, Fig. 2] |
 | TLV320DAC3100 headphone driver | ideal voltage source; common mode 1.65 V | [9, §6.3.10.12.1]; the driver's output resistance and ramp settings are not modelled |
 | Coupling capacitors C23, C24 | 220 µF each, −28 % at 1.65 V DC bias, ±20 % tolerance | [10] |
+| C5, C6, C7, C11 in the converter runs | effective capacitance from Samsung's DC-bias points of CL10A226MQ8NRN at 3.3 V (output) and 3.0 to 4.5 V (input), ±20 %; output ESR 3 mΩ, below the 10 mΩ that TI lists for 22 µF 0603 capacitors, so the damping is not overstated. Without the ESR and with LTspice's default tolerances the vendor model stalls in a time-step loop during the soft start; the converter netlists set reltol 0.003, abstol 1 nA and vntol 10 µV | [17]; [2, Table 10-3] |
 
 The behavioural models above are the TS input, the charger output, the TMP390, the TPS3420, the
-TPS63802 and the module. Only `converter_startup.net` needs a vendor model file.
+TPS63802 and the module. Only the two converter netlists need a vendor model file.
 
 ## Not simulated
 
 | Block | Reason |
 |---|---|
-| Open or unplugged NTC | TS then rises to the charger's internal clamp, whose voltage [1] does not give; the network adds no path to ground, so the result rests on the clamp lying above VCOLD |
+| Open or unplugged NTC | TS then rises to the charger's internal clamp, whose voltage [1] does not give. The clamp lies above the cold entry threshold, or the charger could not detect cold at all: the cold entry is TS rising past 0.9575 to 1.0575 V with a 26.5 kΩ network [1, §5.5], and only the clamp limits TS once the network is open. The network itself adds no path to ground |
 | Charger start-up and charge cycle | TI offers no simulation model of the BQ25185; the charge current and input limit are checked by calculation |
-| Effective capacitance of C5, C6, C7 under DC bias | the DC-bias curves of the Samsung parts are not part of the design data; the runner prints the fraction of the nominal capacitance each must keep |
-| 1.8 V microphone supply and translator sequencing | the TPS7A2018 and the SN74AXC4T774 are specified for this by their data sheets (isolation while a supply is below 100 mV); there is no analogue value on the board that decides it |
-| Status light and button LED currents | the forward voltages of the LTST-C19HE1WT and the TL1240 LED are not part of the design data |
-| Fuel gauge | the MAX17048 measures VBAT directly and has no sense resistor |
+| 1.8 V microphone supply and translator sequencing | the TPS7A2018 and the SN74AXC4T774 are specified for this by their data sheets (both translator ports high-impedance while a supply is below 100 mV); there is no analogue value on the board that decides it |
+| Fuel gauge | the MAX17048 measures VBAT directly and has no sense resistor; D8 holds VBAT above −0.3 V with a reversed cell |
 
 ## Sources
 
@@ -90,3 +94,5 @@ TPS63802 and the module. Only `converter_startup.net` needs a vendor model file.
 14. Texas Instruments, *TPS63802 Unencrypted PSpice Transient Model Package*, SLVMCX1C. https://www.ti.com/lit/zip/slvmcx1c, accessed 2026-12-05.
 15. Espressif Systems, *ESP32-S3-WROOM-1 & WROOM-1U Datasheet*, v1.8, 2026-03-02, recommended operating conditions (VDD33 3.0 to 3.6 V). https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf, accessed 2026-12-01.
 16. USB Implementers Forum, *Universal Serial Bus Type-C Cable and Connector Specification* (sink Rd 5.1 kΩ ± 20 %). https://www.usb.org/usb-type-cr-cable-and-connector-specification, accessed 2026-12-05.
+17. Samsung Electro-Mechanics, *Component Library*, characteristic data "DC Bias" at 25 °C of CL10A226MQ8NRN and CL21A226MAQNNN (120 Hz, 0.5 Vrms). https://weblib.samsungsem.com/mlcc/mlcc-ec-data-sheet.do?partNumber=CL10A226MQ8NRN, accessed 2026-12-06.
+18. onsemi, *MMBT3904L, SMMBT3904L General Purpose Transistor NPN Silicon*, MMBT3904LT1/D Rev. 15, September 2026. https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf, accessed 2026-12-06.

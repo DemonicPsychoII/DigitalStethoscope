@@ -1,30 +1,31 @@
-* 3.3 V converter TPS63802 U5 with L1, C5, C6 + C7 and the feedback divider R8 / R9: start-up and a load step
-* from 50 mA to 420 mA (the 3V3 budget's peak) and back, forced PWM (JP3 bridged 1-2: MODE on VSYS).
+* 3.3 V converter TPS63802 U5 with L1, C5, C6 + C7 and the feedback divider R8 / R9: start-up peak into 50 mA,
+* forced PWM (JP3 bridged 1-2: MODE on VSYS). converter_load_step.net covers the load step.
 * Needs Texas Instruments' TPS63802 PSpice transient model TPS63802_TRANS.LIB (README.md); the runner copies
 * it into the work folder when --vendor-models names its folder.
-* Scenarios: cell 3.0 / 3.7 / 4.2 V, each with the nominal capacitance and with the data sheet's minimum
-* effective capacitance (4 uF at VIN, 7 uF at VOUT), which bounds the unknown DC-bias loss of the parts.
+* Scenarios: cell 3.0 / 3.7 / 4.2 V, each with the smallest and the largest effective capacitance: C5, C6, C7 and C11
+* at their DC bias (Samsung data) and tolerance limits, computed by run_simulations.py.
 .include params.inc
 .lib TPS63802_TRANS.LIB
-.options tnom=25
+* reltol, abstol and vntol relaxed: with the defaults the vendor model stalls in a time-step loop at a cell
+* voltage of 3.0 V during the soft start.
+.options tnom=25 reltol=0.003 abstol=1e-9 vntol=1e-5
 .save V(3v3_converter)
 .step param scenario 1 6 1
 .param cell={table(scenario,1,cell_cut_off,2,3.7,3,cell_full,4,cell_cut_off,5,3.7,6,cell_full)}
-.param input_capacitance={if(scenario<=3,value_C5,4u)}
-.param output_capacitance={if(scenario<=3,value_C6+value_C7,7u)}
+.param input_capacitance={if(scenario<=3,input_capacitance_minimum,input_capacitance_maximum)}
+.param output_capacitance={if(scenario<=3,output_capacitance_minimum,output_capacitance_maximum)}
 Vsys vsys 0 {cell}
 C5 vsys 0 {input_capacitance}
 Venable buck_enable 0 PWL(0 0 100u 0 101u {cell})
 XU5 0 buck_enable buck_feedback 0 buck_switch_input buck_switch_output vsys power_good vsys 3v3_converter TPS63802_TRANS
 L1 buck_switch_input buck_switch_output {value_L1} Rser=20m
-Coutput 3v3_converter 0 {output_capacitance}
+* ESR 3 mOhm: below the 10 mOhm that TI lists for 22 uF 0603 capacitors, so the damping is not overstated.
+Coutput 3v3_converter 0 {output_capacitance} Rser=3m
 R8 3v3_converter buck_feedback {value_R8}
 R9 buck_feedback 0 {value_R9}
-Iload 3v3_converter 0 PWL(0 50m 0.9m 50m 0.901m 420m 1.4m 420m 1.401m 50m)
-.tran 0 1.8m 0
+* The module's idle load as a resistor of 3.3 V / 50 mA.
+Rload 3v3_converter 0 66
+.tran 0 0.9m 0
 .meas tran startup_peak MAX V(3v3_converter) FROM 0.1m TO 0.89m
 .meas tran settled FIND V(3v3_converter) AT 0.89m
-.meas tran load_step_minimum MIN V(3v3_converter) FROM 0.9m TO 1.4m
-.meas tran load_release_maximum MAX V(3v3_converter) FROM 1.4m TO 1.8m
-.meas tran ripple_at_420ma PP V(3v3_converter) FROM 1.3m TO 1.4m
 .end

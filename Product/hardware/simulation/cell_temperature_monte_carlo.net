@@ -16,7 +16,7 @@ Vtemperature temperature 0 0
 Its 0 ts {its_typical*k_its}
 R40 ts ntc {value_R40*k_r40}
 Rntc ntc 0 R=ntc_r25*k_r25*exp(k_b*(b1*x(V(temperature))+c1*x(V(temperature))**2))
-.dc Vtemperature -15 200 0.02
+.dc Vtemperature -15 300 0.02
 .meas dc cold_cutoff FIND V(temperature) WHEN V(ts)=vcold
 .meas dc cold_resume FIND V(temperature) WHEN V(ts)=vcold_exit
 .meas dc hot_cutoff_ts FIND V(temperature) WHEN V(ts)=vhot

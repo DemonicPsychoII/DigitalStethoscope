@@ -1,32 +1,65 @@
-* Cell plugged in reversed: CELL_POSITIVE at -4.2 V. Q3 (AO3401A, gate to GND through R17) sits between the
-* cell and VBAT; C3, the BQ25185 BAT pin and the MAX17048 hang on VBAT (JP1 bridged).
-* Scenarios: 1-3 charger inactive (no USB), Q3 threshold minimum / typical / maximum;
-*            4-6 USB present, the charger sources its trickle current into BAT, same thresholds.
-* Behavioural charger (README.md): below VBATSC it sources IBATSC, from VBATSC to VLOWV the precharge current,
-* above VLOWV ICHG, limited at VBATREG. Without USB the BAT pin is modelled as a 1 Mohm path and an ESD diode
-* to ground (an assumption; the data sheet gives no input structure). Q3's drain leakage at 55 C is added.
+* Cell input: Q3 (AO3401A, gate to GND through R17), the reversed-cell detector Q7 (MMBT3904, base to GND
+* through R73, emitter on CELL_POSITIVE through R75) that pulls the gate of Q4 low through R74, the clamps D7 on
+* CHARGE_TEMPERATURE_OK and D8 on VBAT, and the charge-permission chain U14 OUTA, R43, R44, Q4, R45, CE.
+* Scenarios (parameter "scenario"), each with and without USB and at 0, 25 and 55 C:
+*   1-3  forward cell 2.5 / 3.0 / 4.2 V            7    dead pack: 0 V at the connector, the cell (2.5 V)
+*   4-6  reversed cell -2.5 / -3.0 / -4.2 V              behind the body diode of its protection
+*   8    forward cell 4.2 V with U14 above its trip (OUTA low)
+* Behavioural charger (README.md): with USB and CE below its input-high level it sources IBATSC below VBATSC,
+* 20 % of ICHG below VLOWV and ICHG above, limited at VBATREG; with CE high its battery FET is off. Without USB
+* the BAT pin draws IQ_BAT. Q3's drain leakage of 55 C is added between drain and source.
 .include params.inc
 .include models/datasheet_models.lib
 .lib standard.dio
+.lib standard.bjt
 .options tnom=25
-.step param scenario 1 6 1
-.param p_channel_threshold={table(scenario,1,p_channel_threshold_minimum,2,p_channel_threshold_typical,3,p_channel_threshold_maximum,4,p_channel_threshold_minimum,5,p_channel_threshold_typical,6,p_channel_threshold_maximum)}
-.param charger_active={if(scenario>=4,1,0)} n_channel_threshold=n_channel_threshold_typical
-Vcell cell_source 0 {-cell_full}
-Rcell cell_source cell_positive 0.1
-MQ3 cell_positive cell_protection_gate vbat vbat AO3401A_SWITCH
-Bq3_leakage vbat cell_positive I={ao3401a_drain_leakage_55}
+.param n_channel_threshold=n_channel_threshold_typical p_channel_threshold=p_channel_threshold_typical
+.step temp list 0 25 55
+.step param usb list 0 1
+.step param scenario 1 8 1
+.param cell={table(scenario,1,2.5,2,3.0,3,cell_full,4,-2.5,5,-3.0,6,-cell_full,7,0,8,cell_full)}
+.param dead_pack={if(scenario==7,1,0)} hot={if(scenario==8,1,0)}
+* Cell or pack at the connector J3
+Vcell cell_source 0 {if(dead_pack,2.5,cell)}
+Rcell cell_source cell_terminal 0.1
+Dpack_protection cell_positive cell_terminal BAT54
+Rpack_closed cell_positive cell_terminal {if(dead_pack,1e12,1m)}
+* Reverse protection Q3 and the cell line
+MQ3 cell_positive cell_protection_gate q3_source q3_source AO3401A_SWITCH
+Vq3_sense vbat q3_source 0
+Bq3_leakage vbat cell_positive I={ao3401a_drain_leakage_55}*max(0,V(vbat,cell_positive))/4.2
 R17 cell_protection_gate 0 {value_R17}
 C3 vbat 0 {value_C3}
-Rbat_pin vbat 0 1Meg
-Dbat_esd 0 vbat 1N4148
-Bcharger 0 vbat I=charger_active*if(V(vbat)<vbatsc_typical,ibatsc_typical,if(V(vbat)<vlowv_typical,0.2*charge_current,charge_current))*min(1,max(0,(vbatreg-V(vbat))/0.01))
+D8 0 vbat BAT54
+* Reversed-cell detector
+Q7 cell_reversed cell_reversed_base cell_reversed_emitter 0 2N3904
+R75 cell_positive cell_reversed_emitter {value_R75}
+R73 cell_reversed_base 0 {value_R73}
+R74 charge_temperature_ok cell_reversed {value_R74}
+D7 0 charge_temperature_ok BAT54
+* Charge permission
+Vbus vbus 0 {usb*vbus_minimum}
+Vsys vsys 0 {if(usb,vsys_regulation,max(cell,0))}
+R43 vbus charge_temperature_ok {value_R43}
+R44 charge_temperature_ok 0 {value_R44}
+Soutput charge_temperature_ok 0 hot_control 0 TMP390_OUTPUT
+Vhot hot_control 0 {hot}
+.model TMP390_OUTPUT SW(Ron=100 Roff=1e12 Vt=0.5 Vh=0.1)
+MQ4 charge_enable charge_temperature_ok 0 0 AO3400A_SWITCH
+R45 vsys charge_enable {value_R45}
+* BQ25185 BAT pin
+Bcharger 0 vbat I=usb*if(V(charge_enable)<ce_input_high,1,0)*if(V(vbat)<vbatsc_typical,ibatsc_typical,if(V(vbat)<vlowv_typical,0.2*charge_current,charge_current))*min(1,max(0,(vbatreg-V(vbat))/0.01))
+Bbat_quiescent vbat 0 I=(1-usb)*4u*min(1,max(0,V(vbat)/0.5))
 .tran 0 2 0 1m uic
+.meas tran cell_charge_current FIND -I(Rcell) AT 1.9
+.meas tran q3_current FIND I(Vq3_sense) AT 1.9
 .meas tran vbat_end FIND V(vbat) AT 1.9
-.meas tran q3_current FIND I(Rcell) AT 1.9
+.meas tran vbat_minimum MIN V(vbat)
+.meas tran charge_enable_end FIND V(charge_enable) AT 1.9
+.meas tran gate_end FIND V(charge_temperature_ok) AT 1.9
+.meas tran gate_minimum MIN V(charge_temperature_ok)
+.meas tran detector_emitter_base FIND V(cell_reversed_emitter,cell_reversed_base) AT 1.9
+.meas tran detector_current FIND I(R75) AT 1.9
 .meas tran q3_gate_source FIND V(cell_protection_gate,vbat) AT 1.9
 .meas tran q3_drain_source FIND V(cell_positive,vbat) AT 1.9
-.meas tran q3_power FIND abs(I(Rcell)*V(cell_positive,vbat)) AT 1.9
-.meas tran vbat_minimum MIN V(vbat)
-.meas tran vbat_maximum MAX V(vbat)
 .end

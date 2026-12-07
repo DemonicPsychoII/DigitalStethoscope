@@ -70,6 +70,8 @@ R_150K = ("R", "R_0402", "150k", "C25755", "0402WGF1503TCE", "UNI-ROYAL")
 R_0 = ("R", "R_0402", "0", "C17168", "0402WGF0000TCE", "UNI-ROYAL")
 R_1K87 = ("R", "R_0402", "1.87k", "C270633", "0402WGF1871TCE", "UNI-ROYAL")
 R_90K9 = ("R", "R_0402", "90.9k", "C26989", "0402WGF9092TCE", "UNI-ROYAL")
+R_47K = ("R", "R_0402", "47k", "C25792", "0402WGF4702TCE", "UNI-ROYAL")
+R_3K3 = ("R", "R_0402", "3.3k", "C25890", "0402WGF3301TCE", "UNI-ROYAL")
 C_100N = ("C", "C_0402", "100nF", "C1525", "CL05B104KO5NNNC", "Samsung")
 C_10N = ("C", "C_0402", "10nF", "C15195", "CL05B103KB5NNNC", "Samsung")
 C_1U_25V = ("C", "C_0402", "1uF 25V", "C52923", "CL05A105KA5NQNC", "Samsung")
@@ -163,9 +165,10 @@ part("Q6", "AO3400A", "AO3400A_SOT-23", "AO3400A",
      description="Switches the charge light off while STAT1 reports a fault")
 passive("R49", R_100K, "VBUS", "CHARGER_STATUS", "power", (11.57, 20.79, 90),
         description="Pull-up of STAT2 for the expander input")
-passive("R50", R_100K, "VBUS", "USB_POWER_SENSE", "power", (13.2, 20.6, 0))
-passive("R51", R_150K, "USB_POWER_SENSE", GND, "power", (14.83, 20.7, 90),
-        description="Divides VBUS to 3.0 V at 5.0 V for the expander input")
+passive("R50", R_10K, "VBUS", "USB_POWER_SENSE", "power", (13.2, 20.6, 0))
+passive("R51", R_15K, "USB_POWER_SENSE", GND, "power", (14.83, 20.7, 90),
+        description="Divides VBUS to 3.0 V at 5.0 V for the expander input; low enough that the reverse current of D6 "
+                    "on the cell does not lift the sense input")
 part("D2", "LTST-S270KGKT", "LTST-S270KGKT", "LTST-S270KGKT", {"2": "CHARGE_LED_ANODE", "1": "CHARGE_LED_CATHODE"},
      "power", "C125113", "LTST-S270KGKT", "Lite-On", place=(2.12, 15.0, 90))
 part("J3", "Conn_01x02", "B2B-PH-K-S", "B2B-PH-K-S",
@@ -177,6 +180,22 @@ part("Q3", "AO3401A", "AO3401A_SOT-23", "AO3401A",
      "power", "C15127", "AO3401A", "Alpha & Omega", place=(8.68, 14.98, 0),
      description="Reverse-polarity protection of the cell input")
 passive("R17", R_100K, "CELL_PROTECTION_GATE", GND, "power", (8.83, 18.24, 90))
+part("Q7", "MMBT3904", "MMBT3904_SOT-23", "MMBT3904",
+     {"1": "CELL_REVERSED_BASE", "2": "CELL_REVERSED_EMITTER", "3": "CELL_REVERSED"},
+     "power", "C20526", "MMBT3904", "Jiangsu Changjing", place=(36.95, 10.45, 90),
+     description="Conducts while the cell is plugged in reversed and then holds Q4, and with it charging, off")
+passive("R75", R_4K7, "CELL_POSITIVE", "CELL_REVERSED_EMITTER", "power", (10.1, 11.7, 0),
+        description="Connects the emitter of Q7 to the cell input; limits the current a reversed cell drives into the detector")
+passive("R73", R_100K, "CELL_REVERSED_BASE", GND, "power", (38.65, 7.7, 0),
+        description="Base current of Q7 from a reversed cell")
+passive("R74", R_47K, "CHARGE_TEMPERATURE_OK", "CELL_REVERSED", "power", (56.95, 8.3, 0),
+        description="Pulls the gate of Q4 below its threshold while Q7 conducts")
+part("D7", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": GND, "3": "CHARGE_TEMPERATURE_OK"},
+     "power", "C37704", "BAT54C,215", "Nexperia", place=(53.05, 8.6, 90),
+     description="Holds the gate of Q4 and OUTA of U14 above -0.3 V while R74 pulls towards a reversed cell")
+part("D8", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": GND, "3": "VBAT"},
+     "power", "C37704", "BAT54C,215", "Nexperia", place=(17.1, 32.3, 0),
+     description="Holds VBAT above -0.3 V against the drain leakage of Q3 from a reversed cell")
 part("JP1", "SolderJumper_2_Bridged", "SolderJumper_2", "Jumper", {"1": "VBAT_PROTECTED", "2": "VBAT"},
      "power", assembly=NONE, place=(12.86, 11.59, 0),
      description="Cell-line link: cut to measure the cell current or to isolate the cell")
@@ -190,7 +209,8 @@ part("U5", "TPS63802", "TPS63802_VSON-10", "TPS63802DLAR",
      {"10": "VSYS", "2": "CONVERTER_MODE", "1": "BUCK_ENABLE", "3": GND, "8": GND, "9": "BUCK_SWITCH_INPUT",
       "7": "BUCK_SWITCH_OUTPUT", "6": "3V3_CONVERTER", "4": "BUCK_FEEDBACK", "5": "MODULE_ENABLE"},
      "power", "C2845237", "TPS63802DLAR", "Texas Instruments", place=(30.0, 28.5, 0))
-passive("C5", C_10U_0603, "VSYS", GND, "power", (30.04, 31.2, 180))
+passive("C5", C_22U_0603, "VSYS", GND, "power", (30.04, 31.2, 180),
+        description="Converter input: keeps 5.75 uF at 4.5 V (DC bias and -20 %), above the 4 uF minimum")
 part("L1", "L", "L_1008", "0.47uH", {"1": "BUCK_SWITCH_INPUT", "2": "BUCK_SWITCH_OUTPUT"},
      "power", "C703140", "DFE252012F-R47M=P2", "Murata", place=(32.95, 28.25, -90))
 passive("C6", C_22U_0603, "3V3_CONVERTER", GND, "power", (30.04, 25.8, 180))
@@ -308,7 +328,7 @@ passive("R56", R_0, "HEADPHONE_LEFT_COUPLED", "HEADPHONE_LEFT", "audio", (15.03,
         description="Series link of the left output; a resistor here limits the headphone level")
 passive("R57", R_0, "HEADPHONE_RIGHT_COUPLED", "HEADPHONE_RIGHT", "audio", (13.4, 14.0, 90),
         description="Series link of the right output; a resistor here limits the headphone level")
-passive("R20", R_1K, "HEADPHONE_LEFT", GND, "audio", (19.52, 7.43, -90))
+passive("R20", R_3K3, "HEADPHONE_LEFT", GND, "audio", (19.52, 7.43, -90))
 passive("R21", R_10K, "HEADPHONE_RIGHT", GND, "audio", (10.0, 12.8, 0))
 part("U8", "TPD1E10B06", "TPD1E10B06_X1SON-2", "TPD1E10B06DPYR", {"1": "HEADPHONE_LEFT", "2": GND},
      "audio", "C48260", "TPD1E10B06DPYR", "Texas Instruments", place=(12.95, 1.21, 180))

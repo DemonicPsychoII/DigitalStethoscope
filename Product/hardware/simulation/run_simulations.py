@@ -39,7 +39,7 @@ LTSPICE_CANDIDATES = [pathlib.Path(r"C:\Program Files\ADI\LTspice\LTspice.exe"),
 NETLISTS = ["cell_temperature_monte_carlo.net", "cell_temperature_corners.net", "cell_temperature_faults.net",
             "cell_temperature_hot_switch.net", "converter_enable.net", "power_latch.net", "reverse_cell.net",
             "headphone_frequency_response.net", "headphone_turn_on.net"]
-VENDOR_NETLISTS = {"converter_startup.net": "TPS63802_TRANS.LIB"}
+VENDOR_NETLISTS = {"converter_startup.net": "TPS63802_TRANS.LIB", "converter_load_step.net": "TPS63802_TRANS.LIB"}
 VENDOR_SCENARIO_STEP = ".step param scenario 1 6 1"
 VENDOR_SCENARIOS = range(1, 7)
 XNOR_IN_PSPICE = "{{IF(V(A) > {VTHRESH}  ^  \n+ V(B) > {VTHRESH},{VSS},{VDD})}}"
@@ -104,6 +104,7 @@ DATASHEET_FIGURES = {
     "ibatsc_typical": (7e-3, "BQ25185 §5.5 IBATSC 7 mA"),
     "vlowv_typical": (3.0, "BQ25185 Table 6-1, VLOWV 3.0 V with the 4.2 V setting"),
     "vbatreg": (4.2, "BQ25185 Table 6-1, VBATREG 4.2 V (R3)"),
+    "capacitor_tolerance_c8": (0.2, "CL21A226MAQNNNE ...M (+-20 %)"),
     "common_mode": (1.65, "DESIGN, driver common mode AVDD / 2"),
     "coupling_retention": (0.72, "GRM31, -28 % at 1.65 V DC bias"),
     "coupling_tolerance": (0.2, "GRM31 ...M (+-20 %)"),
@@ -114,8 +115,39 @@ NTC_TABLES = {"cell": {"part": "NXFT15XH103FEAB050", "r0": 27.445e3, "r5": 22.16
               "board": {"part": "NCP15XH103F03RC", "r0": 27.219e3, "r5": None}}
 NTC_B25_50 = 3380.0
 
+# Samsung Electro-Mechanics component library, DC-bias data at 25 C (capacitance change in % against DC volts).
+DC_BIAS = {
+    "CL21A226MAQNNN": [(0, 0), (1, -1.08), (2, -13.50), (2.4636, -20.17), (3.0465, -28.79), (3.3368, -32.79), (3.5044, -35.02),
+                       (4, -41.05), (4.4719, -46.23), (5, -51.30)],
+    "CL10A226MQ8NRN": [(0, 0), (1, -10.42), (2, -33.52), (3.0465, -51.90), (3.3368, -56.10), (3.5044, -58.18), (4, -63.21),
+                       (4.4719, -67.35), (5, -71.14)],
+}
+
+
+def interpolate(points, voltage):
+    for (v0, c0), (v1, c1) in zip(points, points[1:]):
+        if v0 <= voltage <= v1:
+            return c0 + (c1 - c0) * (voltage - v0) / (v1 - v0)
+    return points[-1][1]
+
+
+def cubic_fit(points):
+    """Least squares of c(v) / c(0) - 1 = k1 v + k2 v^2 + k3 v^3 through the DC-bias points."""
+    rows = [[v, v * v, v ** 3] for v, _ in points]
+    targets = [c / 100 for _, c in points]
+    normal = [[sum(r[i] * r[j] for r in rows) for j in range(3)] for i in range(3)]
+    right = [sum(r[i] * t for r, t in zip(rows, targets)) for i in range(3)]
+    for column in range(3):
+        pivot = normal[column][column]
+        for row in range(3):
+            if row != column:
+                factor = normal[row][column] / pivot
+                normal[row] = [a - factor * b for a, b in zip(normal[row], normal[column])]
+                right[row] -= factor * right[column]
+    return [right[i] / normal[i][i] for i in range(3)]
+
 DESIGN_REFERENCES = ["R3", "R4", "R8", "R9", "R10", "R11", "R12", "R17", "R20", "R39", "R40", "R41", "R42",
-                     "R43", "R44", "R45", "R46", "R47", "R48", "R50", "R51", "R56", "R27", "C3", "C5", "C6", "C7",
+                     "R43", "R44", "R45", "R46", "R47", "R48", "R50", "R51", "R56", "R27", "R22", "R73", "R74", "R75", "C11", "C3", "C5", "C6", "C7",
                      "C8", "C23", "C24", "L1", "R1", "R2"]
 
 
@@ -132,6 +164,8 @@ class Check:
     source: str
     scale: float = 1.0
     nominal_only: bool = False
+    # "lowest" or "highest": the simulated value moved by the 3.3 V setpoint's tolerance from its nominal value
+    setpoint: str = ""
 
 
 CHECKS = [
@@ -170,40 +204,55 @@ CHECKS = [
           "usb_power_sense", {"scenario": 5, "temp": 85}, None, 0.99, "V", "TCA6416A §6.3 VIL 0.3 x 3.3 V (expander reads no USB)"),
     Check("2 Converter enable", "backfeed: VBUS node on the cell, D6 leakage of 85 C", "converter_enable.net",
           "vbus_node", {"scenario": 5, "temp": 85}, None, 2.7, "V", "BQ25185 §5.5 VIN_UVLO 2.7 V (charger stays in UVLO)"),
+    Check("2 Converter enable", "backfeed: USB_POWER_SENSE on the cell, twice the D6 leakage of 85 C", "converter_enable.net",
+          "usb_power_sense", {"scenario": 9, "temp": 85}, None, 0.99, "V", "TCA6416A §6.3 VIL 0.3 x 3.3 V with a factor 2 margin on the leakage"),
     Check("2 Converter enable", "backfeed: USB_POWER_SENSE on the cell, D6 leakage of 25 C", "converter_enable.net",
           "usb_power_sense", {"scenario": 6, "temp": 25}, None, 0.99, "V", "TCA6416A §6.3 VIL 0.3 x 3.3 V"),
     Check("2 Converter enable", "EN with both off, Q1 leakage of 55 C, at 85 C", "converter_enable.net",
           "enable", {"scenario": 7, "temp": 85}, None, 0.97, "V", "TPS63802 §8.5 falling threshold min 0.97 V"),
     Check("2 Converter enable", "EN with both off, Q1 leakage of 25 C", "converter_enable.net",
           "enable", {"scenario": 8, "temp": 25}, None, 0.97, "V", "TPS63802 §8.5 falling threshold min 0.97 V"),
-    Check("3 Power latch", "on from off, boot delay 0.3 to 2.0 s, cell 3.0 to 4.2 V: rail at 14 s",
-          "power_latch.net", "rail_at_14s", {"scenario": [1, 2, 3, 7, 8, 9]}, 3.0, 3.6,
-          "V", "latched on: the rail stays at 3.3 V (ESP32-S3 module supply 3.0 to 3.6 V)"),
-    Check("3 Power latch", "hold time without firmware after a 0.2 s press, cell 3.0 V", "power_latch.net",
-          "rail_off_time", {"scenario": 10}, 0.7 + 2.2, None, "s", "DESIGN: EN held above 1.0 V for 2.2 s at 3.0 V (press ends at 0.7 s)"),
-    Check("3 Power latch", "hold time without firmware, cell 3.7 V", "power_latch.net",
-          "rail_off_time", {"scenario": 11}, 0.7 + 2.7, None, "s", "DESIGN: 2.7 s at 3.7 V"),
-    Check("3 Power latch", "hold time without firmware, cell 4.2 V", "power_latch.net",
-          "rail_off_time", {"scenario": 12}, 0.7 + 3.0, None, "s", "DESIGN: 3.0 s at 4.2 V"),
-    Check("3 Power latch", "normal off: rail below 1 V after POWER_HOLD release at 6 s", "power_latch.net",
-          "rail_off_time", {"scenario": 13}, 6.0, None, "s", "turns off after the release (DESIGN: (R11 + R39) x C8 x ln(EN / 1.0 V))"),
+    Check("3 Power latch", "button held 2.5 / 5.0 / 10 s, boot 0.3 to 2.0 s, cell 3.0 / 4.2 V: rail at 29.5 s", "power_latch.net",
+          "rail_at_end", {"scenario": [i for i in range(1, 25) if (i - 1) % 4 != 0]}, 3.0, 3.6, "V",
+          "stays on (ESP32-S3-WROOM-1 VDD33 3.0 to 3.6 V)"),
+    Check("3 Power latch", "button released after 1.0 s: rail at 29.5 s", "power_latch.net", "rail_at_end",
+          {"scenario": [i for i in range(1, 25) if (i - 1) % 4 == 0]}, None, 0.3, "V", "stays off afterwards"),
+    Check("3 Power latch", "normal off: rail below 1 V after POWER_HOLD release at 8 s", "power_latch.net",
+          "rail_off_time", {"scenario": 25}, 8.0, None, "s", "turns off after the release"),
     Check("3 Power latch", "forced off, firmware hung, timer 10 / 12.5 / 15 s: rail off at", "power_latch.net",
-          "rail_off_time", {"scenario": [14, 15, 16]}, 0.5 + 10.0, 0.5 + 15.0 + 0.5, "s",
+          "rail_off_time", {"scenario": [26, 27, 28]}, 0.5 + 10.0, 0.5 + 15.0 + 0.5, "s",
           "TPS3420 §6.6 tTIMER 10 to 15 s after the press at 0.5 s (plus 0.5 s for the EN discharge)"),
     Check("3 Power latch", "forced off: rail after the release at 20.5 s (stays off)", "power_latch.net",
-          "rail_at_end", {"scenario": [14, 15, 16]}, None, 0.3, "V", "off: below the 3V3 module's operation"),
+          "rail_at_end", {"scenario": [26, 27, 28]}, None, 0.3, "V", "off"),
     Check("3 Power latch", "slow cell insertion without press: rail peak", "power_latch.net",
-          "rail_peak", {"scenario": 17}, None, 0.3, "V", "no self switch-on"),
-    Check("4 Reversed cell", "charger inactive: VBAT", "reverse_cell.net", "vbat_minimum", {"scenario": [1, 2, 3]},
-          -0.3, 5.5, "V", "BQ25185 §5.1 all other pins -0.3 to 5.5 V"),
-    Check("4 Reversed cell", "charger active: VBAT", "reverse_cell.net", "vbat_end", {"scenario": [4, 5, 6]},
-          -0.3, 5.5, "V", "BQ25185 §5.1 all other pins -0.3 to 5.5 V"),
-    Check("4 Reversed cell", "charger active: current into the reversed cell", "reverse_cell.net", "q3_current",
-          {"scenario": [4, 5, 6]}, None, 0.0, "mA", "CELL: a reversed cell must not take current (finding A4)", scale=-1e3),
-    Check("4 Reversed cell", "charger active: Q3 VGS", "reverse_cell.net", "q3_gate_source", {"scenario": [4, 5, 6]},
-          -12.0, 12.0, "V", "AO3401A VGS +-12 V absolute maximum"),
-    Check("4 Reversed cell", "charger active: Q3 VDS", "reverse_cell.net", "q3_drain_source", {"scenario": [4, 5, 6]},
-          -30.0, 30.0, "V", "AO3401A VDS -30 V absolute maximum"),
+          "rail_peak", {"scenario": 29}, None, 0.3, "V", "no self switch-on"),
+    Check("3 Power latch", "hold time of C8 after the firmware's release, cell 3.0 / 3.7 / 4.2 V, C8 -20 %: rail off at",
+          "power_latch.net", "rail_off_time", {"scenario": [31, 25, 32]}, None, None, "s",
+          "information: release at 8 s; the difference is the time a restarting firmware has to set POWER_HOLD again"),
+    Check("3 Power latch", "button held 10 s with the timer at its 10 s minimum: rail at 29.5 s", "power_latch.net",
+          "rail_at_end", {"scenario": 30}, None, None, "V", "information: 10 s of holding is the forced-off range"),
+    Check("4 Cell input", "forward cell 2.5 / 3.0 / 4.2 V with USB: CE (charging enabled)", "reverse_cell.net",
+          "charge_enable_end", {"scenario": [1, 2, 3], "usb": 1}, None, 0.4, "V", "BQ25185 §5.5 VIL of CE 0.4 V"),
+    Check("4 Cell input", "forward cell 2.5 / 3.0 V with USB: charge current into the cell", "reverse_cell.net",
+          "cell_charge_current", {"scenario": [1, 2], "usb": 1}, 5.0, None, "mA", "charging works with the detector fitted", scale=1e3),
+    Check("4 Cell input", "dead pack (0 V, protection open) with USB: charge current into the pack", "reverse_cell.net",
+          "cell_charge_current", {"scenario": 7, "usb": 1}, 5.0, None, "mA", "the charger wakes a deeply discharged pack", scale=1e3),
+    Check("4 Cell input", "reversed cell -2.5 to -4.2 V with USB: charger current through Q3", "reverse_cell.net",
+          "q3_current", {"scenario": [4, 5, 6], "usb": 1}, None, 0.01, "mA", "no charge current into a reversed cell (finding A4)", scale=1e3),
+    Check("4 Cell input", "reversed cell with USB: CE (charging stopped)", "reverse_cell.net", "charge_enable_end",
+          {"scenario": [4, 5, 6], "usb": 1}, 1.3, 5.5, "V", "BQ25185 §5.5 VIH 1.3 V; §5.1 5.5 V"),
+    Check("4 Cell input", "every case: VBAT minimum", "reverse_cell.net", "vbat_minimum", {}, -0.3, 5.5, "V",
+          "BQ25185 §5.1 all other pins -0.3 to 5.5 V"),
+    Check("4 Cell input", "every case: gate of Q4 / OUTA of U14 minimum", "reverse_cell.net", "gate_minimum", {}, -0.3, None,
+          "V", "TMP390 §6.1 OUTA -0.3 V; AO3400A VGS +-12 V"),
+    Check("4 Cell input", "every case: emitter-base reverse voltage of Q7", "reverse_cell.net", "detector_emitter_base", {},
+          None, 6.0, "V", "MMBT3904 VEBO 6.0 V"),
+    Check("4 Cell input", "every case: Q3 VGS", "reverse_cell.net", "q3_gate_source", {}, -12.0, 12.0, "V",
+          "AO3401A VGS +-12 V absolute maximum"),
+    Check("4 Cell input", "every case: Q3 VDS", "reverse_cell.net", "q3_drain_source", {}, -30.0, 30.0, "V",
+          "AO3401A VDS -30 V absolute maximum"),
+    Check("4 Cell input", "U14 above its trip with the detector fitted: CE", "reverse_cell.net", "charge_enable_end",
+          {"scenario": 8, "usb": 1}, 1.3, 5.5, "V", "the hot trip still stops charging (BQ25185 §5.5 VIH)"),
     Check("5 Headphone", "corner frequency into 32 ohm, capacitance -20 % / nominal / +20 %",
           "headphone_frequency_response.net", "corner", {"load": 32}, None, 20.0, "Hz",
           "DESIGN: heart sounds from 20 Hz; headphones of at least 32 ohm"),
@@ -215,15 +264,21 @@ CHECKS = [
           "headphone_frequency_response.net", "corner", {"load": 16}, None, None, "Hz", "information: 16 ohm is not recommended"),
     Check("5 Headphone", "turn-on click peak into 32 ohm, ramp 1 ms to 1 s", "headphone_turn_on.net", "click_peak",
           {"load": 32}, None, None, "V", "information: no sourced limit; depends on the firmware's ramp"),
-    Check("6 3.3 V converter", "start-up peak, cell 3.0 / 3.7 / 4.2 V, nominal and minimum capacitance",
+    Check("6 3.3 V converter", "start-up peak, cell 3.0 / 3.7 / 4.2 V, smallest and largest effective capacitance",
           "converter_startup.net", "startup_peak", {}, None, 3.6, "V", "ESP32-S3-WROOM-1 data sheet: VDD33 3.0 to 3.6 V"),
+    Check("6 3.3 V converter", "start-up peak at the highest setpoint (VFB and R8 / R9 tolerance)",
+          "converter_startup.net", "startup_peak", {}, None, 3.6, "V", "ESP32-S3-WROOM-1 data sheet: VDD33 3.0 to 3.6 V",
+          setpoint="highest"),
     Check("6 3.3 V converter", "output after start-up at 50 mA", "converter_startup.net", "settled", {}, 3.0, 3.6, "V",
           "ESP32-S3-WROOM-1 data sheet: VDD33 3.0 to 3.6 V"),
-    Check("6 3.3 V converter", "minimum during the step from 50 mA to 420 mA", "converter_startup.net",
+    Check("6 3.3 V converter", "minimum during the step from 50 mA to 420 mA", "converter_load_step.net",
           "load_step_minimum", {}, 3.0, None, "V", "ESP32-S3-WROOM-1 data sheet: VDD33 3.0 V minimum"),
-    Check("6 3.3 V converter", "maximum after the step back to 50 mA", "converter_startup.net", "load_release_maximum",
+    Check("6 3.3 V converter", "minimum during the step at the lowest setpoint (VFB and R8 / R9 tolerance)",
+          "converter_load_step.net", "load_step_minimum", {}, 3.0, None, "V",
+          "ESP32-S3-WROOM-1 data sheet: VDD33 3.0 V minimum", setpoint="lowest"),
+    Check("6 3.3 V converter", "maximum after the step back to 50 mA", "converter_load_step.net", "load_release_maximum",
           {}, None, 3.6, "V", "ESP32-S3-WROOM-1 data sheet: VDD33 3.6 V maximum"),
-    Check("6 3.3 V converter", "ripple at 420 mA, peak to peak", "converter_startup.net", "ripple_at_420ma", {},
+    Check("6 3.3 V converter", "ripple at 420 mA, peak to peak", "converter_load_step.net", "ripple_at_420ma", {},
           None, None, "V", "information"),
 ]
 
@@ -263,6 +318,20 @@ def write_parameters(folder: pathlib.Path) -> dict[str, float]:
         b1, c1 = ntc_coefficients(table["r0"])
         values[f"ntc_{name}_b1"], values[f"ntc_{name}_c1"] = b1, c1
         lines.append(f".param ntc_{name}_b1={b1:.6f} ntc_{name}_c1={c1:.3f}  ; {table['part']}, MURATA table and B25/50")
+    ceramic = DC_BIAS["CL10A226MQ8NRN"]
+    effective = {
+        "output_capacitance_minimum": (values["value_C6"] + values["value_C7"]) * 0.8 * (1 + interpolate(ceramic, 3.3) / 100),
+        "output_capacitance_maximum": (values["value_C6"] + values["value_C7"] + values["value_C11"]) * 1.2
+        * (1 + interpolate(ceramic, 3.3) / 100),
+        "input_capacitance_minimum": values["value_C5"] * 0.8 * (1 + interpolate(ceramic, 4.5) / 100),
+        "input_capacitance_maximum": values["value_C5"] * 1.2 * (1 + interpolate(ceramic, 3.0) / 100),
+    }
+    values.update(effective)
+    for name, value in effective.items():
+        lines.append(f".param {name}={value:.6g}  ; DC bias (Samsung CL10A226MQ8NRN) and +-20 % tolerance")
+    k1, k2, k3 = cubic_fit(DC_BIAS["CL21A226MAQNNN"])
+    values.update(c8_k1=k1, c8_k2=k2, c8_k3=k3)
+    lines.append(f".param c8_k1={k1:.6g} c8_k2={k2:.6g} c8_k3={k3:.6g}  ; C8 DC bias, Samsung CL21A226MAQNNN")
     charge_current = 300.0 / values["value_R4"]
     values["charge_current"] = charge_current
     lines.append(f".param charge_current={charge_current:.6g}  ; BQ25185 §6.1.1.4 ICHG = 300 A ohm / R4")
@@ -293,6 +362,12 @@ def read_log(path: pathlib.Path) -> tuple[list[dict], dict[str, dict[int, float 
                 measurements[current][int(fields[0])] = None
         elif current and not line.strip():
             current = None if measurements[current] else current
+    if not steps:
+        # A run without .step writes each measurement on one line: "name: expression=value ...".
+        for line in text.splitlines():
+            single = re.match(r"(\w+):\s.*?=\s*([-+0-9.eE]+)", line)
+            if single and "coefficient" not in line and single.group(1).lower() not in measurements:
+                measurements[single.group(1).lower()] = {1: float(single.group(2))}
     errors = [line for line in text.splitlines() if line.startswith("ERROR") or "singular" in line.lower()]
     return steps, measurements, errors
 
@@ -341,34 +416,63 @@ def selected_values(check: Check, steps: list[dict], measurement: dict[int, floa
     return values, missing
 
 
-def calculated_checks(values: dict[str, float]) -> list[tuple]:
-    """Checks by calculation: (block, quantity, minimum, typical, maximum, low, high, unit, source)."""
-    rows = []
+def output_voltages(values: dict[str, float]) -> tuple[float, float, float]:
+    """Lowest, nominal and highest 3.3 V setpoint from R8 / R9 with VFB +-1 % (TPS63802 §8.5) and resistors +-1 %."""
     feedback = 0.5
     r8, r9 = values["value_R8"], values["value_R9"]
     outputs = [feedback * (1 + f) * (1 + r8 * (1 + a) / (r9 * (1 + b))) for f in (-0.01, 0.01) for a in (-0.01, 0.01) for b in (-0.01, 0.01)]
-    rows.append(("6 3.3 V converter", "output voltage from R8 / R9, VFB +-1 %, resistors +-1 %", min(outputs),
-                 feedback * (1 + r8 / r9), max(outputs), 3.0, 3.6, "V",
+    return min(outputs), feedback * (1 + r8 / r9), max(outputs)
+
+
+def calculated_checks(values: dict[str, float]) -> list[tuple]:
+    """Checks by calculation: (block, quantity, minimum, typical, maximum, low, high, unit, source)."""
+    rows = []
+    lowest, nominal, highest = output_voltages(values)
+    rows.append(("6 3.3 V converter", "output voltage from R8 / R9, VFB +-1 %, resistors +-1 %", lowest,
+                 nominal, highest, 3.0, 3.6, "V",
                  "TPS63802 §8.5 VFB; ESP32-S3 module supply 3.0 to 3.6 V"))
+    r9 = values["value_R9"]
     rows.append(("6 3.3 V converter", "low-side feedback resistor R9", r9 / 1e3, r9 / 1e3, r9 / 1e3, None, 100.0, "kohm",
                  "TPS63802 §10.2.2.3: R2 must not exceed 100 kohm"))
     inductance = values["value_L1"]
     rows.append(("6 3.3 V converter", "inductance of L1, +-20 % (DFE252012F-R47M)", inductance * 0.8e6, inductance * 1e6,
                  inductance * 1.2e6, 0.37, 0.57, "uH", "TPS63802 §8.3 effective inductance 0.37 to 0.57 uH"))
-    output_capacitance = values["value_C6"] + values["value_C7"]
-    rows.append(("6 3.3 V converter", "C6 + C7 retained fraction needed at 3.3 V for 7 uF effective", 7e-6 / output_capacitance * 100,
-                 7e-6 / output_capacitance * 100, 7e-6 / output_capacitance * 100, None, None, "%",
-                 "TPS63802 §8.3 7 uF minimum; DC-bias data of CL10A226MQ8NRNC not in the repository: open"))
-    rows.append(("6 3.3 V converter", "C5 retained fraction needed at 4.5 V for 4 uF effective", 4e-6 / values["value_C5"] * 100,
-                 4e-6 / values["value_C5"] * 100, 4e-6 / values["value_C5"] * 100, None, None, "%",
-                 "TPS63802 §8.3 4 uF minimum; DC-bias data of CL10A106KP8NNNC not in the repository: open"))
+    rows.append(("6 3.3 V converter", "effective output capacitance C6 + C7 at 3.3 V, DC bias and -20 % / +20 %",
+                 values["output_capacitance_minimum"] * 1e6, (values["value_C6"] + values["value_C7"])
+                 * (1 + interpolate(DC_BIAS["CL10A226MQ8NRN"], 3.3) / 100) * 1e6,
+                 (values["value_C6"] + values["value_C7"]) * 1.2 * (1 + interpolate(DC_BIAS["CL10A226MQ8NRN"], 3.3) / 100) * 1e6,
+                 7.0, None, "uF", "TPS63802 §8.3 7 uF effective minimum; Samsung DC-bias data of CL10A226MQ8NRN"))
+    rows.append(("6 3.3 V converter", "effective input capacitance C5 at VSYS 4.5 V / 3.0 V, DC bias and -20 % / +20 %",
+                 values["input_capacitance_minimum"] * 1e6, values["value_C5"] * (1 + interpolate(DC_BIAS["CL10A226MQ8NRN"], 4.5) / 100) * 1e6,
+                 values["input_capacitance_maximum"] * 1e6, 4.0, None, "uF",
+                 "TPS63802 §8.3 4 uF effective minimum; Samsung DC-bias data of CL10A226MQ8NRN"))
     current = values["charge_current"] * 1e3
     rows.append(("6 Charger", "charge current ICHG from R4, accuracy +-10 %", current * 0.9, current, current * 1.1, None, 1920.0,
                  "mA", "BQ25185 §6.1.1.4, §5.5 ICHG_ACC; CELL 1.0 C of 1920 mAh"))
     rows.append(("6 Charger", "charge current ICHG against the input limit (minimum 450 mA)", current * 0.9, current, current * 1.1,
                  None, 450.0, "mA", "BQ25185 §5.5 ILIM 450 mA minimum at the 500 mA setting"))
-    rows.append(("4 Reversed cell", "reverse charge into the cell until the precharge timer (25 % of 360 min) ends",
-                 7.0 * 1.5, 7.0 * 1.5, 7.0 * 1.5, None, 0.0, "mAh", "BQ25185 §5.5 IBATSC 7 mA, tPRECHG 90 min; CELL"))
+    lowest_charge_current = min(current * 0.9, 450.0)
+    constant_current_time = 1920.0 / lowest_charge_current * 60
+    rows.append(("6 Charger", "constant-current time of 1920 mAh at the lowest charge current (ICHG -10 % or the input limit)",
+                 constant_current_time, constant_current_time, constant_current_time, None, 360.0, "min",
+                 "BQ25185 §5.5 tMAXCHG 360 min safety timer; CELL 1920 mAh typical"))
+    for temperature, current in (("25 C", 0.35), ("55 C", 2.96), ("85 C", 25.0)):
+        rows.append(("4 Cell input", f"off-state current added by D8 (reverse current at about 3.3 V), {temperature}",
+                     current, current, current, None, None, "uA",
+                     "BAT54C Fig. 2 typical curve, 55 C interpolated; Q7 adds only its emitter-base leakage"))
+    ratio = values["value_R51"] / (values["value_R50"] + values["value_R51"])
+    rows.append(("2 Converter enable", "USB_POWER_SENSE at VBUS 4.4 / 5.5 V, resistors +-1 %", 4.4 * ratio * 0.99, 5.0 * ratio,
+                 5.5 * ratio * 1.01, 0.7 * 3.4, 5.5, "V", "TCA6416A §6.3 VIH 0.7 x VCCP at 3.4 V; 5.5 V tolerant ports"))
+    detect = values["value_R20"] * 1.01 / (values["value_R20"] * 1.01 + values["value_R22"] * 0.99)
+    rows.append(("5 Headphone", "jack detect without plug: switch node / VCCP (R20 to R22 divider)", detect, detect, detect,
+                 None, 0.3, "ratio", "TCA6416A §6.3 VIL 0.3 x VCCP"))
+    for name, resistance, forward_minimum, current_limit in (("status light green / blue (R29, R30 100 ohm)", 100, 2.0, 20.0),
+                                                            ("status light red (R28 330 ohm)", 330, 1.4, 30.0),
+                                                            ("charge light D2 from VBUS 5.5 V (R6 1 kohm)", 1000, 1.4, 30.0)):
+        supply = 5.5 if "VBUS" in name else 3.4
+        current = (supply - forward_minimum) / resistance * 1e3
+        rows.append(("8 LEDs", f"{name}: upper bound of the current", current, current, current, None, current_limit, "mA",
+                     "Lite-On data sheets: DC forward current; forward voltage above 2.0 V (InGaN) / 1.4 V (AlInGaP) at 0.1 mA"))
     for reference in ("R1", "R2"):
         resistance = values[f"value_{reference}"]
         rows.append(("7 USB-C", f"CC pull-down {reference}, +-1 %", resistance * 0.99e-3, resistance * 1e-3, resistance * 1.01e-3,
@@ -404,15 +508,17 @@ def main() -> int:
         netlists.append(netlist)
     for netlist in netlists:
         shutil.copyfile(HERE / netlist, work / netlist)
-        if netlist in VENDOR_NETLISTS:
+        if netlist in VENDOR_NETLISTS and VENDOR_SCENARIO_STEP in (HERE / netlist).read_text(encoding="utf-8"):
             results[netlist] = run_scenarios_separately(ltspice, work, netlist, 2 * 3600)
         else:
-            results[netlist] = run_ltspice(ltspice, work, netlist, 1800)
+            results[netlist] = run_ltspice(ltspice, work, netlist, 2 * 3600 if netlist in VENDOR_NETLISTS else 1800)
         steps, measurements, errors = results[netlist]
         print(f"{netlist}: {max(len(steps), 1)} steps, measurements {sorted(measurements)}" + (f", messages {errors[:3]}" if errors else ""))
 
     rows = []
     failed = False
+    lowest, nominal, highest = output_voltages(values)
+    setpoint_shift = {"": 0.0, "lowest": lowest - nominal, "highest": highest - nominal}
     for check in CHECKS:
         if check.netlist not in results:
             rows.append((check.block, check.quantity, None, None, None, check.low, check.high, check.unit, check.source,
@@ -420,6 +526,7 @@ def main() -> int:
             continue
         steps, measurements, _errors = results.get(check.netlist, ([], {}, []))
         found, missing = selected_values(check, steps, measurements.get(check.measurement, {}))
+        found = [value + setpoint_shift[check.setpoint] for value in found]
         if not found:
             verdict = "NO RESULT"
             failed = True

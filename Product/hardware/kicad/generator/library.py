@@ -65,6 +65,7 @@ SYMBOLS = {
     "Conn_02x03": ("Connector_Generic", "Conn_02x03_Odd_Even"),
     "Crystal": ("Device", "Crystal"),
     "TMP390": ("easyeda", "TMP390A2DRLR"),
+    "MMBT3904": ("Transistor_BJT", "MMBT3904"),
 }
 
 # Project footprint name: (source, footprint name in source, STEP model file or None)
@@ -94,6 +95,7 @@ FOOTPRINTS = {
     "BAT54C_SOT-23": ("easyeda", "SOT-23-3_L2.9-W1.6-P1.90-LS2.8-BR", "SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95"),
     "AO3400A_SOT-23": ("easyeda", "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR", "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95"),
     "AO3401A_SOT-23": ("easyeda", "SOT-23_L2.9-W1.3-P1.90-LS2.4-BR", "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95"),
+    "MMBT3904_SOT-23": ("kicad", "Package_TO_SOT_SMD.pretty/SOT-23-3", "SOT-23"),
     "SRV05-4_SOT-23-6": ("easyeda", "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR", "SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95"),
     "TPD1E10B06_X1SON-2": ("easyeda", "X1SON-2_L1.0-W0.6-P0.65-BI-1", "X1SON-2_L1.0-W0.6-P0.65-BI-1"),
     "SMF12A_SOD-123F": ("easyeda", "SOD-123F_L2.8-W1.8-LS3.7-RD", "SOD-123FL_L2.8-W1.8-LS3.7-RD-1"),

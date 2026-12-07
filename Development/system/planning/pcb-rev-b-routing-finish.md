@@ -8,7 +8,7 @@ route in `DigitalStethoscope.PcbDoc`. It is built from the KiCad board
 check. Your copper goes back onto that board afterwards (last section).
 
 The board holds the best Freerouting result. It passes KiCad DRC without any copper error and has
-23 open connections, shown as ratsnest lines. The copper laid by construction is locked; leave it as it
+26 open connections, shown as ratsnest lines. The copper laid by construction is locked; leave it as it
 is:
 
 - the converter loop of U5 with its top-layer pours;
@@ -28,27 +28,30 @@ v = 100 − y.
 |---|---|---|---|---|
 | 1 Charger U3 | VSYS | U3.1 neck end (15.70, 25.50) | VSYS via (15.16, 26.25) | Top, piece under 1 mm |
 | | VBAT | U3.2 neck end (16.10, 25.50) | VBAT on MID1 (18.60, 29.88) | via, then MID1 or Bottom, 0.5 mm |
-| 2 Fuel gauge U4 | I2C_CLOCK | U4.7 (12.15, 19.54) | track (34.66, 25.60) | via beside the pin, Bottom |
-| | I2C_DATA | U4.8 (11.65, 19.54) | MID1 track (31.08, 9.32) | via beside the pin, Bottom or MID1 |
-| | FUEL_GAUGE_ALERT | R7.1 (14.90, 18.09) | U16.3 (54.94, 18.79) | Bottom or MID1 |
+| 2 Fuel gauge U4 | I2C_CLOCK | U4.7 (12.15, 19.54) | R24.2 (34.66, 25.60) | via beside the pin, Bottom |
+| | I2C_DATA | U4.8 (11.65, 19.54) | Bottom track (35.44, 9.32) | via beside the pin, Bottom or MID1 |
+| | FUEL_GAUGE_ALERT | R7.1 track (14.90, 18.09) | U16.3 (54.94, 18.79) | Bottom or MID1 |
 | | VBAT_PROTECTED | Q3.2 (9.83, 15.93) | JP1.1 (12.21, 11.59) | Top or Bottom, 0.5 mm |
-| 3 Cell temperature | BATTERY_TEMPERATURE_NTC | R40.2 (40.81, 12.64) | JP4.2 (52.47, 19.11) | Bottom |
+| 3 Cell temperature and protection | BATTERY_TEMPERATURE_NTC | R40.2 (40.81, 12.64) | JP4.2 (52.47, 19.11) | Bottom |
+| | CELL_REVERSED | Q7.3 (36.95, 11.59) | R74.2 (57.46, 8.30) | via beside each pad, Bottom or MID1 |
+| | CHARGE_TEMPERATURE_OK | D7.3 (53.05, 7.36) | Bottom track (54.02, 7.61) | via beside the pad |
+| | CHARGE_HOT_SET | MID1 track (52.78, 7.08) | Bottom track (52.78, 7.00) | via MID1–Bottom clear of D7 and R74, or a detour on MID1 |
 | 4 DAC U7 | 1V8 | C16.1 (48.87, 13.18) | C17.1 (51.94, 15.72) | Top, 0.25 mm |
-| | 1V8 | MID1 track (51.28, 5.68) | C16.1 (48.87, 13.18) | via, Top |
+| | 1V8 | MID1 track (49.33, 7.63) | C16.1 (48.87, 13.18) | via, Top |
 | | DAC_WORD_CLOCK | U7.6 (48.80, 14.43) | TP17 (92.00, 11.50, bottom side) | MID1 beside DAC_BIT_CLOCK |
 | | DAC_WORD_CLOCK | TP17 (92.00, 11.50) | U1.34 (105.18, 9.25) | Bottom |
 | | DAC_DATA | U7.5 (48.30, 14.43) | Bottom track (87.48, 18.40) | MID1 beside DAC_BIT_CLOCK |
-| | HEADPHONE_LEFT_DRIVER | U7.27 (45.55, 17.68) | Top track (22.25, 12.40) | Top, 0.25 mm |
-| 5 Microphone island | GND | U10.3 (68.01, 18.00) | track (65.10, 20.40) | GND via to L2 |
+| | HEADPHONE_LEFT_DRIVER | U7.27 (45.55, 17.68) | C24.1 (22.25, 12.40) | Top, 0.25 mm |
+| | HEADPHONE_DETECT | MID1 track end (52.21, 10.58) | Bottom track end (52.21, 10.58) | via MID1–Bottom clear of D7 and R74, or a detour |
+| 5 Microphone island | GND | U10.3 (68.01, 18.00) | R71.2 (65.11, 20.40) | GND via to L2 |
 | | GND | track (63.90, 19.20) | track (64.27, 15.88) | GND via to L2 |
-| | 1V8_MICROPHONE | Bottom track (65.83, 11.98) | Top track (64.30, 11.92) | via |
+| | 1V8_MICROPHONE | Bottom track (66.91, 11.98) | Top track (64.43, 11.92) | via |
 | | 1V8_MICROPHONE | C37.1 (68.40, 23.02) | U15.14 (69.27, 23.70) | Top, 0.25 mm |
 | | 1V8_MICROPHONE | track (71.85, 22.78) | U15.14 (69.27, 23.70) | Top, 0.25 mm |
 | | MICROPHONE_CHANNEL_SELECT | R71.1 (64.09, 20.40) | U10.2 (66.05, 17.10) | Top |
 | 6 Expander | EXPANDER_INTERRUPT | U16.22 (56.70, 20.57) | R58.2 (57.88, 24.02) | Top |
 | | EXPANDER_INTERRUPT | R58.2 (57.88, 24.02) | TP40 (77.00, 29.00, bottom side) | Bottom |
 | 7 Ground | GND | U17.2 (40.98, 22.92) | track (40.24, 23.46) | GND via to L2 |
-| | GND | stub (11.58, 1.50) beside fiducial FID1 | via (5.70, 2.14) | a GND via outside the fiducial keep-out |
 
 Copper to correct while you are there; `plane_checks.py` reports it:
 
@@ -58,7 +61,7 @@ Copper to correct while you are there; `plane_checks.py` reports it:
 | J2.B4 VBUS neck from (7.49, 21.25) | 1.38 mm long, 0.25 mm wide | as above; USB_CC2 runs beside it |
 | 3V3 on Top from (36.74, 33.86) to (33.19, 33.86) | 3.55 mm long | via into the L5 3V3 region within 2 mm of the pad |
 
-Altium's DRC on the hand-over board reports, besides the 24 un-routed nets and the two net-tie notes for
+Altium's DRC on the hand-over board reports, besides the 27 un-routed nets and the two net-tie notes for
 the solder jumpers JP1 to JP4:
 
 | Place (u, v) | Finding | Note |
@@ -111,9 +114,18 @@ alternative strategies after stagnation.
 |---|---|---|---|
 | 1 | constructed copper (converter, necks, USB pair, long signals) | 38, 24, 22, 22 | stopped by the no-improvement rule after 4 h 44 min; best 22 |
 | 2 | as run 1, plus the 22 hard nets laid by construction | 59, then the second segment hung in its first pass for 1 h 47 min | best 59 |
+| 3 | run 1's board after the reversed-cell protection (Q7, R73 to R75, D7, D8) was placed and the 11 tracks and vias in its way ripped up | 26 | one segment; best 26 |
 
 Laying the hard nets first took the space the router needed for the charger, expander and microphone
 nets (VBUS, CHARGE_ENABLE, the 1.8 V translator lines), so the hand-over board is the best state of
 run 1. Its router errors were corrected by rule: fiducial keep-outs (FID3 moved 0.8 mm to keep its
 field free of U6's 1V8 copper), the six pin entries widened to 0.15 mm, and neck-downs longer than
 0.95 mm split and widened where the clearance allows.
+
+The protection parts went to free spots by the board's placement rules (courtyards clear, pads 0.2 mm
+from foreign copper, no SOT-23 under the display's low-height strips): Q7 (36.95, 10.45), R73
+(38.65, 7.70), R74 (56.95, 8.30), R75 (10.10, 11.70), D7 (53.05, 8.60), D8 (17.10, 32.30). There is no
+room for Q7 beside Q3, so R75 sits at the cell input and CELL_REVERSED_EMITTER runs to Q7. The value
+changes of C5, R20, R50 and R51 keep their footprints. Run 3 restored the routes it could; the four
+connections of the new parts it left open (CELL_REVERSED, CHARGE_TEMPERATURE_OK, CHARGE_HOT_SET,
+HEADPHONE_DETECT) also have no path for `repair_routes.py`.
