@@ -505,6 +505,8 @@ Hier liegen geordnete Schreibbausteine aus 349 Informationseinheiten, keine fert
 3. [DSP/Filter](03-grundlagen-technisch/04-dsp-filter.md), [BPM](03-grundlagen-technisch/05-bpm-erkennung.md) und [Time-Stretch](03-grundlagen-technisch/06-time-stretch.md): Verfahren und Grenzen erläutern.
 4. [Embedded/RTOS](03-grundlagen-technisch/07-embedded-rtos-esp32.md), [FHIR/TLS](03-grundlagen-technisch/08-fhir-tls.md) und [Latenz](03-grundlagen-technisch/09-latenz.md) ergänzen.
 
+Für Implementierungskapitel und Kolloquium: Der [Implementierungsbericht](implementierungsbericht/README.md) erklärt die Firmware (Stand `d9cb61a3`) mit Formeln, Herleitungen, Messwerten, erwartbaren Fragen und Befunden aus der Codeanalyse.
+
 Pro Absatz eine Kernaussage wählen, Originalbeleg öffnen und die genaue Fundstelle prüfen. Zuerst allgemeine Begriffe/Mechanismen schreiben; Bauteilwahl und eigene Grenzwerte anschließend in Anforderungen/Architektur begründen. Ungeklärte Zahlen als Arbeitsnotiz stehen lassen. Die Reihenfolge innerhalb der Dateien lautet Definition → Mechanismus → Werte → Folgerung, innerhalb großer Kapitel zusätzlich nach Thema.
 
 **Materiallücken:** Die technischen Grundlagen im Inventar sind keine vollständige Lehrbuchdarstellung. Für I²S-Taktsignale/Framing, Abtasttheorem/Quantisierung, FIR/IIR-Grundprinzipien, MEMS-Wandlungsprinzip, RTOS-Scheduling und die BPM-Schätzpipeline sind zusätzliche passende Primär- oder Lehrbuchbelege nötig. Diese Lücken verhindern das Schreiben der bereits belegten Abschnitte nicht. Historische ESP-IDF-Empfehlungen von der aktuellen Zephyr-Implementierung trennen.
