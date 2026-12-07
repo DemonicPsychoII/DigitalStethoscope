@@ -185,9 +185,15 @@ def board_violations(board, report=False):
 
 def main():
     path = sys.argv[1] if len(sys.argv) > 1 else str(board_builder.BOARD_FILE)
-    violations = board_violations(pcbnew.LoadBoard(path), report=True)
+    board = pcbnew.LoadBoard(path)
+    violations = board_violations(board, report=True)
     for violation in violations:
         print(violation)
+    board.BuildConnectivity()
+    open_connections = board.GetConnectivity().GetUnconnectedCount(True)
+    if open_connections:
+        print(f"not routed yet: {open_connections} open connections; the track angle, supply width and 3V3 stub "
+              "checks cover only the copper laid so far")
     print(f"board checks: {len(violations)} violations")
     if violations:
         raise SystemExit(1)
