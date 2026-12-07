@@ -107,13 +107,13 @@ fett.
 | 40,02 s | Nach **15 s** (240 000 Abtastwerte) meldet der BPM-Worker „Mindestlänge erreicht“. | LISTENING | cyan dauernd |
 | 55,00 s | Kurzer Druck. Kommando STOP; Messende = Systemzeit in µs; Zustellfrist = Stopp + **10 s**. | STOPPING | cyan atmend |
 | 55,00 s + ≤ 4 ms | Der Audio-Thread hält an der nächsten Blockgrenze an und meldet „gestoppt“. | ANALYSING | cyan atmend |
-| kurz danach | Der BPM-Worker liefert das Ergebnis, z. B. gültig mit 72,34 BPM. `control_finishSession` baut die Zustellung und reicht sie beim Netzwerk-Thread ein. | SENDING | blau atmend |
+| kurz danach | Der BPM-Worker liefert das Ergebnis, z. B. gültig mit 72,35 BPM. `control_finishSession` baut die Zustellung und reicht sie beim Netzwerk-Thread ein. | SENDING | blau atmend |
 | ≤ 65 s | Der Server bestätigt mit HTTP 201 oder 200. | IDLE | 3 blaue Kurzblitze (1,5 s), dann grün |
 
 *Rechenbeispiel* zur Zustellung: Die Firmware sendet die Herzfrequenz mit einer Nachkommastelle als ganze
 Zahl `heartRateScaled = (uint32_t)(BPM · 10 + 0,5)` (`control_buildDelivery`,
 [control_delivery_policy.c](../../Development/system/coding/app/L2_application/L2_CONTROL/control_delivery_policy.c)).
-Für 72,34 BPM: 723,4 + 0,5 = 723,9, abgeschnitten 723, also 72,3 BPM.
+Für 72,35 BPM: 723,5 + 0,5 = 724,0, abgeschnitten 724, also 72,4 BPM. (Ein Sitzungsergebnis ist immer ein Vielfaches von 0,05 BPM, weil es der Mittelwert von zwei 0,1-BPM-Klassen sein kann.)
 
 Was mit dem Ergebnis passiert, hängt von zwei Fragen ab:
 
@@ -252,7 +252,7 @@ gegen Masse ist dagegen harmlos.
 
 ### Abfrage und Entprellung
 
-Ein Wechsel nach Murmur oder BPM erzeugt keine Flanke an einem Pin; der Schalter wird deshalb **alle
+Ein Wechsel zwischen Murmur und BPM erzeugt keine Flanke an einem Pin (GPIO18 bleibt high), und der Schalter hat überhaupt keinen Interrupt; er wird deshalb **alle
 10 ms abgefragt**. Entprellt wird zeitbasiert: Eine neue Lesung wird zur **Kandidatin**. Erst wenn alle
 Lesungen **30 ms** lang dieselbe Kandidatin ergeben, gilt sie als stabil und wird gemeldet
 (`physicalinterface_debounceSwitch`).
@@ -487,7 +487,7 @@ LISTENING, STOPPING und ANALYSING **zurück** (`control_isIndicationDeferred`):
 
 - Nur Fehler „sofort halten“, also Audiofehler, wirken sofort: stumm, HALTED, Anzeige.
 - Alle anderen Fehler werden still gespeichert. Die Anzeige zeigt weiter den Messzustand, und ein kurzer
-  Druck bleibt ein Stopp (Regeln 1 bis 3 gelten nur bei nicht zurückgestellter Anzeige).
+  Druck bleibt ein Stopp (Regeln 1 bis 3 gelten nur bei nicht zurückgestellter Anzeige; ein sofort haltender Fehler sperrt den Druck immer).
 - Nach dem Stopp, sobald der Automat wieder in IDLE, SENDING oder HALTED ist, erscheint der Fehler.
 
 Ein Beispiel: Während des Hörens bleibt der Schalter 1 s lang zwischen zwei Stellungen stehen.
@@ -496,7 +496,7 @@ Ein Beispiel: Während des Hörens bleibt der Schalter 1 s lang zwischen zwei St
    letzte gültige Stellung; das Hören läuft weiter.
 2. Die Untersuchende drückt kurz. Weil die Anzeige zurückgestellt ist, ist das ein normaler Stopp.
 3. Audio meldet „gestoppt“. `control_enterAnalysing` sieht einen haltenden Fehler, **verwirft die Sitzung**
-   und geht über IDLE nach HALTED.
+   und geht direkt von STOPPING nach HALTED.
 4. Anzeige: **cyan + 6 rot**. Jeder weitere Druck wird ignoriert, bis zum Neustart.
 
 Ein haltender Fehler, der erst in ANALYSING eintrifft, verwirft das Ergebnis ebenso
@@ -606,5 +606,5 @@ Zum Nachschlagen: [Implementierungsbericht 5.6 und Befund B1 in 9.5](../implemen
 1. Der Taster prellt mit Flanken bei 0, 1 und 2,5 ms und bleibt dann gedrückt. Wann erkennt die Firmware den Druck? *(Bei 2,5 + 30 = 32,5 ms.)*
 2. Der Schalter steht auf Murmur. Warum muss die Firmware GPIO18 dafür aktiv auf low treiben? *(GPIO18 und GPIO21 sind verbunden und liegen beide über Pull-ups auf high; erst das Ziehen von GPIO18 auf Masse macht GPIO21 low und damit die Stellung sichtbar.)*
 3. Das ADC liefert 2 000 mV. Welche Lautstärke in Prozent ergibt das? *(200 000 / 3 083 = 64,9 → 64 %.)*
-4. Gespeichert sind `JOIN_FAILURE` und danach `CONTROL_INPUT_FAILURE`. Welcher wird in IDLE angezeigt, und was tut ein kurzer Druck? *(`CONTROL_INPUT_FAILURE`, weil mittlere Priorität; der Druck wird ignoriert, weil ein haltender Fehler gespeichert ist.)*
+4. Gespeichert sind `JOIN_FAILURE` und danach `CONTROL_INPUT_FAILURE`. Welcher wird angezeigt (das Gerät steht in HALTED), und was tut ein kurzer Druck? *(`CONTROL_INPUT_FAILURE`, weil mittlere Priorität; der Druck wird ignoriert, weil ein haltender Fehler gespeichert ist.)*
 5. Warum macht das Gerät während des Hörens keinen Netzwerkverkehr? *(Damit TLS, Scans und Zustellungen dem Audio weder Rechenzeit noch Funk noch Speicherbus nehmen; das Netzwerk ruht, bis `L2_CONTROL` die Lease nach dem Stopp zurückgibt.)*

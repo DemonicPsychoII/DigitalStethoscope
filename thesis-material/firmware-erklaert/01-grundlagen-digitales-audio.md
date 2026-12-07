@@ -171,7 +171,7 @@ Ein Prozessor kann auf zwei Arten mit Zahlen rechnen:
 |---|---|---|
 | Abtastrate | Messungen je Sekunde | 16 000 Hz |
 | Nyquist-Frequenz | höchste darstellbare Frequenz | 8 000 Hz |
-| Bitbreite | Feinheit je Messung | 24 Bit, ±8 388 608 |
+| Bitbreite | Feinheit je Messung | 24 Bit, −8 388 608 … +8 388 607 |
 | Vollaussteuerung | größter Betrag | 8 388 607 |
 | Block | gemeinsam verarbeitete Werte | 64 Werte = 4 ms |
 | dB | logarithmisches Maß für Verhältnisse | 20·log₁₀(Verhältnis) |

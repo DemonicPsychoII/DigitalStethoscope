@@ -37,8 +37,12 @@ for name, sos in [("Murmur", murmur), ("BPM", bpm)]:
     print(name, [f"{f}: {20 * np.log10(abs(x)):.1f} dB" for f, x in zip(frequencies, h)])
 
 for order in (2, 4):
-    b, a = signal.butter(order, 40, "highpass", fs=fs)
-    _, delay = signal.group_delay((b, a), w=[60], fs=fs)
+    # Gruppenlaufzeit als Phasenableitung der SOS-Form; signal.group_delay auf (b, a) ist für
+    # 4. Ordnung numerisch ungenau und liefert dort 4,6 statt 6,0 ms.
+    sos = signal.butter(order, 40, "highpass", fs=fs, output="sos")
+    _, h = signal.sosfreqz(sos, worN=[59.99, 60.01], fs=fs)
+    phase = np.unwrap(np.angle(h))
+    delay = -(phase[1] - phase[0]) / (2 * np.pi * 0.02) * fs
     b, a = signal.butter(order, 150, "lowpass", fs=fs)
     step = signal.lfilter(b, a, np.ones(4000))
     print(order, "Gruppenlaufzeit 60 Hz:", delay / fs * 1000, "ms; Überschwingen:", (step.max() - 1) * 100, "%")

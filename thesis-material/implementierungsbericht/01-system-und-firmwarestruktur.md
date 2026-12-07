@@ -87,7 +87,7 @@ sofort anfühlen, daher `control` vor dem BPM-Worker. Die BPM-Schätzung darf si
 verzögern (Grenze 100 ms), die Netzwerkarbeit um Sekunden. Zusätzlich ruht die Netzwerkarbeit während des
 Hörens ganz (Kapitel [5.3](05-steuerung-bedienung-fehler.md#53-netzwerk-lease-kein-netzwerkverkehr-während-des-hörens)).
 
-**Kommunikation zwischen Threads**; der Audio-Thread wartet dabei nie auf einen anderen Thread (Eingabe-Handler und `communication` teilen sich allerdings eine kurze Sperre für Eingabeereignisse von `L2_CONTROL`):
+**Kommunikation zwischen Threads**; der Audio-Thread wartet dabei nie auf einen anderen Thread (Eingabe-Handler, `communication`, der BPM-Worker ohne Warten und beim Start `main` teilen sich allerdings eine kurze Sperre für Eingabeereignisse von `L2_CONTROL`):
 
 | Weg | Mechanismus |
 |---|---|

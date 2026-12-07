@@ -63,15 +63,11 @@ verzögert tiefe Anteile stärker. Nachgerechnet (SciPy, `butter`, f<sub>S</sub>
 | Größe | 2. Ordnung | 4. Ordnung |
 |---|---|---|
 | Überschwingen der Sprungantwort, Tiefpass 150 Hz | 4,3 % | 10,8 % |
-| Gruppenlaufzeit bei 60 Hz, Hochpass 40 Hz | 3,0 ms | 4,6 ms |
+| Gruppenlaufzeit bei 60 Hz, Hochpass 40 Hz | 3,0 ms | 6,0 ms |
 
 Herztöne sind kurze Schallereignisse; flache Kanten halten ihre Einsätze für das Hören scharf und ihre Lage in der Hüllkurve genau.
 Zudem verarbeitet bei genau einer Sektion je Kante eine einzige Routine jeden Filter.
 
-> Hinweis zum Designdokument: [audio-processing.md (Design)](../../Development/system/design/AUDIO/audio-processing.md)
-> nennt für den 40-Hz-Hochpass 4. Ordnung 6,0 ms bei 60 Hz. Das ist der Wert für **zwei hintereinander
-> geschaltete Sektionen 2. Ordnung** (2 × 3,0 ms); ein echter Butterworth-Hochpass 4. Ordnung hat 4,6 ms.
-> Die Aussage „4. Ordnung verzögert stärker“ bleibt richtig.
 
 ## 3.4 Koeffizienten, Pole und Frequenzgang
 

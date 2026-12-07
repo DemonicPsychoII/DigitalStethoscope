@@ -68,7 +68,7 @@ Aus der Statistik von Rauschfenstern: 99,9-Perzentil der Rauschstärke ≈ 0,4; 
 Rauschfenster und keine Rauschsitzung angenommen. Selbst nachgerechnet bestätigt. → [4.7](04-bpm-erkennung.md#herleitung-der-stärkegrenze-04)
 
 **Wie genau ist das Ergebnis?**
-Rasterfehler ohne Verfeinerung ≤ 3,3 BPM bei 200 BPM, ≤ 0,3 BPM bei 60 BPM; die Parabel interpoliert dazwischen.
+Rasterfehler ohne Verfeinerung ≤ 3,2 BPM bei 200 BPM, ≤ 0,3 BPM bei 60 BPM; die Parabel interpoliert dazwischen.
 Klinische Genauigkeit ist noch nicht formal validiert; zwei explorative Sitzungen lagen im Bereich des
 Pulsoximeters. → [4.3](04-bpm-erkennung.md#43-stufe-a-hüllkurve), [4.11](04-bpm-erkennung.md#411-grenzen-und-implementierungsstand)
 
@@ -157,5 +157,5 @@ sein, weil Prüfende danach fragen können.
 | B6 | Wiederverwendung einer gehaltenen TLS-Verbindung prüft weniger als im Design beschrieben | Design-Code-Abweichung | 7.11 |
 | B7 | Mehrere Fehlercodes werden nie ausgelöst (`SESSION_CONTEXT_CHANGE`, `RESET_UNEXPECTED`, `STARTUP_FAILURE`, `SETTINGS_READ/SAVE_FAILURE`) | fehlende Funktion | 5.7 |
 | B8 | Stack-Watermarks nach den Vergrößerungen nicht neu gemessen; Wirkung von `-O2` nur über 33 Aktualisierungen gemessen | Nachweislücke | [8.2](08-ressourcen-build-verifikation.md#82-stacks) |
-| B9 | Designdokument: 6,0 ms Gruppenlaufzeit für „4. Ordnung“ gilt für zwei kaskadierte Sektionen 2. Ordnung; echter Butterworth 4. Ordnung: 4,6 ms | Dokumentfehler | [3.3](03-hoerpfad-filter-lautstaerke-limiter.md#33-filterkennlinien-und-ihre-begründung) |
+| B9 | Hängt der BPM-Worker, wartet `L2_CONTROL` nach dem Stopp ohne Zeitgrenze in ANALYSING (Folge von B2) | fehlende Funktion | [4.11](04-bpm-erkennung.md#411-grenzen-und-implementierungsstand) |
 | B10 | Formale Geräteprüfungen (VT-01 … VT-15, 13 BPM-Sitzungen) nicht durchgeführt; Prüfanleitungen VT-14 ohne Ergebnisse | Nachweislücke | [8.5](08-ressourcen-build-verifikation.md#85-anforderungen-und-prüffälle) |

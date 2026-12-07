@@ -96,8 +96,9 @@ Alles Große, aber nicht Zeitkritische kommt ins PSRAM. So bleibt das knappe int
 frei.
 
 > **Im Gerät:** Die Anwendung benutzt keinen dynamischen Speicher (`malloc`). Jeder Puffer hat eine feste,
-> beim Übersetzen bekannte Größe. Ein Speichermangel zur Laufzeit ist damit ausgeschlossen; was nicht
-> passt, scheitert schon beim Bauen. Die Pins GPIO33 bis GPIO37 sind für das Octal-PSRAM reserviert und
+> beim Übersetzen bekannte Größe. Für diese Puffer ist ein Speichermangel zur Laufzeit ausgeschlossen; was
+> nicht passt, scheitert schon beim Bauen. Der mbedTLS-Heap (40 000 B) und der Wi-Fi-Heap im PSRAM
+> belegen dagegen zur Laufzeit Speicher und können erschöpft werden. Die Pins GPIO33 bis GPIO37 sind für das Octal-PSRAM reserviert und
 > dürfen nicht anders belegt werden (Kommentar im
 > [Board-Overlay](../../Development/system/coding/app/boards/esp32s3_devkitc_procpu.overlay)).
 
@@ -476,8 +477,8 @@ aus.
 
 Dieselbe Falle gibt es auch bei „erst prüfen, dann handeln“:
 
-> **Im Gerät:** Ein Eingabeereignis darf nur in die Ereignis-Queue von `L2_CONTROL`, wenn danach noch mehr
-> als 2 Fächer frei sind. Prüfen zwei Absender gleichzeitig „3 Fächer frei?“ und legen dann beide ab,
+> **Im Gerät:** Ein Eingabeereignis darf nur in die Ereignis-Queue von `L2_CONTROL`, solange vor dem Ablegen
+> mehr als 2 Fächer frei sind. Prüfen zwei Absender gleichzeitig „3 Fächer frei?“ und legen dann beide ab,
 > wäre die Reserve verletzt. Deshalb macht ein Mutex (`control_InputEventLock`) Prüfen und Ablegen zu
 > einem Schritt (`control_postInputEvent`,
 > [control.c](../../Development/system/coding/app/L2_application/L2_CONTROL/control.c)).
@@ -530,8 +531,8 @@ müsste, und wartet nie auf einen unwichtigeren Thread.
 > | Audio → `bpm_worker` | Ringspeicher, Sequenzsperre (Schreiber blockiert nie), Semaphor `give` | nein |
 > | Audio → `control`: gestartet, gestoppt, Fehler | Message-Queue, `K_NO_WAIT`, 2 reservierte Fächer | nein |
 >
-> Eine kurze Sperre teilen sich nur die Eingabe-Handler (System-Work-Queue) und der
-> `communication`-Thread beim Ablegen von Ereignissen für `L2_CONTROL`. Ihr Abschnitt enthält kein Warten:
+> Eine kurze Sperre teilen sich die Eingabe-Handler (System-Work-Queue), der `communication`-Thread,
+> der BPM-Worker (nur ohne Warten) und beim Start `main` beim Ablegen von Ereignissen für `L2_CONTROL`. Ihr Abschnitt enthält kein Warten:
 > Er zählt die freien Fächer und legt ohne Warten ab. Der Audio-Thread ist daran nicht beteiligt.
 
 ## 2.19 Alle Threads der Firmware

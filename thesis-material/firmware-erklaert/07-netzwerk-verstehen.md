@@ -47,8 +47,8 @@ Schritt aus.
 
 Ein WLAN kann **offen** sein (jeder darf beitreten, der Funk ist unverschlüsselt) oder **geschützt**. Die
 Firmware unterstützt als geschützte Art nur **PSK** (*pre-shared key*, „vorab geteilter Schlüssel“): Alle
-Teilnehmer kennen dasselbe Passwort. Netze ohne Namen, Netze, die mehr als ein Passwort brauchen
-(Enterprise mit Benutzerkonto), sowie WEP und WPA3 (SAE) verwirft die Firmware schon beim Scan; sie zeigt
+Teilnehmer kennen dasselbe Passwort. Netze ohne Namen, Netze mit Anmeldung je Benutzer
+(Enterprise), sowie WEP und WPA3 (SAE) verwirft die Firmware schon beim Scan; sie zeigt
 höchstens 16 Netze, bei Doppelungen mit dem stärkeren Signal.
 
 ### Warum das Gerät beides zugleich ist

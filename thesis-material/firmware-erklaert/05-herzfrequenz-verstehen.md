@@ -207,11 +207,11 @@ Der nächstgelegene Schritt ist höchstens einen halben Schritt entfernt.
 | 30 BPM | 2,0 s | 200 | 0,15 BPM | 0,075 BPM |
 | 60 BPM | 1,0 s | 100 | 0,6 BPM | 0,3 BPM |
 | 100 BPM | 0,6 s | 60 | 1,7 BPM | 0,8 BPM |
-| 200 BPM | 0,3 s | 30 | 6,5 BPM | 3,3 BPM |
+| 200 BPM | 0,3 s | 30 | 6,5 BPM | 3,2 BPM |
 
 Selbst ohne Verfeinerung bleibt dieser Fehler im ganzen Bereich unter der Abnahmegrenze von ±5 BPM bzw.
-±10 % (der größere Wert gilt). Mit nur 50 Werten je Sekunde läge der Fehler bei 200 BPM bei 6,5 BPM
-(zu grob); 200 Werte je Sekunde würden den Rechenaufwand vervierfachen, für Feinheiten, die die Glättung
+±10 % (der größere Wert gilt). Mit nur 50 Werten je Sekunde lägen die Stufen bei 200 BPM 12,5 BPM
+auseinander, der größte Rundungsfehler bei ≈ 6,3 BPM (über ±5 BPM, wenn auch unter ±10 %); 200 Werte je Sekunde würden den Rechenaufwand vervierfachen, für Feinheiten, die die Glättung
 ohnehin entfernt hat. Abschnitt [5.5](#55-die-richtige-spitze-finden) zeigt, wie eine Parabel die Periode
 zusätzlich zwischen die Schritte legt.
 
@@ -330,8 +330,8 @@ Das bewirkt zweierlei:
   fest oder locker aufliegt, ändert die Hüllkurve um einen Faktor, aber nicht v/$\bar v$.
 - **Der Logarithmus** staucht große Werte stärker als kleine. Ein einzelnes sehr lautes Ereignis (ein
   Klopfen, ein besonders lauter S1) beherrscht dann nicht die ganze Summe; das Muster jedes Schlags zählt.
-  Diese Idee, einzelne dominante Anteile vor der Autokorrelation nichtlinear abzuschwächen, findet sich
-  bei Rabiner ([rabiner_autocorrelation_pitch_1977](../quellen.md#rabiner_autocorrelation_pitch_1977)).
+  Das ist vergleichbar mit der nichtlinearen Vorverarbeitung vor der Autokorrelation, die Rabiner für die
+  Grundperiodenschätzung bei Sprache beschreibt ([rabiner_autocorrelation_pitch_1977](../quellen.md#rabiner_autocorrelation_pitch_1977)).
 
 *Rechenbeispiel (ein künstliches Fenster):* 8 s bei 60 BPM. Jeder Schlag hat einen S1-Höcker der Höhe 1
 (0,10 s nach Schlagbeginn) und einen S2-Höcker der Höhe 0,6 (0,45 s nach Schlagbeginn), beide als
@@ -785,7 +785,7 @@ das fängt die Abdeckung.
 | sauber | 8 von 8 | ja | 15 s = 100 % | gültig, Median der 8 |
 | Reiben von 9 bis 13 s | 2 (8 s, 9 s) | nein: 2 · 2 = 4 < 8 | 9 s = 60 % | ungültig, schwache Wiederholung |
 | Klopfen bei 7 s, übersteuert, in jedem Fenster | 0 | nein | 0 % | ungültig, Übersteuerung |
-| Klopfen bei 12 s | 4 (8–11 s) | ja: 2 · 4 = 8 ≥ 8 | 11 s = 73 % | ungültig, Übersteuerung |
+| Klopfen bei 11,5 s | 4 (8–11 s) | ja: 2 · 4 = 8 ≥ 8 | 11 s = 73 % | ungültig, Übersteuerung |
 
 Die letzte Zeile zeigt, wozu die Abdeckung da ist: Der Anteil ist gerade erfüllt, aber die letzten 4 s
 der Sitzung sind durch kein angenommenes Fenster belegt.

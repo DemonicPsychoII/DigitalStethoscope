@@ -81,10 +81,10 @@ hat die Periode 6 000 / R Werte. Ein Schritt ändert das Ergebnis um ungefähr R
 | 30 BPM | 2,0 s | 200 | 0,15 BPM | 0,075 BPM |
 | 60 BPM | 1,0 s | 100 | 0,6 BPM | 0,3 BPM |
 | 100 BPM | 0,6 s | 60 | 1,7 BPM | 0,8 BPM |
-| 200 BPM | 0,3 s | 30 | 6,5 BPM | 3,3 BPM |
+| 200 BPM | 0,3 s | 30 | 6,5 BPM | 3,2 BPM |
 
 Schon ohne Verfeinerung bleibt der Rundungsfehler im Bereich 30–200 BPM unter der Abnahmegrenze (±5 BPM bzw. ±10 %, der größere Wert)
-(P06). 50 Werte/s gäben bei 200 BPM 6,5 BPM Fehler (zu grob), 200 Werte/s vervierfachten den
+(P06). 50 Werte/s gäben bei 200 BPM Stufen von 12,5 BPM und bis 6,3 BPM Rundungsfehler, über ±5 BPM; 200 Werte/s vervierfachten den
 Korrelationsaufwand für Details, die die Glättung schon entfernt hat.
 
 ## 4.4 Stufe B: Fenster und Ringspeicher
@@ -133,7 +133,7 @@ $$v'[n] = \ln\!\left(1 + \frac{v[n]}{\bar v}\right),\qquad x[n] = v'[n] - \overl
 (`bpm_applyLogStep`, Z. 415). Die Division durch den Fenstermittelwert $\bar v$ macht das Verfahren
 unabhängig vom absoluten Pegel (Lautstärke, Anpressdruck). Der Logarithmus komprimiert große Werte: Ein
 einzelner sehr lauter Schlag, ein Klopfen oder ein dominanter S1 beherrscht die Korrelation nicht, das
-Muster jedes Schlags zählt. Das entspricht der Idee der nichtlinearen Vorverarbeitung bei Rabiner
+Muster jedes Schlags zählt. Das ist vergleichbar mit der nichtlinearen Vorverarbeitung bei Rabiner
 ([rabiner_autocorrelation_pitch_1977](../quellen.md#rabiner_autocorrelation_pitch_1977)). Abzug des Mittelwerts
 entfernt den Gleichanteil, der sonst jede Verschiebung positiv korrelieren ließe.
 
@@ -364,7 +364,7 @@ ignoriert einzelne falsche Fenster (etwa ein Fenster mit verdoppelter Rate).
 | sauber | 8 von 8 | 15 s = 100 % | gültig, Median der 8 |
 | Reiben von 9 bis 13 s | 2 (8 s, 9 s) | 9 s = 60 % | ungültig, schwache Wiederholung |
 | Klopfen bei 7 s, übersteuert, in jedem Fenster | 0 | 0 % | ungültig, Übersteuerung |
-| Klopfen bei 12 s | 4 (8–11 s) | 11 s = 73 % | ungültig, Übersteuerung |
+| Klopfen bei 11,5 s | 4 (8–11 s) | 11 s = 73 % | ungültig, Übersteuerung |
 | 71,0 / 71,2 / 71,4 / 71,6 / 71,8 / 72,0 / 72,2 / 90,0 | 8 | 100 % | gültig, (71,6 + 71,8)/2 = **71,7 BPM** |
 
 ### Ein Ergebnis enthält nie eine alte oder erfundene Zahl

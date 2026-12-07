@@ -312,8 +312,8 @@ $$|H(f)|^2 = \frac{1}{1 + (f/f_g)^{2n}}.$$
 | 1 + (f/f<sub>g</sub>)<sup>4</sup> | 1,0625 | 2 | 17 | 257 |
 | Dämpfung 10 · log<sub>10</sub>(…) | −0,26 dB | −3,0 dB | −12,3 dB | −24,1 dB |
 
-Bei der Grenze ist die Leistung halbiert (−3 dB), eine Oktave darüber kommen die 12 dB je Oktave aus
-Abschnitt [4.1](#41-was-ein-filter-tut) zustande. Für einen Hochpass vertauscht man f und f<sub>g</sub>.
+Bei der Grenze ist die Leistung halbiert (−3 dB), eine Oktave darüber sind es −12,3 dB; weiter außen
+fällt die Kurve mit den 12 dB je Oktave aus Abschnitt [4.1](#41-was-ein-filter-tut). Für einen Hochpass vertauscht man f und f<sub>g</sub>.
 Butterworth ist eine gute Wahl, wenn man keinen Bereich bevorzugt anheben will: Kein Band wird lauter als
 0 dB.
 
@@ -457,7 +457,7 @@ eine steilere Kante länger nachschwingt und tiefe Anteile stärker verzögert. 
 | Größe | 2. Ordnung | 4. Ordnung |
 |---|---|---|
 | Überschwingen der Sprungantwort, Tiefpass 150 Hz | 4,3 % | 10,8 % |
-| Gruppenlaufzeit bei 60 Hz, Hochpass 40 Hz | 3,0 ms | 4,6 ms |
+| Gruppenlaufzeit bei 60 Hz, Hochpass 40 Hz | 3,0 ms | 6,0 ms |
 
 (Nachgerechnet mit `scipy.signal.butter`, f<sub>S</sub> = 16 kHz,
 [Anhang A](../implementierungsbericht/10-anhang-nachrechnungen.md).)
@@ -553,7 +553,7 @@ bei 95 %, weil das Potentiometer die 100 % nicht immer erreicht.
 
 > **Im Gerät:** `audio_getListeningGain` in
 > [audio_processing.c](../../Development/system/coding/app/L2_application/L2_AUDIO/audio_processing.c), mit
-> `AUDIO_UNITY_GAIN_PERCENT (80U)` und `VOLUME_MAXIMUM_GAIN_PERCENT (95U)` aus `common/volume.h`. Die
+> `AUDIO_UNITY_GAIN_PERCENT (80U)` aus derselben Datei und `VOLUME_MAXIMUM_GAIN_PERCENT (95U)` aus `common/volume.h`. Die
 > Tabelle `audio_BoostGains` enthält die 15 Werte für 81 bis 95 %, zum Beispiel 6,349604208 für 90 %.
 > Bevor die Steuerung den ersten Wert liefert, gilt 0 % (`AUDIO_SAFE_VOLUME_PERCENT` in `audio.c`).
 
@@ -628,7 +628,7 @@ Der Trick ist eine Verzögerung um einen Block. Der Begrenzer berechnet den aktu
 |---|---|---|---|---|---|---|
 | 1: Klopfen kommt herein | 16 000 000 | 200 000 (Herzton) | 16 000 000 | 0,44564 | 1 → 0,44564 | 200 000 |
 | 2: Klopfen spielt | 4 000 000 (Ausklingen) | 16 000 000 | max(4 000 000; 16 000 000; 0,973686 · 16 000 000) = 16 000 000 | 0,44564 | 0,44564 → 0,44564 | 16 000 000 · 0,44564 = **7 130 316,8** |
-| 3: Ausklingen spielt | 200 000 | 4 000 000 | max(200 000; 4 000 000; 15 578 972) = 15 578 972 | 0,45769 | 0,44564 → 0,45769 | höchstens 4 000 000 · 0,45769 = 1 830 754 |
+| 3: Ausklingen spielt | 200 000 | 4 000 000 | max(200 000; 4 000 000; 15 578 976) = 15 578 976 | 0,45769 | 0,44564 → 0,45769 | höchstens 4 000 000 · 0,45769 = 1 830 754 |
 
 Gelesen:
 

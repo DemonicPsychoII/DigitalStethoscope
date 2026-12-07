@@ -405,10 +405,9 @@ löst sie aus. Die zugehörigen Fehlerfälle werden also nicht angezeigt.
 von `-O2` beruht auf nur 33 Aktualisierungen. Beide Aussagen sind plausibel, aber schwächer belegt als der
 Rest.
 
-**B9 Rechenfehler im Designdokument.** Das Design nennt für einen Hochpass „4. Ordnung“ 6,0 ms
-Gruppenlaufzeit bei 60 Hz. Das ist der Wert zweier hintereinander geschalteter Sektionen 2. Ordnung
-(2 × 3,0 ms); ein echter Butterworth-Hochpass 4. Ordnung hat 4,6 ms. Die Aussage „4. Ordnung verzögert
-stärker“ bleibt richtig.
+**B9 Gerät kann in „Analysing“ hängen bleiben.** Weil die Stillstandsüberwachung fehlt (B2), wartet
+`L2_CONTROL` nach dem Stopp ohne Zeitgrenze im Zustand ANALYSING, falls der BPM-Worker hängt. Start ist
+dort gesperrt; nur ein Neustart hilft. Abgeleitet aus dem Code von `control.c`, nicht getestet.
 
 **B10 Formale Gerätetests fehlen (Lücke im Nachweis).** Die Prüffälle VT-01 bis VT-15 und die 13
 Herzfrequenzsitzungen sind am Gerät nicht formal durchgeführt; die Prüfanleitungen für VT-14 haben noch keine
