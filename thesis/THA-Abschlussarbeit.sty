@@ -1,0 +1,480 @@
+\NeedsTeXFormat{LaTeX2e}[1994/06/01]
+\ProvidesPackage{THA-Abschlussarbeit}[2026/12/06 package to provide a great standard config for a thesis at the THA]
+
+\RequirePackage{xparse}
+\RequirePackage{xcolor}
+\RequirePackage{pgfmath}
+\RequirePackage{enumitem}
+\RequirePackage{etoolbox}
+\RequirePackage{listofitems}
+
+\RequirePackage{scrhack}
+\RequirePackage{blindtext}
+\RequirePackage[
+colorlinks=true
+]{hyperref}
+\RequirePackage{kvoptions}
+
+\RequirePackage{url}
+\RequirePackage{booktabs, tabularx}
+\RequirePackage{multirow}
+
+\RequirePackage{amssymb}
+\RequirePackage{amsmath}
+\RequirePackage{dsfont}
+\RequirePackage{nicefrac}
+\RequirePackage{array}
+\RequirePackage{calc}          % From LaTeX distribution
+\RequirePackage{graphicx}      % From LaTeX distribution
+\RequirePackage[singlespacing=true]{scrlayer-scrpage}
+\RequirePackage{setspace}
+\RequirePackage{microtype}
+\RequirePackage{xspace}
+% font selection
+\RequirePackage{newtxtext,newtxmath,newtxtt}
+
+\RequirePackage{tikz}
+\RequirePackage{eso-pic}
+% Abkürzungsverzeichnis; \ac{...} schreibt eine Abkürzung beim ersten Auftreten aus
+\RequirePackage[printonlyused]{acronym}
+% Seitenränder der Word-Vorlage der Fakultät (links 35 mm, rechts 25 mm, oben 25 mm, unten 20 mm)
+\RequirePackage[a4paper,left=35mm,right=25mm,top=25mm,bottom=20mm,
+                headheight=17pt,headsep=8mm]{geometry}
+% Lange deutsche Komposita und Code-Begriffe ragen im Blocksatz sonst über den rechten Rand
+\setlength{\emergencystretch}{1.5em}
+
+\SetupKeyvalOptions{
+  family = thesis,
+  prefix = thesis@
+}
+
+\DeclareStringOption[Please provide author name]{authorName}
+\DeclareStringOption[Please provide author enrolmentNo]{authorEnrolmentNo}
+\DeclareStringOption[Please provide author street]{authorStreet}
+\DeclareStringOption[Please provide author city]{authorCity}
+\DeclareStringOption[Please provide author zip]{authorZip}
+\DeclareStringOption[Please provide author e-mail]{authorEMail}
+\DeclareStringOption[Please provide author phone]{authorPhone}
+\DeclareStringOption[Augsburg]{authorSignaturePlace}
+\DeclareStringOption[Please provide study program]{studyProgram}
+\DeclareStringOption[Please provide thesis title]{thesisTitle}
+\DeclareStringOption{thesisSubtitle}
+\DeclareStringOption[Bachelorarbeit]{thesisType}
+\DeclareStringOption[Fakultät\\Elektrotechnik]{faculty}
+\DeclareStringOption[\today]{topicAssignment}
+\DeclareStringOption[\today]{submissionDate}
+\DeclareStringOption[de]{language}
+\DeclareStringOption[Please provide first supervisor]{supervisor}
+\DeclareStringOption{supervisorDeputy}
+\DeclareStringOption{supervisorLabel}
+\DeclareStringOption{supervisorDeputyLabel}
+\DeclareStringOption[alphabetic]{bibliographyStyle}
+\DeclareStringOption[Technische Hochschule\\Augsburg]{universityName}
+\DeclareStringOption[An der Hochschule 1]{universityAddress}
+\DeclareStringOption[D-86161]{universityZip}
+\DeclareStringOption[Augsburg]{universityCity}
+\DeclareStringOption[www.tha.de]{universityURL}
+\DeclareStringOption[info@tha.de]{universityEMail}
+\DeclareBoolOption[false]{showDiesel}
+
+\ProcessKeyvalOptions*
+
+%###
+\ifthenelse{\equal{\thesis@language}{en}}
+{\input{i18n/en} \newcommand{\thesisLanguage}{english}}
+{\input{i18n/de} \newcommand{\thesisLanguage}{ngerman}}
+\ifx\thesis@supervisorLabel\@empty\let\thesis@supervisorLabel\localeSupervisor\fi
+\ifx\thesis@supervisorDeputyLabel\@empty\let\thesis@supervisorDeputyLabel\localeSupervisorDep\fi
+%###
+
+%%% --------------------------------------------------
+%%% Überschriften wie in der Word-Vorlage: serifenlos, fett, 16/14/12 pt
+%%% --------------------------------------------------
+\setkomafont{sectioning}{\normalcolor\sffamily\bfseries}
+\setkomafont{chapter}{\fontsize{16}{19}\selectfont}
+\setkomafont{section}{\fontsize{14}{17}\selectfont}
+\setkomafont{subsection}{\fontsize{12}{14.5}\selectfont}
+\setkomafont{subsubsection}{\fontsize{12}{14.5}\selectfont}
+% Das Inhaltsverzeichnis zeigt drei Gliederungsebenen
+\setcounter{tocdepth}{2}
+% Verzeichnisse, Literaturverzeichnis und Stichwortverzeichnis erscheinen im Inhaltsverzeichnis
+\KOMAoptions{toc=listof,toc=bibliography,toc=index}
+\setuptoc{toc}{totoc}
+
+% ------------------------------
+% placement options for floats
+% ------------------------------
+\renewcommand{\floatpagefraction}{.8} % Minimaler Anteil einer Seite,
+                                      % der bei einer p-Plazierung eines
+                                      % oder mehrerer Gleitobjekte erreicht
+                                      % werden muss. Voreinstellung: 0.5
+\renewcommand{\textfraction}{.15}     % normalerweise 1 - \floatpagefraction
+\renewcommand{\topfraction}{.85}
+\renewcommand{\bottomfraction}{.7}
+\setcounter{topnumber}{9}             % maximale Anzahl floats pro Seitenkopf
+\setcounter{bottomnumber}{9}          % maximale Anzahl floats pro Seitenfuss
+\setcounter{totalnumber}{20}
+
+
+%%% -----------------------------------------------------
+%%% Fussnoteneinstellungen
+%%% -----------------------------------------------------
+\deffootnote[1em]{1em}{1em}{\textsuperscript{\thefootnotemark}}
+% weg mit dem doofen Einzug bei mehrzeiligen Fussnoten
+\setfootnoterule[0.4pt]{0.4\textwidth}
+
+
+%%% --------------------------------------------------
+%%% eingebundene Pakete
+%%% --------------------------------------------------
+\usepackage[english,ngerman]{babel} % main language is the second one
+
+\renewcommand{\[}{\begin{equation}}
+\renewcommand{\]}{\end{equation}}
+
+%% --------------------------------------------------
+%% Literatur: biblatex mit biber
+%% --------------------------------------------------
+% Der Zitierstil kommt aus der Paketoption bibliographyStyle:
+% alphabetic [TSG16], ieee [1], numeric [1] oder authoryear (Tietze u. a. 2016).
+\usepackage[babel,autostyle]{csquotes}
+\ifthenelse{\equal{\thesis@bibliographyStyle}{authoryear}}
+  {\def\thesis@styleSpecificBibliographyOptions{dashed=false,}}
+  {\def\thesis@styleSpecificBibliographyOptions{}}
+\edef\thesis@loadBiblatex{%
+  \noexpand\usepackage[%
+    backend=biber,
+    style=\thesis@bibliographyStyle,
+    \thesis@styleSpecificBibliographyOptions
+    sortlocale=de_DE,
+    natbib=true,
+    url=false,
+    isbn=false,
+    eprint=false,
+    bibencoding=utf8,
+    safeinputenc,
+    maxbibnames=99,
+    maxcitenames=2,
+    refsegment=chapter,
+    defernumbers=true,
+    parentracker=true,
+    backref=true,
+    backrefstyle=three
+  ]{biblatex}}
+\thesis@loadBiblatex
+\DeclareBibliographyCategory{Buch}
+\DeclareBibliographyCategory{sonstigeQuellen}
+\addbibresource{Literatur_Abschlussarbeit.bib}
+\renewcommand{\bibfont}{\small}
+\ifthenelse{\equal{\thesis@bibliographyStyle}{authoryear}}
+  {\renewcommand*{\nameyeardelim}{\addspace}}{}
+\setlength{\bibitemsep}{1ex}
+\newcommand*{\citeB}[1]{\citet{#1}}
+\newcommand*{\nociteB}[1]{\nocite{#1}}
+%%
+% citeQ sonstige Quelle (z.B. für Grafiken)
+\newcommand*{\citeQ}[2][]{\addtocategory{sonstigeQuellen}{#2}\citet[#1]{#2}}
+
+% --------------------------------------------------
+% Zeilenumbrucheinstellungen
+% --------------------------------------------------
+
+% Strafpunkte: Je höher Wert, desto unwahrscheinlicher
+\linepenalty=10
+\clubpenalty=1000 % Zeile allein in letztem Absatz
+\widowpenalty=1000 % Zeile allein in erstem Absatz
+%\emergencystretch=0.015\hsize
+%\interlinepenalty=100000
+
+\renewcommand*\thechapter {\@arabic\c@chapter}
+\renewcommand*\thesection {\thechapter.\@arabic\c@section}
+\renewcommand*\thetable   {\thechapter.\@arabic\c@table}
+
+%%% Kein 'Kapitel' in der Kapitelueberschrift
+\renewcommand{\chaptername}{}
+%%% Anhänge wie in der Word-Vorlage: "Anhang A: Überschrift"
+\newcommand*{\appendixmore}{%
+  \renewcommand*{\chapterformat}{\appendixname~\thechapter:\enskip}%
+  \renewcommand*{\chaptermarkformat}{\appendixname~\thechapter:\enskip}%
+}
+
+%%% --------------------
+%%% defining the header
+%%% --------------------
+% Kopfzeile wie in der Word-Vorlage: Kapitelüberschrift, Seitenzahl, Linie darunter,
+% auch auf der ersten Seite eines Kapitels
+\pagestyle{scrheadings}
+\renewcommand*{\chapterpagestyle}{scrheadings}
+\KOMAoptions{headsepline=true}
+\ohead{\pagemark}
+\rehead{\rightmark}
+\lohead{\leftmark}
+\ihead{\headmark}
+\chead{}
+\renewcommand{\headfont}{\normalfont\sffamily\small}
+\setkomafont{pagenumber}{\normalfont\sffamily\small}
+% leere fusszeile:
+\lefoot{}\rofoot{}
+\ofoot{}\cfoot{} % Fusszeile bei einseitigem Druck
+
+\newcommand{\Ridx}[1]{\cd{#1}\index{R Kommandos@\R Kommandos!#1@\cd{#1}}}
+\newcommand{\idx}[1]{\index{#1}}
+
+%%% Setze den Durchschuss (Zeilenabstand)
+% Zeilenabstand 1,3 der Word-Vorlage; bei 12 pt Times entspricht das etwa 18 pt
+\setstretch{1.25}
+
+%%% --------------------------------------------------
+%%% Code Umgebung
+%%% --------------------------------------------------
+\definecolor{CodeColor}{gray}{0.85}
+\newenvironment{CodeShaded}{%
+  \def\FrameCommand{\colorbox{CodeColor}}%
+  \MakeFramed {\FrameRestore}}{
+  \endMakeFramed}
+
+\newenvironment{code}{%
+\begin{lstlisting}
+}{%
+\end{lstlisting}
+}
+
+\renewcommand{\emph}[1]{\textit{#1}}
+
+%%% ------------------------------
+%%% font related stuff
+%%% ------------------------------
+\setlist[description]{font=\normalfont\itshape\space}
+\setlist{nosep}
+
+% Aufzählung im Inhaltsverzeichnis serifenlos
+\newcommand*\tocentryformat[1]{{\sffamily#1}}
+\RedeclareSectionCommands
+  [
+    tocentryformat=\tocentryformat,
+    tocpagenumberformat=\tocentryformat
+  ]
+  {section,subsection,subsubsection,paragraph,subparagraph}
+
+%%% --------------------------------------------------
+%%% Kapitel ohne Seitenumbruch
+%%% --------------------------------------------------
+% Die Word-Vorlage setzt Abstract und Tabellenverzeichnis ohne Seitenumbruch
+% unter Kurzfassung bzw. Abbildungsverzeichnis.
+\newcommand{\THAwithoutPageBreak}[1]{{\let\clearpage\relax\let\cleardoublepage\relax#1}}
+
+%%% --------------------------------------------------
+%%% Index und Co.
+%%% --------------------------------------------------
+\usepackage{makeidx}
+\renewcommand{\indexname}{Stichwortverzeichnis}
+\makeindex
+\usepackage[columns=3
+           ,unbalanced=true
+           ,columnsep=2em
+           ,rule=0pt
+           ,indentunit=5pt
+           ]{idxlayout}
+%
+\usepackage{index}
+\makeindex
+
+\newindex{R}{Ridx}{Rind}{\R Kommandoverzeichnis}
+\renewindex{default}{idx}{ind}{Stichwortverzeichnis}
+
+%%%%%%%%%%%%%%%%%%%%
+% Colors of THA CI %
+%%%%%%%%%%%%%%%%%%%%
+% \definecolor{<name>}{<colorspace>}{<values>}
+
+% Prime colors
+\definecolor{THAred}  {RGB}{255,  3 80}
+\definecolor{THAwhite}{RGB}{255,255,255}
+
+% Secondary colors
+\definecolor{THAblack}{RGB}{  0,  0,  0}
+\definecolor{THAgrey4}{RGB}{ 89, 89, 89}
+\definecolor{THAgrey3}{RGB}{129,129,129}
+\definecolor{THAgrey2}{RGB}{204,204,204}
+\definecolor{THAgrey1}{RGB}{242,242,242}
+
+% Functional colors
+\definecolor{THAgreen} {RGB}{  0,195, 66}
+\definecolor{THAyellow}{RGB}{255,199,  0}
+
+% das rot kann man bei den Refs nicht aushalten, deshalb ein "passendes" dunkles blau
+\definecolor{THAblue}   {RGB}{ 0,  66,195}
+%\definecolor{THAdarkRed}{RGB}{195, 0,  66}
+
+% Vorschlag Farben Prof. Dr. Markus Degen
+% laut ChatGPT:
+% #FF0350    RGB: 255, 3, 80 (Vivid Pink)
+
+% #FFEC03    RGB: 255, 236, 3 (Bright Yellow)
+% #03C5FF    RGB: 3, 197, 255 (Cyan Blue)
+
+% #BF325C    RGB: 191, 50, 92 (Deep Pinkish-Red)
+% #3A91AA    RGB: 58, 145, 170 (Muted Blue)
+% #AAA23A    RGB: 170, 162, 58 (Olive Green)
+
+% #804154    RGB: 128, 65, 84 (Muted Burgundy)
+% #3A4F55    RGB: 58, 79, 85 (Dark Slate Gray)
+% #55533A    RGB: 85, 83, 58 (Olive Brown)
+
+\definecolor{THAi-VividPink}   {HTML}{FF0350}
+% abgeleitet
+\definecolor{THAi-BrightYellow}{HTML}{FFEC03}
+\definecolor{THAi-CyanBlue}    {HTML}{03C5FF}
+
+\definecolor{THAi-PinkishRed}  {HTML}{BF325C}
+\definecolor{THAi-Blue}        {HTML}{3A91AA}
+\definecolor{THAi-OliveGreen}  {HTML}{AAA23A}
+
+\definecolor{THAi-Burgundy}    {HTML}{804154}
+\definecolor{THAi-SlateGray}   {HTML}{3A4F55}
+\definecolor{THAi-OliveBrown}  {HTML}{55533A}
+
+% ---------------------------------------------
+% Titelblatt
+% ---------------------------------------------
+% Positionen und Schriftgrößen folgen dem Deckblatt der Word-Vorlage
+% (THA_Deckblatt Abschlussarbeit_FKE.docx). Die CI-Schrift TWK Everett ist nicht
+% frei verfügbar; Helvetica ersetzt sie.
+
+% \THA@placeAt{x von links}{y der Grundlinie von oben}{Inhalt}
+\newcommand{\THA@placeAt}[3]{\put(\LenToUnit{#1},\LenToUnit{-#2}){#3}}
+
+\newcommand{\THA@titlepageContent}{%
+  \AtPageUpperLeft{%
+    \fontfamily{phv}\selectfont
+    \def\baselinestretch{1}%
+    % Bildmarke aus img/Logo.pdf, ohne Schriftzug
+    \THA@placeAt{21mm}{23.4mm}{%
+      \includegraphics[width=36.4mm,trim=8.1bp 13.84bp 311.77bp 6.6bp,clip]{img/Logo}}%
+    \THA@placeAt{61.9mm}{13.85mm}{%
+      \parbox[t]{80mm}{\raggedright\leavevmode\color{THAred}\fontsize{12}{13.8}\selectfont\bfseries
+        \thesis@faculty}}%
+    \THA@placeAt{21mm}{62.3mm}{%
+      \parbox[t]{164mm}{\raggedright\leavevmode\color{THAblack}%
+        \fontsize{24}{28}\selectfont \thesis@studyProgram\par
+        \fontsize{15}{12.6mm}\selectfont\bfseries \MakeUppercase{\thesis@thesisType}\par
+        \vspace{2mm}%
+        \fontsize{24}{10.6mm}\selectfont \MakeUppercase{\thesis@thesisTitle}\par
+        \ifx\thesis@thesisSubtitle\@empty
+          \vspace{9mm}%
+        \else
+          \fontsize{15}{9mm}\selectfont \thesis@thesisSubtitle\par
+        \fi
+        \vspace{12.85mm}%
+        \fontsize{15}{6.45mm}\selectfont
+        \thesis@supervisorLabel: \thesis@supervisor\par
+        \ifx\thesis@supervisorDeputy\@empty\else
+          \thesis@supervisorDeputyLabel: \thesis@supervisorDeputy\par
+        \fi
+        \localeTopicAssignment: \thesis@topicAssignment\par
+        \localeSubmittedOn: \thesis@submissionDate\par}}%
+    \THA@placeAt{21mm}{228.7mm}{%
+      \parbox[t]{90mm}{\raggedright\leavevmode\color{THAblack}\fontsize{8.5}{3.65mm}\selectfont
+        \textbf{\localeAuthorOf\ \thesis@thesisType}\par
+        \textbf{\thesis@authorName}\par
+        \thesis@authorStreet\par
+        \thesis@authorZip\ \thesis@authorCity\par
+        \localePhone: \thesis@authorPhone\par
+        \localeEMail: \thesis@authorEMail\par
+        \localeEnromentNumber: \thesis@authorEnrolmentNo\par}}%
+    \THA@placeAt{21mm}{266.1mm}{%
+      \parbox[t]{90mm}{\raggedright\leavevmode\color{THAred}\fontsize{8.5}{4.1mm}\selectfont
+        \textbf{\thesis@universityName}\par
+        \thesis@universityAddress\par
+        \thesis@universityZip\ \thesis@universityCity\par
+        \thesis@universityEMail\par
+        \thesis@universityURL\par}}%
+    \ifthenelse{\boolean{thesis@showDiesel}}{%
+      \THA@placeAt{160mm}{286.5mm}{\includegraphics[width=30mm]{img/diesel}}}{}%
+  }%
+}
+
+\newcommand{\THAtitlepage}{%
+  \begin{titlepage}
+    \AddToShipoutPictureFG*{\THA@titlepageContent}%
+    \null
+  \end{titlepage}
+  % Das Titelblatt zählt als Seite I, die Kurzfassung beginnt auf Seite II
+  \setcounter{page}{2}%
+}
+
+% Unterschriftszeilen der Erklärung zur Abschlussarbeit
+\newcommand{\THAsignatureLines}{%
+  \par\vspace{25mm}%
+  \noindent
+  \begin{tabular}{@{}p{65mm}@{\hspace{10mm}}p{70mm}@{}}
+    \thesis@authorSignaturePlace, \thesis@submissionDate & \\[-1ex]
+    \rule{65mm}{0.4pt} & \rule{70mm}{0.4pt} \\
+    \small\localePlaceDate & \small\localeSignature
+  \end{tabular}\par
+}
+
+% ----------------------------------------------------------
+% ----- listings settings
+\usepackage[final]{listings}
+\lstloadlanguages{Perl,XML}
+\definecolor{CodeColor}{gray}{0.1}
+\lstset{%language=XML,
+        basicstyle=\ttfamily,
+        numbersep=2ex,numberstyle=\scriptsize,
+        xleftmargin=4ex,
+        xrightmargin=2ex,
+        aboveskip=2\medskipamount,
+        belowskip=2ex,
+        breaklines=true,
+        }
+\newcommand{\cd}[1]{\lstinline{#1}}
+
+
+% ----------------------------------------------------------
+% inline code aus dem listings Paket skaliert (automatisch)
+% nicht richtig; workaround mit Makro
+% (https://tinyurl.com/yg9wcfox)
+\makeatletter
+
+\newcommand\applyCurrentFontsize
+{%
+  % we first save the current fontsize, baseline-skip,
+  % and listings' basicstyle
+  \let\f@sizeS@ved\f@size%
+  \let\f@baselineskipS@ved\f@baselineskip%
+  \let\basicstyleS@ved\lst@basicstyle%
+  % we now change the fontsize of listings' basicstyle
+  \renewcommand\lst@basicstyle%
+  {%
+      \basicstyleS@ved%
+      \fontsize{\f@sizeS@ved}{\f@baselineskipS@ved}%
+      \selectfont%
+  }%
+}
+\makeatother
+
+\newcommand\lstI[2][]
+{%
+  \bgroup%
+    \lstset{#1}%
+    \applyCurrentFontsize%
+    % ... possibly other macros whose effects should remain local ...
+    \lstinline|#2|%
+  \egroup%
+}
+
+\newcommand{\ANF}[1]{"`#1"'}
+\renewcommand{\paragraph}{\minisec}
+
+% redefine the labels, if rquiered. Also look at the order of the babel package
+% \renewcommand{\figureautorefname}{Abbildung}
+% \renewcommand{\tableautorefname}{Tabelle}
+% \renewcommand{\sectionautorefname}{Abschnitt}
+% \renewcommand{\subsectionautorefname}{Unterabschnitt}
+% \renewcommand{\subsectionautorefname}{Unterabschnitt}
+
+%
+\usepackage[ngerman, nameinlink,capitalize]{cleveref}
+%\renewcommand{\AMSautorefname}{Gleichung}
+%\renewcommand{\equationautorefname}{Gleichung}

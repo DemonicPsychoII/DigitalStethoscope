@@ -1,0 +1,141 @@
+%%% ---------------------------------------------------------------------------------
+%%% Vorlage Abschlussarbeit (LaTeX)
+%%%
+%%% V1   03/2017, Stefan Etschberger (HSA)
+%%% V1.1 04/2021, rnw-hack für biblatex-run
+%%% V2   05/2021, Titelblatt und Erweiterungen: Stefan Jansen (HSA)
+%%% V2.1 05/2021, Trennung von R-Support und einfachem LaTeX: Phillip Heidegger (HSA)
+%%% V2.2 01/2024, Anpassung an THA-Layout
+%%% V3   01/2024, I18n
+%%% V3.1 10/2024, Phillip Heideger, Online Version präferiert, Reparatur langes Inhaltsverzeichnis,
+%%%               Erklärung Referenzen, blau für Refs & Links
+%%% V4   12/2026, Titelblatt, Seitenlayout, Gliederung und Hinweistexte nach der Word-Vorlage
+%%%               THA_Bachelorarbeit2024.docx
+%%% ---------------------------------------------------------------------------------
+\documentclass[12pt,a4paper%
+              ,oneside     % fuer PDF-Abgabe, bei Druck twoside
+              ,titlepage
+              ,cleardoublepage=empty%
+              ,parskip=half,
+              ]{scrreprt}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\usepackage[authorName={Nico Friedrich}
+           ,authorEnrolmentNo={Matrikelnummer}
+           ,authorStreet={Straße und Hausnummer}
+           ,authorZip={PLZ}
+           ,authorCity={Ort}
+           ,authorEMail={E-Mail}
+           ,authorPhone={Telefon}
+           ,authorSignaturePlace={Augsburg}
+           ,studyProgram={Creative Engineering}
+           ,thesisType={Bachelorarbeit}
+%           ,thesisType={Masterarbeit}
+           ,thesisTitle={Entwicklung eines digitalen Echtzeit-Stethoskops mit FHIR-Anbindung}
+%           ,thesisSubtitle={Untertitel (optional)}
+           ,faculty=%
+                     {{Fakultät\\Elektrotechnik}}
+%                     {{Fakultät für \\ Angewandte \\ Geistes-  und  \\ Naturwissenschaften}}
+%                     {{Fakultät für \\ Architektur und \\ Bauwesen}}
+%                     {{Fakultät für \\ Gestaltung}}
+%                     {{Fakultät für \\ Informatik}}
+%                     {{Fakultät für \\ Maschinenbau und \\ Verfahrenstechnik}}, showDiesel=true
+%                     {{Fakultät für \\ Wirtschaft}}
+           ,topicAssignment={20.~Oktober 2026}
+           ,submissionDate={11.~Januar 2027}
+           ,supervisor={Erstprüfer/in}
+           ,supervisorDeputy={Zweitprüfer/in}
+%           ,supervisorDeputyLabel={Zweitprüferin}
+%           ,supervisorLabel={Erstprüferin}
+%           ,language={en}
+           ,bibliographyStyle={alphabetic}
+%           ,bibliographyStyle={ieee}
+%           ,bibliographyStyle={numeric}
+%           ,bibliographyStyle={authoryear}
+           ]{THA-Abschlussarbeit}
+
+% ====== mögliches Setup fürs PDFs =======
+\hypersetup{
+  colorlinks=true,
+  allcolors = THAi-Blue, % oder THAred ??
+  linktocpage
+}
+% Siehe:
+% https://ctan.net/macros/latex/contrib/hyperref/doc/hyperref-doc.pdf
+% S. Kap. 5, S. 10 ff
+
+% Ohne diese Zeile: Mit klickbaren links
+% \hypersetup{draft}
+
+
+% Literaturdatenbank (.bib-Datei) aus Citavi o.ä.
+\bibliography{Literatur_Abschlussarbeit}
+% Quellenregister des Projekts, erzeugt von thesis-material/_build/build.py
+\addbibresource{../thesis-material/quellen.bib}
+
+\graphicspath{{Bilder/}}
+
+\usepackage{caption}
+\DeclareCaptionLabelFormat{something}{#2.#1.}
+\captionsetup[lstlisting]{labelformat=something}
+
+\begin{document}
+
+% Sprachauswahl zum Umschalten innerhalb des Textes.
+% Alternativen: \thesisLanguage, ngerman, english
+\selectlanguage{\thesisLanguage}
+
+%%% --------------------------------------------------
+%%% Unnummerierte Teile zu Beginn der Arbeit
+%%% --------------------------------------------------
+\pagenumbering{Roman}
+
+\THAtitlepage
+
+\input{vorspann/kurzfassung}
+
+\tableofcontents
+
+\listoffigures % Abbildungsverzeichnis
+\THAwithoutPageBreak{\listoftables} % Tabellenverzeichnis
+
+\input{vorspann/abkuerzungen}
+
+\input{vorspann/vorwort}
+
+%%% --------------------------------------------------
+%%% Nummerierte Kapitel
+%%% --------------------------------------------------
+\cleardoublepage
+\pagenumbering{arabic}
+
+\input{kapitel/01-aufgabenbeschreibung}
+\input{kapitel/02-stand-der-technik}
+\input{kapitel/03-arbeitsspezifisches-kapitel}
+\input{kapitel/04-realisierungsalternativen}
+\input{kapitel/05-hinweise-zur-vorlage}
+\input{kapitel/06-ergebnisse}
+\input{kapitel/07-zusammenfassung}
+
+%%% --------------------------------------------------
+%%% Teile am Ende der Arbeit
+%%% --------------------------------------------------
+\appendix
+
+\input{anhang/anhang}
+
+\input{anhang/glossar}
+
+\printbibliography[title={\localeBibliography}, heading=bibintoc]
+
+\input{vorspann/ki-erklaerung}
+
+% Selbständigkeitserklärung
+\AuthorDeclaration
+
+% Stichwortverzeichnis
+\printindex
+
+\end{document}

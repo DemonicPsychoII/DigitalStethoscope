@@ -1,0 +1,692 @@
+\chapter{Arbeitsspezifisches Kapitel (hier: Hinweise zur Vorlage)}\label{chap:hinweise}
+
+Dieses Kapitel, das ebenso wie die vorhergehenden den Hauptteil der Bachelorarbeit beschreibt,
+überträgt die Beschreibung einer wissenschaftlichen Arbeit von Prof.\ Wolf-Fritz Riekert
+\cite{Riekert2001} auf diese \LaTeX-Vorlage. Es beschreibt also den Umgang mit \LaTeX\ beim
+Anfertigen einer wissenschaftlichen Arbeit.
+
+\section{Muster für eine wissenschaftliche Arbeit}
+
+Diese Vorlage enthält außer den Formatierungen bereits beispielhafte Textinhalte (nämlich den hier
+vorgelegten Text). Diese Textinhalte dienen als unverbindliches Muster für die Gliederung der zu
+schreibenden wissenschaftlichen Arbeit. Durch Löschen und Überschreiben dieser Inhalte kann das
+intendierte Ergebnis erzielt werden. Die Hauptdatei \texttt{Abschlussarbeit-ohneR.tex} legt die
+Angaben für das Titelblatt und die Reihenfolge der Teile fest; der Text selbst steht in den Dateien
+der Ordner \texttt{vorspann/}, \texttt{kapitel/} und \texttt{anhang/}.
+
+\subsection{Gliederung}
+
+Folgende Gliederung ist in dieser Vorlage bereits vorgesehen (Gliederungselemente in Klammern können
+auch weggelassen werden):
+\begin{itemize}
+  \item Titelblatt
+  \item Kurzfassung inkl.\ Schlagwörter
+  \item (Abstract inkl.\ Keywords)
+  \item Inhaltsverzeichnis
+  \item (Abbildungsverzeichnis)
+  \item (Tabellenverzeichnis)
+  \item (Abkürzungsverzeichnis)
+  \item (Vorwort)
+  \item 1 Aufgabenstellung
+  \item 2 Stand der Technik
+  \item 3 Kapitelüberschrift
+  \item (weitere Kapitelüberschriften inkl.\ Untergliederungen usw.)
+  \item 6 Ergebnisse
+  \item 7 Zusammenfassung und Ausblick
+  \item (Anhänge)
+  \item (Glossar)
+  \item Literaturverzeichnis
+  \item Erklärung
+  \item (Stichwortverzeichnis)
+\end{itemize}
+
+Dabei lassen sich die unnummerierten Teile zu Beginn der Arbeit (Titelblatt bis Vorwort), die
+nummerierten Teile in der Mitte der Arbeit (die eigentlichen Kapitel) und die Teile am Ende der
+Arbeit (Anhänge, Glossar, Literaturverzeichnis, Erklärung und Stichwortverzeichnis) unterscheiden.
+Alle diese Teile werden im Folgenden genauer erklärt.
+
+\subsection{Die unnummerierten Teile zu Beginn der Arbeit}
+
+\paragraph{Das Titelblatt}
+Das Titelblatt entspricht den Vorgaben der Technischen Hochschule Augsburg. Tragen Sie Titel,
+Studiengang, die Namen und Kalenderdaten in den Paketoptionen von \texttt{THA-Abschlussarbeit} in der
+Hauptdatei ein; der Befehl \texttt{\textbackslash THAtitlepage} setzt daraus das Titelblatt. Das
+Titelblatt bekommt keine Seitenzahl.
+
+\paragraph{Kurzfassung und Abstract}
+Das folgende Blatt enthält die deutsche Kurzfassung und das englische Abstract, jeweils gefolgt von
+Schlagwörtern bzw.\ Keywords in der jeweiligen Sprache. Die Schlagwörter dienen der Einsortierung in
+einer Bibliothek und sind bei Bachelorarbeiten nicht unbedingt nötig.
+
+\paragraph{Inhaltsverzeichnis}
+Auf der folgenden Seite~III schließt sich das Inhaltsverzeichnis an. \LaTeX\ baut es aus den
+Überschriften automatisch auf; es sollte deshalb nicht von Hand bearbeitet werden. Nach Änderungen
+an Überschriften sind zwei Übersetzungsläufe nötig, was \texttt{latexmk} selbständig erledigt.
+
+\paragraph{Abbildungsverzeichnis und Tabellenverzeichnis}
+Nach dem Inhaltsverzeichnis sind ein Abbildungsverzeichnis und ein Tabellenverzeichnis eingerichtet.
+Diese Verzeichnisse bauen sich wie das Inhaltsverzeichnis aus den Beschriftungen
+(\texttt{\textbackslash caption}) automatisch auf. Wenn Sie keine solchen Verzeichnisse wünschen,
+löschen Sie die Befehle \texttt{\textbackslash listoffigures} bzw.\
+\texttt{\textbackslash listoftables} in der Hauptdatei.
+
+\paragraph{Abkürzungsverzeichnis}
+Wenn dies erforderlich ist, kann sich hier ein Abkürzungsverzeichnis anschließen. Das
+Abkürzungsverzeichnis enthebt Sie jedoch nicht von der Aufgabe, eine Abkürzung bei deren erstmaliger
+Verwendung zu erklären. Das Paket \texttt{acronym} übernimmt das: Abkürzungen werden in
+\texttt{vorspann/abkuerzungen.tex} mit \texttt{\textbackslash acro} definiert und im Text mit
+\texttt{\textbackslash ac} verwendet. Beim ersten Auftreten erscheint die ausgeschriebene Form mit
+dem Kürzel in Klammern, danach nur das Kürzel, wie hier bei den \ac{ALP}. Das
+Verzeichnis zeigt nur Abkürzungen, die im Text vorkommen. Das Abkürzungsverzeichnis kann auch
+weggelassen werden.
+
+\paragraph{Vorwort}
+Auch das Vorwort gehört nicht zu den Pflichtteilen einer wissenschaftlichen Arbeit und kann
+weggelassen werden. Es enthält Äußerungen, die nicht Bestandteil der eigentlichen Arbeit sind,
+sondern sich auf den Entstehungsprozess der Arbeit beziehen. Die Überschrift des Vorworts ist wie
+alle vorangegangenen Überschriften nicht nummeriert (\texttt{\textbackslash addchap}, siehe
+\cref{sec:ueberschriften}).
+
+\subsection{Die nummerierten Teile in der Mitte der Arbeit}
+
+Der eigentliche Inhalt der Arbeit steht in Kapiteln und Kapiteln untergeordneten
+Gliederungseinheiten, die nummerierte Überschriften besitzen. Die Einrichtung von nummerierten (und
+unnummerierten) Überschriften wird in \cref{sec:ueberschriften} erklärt.
+
+\subsection{Die Teile am Ende der Arbeit}
+
+\paragraph{Anhänge}
+Anhänge enthalten Informationen zur Arbeit, die aber zu umfangreich sind, um in die eigentlichen
+Kapitel aufgenommen zu werden. Nach dem Befehl \texttt{\textbackslash appendix} nummeriert \LaTeX\
+die Anhänge selbst mit Buchstaben, so wie hier:
+\begin{itemize}
+  \item Anhang A: Anhangkapitelüberschrift
+  \begin{itemize}
+    \item A.1 Anhangabschnittüberschrift
+    \begin{itemize}
+      \item A.1.1 Anhangunterabschnittüberschrift
+      \item A.1.2 Anhangunterabschnittüberschrift
+    \end{itemize}
+    \item A.2 Anhangabschnittüberschrift
+  \end{itemize}
+  \item Anhang B: Anhangkapitelüberschrift
+\end{itemize}
+
+\paragraph{Glossar}
+Das Glossar erklärt Fachbegriffe, die nicht jedem Leser geläufig sind. Es steht in
+\texttt{anhang/glossar.tex} und kann weggelassen werden.
+
+\paragraph{Das Literaturverzeichnis}
+Das Literaturverzeichnis besitzt keine nummerierte Überschrift. Es enthält nur die verwendeten
+Quellen. Soll auch nicht verwendete Literatur aufgeführt werden, so sollte dies unter einer eigenen
+(ebenfalls unnummerierten) Überschrift (\enquote{Weiterführende Literatur}) geschehen. Wie das
+Literaturverzeichnis entsteht, erklärt \cref{sec:literaturverzeichnis}.
+
+\paragraph{Erklärung zur Abschlussarbeit}
+Mit der Erklärung wird versichert, dass die vorliegende Bachelorarbeit selbständig angefertigt wurde
+und nur die in der Arbeit ausdrücklich benannten Quellen und Hilfsmittel benutzt wurden. Die
+Erklärung soll unverändert belassen werden; der Befehl \texttt{\textbackslash AuthorDeclaration}
+setzt sie in der gewählten Sprache.
+
+Die Erklärung muss auf den abzuliefernden Exemplaren wahrheitsgemäß von Hand unterschrieben und mit
+dem Datum versehen werden.
+
+\paragraph{Stichwortverzeichnis}
+Ihre Arbeit kann ein Stichwortverzeichnis, auch Index genannt, enthalten; erforderlich ist das jedoch
+nicht. Einträge im Index werden mit dem Befehl \texttt{\textbackslash index} festgelegt, siehe
+\cref{sec:stichwortverzeichnis}. Wenn Sie kein Stichwortverzeichnis wünschen, löschen Sie den Befehl
+\texttt{\textbackslash printindex} in der Hauptdatei.
+
+\section{Gestaltung wissenschaftlicher Arbeiten mit der Vorlage}
+
+In diesem Abschnitt werden die einzelnen Funktionalitäten zur Formatierung einer wissenschaftlichen
+Arbeit aus Benutzersicht beschrieben. Diese sind im Wesentlichen durch die Befehle und Umgebungen
+gegeben, die \LaTeX\ und die Datei \texttt{THA-Abschlussarbeit.sty} bereitstellen.
+
+\subsection{Allgemeine Einstellungen}
+
+Die Vorlage legt eine Reihe allgemeiner Einstellungen fest, um die sich der Benutzer nicht zu kümmern
+braucht. Die Seitenränder (links 35\,mm, rechts 25\,mm, oben 25\,mm, unten 20\,mm), die Schriften und
+die Abstände entsprechen der Word-Vorlage der Hochschule.
+
+Es ist eine Kopfzeile eingerichtet, die automatisch auf allen Seiten außer dem Titelblatt erscheint.
+Die Kopfzeile enthält die aktuell gültige Kapitelüberschrift sowie die Seitennummerierung.
+
+Die Seitennummerierung ist so eingerichtet, dass die zweite Druckseite, welche die Kurzfassung
+enthält, die Seitennummer~II erhält. Die Titelseite besitzt die Seitennummer~I, welche jedoch nicht
+angezeigt wird. Ab dem ersten Kapitel zählen arabische Seitenzahlen ab~1.
+
+\subsection{Schreiben von normalem Fließtext}
+
+Normaler Fließtext wie in diesem Absatz wird einfach geschrieben; eine Leerzeile beendet einen
+Absatz. Der Text erscheint in 12\,pt in einer Times-Schrift im Blocksatz mit dem 1,3-fachen
+Zeilenabstand. Überschriften stehen in einer serifenlosen Schrift.
+
+Times ist eine sogenannte Serifenschrift, d.\,h.\ die Schrifttypen besitzen \enquote{Füßchen}.
+Serifenschriften bieten eine gute Zeilenführung und gelten deshalb als besonders lesefreundlich.
+Schriften ohne Serifen wie Arial oder Helvetica werden von manchen Menschen als moderner empfunden.
+Schriften mit fester Zeichenbreite wie \texttt{diese hier} werden in wissenschaftlichen Texten nur zur
+Wiedergabe von Computerprogrammen o.\,ä.\ verwendet.
+
+\subsection{Fußnoten}
+
+Fußnoten werden mit dem Befehl \texttt{\textbackslash footnote\{\dots\}} direkt an der Stelle in den
+Text eingefügt, auf die sie sich beziehen\footnote{So wie diese Fußnote. Nummerierung und Platzierung
+übernimmt \LaTeX.}.
+
+\subsection{Abbildungen}\label{sec:abbildungen}
+
+Abbildungen werden in eine \texttt{figure}-Umgebung gesetzt und mit \texttt{\textbackslash
+includegraphics} eingebunden. Mit \texttt{\textbackslash caption} erhalten sie eine Beschriftung
+unterhalb der Abbildung, die automatisch nummeriert und ins Abbildungsverzeichnis übernommen wird.
+Mit \texttt{\textbackslash label} und \texttt{\textbackslash ref} bzw.\ \texttt{\textbackslash cref}
+wird auf Abbildungen verwiesen; Nummern und Seitenzahlen bleiben bei Änderungen aktuell.
+
+Es folgt die Abbildung~\ref{fig:Gauss} auf Seite~\pageref{fig:Gauss}, die dynamisch (gleitend)
+eingebunden wird. Das ist typischerweise eine gute Idee und man sollte Grafiken, wenn es nicht
+unbedingt anders gemacht werden soll, von \LaTeX\ automatisch positionieren lassen.
+
+\begin{figure}
+\centering
+\includegraphics[angle=0, width=.3\textwidth]{karl_friedrich_gauss}
+\caption{\index{Grafik}\index{jpg}Ein jpeg-Bild, hier mit Gauß darauf\label{fig:Gauss}}\par
+\end{figure}
+
+\subsection{Tabellen}
+
+Tabellen können ähnlich behandelt werden wie Abbildungen. Sie stehen in einer \texttt{table}-Umgebung,
+tragen ebenfalls Beschriftungen mit automatischer Nummerierung und werden in das Tabellenverzeichnis
+aufgenommen. Im Gegensatz zu einer Abbildung steht die Beschriftung einer Tabelle oberhalb der
+Tabelle (\cref{tab:abbildungen-tabellen}).
+
+\begin{table}[htb]
+\centering
+\caption{Unterschiede zwischen Abbildungen und Tabellen}\label{tab:abbildungen-tabellen}
+\begin{tabular}{lll}
+\toprule
+Darstellungsform & Lage der Beschriftung & Umgebung \\
+\midrule
+Abbildung & unterhalb & \texttt{figure} \\
+Tabelle   & oberhalb  & \texttt{table} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Zitate und Quellenangaben}\label{sec:zitate}
+
+\citet{Roos1997} definiert den Begriff Zitat als die \enquote{wörtliche oder sinngemäße Übernahme
+oder Wiedergabe schriftlicher oder mündlicher Äußerungen anderer}. Man unterscheidet wörtliche und
+sinngemäße Zitate. Die Beispiele stammen aus den Unterlagen zu den \ac{ALP} \parencite{Roos1997}.
+
+\paragraph{Wörtliche Zitate}
+Um wörtliche Zitate handelt es sich, wenn Äußerungen anderer unverändert übernommen werden. Zu
+wörtlichen Zitaten schreibt \citet[S.~65]{Thissen1998}:
+\begin{quote}
+\itshape Kürzere Zitate schließt man in Anführungszeichen ein. Enthält der zitierte Text selbst
+Anführungszeichen, so werden diese in halbe Anführungszeichen (') gesetzt. Längere Zitate, d.\,h.\
+etwa ab drei Zeilen Länge, erhalten einen eigenen Absatz, der etwas eingerückt ist.
+\end{quote}
+
+Die Wiedergabe der Äußerung von Roos zu Beginn dieses Abschnitts ist dementsprechend ein kurzes
+wörtliches Zitat, das durch Anführungszeichen (\texttt{\textbackslash enquote}) markiert ist. Die
+vorstehende Äußerung von Thissen ist ein längeres Zitat, das durch eine Einrückung links und rechts
+(\texttt{quote}-Umgebung) sowie Kursivschrift gekennzeichnet ist.
+
+\paragraph{Sinngemäße Zitate}
+Sinngemäße Zitate werden oft durch indirekte Rede oder äquivalente Formulierungen gekennzeichnet, wie
+in nachfolgenden Beispielen:
+\begin{itemize}
+  \item \citet[S.~8]{Roos1997} führt aus, ein Zitat sei eine wörtliche oder sinngemäße Übernahme
+        oder Wiedergabe schriftlicher oder mündlicher Äußerungen anderer.
+  \item Laut Roos werden durch Zitate schriftliche oder mündliche Äußerungen anderer wörtlich oder
+        sinngemäß in eine wissenschaftliche Arbeit übernommen \cite[S.~8]{Roos1997}.
+\end{itemize}
+
+\paragraph{Quellenangaben}
+In beiden Fällen (wörtliche und sinngemäße Zitate) sind Quellenangaben erforderlich. Es gibt
+prinzipiell zwei Arten, Quellen anzugeben:
+\begin{itemize}
+  \item Angabe der kompletten Fundstelle (z.\,B. Autor, Buchtitel, Verlag, Jahreszahl, Seitennummer)
+        in einer Fußnote.
+  \item Verweis auf einen Eintrag im Literaturverzeichnis, falls erforderlich gefolgt von einer
+        Seitenzahl, z.\,B.\ \cite[S.~8]{Roos1997}. Dies wird hier empfohlen. Die komplette
+        Quellenangabe steht dann im Literaturverzeichnis.
+\end{itemize}
+
+\paragraph{Wie verweist man auf Quellen?}
+Die Quellen stehen in der Literaturdatenbank \texttt{Literatur\_\allowbreak Abschlussarbeit.bib}. Im Text
+verweist \texttt{\textbackslash cite\{schlüssel\}} auf eine Quelle, \texttt{\textbackslash
+citet\{schlüssel\}} nennt zusätzlich die Autoren im Satz. Die Paketoption \texttt{bibliographyStyle}
+wählt den Zitierstil: \texttt{alphabetic} wie hier ([TSG16]), \texttt{ieee} oder \texttt{numeric}
+([1]) oder \texttt{authoryear} (Tietze u.\,a.\ 2016). Das IEEE Editorial Style Manual beschreibt den
+IEEE-Stil \parencite{IEEE2014}.
+
+Hier wird \citet{Neumann:1977} zitiert. Zitate sollten in den Text eingebunden werden, zum Beispiel
+eine Quelle aus einem Tagungsband, hier von \citet{Bauer} oder ein Artikel aus einer Fachzeitschrift
+(auf den dann in einer Klammer beispielsweise bei \cite{Fox:2002} verwiesen wird).
+
+Noch ein Absatz mit einem Zitat aus einem Buch, nämlich von \citet{R:Chambers:1998}. Webseiten, zum
+Beispiel das Dokument von \citet{xmlComparingSchemata}, sollten nur äußerst sparsam referenziert
+werden.
+
+Hier wird ein Buch zitiert, nämlich das von \citet{darwin}. Die Arbeit von \citet{meulman} ist in
+einer wissenschaftlichen Fachzeitschrift veröffentlicht worden. Ein Beispiel für einen Aufsatz in
+einem Tagungsband liefert \citet{banzhaf96effect}. In Ausnahmefällen zu zitieren ist eine
+unveröffentlichte Abschlussarbeit, zum Beispiel eine Diplom-, Bachelor- oder Masterthesis, wie die
+von \citet{holzheuer}. Ganz selten ist man gezwungen, Manuale oder Referenzen zu referenzieren, die
+nur im Internet zugänglich sind und zudem keinen ausgewiesenen Autor haben, wie zum Beispiel die
+Anleitung von \citet{hornik} oder der Aufsatz von \citet{xmlComparingSchemata}.
+
+\subsection{Computerprogramme}
+
+Computerprogramme und andere in formalen Sprachen geschriebene Codeteile wie z.\,B.\ HTML-Quelltexte
+oder SQL-Anweisungen werden in einer Schrift mit fester Zeichenbreite dargestellt. Dafür steht die
+\texttt{lstlisting}-Umgebung des Pakets \texttt{listings} bereit, für kurze Stücke im Fließtext der
+Befehl \texttt{\textbackslash lstI}, z.\,B.\ \lstI{printf("Hallo");}.
+
+Ein Beispiel ist die nachfolgende C-Funktion zum Ersetzen doppelter Leerzeichen in einer
+Zeichenkette:
+\begin{lstlisting}[language=C]
+void collapseDoubleSpaces(char *text)
+{
+    char *target = text;
+    for (const char *source = text; *source != '\0'; source++) {
+        if (!(source[0] == ' ' && source[1] == ' ')) {
+            *target++ = *source;
+        }
+    }
+    *target = '\0';
+}
+\end{lstlisting}
+
+\subsection{Nummerierungen und Aufzählungen}
+
+Es gibt im Wesentlichen drei Formen von Listen bzw.\ Aufzählungen.
+
+\paragraph{Nummerierte Aufzählungen}
+Bei der \texttt{enumerate}-Umgebung wird durchgezählt
+ \begin{enumerate}
+  \item Die erste Ebene 
+   \begin{enumerate}
+    \item zweite Ebene
+    \item zweiter Eintrag zweite Ebene
+    \item Hier nun die dritte Ebene:
+      \begin{enumerate}
+        \item Meistens ist es nicht nötig noch weiter zu schachteln
+        \item aber sollte man es doch mal brauchen, so steht auch noch 
+         \begin{enumerate}
+           \item weitere 
+           \item Ebenen 
+           \item zur Verfügung.
+         \end{enumerate}
+        \item Aber meist reicht diese hier!  
+      \end{enumerate}
+    \end{enumerate}
+  \item Zweiter Eintrag in der ersten Ebene
+ \end{enumerate}
+
+\paragraph{Ohne Nummerierung}
+ 
+Sollte man keine Nummerierung benötigen, so gibt es auch die einfachen Spiegelstriche. 
+Die \texttt{itemize}-Umgebung stellt einfache Spiegelstriche oder deren Pendants zur Verfügung. 
+
+\begin{itemize}
+   \item Die erste Ebene 
+   \begin{itemize}
+    \item zweite Ebene
+    \item zweiter Eintrag zweite Ebene
+    \item Hier nun die dritte Ebene:
+      \begin{itemize}
+        \item Meistens ist es nicht nötig noch weiter zu schachteln
+        \item aber sollte man es doch mal brauchen, so steht auch noch 
+         \begin{itemize}
+           \item genau eine weitere 
+           \item Ebene 
+           \item zur Verfügung.
+         \end{itemize}
+        \item Aber meist reicht die dritte schon.  
+      \end{itemize}
+    \end{itemize}
+  \item Zweiter Eintrag in der ersten Ebene
+ \end{itemize}
+
+\paragraph{Beschreibende Aufzählungen}
+
+\begin{description}
+\item[description] Diese oberste Aufzählungsebene hier ist mit Hilfe der Umgebung \texttt{description} gemacht. Das hat den Vorteil, dass alle folgenden Zeilen eingerückt sind, was den gesamten Text leserlich macht. 
+\item[Fortsetzung] Der zu beschreibende Titel der Aufzählung wird dabei in eckigen Klammern hinter das \texttt{item} gesetzt. Dies ist auch bei anderen Aufzählungen möglich.
+\end{description}
+
+Es gibt einige Pakete, die bei den Aufzählungen helfen. Das beste ist das \texttt{enumitem}-Paket, mit dem man sämtliche Parameter einer Aufzählung kontrollieren kann, seien es die Nummerierung, Abstände oder das Einrücken. 
+
+Schön ist außerdem die Option \texttt{[resume]} wenn durchnummerierte Aufzählungen fortgeführt werden sollen
+\begin{enumerate}
+\item Text in einer Aufzählung
+\item und noch ein Punkt
+\end{enumerate}
+%
+Nun ein kurzer Text, der außerhalb der Aufzählung ist, damit man besser erkennen kann was passiert, wenn die Aufzählung weiter gehen soll.
+%
+\begin{enumerate}[resume]
+\item Text in der zweiten Aufzählung mit \texttt{[resume]}-Option
+\item mit dem Befehl \texttt{addtocounter} kann man auch den Counter hochzählen
+\addtocounter{enumi}{4}
+\item so dass hier zum Beispiel um 4 hochgezählt wurde.
+\end{enumerate}
+
+\subsection{Überschriften}\label{sec:ueberschriften}
+
+Für Überschriften gibt es besondere Befehle. Dies hat zum einen den Vorteil, dass gleichrangige
+Überschriften im Druckbild stets gleichartig erscheinen. Zum anderen werden Überschriften auf diese
+Weise automatisch ins Inhaltsverzeichnis aufgenommen. Außerdem werden Querverweise auf
+Überschriftennummern und -texte möglich.
+
+Überschriften können auf unterschiedlichen Ebenen liegen. Kapitelüberschriften liegen auf Ebene~1,
+die in der Hierarchie um eine Stufe tiefer stehenden Abschnittsüberschriften auf Ebene~2,
+Unterabschnittsüberschriften auf Ebene~3 usw. Es wird empfohlen, nicht mehr als drei, in
+Ausnahmefällen vier Überschriftebenen zu verwenden (\cref{tab:ueberschriften}).
+
+\begin{table}[htb]
+\centering
+\caption{Beispiele für Überschriftebenen}\label{tab:ueberschriften}
+\begin{tabular}{llll}
+\toprule
+Nummer & Überschrift & Ebene & Befehl \\
+\midrule
+1     & Kapitelüberschrift         & 1 & \texttt{\textbackslash chapter} \\
+3.1   & Abschnittsüberschrift      & 2 & \texttt{\textbackslash section} \\
+3.2.1 & Unterabschnittsüberschrift & 3 & \texttt{\textbackslash subsection} \\
+--    & Weitere Unterteilung       & 4 & \texttt{\textbackslash subsubsection} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Diese Befehle bringen folgende Eigenschaften mit:
+\begin{itemize}
+  \item Bis zur Ebene~3 werden die Überschriften ins Inhaltsverzeichnis aufgenommen.
+  \item Überschriften der Ebene~1 beginnen eine neue Seite.
+  \item Überschriften sind linksbündig gesetzt und werden nicht getrennt.
+  \item Überschriften werden mit dem nachfolgenden Absatz zusammengehalten, was alleinstehende
+        Überschriften verhindert.
+\end{itemize}
+
+Im Normalfall besitzen Überschriften eine Nummerierung. Für die unnummerierten Kapitel zu Beginn und
+am Ende einer wissenschaftlichen Arbeit dient \texttt{\textbackslash addchap}; es nimmt die
+Überschrift trotzdem ins Inhaltsverzeichnis auf. Soll eine Überschrift der Ebene~1 ausnahmsweise
+keine neue Seite beginnen, wie das Abstract unter der Kurzfassung, so wird sie in
+\texttt{\textbackslash THAwithoutPageBreak\{\dots\}} gesetzt.
+
+\subsection{Mathematische Formeln}
+
+Hier kommt eine abgesetzte Formel ohne Nummerierung:
+%
+\begin{align*}
+\frac{a+1}{b+1} \quad \tfrac{a+1}{b+1} \quad  \dfrac{a+1}{b+1} \quad \nicefrac{a}{b}
+\end{align*}
+%
+In einem Text ist $\nicefrac{1}{8}$ schöner als $\frac{1}{8}$. 
+%	
+\begin{align}
+\label{eq:pythagoras} a^2 + b^2  & = c^2 \\ 
+\label{eq:fermat} a^n + b^n & = c^n \\ 
+\label{eq:schoen} \textsf{e}^{\textsf{i}\pi} +1 & = 0 \quad \text{mit} \quad  \textsf{i}^2  = -1   
+\end{align}	
+%
+\begin{align}
+f(x) = A \sin(\alpha x + b) + \log(x) \cdot \sin\left(\frac{x}{y}\right) \\
+g(x) = \left(\frac{\ \ x (1-x^2)\ \ }{\frac{1}{2-x^2 +3x -y^2}} \right)
+\end{align}
+%	
+Man nennt die %Bsp. um auch "Formel" klickbar und farbig zu machen:
+  \hyperref[eq:pythagoras]{Formel~\eqref{eq:pythagoras}}
+  % es geht auch, dies erfordert eine Anpassung in der STY Datei um cleverref zu laden (oder laden des Packets im Header):
+  % cref kann dann Referenzen basierend auf dem Counter automatisch korrekt generieren, d.h. "Kapitel X, Abschnitt Y, Tabelle 2, Gleichung (7), etc."
+  % \cref{eq:pythagoras}
+  % Formel~\eqref{eq:pythagoras}
+den Satz des Pythagoras. Die Fermat'sche Vermutung besagt, dass Gleichung~\eqref{eq:fermat} keine positiven ganzzahligen Lösungen $a, b, c$ für $n \ge 3$ hat und wurde 1994 von Andrew Wiles und Richard Taylor bewiesen. 
+
+Gleichung~\eqref{eq:schoen} wird oft als die schönste Gleichung der Mathematik bezeichnet. Um Konstanten von Variablen zu unterscheiden sollte man die Eulersche Zahl sowie die imaginäre Einheit in Formeln aufrecht setzen. Das geht mithilfe von \newline \lstinline!\text{<zeichen>}!. 
+%
+\begin{align}
+\label{eq:binomial}
+(a+b)^n = \sum_{k = 0}^{n} \binom{n}{k} a^k b^{n-k}
+\end{align}	
+%	
+Der junge Carl-Friedrich Gauss fand zu Schulzeiten die Formel $\sum_{j = 1}^N = \frac{1}{2}N(N+1)$. Innerhalb von Text ist es auch möglich die Grenzen ober- und unterhalb zu setzen. Dafür existiert der Befehl {\lstI{limits}}. Das sieht dann so aus: $\zeta(x) = \sum\limits_{n=1}^{\infty} \frac{1}{n^x}$, und erhöht dann etwas unglücklich den Zeilenabstand. Ein paar gesetzte Formeln: % mit den neu definierten Befehlen:	
+%
+\begin{align*}
+\sin(x)^2 + \cos(x)^2 & = 1 &
+\int_{1}^{\infty} \frac{1}{x^2} \, \textrm{d}x & = 1 \\
+\frac{\partial f(x, y)}{\partial y} & = x^2 + 2y
+\end{align*}
+%
+Diese Formeln wurden hier mit der \texttt{align*}-Umgebung (mit Stern "`*"') erstellt, daher sind sie nicht nummeriert. Mit dem Kaufmanns-und (\&) kann man Gleichungen setzen: hier hat jede Zeile ein \texttt{\&} unter vor dem \texttt{=}.  $\cdot$ ist der Malpunkt, $\cdots$ und $\vdots$ sind viele Punkte, und $\ddots$ sind diagonal. Dies ist besonders bei der Darstellung von großen Matrizen sinnvoll, zum Beispiel:
+%
+\begin{align*}
+A= (a_{ij})_{m,n} = \begin{pmatrix} a_{11} & a_{12} & \cdots & a_{1n} \\ a_{21} & a_{22} & \cdots & a_{2n} \\ \vdots  & \vdots & \ddots & \vdots \\  a_{m1} & a_{m2} & \cdots & a_{mn} \end{pmatrix} 
+\end{align*}
+%
+\begin{align*}
+\left(\frac{1}{2} + \frac{3}{5}\right) \cdot 7 = \frac{77}{10}
+\end{align*}
+
+Für logische Zusammenhänge braucht man oft die Implikation $\implies$ oder die Äquivalenz $\iff$. Die Verneinung einer Aussage kann man entweder so $\neg A$ oder auch $\overline{A}$ darstellen. Für die logischen Vernüpfungen gibt es $\wedge$ und $\vee$ (so wie jede Menge anderer Zeichen...). 
+
+Manchmal braucht man auch die Menge der natürlichen Zahlen, dafür nimmt man das Paket \texttt{dsfont}, so dass man zum Beispiel schreiben kann:
+%
+\begin{align}
+\mathds{N} & = \{1, 2, 3, \cdots \} \\
+\mathds{Z} & = \{0, \pm 1, \pm 2, \pm 3, \cdots \}
+\end{align}
+%
+und analog natürlich auch $\mathds{Q, R, C}$ oder bleibige andere Großbuchstaben: 
+%
+\begin{align*}
+\mathds{A, B, D, E, F, G, H, I, J, K, L, M, O, P, S, T, V, W, X, Y}.
+\end{align*}
+%
+Wenn man Matrizen braucht, so gibt es diverse Matrix-Umgebungen:
+%
+\begin{align*} 
+\begin{matrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{matrix} \quad  
+\begin{pmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{pmatrix} \quad  \begin{vmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{vmatrix} \quad  \begin{Vmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{Vmatrix} \quad  \begin{bmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{bmatrix} \quad  \begin{Bmatrix} a_{11} & a_{12} \\ a_{21} & a_{22} \end{Bmatrix} \quad  \end{align*}
+%
+Hier wurden der Reihe nach die Umgebungen \texttt{matrix}, \texttt{pmatrix}, \texttt{vmatrix}, \texttt{Vmatrix}, \texttt{bmatrix}, \texttt{Bmatrix} verwendet. Zur Fallunterscheidung gibt es die \texttt{cases}-Umgebung:
+%
+\begin{align*}
+|x| = \begin{cases}
+\phantom{-}x & \text{falls } \, x>0 \\ -x & \text{falls } x< 0
+\end{cases}
+\end{align*}
+%
+Will man unter oder über Terme etwas schreiben, so kann gibt es die Befehle {\lstinline!\underbrace{}!} und {\lstinline!\overbrace{}!}
+\begin{align}
+\underbrace{x^3 + 7x^2 + 3x -7 = 0}_{\text{notwendige Bedingung}}  \quad \overbrace{f'(x) = 0}^{\text{Nullstellen}}.
+\end{align}	
+%		
+Mit {\lstinline!\underline{}!} und {\lstinline!\overline{}!} können Ausdrücke in einer Mathematikumgebung unterstrichen bzw. überstrichen (gibt es das Wort in diesem Zusammenhang?!) werden:
+%
+\begin{align*}
+\underline{a} = \vec{a} = \frak{a} \quad \text{oder} \quad \overline{a + \text{i} b} = a - \text{i} b
+\end{align*}
+%
+Oft sind in wissenschaftlich-mathematischen Texten griechische Buchstaben nötig:
+%
+
+\begin{minipage}{.45\textwidth}
+\centering
+
+\begin{tabular}{ccl} \toprule
+Klein & Groß & Name \\ \midrule
+$\alpha$ & \textrm{A} & Alpha \\    
+$\beta$ & \textrm{B} & Beta \\  
+$\gamma$ & $\Gamma$ & Gamma \\  
+$\delta$ & $\Delta$ & Delta \\ 
+$\epsilon$, $\varepsilon$ & \textrm{E} & Epsilon \\
+$\zeta$ & \textrm{Z} & Zeta \\
+$\eta$ & \textrm{H} & Eta  \\
+$\theta$ , $\vartheta$ & $\Theta$ & Theta \\
+$\iota$ & \textrm{I} & Iota \\
+$\kappa$ & \textrm{K} & Kappa \\
+$\lambda$ & $\Lambda$ & Lambda \\
+$\mu$ & \textrm{M} & My \\ \bottomrule
+\end{tabular}
+\par\end{minipage}
+%
+\hfill
+%
+\begin{minipage}{.45\textwidth}
+\centering
+\begin{tabular}{ccl} \toprule
+Klein & Groß & Name \\ \midrule
+$\nu$ & \textrm{N} & Ny \\
+$\xi$ & $\Xi$ & Xi \\
+\textrm{o} & \textrm{O} & Omikron \\
+$\pi$ & $\Pi$ & Pi \\
+$\rho$, $\varrho$ & \textrm{P} & Rho \\
+$\sigma$ & $\Sigma$ & Sigma  \\
+$\tau$ & \textrm{T} & Tau \\
+$\upsilon$ & $\Upsilon$ & Ypsilon \\
+$\phi$,$\varphi$ & $\Phi$ & Phi \\
+$\chi$ & \textrm{X} & Chi \\
+$\psi$ & $\Psi$ & Psi \\
+$\omega$ & $\Omega$ & Omega \\ \bottomrule
+\end{tabular}
+\par
+\end{minipage}
+
+\subsection{Querverweise}\label{sec:referenzen}
+
+Latex bietet viele Möglichkeiten an, innerhalb des Dokuments auf
+andere Teile zu verweisen.  Sie müssen an der Überschrift, Gleichung
+etc., die referenziert werden soll, ein Label anbringen. Mit dem
+Befehl \verb|\ref| können Sie dann auf das Label verweisen, z.B.
+Abschnitt~\ref{sec:referenzen}. Nachteilig ist hier, dass nur die
+Zahl, d.h. der Counter als Link dargestellt wird, und Sie manuell
+jeweils den passenden Begriff, d.h. Abschnitt, Gleichung, etc.
+anbringen müssen. 
+
+Um hier ein schöneres Ergebnis zu erzielen, gibt es viele Optionen. In
+der Vorlage wird das Packet \verb|hyperref| in der Datei
+\verb|THA-Abchlussarbeit.sty| geladen. Dieses Packet ermöglicht
+z.B. mithilfe des Befehls \verb|hyperref| den Text sowie das Ziel
+einer Referenz zu setzen.  So wird
+\begin{lstlisting}
+  \hyperref[sec:referenzen]{hier}
+\end{lstlisting}
+z.B. so dargestellt: \hyperref[sec:referenzen]{hier}.
+Der generierte Link referenziert wie oben auf
+Abschnitt~\ref{sec:referenzen}.
+
+Als ersten Schritt für eine Verbesserung bieten sich somit folgendes an.
+Sie können nämlich \verb|ref| und \verb|hyperref| kombinieren, so dass z.B.
+\begin{lstlisting}
+\hyperref[sec:referenzen]{Abschnitt~\ref{sec:referenzen}}  
+\end{lstlisting}
+zu folgender schönerer Ausgabe führt: 
+\hyperref[sec:referenzen]{Abschnitt~\ref{sec:referenzen}}.
+
+Allerdings bedeutet dies viel manuelle Arbeit, denn wie Sie leicht
+sehen können, sind dann die Befehle deutlich länger, und auch
+fehleranfällig, da das Label zweimal übergeben werden muss. Es gibt
+zwei gute Möglichkeiten mit diesem Problem umzugehen. Lesen Sie hier
+bitte die Anleitungen von:
+\begin{enumerate}
+\item Paket \texttt{cleveref} (\url{https://ctan.org/pkg/cleveref}): Damit schreiben Sie
+  \verb|\cref{sec:referenzen}|. In der \verb|THA-Abschlussarbeit.sty| ist das Einbinden dieses
+  Pakets schon vorbereitet.
+\item Paket \texttt{hyperref} (\url{https://ctan.org/pkg/hyperref}): Damit schreiben Sie
+  \verb|\autoref{sec:referenzen}|.
+\end{enumerate}
+
+\subsection{Einträge im Stichwortverzeichnis}\label{sec:stichwortverzeichnis}
+
+Einträge im Stichwortverzeichnis können über den \lstI{index}-Befehl generiert werden. Zum Beispiel
+soll der Begriff \emph{Bachelorarbeit}\index{Bachelorarbeit} hier referenziert werden. Außerdem
+sollen noch die Begriffe Apfel\index{Apfel}, Birne\index{Birne} und Zebra\index{Zebra} ins
+Verzeichnis. Damit unter dem Buchstaben mehr als ein Eintrag steht, nehmen wir noch
+\emph{Buch}\index{Buch} und Brille\index{Brille} auf.
+
+\subsection{Literaturverzeichnis}\label{sec:literaturverzeichnis}
+
+Das Literaturverzeichnis setzt \texttt{biblatex} mit \texttt{biber} aus der Literaturdatenbank
+\texttt{Literatur\_\allowbreak Abschlussarbeit.bib}. Es enthält nur die Quellen, die im Text zitiert werden, und
+ist linksbündig gesetzt. Literaturverwaltungen wie Citavi, JabRef oder Zotero exportieren
+\texttt{.bib}-Dateien.
+
+\subsection{Farben}
+
+Farben sind nach CI an der THA eine sehr schwierige Angelegenheit.... Im offiziellen
+CI ist nur die Primärfarbe, unter anderem in Verwendung in der Titelseite und Grautöne
+definiert. 
+
+Hier ein paar Vorschläge:
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}
+  \node[circle, draw, fill=THAi-VividPink, text width=4cm, align=center]    at (0,0) { THAi-VividPink: \\ \#FF0350 };
+  \node[circle, draw, fill=THAi-CyanBlue, text width=4cm, align=center]     at (5,0) { THAi-CyanBlue: \\\#03C5FF } ;
+  \node[circle, draw, fill=THAi-BrightYellow, text width=4cm, align=center] at (10,0) { THAi-BrightYellow: \\\#FFEC03 } ;
+
+  \node[circle, draw, fill=THAi-PinkishRed, text width=4cm, align=center]   at (0,-5) { THAi-PinkishRed: \\\#BF325C } ;
+  \node[circle, draw, fill=THAi-Blue, text width=4cm, align=center]         at (5,-5) { THAi-Blue: \\\#3A91AA } ;
+  \node[circle, draw, fill=THAi-OliveGreen, text width=4cm, align=center]   at (10,-5) { THAi-OliveGreen: \\\#AAA23A } ;
+
+  \node[circle, draw, fill=THAi-Burgundy, text width=4cm, align=center]     at (0,-10) { THAi-Burgundy: \\\#804154 } ;
+  \node[circle, draw, fill=THAi-SlateGray, text width=4cm, align=center]    at (5,-10) { THAi-SlateGray: \\\#3A4F55 } ;
+  \node[circle, draw, fill=THAi-OliveBrown, text width=4cm, align=center]   at (10,-10) { THAi-OliveBrown: \\\#55533A } ;
+\end{tikzpicture}}
+\end{center}
+
+\section{Allgemeine Hinweise zur Arbeit mit \LaTeX}
+
+\subsection{Übersetzen des Dokuments}
+
+Der Befehl \texttt{latexmk -pdf Abschlussarbeit-ohneR.tex} (oder \texttt{make}) erzeugt die PDF-Datei.
+\texttt{latexmk} ruft \texttt{pdflatex}, \texttt{biber} und \texttt{makeindex} so oft auf, bis
+Verzeichnisse, Querverweise und Literaturangaben aktuell sind. Fehlermeldungen stehen in der
+\texttt{.log}-Datei; meist zeigt die erste Fehlermeldung auf die eigentliche Ursache.
+
+\subsection{Rechtschreibprüfung}
+
+Es wird empfohlen, die neue deutsche Rechtschreibung zu verwenden. Stellen Sie sicher, dass die
+Rechtschreibprüfung Ihres Editors aktiviert ist; für \LaTeX-Dateien eignen sich z.\,B.\ die
+Rechtschreibprüfung von TeXstudio oder die Erweiterung LTeX für Visual Studio Code.
+
+\subsection{Silbentrennung}
+
+\LaTeX\ trennt mit dem Paket \texttt{babel} automatisch nach den Regeln der gewählten Sprache. In
+Einzelfällen kann es jedoch immer zu fehlerhaften Trennungen kommen. Es empfiehlt sich daher, die
+Endfassung der Arbeit auf diese Trennungen hin nochmals Korrektur zu lesen. Erforderlichenfalls
+können Sie mit \texttt{\textbackslash -} eine bedingte Trennstelle in ein Wort einfügen, z.\,B.\
+\texttt{Mess\textbackslash -ver\textbackslash -stär\textbackslash -ker}. Auf keinen Fall sollte eine
+Silbentrennung durch Einfügen eines einfachen Bindestrichs erzwungen werden, weil sich dann bei
+kleinen Textänderungen plötzlich ein unerwünschter Bindestrich mitten in einer Zeile befinden kann.
+
+Ein Problem mit der Silbentrennung kann entstehen, wenn Wortteile im Text vorkommen, die mit einem
+Bindestrich beginnen, wie z.\,B.\ in \enquote{Informationsbereitstellung und -nutzung}. Um zu
+verhindern, dass der alleinstehende Bindestrich vom nachfolgenden Wortteil abgetrennt wird, sollte
+man einen geschützten Bindestrich verwenden, den \texttt{babel} als \texttt{\string"=} bereitstellt
+(\enquote{Informationsbereitstellung und "=nutzung}).
+
+\subsection{Sichern der Arbeit}
+
+Sie sollten regelmäßig Sicherungen Ihrer Arbeit vornehmen und Zwischenstände aufbewahren, auf die Sie
+zur Not später zurückgreifen können. Für \LaTeX-Quellen eignet sich eine Versionsverwaltung wie Git:
+Jeder Commit hält einen Zwischenstand fest, und ein entferntes Repository (z.\,B.\ das GitLab der
+Hochschule) dient zugleich als Kopie auf einem anderen Rechner.
+
+\subsection{Abschließende Arbeiten}
+
+Es wird dringend empfohlen, nach Fertigstellung einer wissenschaftlichen Arbeit noch ein paar
+Schritte zur Qualitätssicherung nachzuschalten:
+\begin{itemize}
+  \item Die \texttt{.log}-Datei auf Warnungen zu undefinierten Querverweisen oder Zitaten
+        (\enquote{undefined}) und auf überlange Zeilen (\enquote{Overfull \textbackslash hbox})
+        durchsehen.
+  \item Das gesamte Dokument auf korrekte Silbentrennung und Rechtschreibung hin durchsehen.
+  \item Die Angaben auf dem Titelblatt und in der Erklärung prüfen.
+  \item Die Metadaten der PDF-Datei (Titel, Autor, Stichwörter) mit \texttt{\textbackslash
+        hypersetup} eintragen; sie werden später beispielsweise von einem
+        Dokumentenmanagementsystem oder von einer Suchmaschine ausgewertet.
+\end{itemize}
