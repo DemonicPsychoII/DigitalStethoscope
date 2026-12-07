@@ -2078,3 +2078,73 @@ Mintti Health, *User Guide of Electronic Stethoscope, Model smartho-D2*, publica
 Thinklabs Medical LLC, *Thinklabs One User Manual*, document TLL102.31F, issue date 2023-10, distributor copy <https://www.oaktreeproducts.com/img/product/description/TLONE%20user%20manual%20updated%202024.pdf>, accessed 30 November 2026. PDF p. 3: the device amplifies body sounds with selectable filters; its display shows the volume and filter settings. The manual describes no heart-rate function.
 
 **Cited by:** [Stand der Technik, Digitale Stethoskope am Markt](04-stand-der-technik.md#digitale-stethoskope-am-markt).
+
+<a id="roh_wearable_stethoscope_cureus_2024"></a>
+### roh_wearable_stethoscope_cureus_2024
+
+K. M. Roh, A. Awosika and R. M. Millis, "Advances in Wearable Stethoscope Technology: Opportunities for the Early Detection and Prevention of Cardiovascular Diseases", *Cureus*, vol. 16, no. 12, e75446, 10 December 2024, Table 1 "Heart sounds and characteristics" and Table 2 "Heart sounds and frequency ranges" (p. 3), DOI [10.7759/cureus.75446](https://doi.org/10.7759/cureus.75446), accessed 28 November 2026. Metadata and table locations taken from the citation in the AUDIO design (`Development/system/design/AUDIO/audio-processing.md`, source [1]); not re-checked at the original in this review.
+
+**Cited by:** [Implementierungsbericht](implementierungsbericht/README.md), Kapitel 3.
+
+<a id="noponen_murmur_bmcpediatrics_2007"></a>
+### noponen_murmur_bmcpediatrics_2007
+
+A.-L. Noponen, S. Lukkarinen, A. Angerla and R. Sepponen, "Phono-spectrographic analysis of heart murmur in children", *BMC Pediatrics*, vol. 7, article 23, 2007, Figure 6 (ductus arteriosus, peak frequency 786 Hz), DOI [10.1186/1471-2431-7-23](https://doi.org/10.1186/1471-2431-7-23), accessed 28 November 2026. Metadata and figure location taken from the citation in the AUDIO design (source [2]); not re-checked at the original in this review.
+
+**Cited by:** [Implementierungsbericht](implementierungsbericht/README.md), Kapitel 3.
+
+<a id="scipy_signal_butter_1180"></a>
+### scipy_signal_butter_1180
+
+The SciPy community, *scipy.signal.butter*, SciPy v1.18.0 documentation, <https://docs.scipy.org/doc/scipy-1.18.0/reference/generated/scipy.signal.butter.html>, accessed 28 November 2026. Publication year not stated on the page. Used for the Butterworth design with second-order-section output that the coefficient generator calls.
+
+**Cited by:** [Implementierungsbericht](implementierungsbericht/README.md), Kapitel 3.
+
+<a id="w3c_audio_eq_cookbook_2021"></a>
+### w3c_audio_eq_cookbook_2021
+
+R. Bristow-Johnson (original author), R. Toy (editor), *Audio EQ Cookbook*, W3C Working Group Note, Audio Working Group, 8 June 2021, <https://www.w3.org/TR/audio-eq-cookbook/>, accessed 7 December 2026. Low-pass and high-pass biquad coefficients with ω0 = 2π f0/Fs and α = sin ω0/(2Q); bilinear transform with frequency-warping compensation.
+
+**Cited by:** [Implementierungsbericht](implementierungsbericht/README.md), Kapitel 3.
+
+<a id="rabiner_autocorrelation_pitch_1977"></a>
+### rabiner_autocorrelation_pitch_1977
+
+L. R. Rabiner, "On the use of autocorrelation analysis for pitch detection", *IEEE Transactions on Acoustics, Speech, and Signal Processing*, vol. ASSP-25, no. 1, pp. 24–33, February 1977, DOI [10.1109/TASSP.1977.1162905](https://doi.org/10.1109/TASSP.1977.1162905). Metadata checked on 7 December 2026 against the author's reprint (<https://web.ece.ucsb.edu/Faculty/Rabiner/ece259/Reprints/110_autocorrelation%20pitch.pdf>) and Semantic Scholar; full text not read in this review. Topic: autocorrelation pitch detection with nonlinear preprocessing for spectral flattening.
+
+**Cited by:** [Implementierungsbericht](implementierungsbericht/README.md), Kapitel 4.
+
+<a id="boehm_seqlocks_2012"></a>
+### boehm_seqlocks_2012
+
+H.-J. Boehm, "Can seqlocks get along with programming language memory models?", in *Proceedings of the 2012 ACM SIGPLAN Workshop on Memory Systems Performance and Correctness (MSPC '12)*, Beijing, 16 June 2012, pp. 12–20, DOI [10.1145/2247684.2247688](https://doi.org/10.1145/2247684.2247688). Metadata checked on 7 December 2026 against the ACM Digital Library entry; full text not read in this review. Topic: seqlock implementations in the C++11 memory model.
+
+**Cited by:** [Implementierungsbericht](implementierungsbericht/README.md), Kapitel 4.
+
+<a id="hinnant_date_algorithms_2021"></a>
+### hinnant_date_algorithms_2021
+
+H. Hinnant, *chrono-Compatible Low-Level Date Algorithms*, web document dated 2021-09-01, <https://howardhinnant.github.io/date_algorithms.html>, accessed 7 December 2026. Function `civil_from_days`: shift by 719 468 days, 146 097-day eras, year-of-era and month formulas.
+
+**Cited by:** [Implementierungsbericht](implementierungsbericht/README.md), Kapitel 7.
+
+<a id="jos_introduction_digital_filters_2007"></a>
+### jos_introduction_digital_filters_2007
+
+J. O. Smith III, *Introduction to Digital Filters with Audio Applications*, September 2007 edition, Center for Computer Research in Music and Acoustics (CCRMA), Stanford University, online book <https://ccrma.stanford.edu/~jos/filters/>, accessed 7 December 2026. Publisher and ISBN not shown on the online edition. Chapters used: one-pole filters and their time constant, the biquad section, transposed direct forms, bilinear transformation and frequency warping, Butterworth lowpass design and its poles and zeros. No page numbers; cite by section.
+
+**Cited by:** [Die Firmware erklärt](firmware-erklaert/README.md).
+
+<a id="jos_mathematics_dft_2007"></a>
+### jos_mathematics_dft_2007
+
+J. O. Smith III, *Mathematics of the Discrete Fourier Transform (DFT), with Audio Applications*, 2nd edition, W3K Publishing, 2007, ISBN 978-0-9745607-4-8, online edition <https://ccrma.stanford.edu/~jos/mdft/>, accessed 7 December 2026. Chapters used: sampling theory and aliasing, logarithms and decibels, digital audio number systems (PCM, two's complement), correlation. No page numbers; cite by section.
+
+**Cited by:** [Die Firmware erklärt](firmware-erklaert/README.md).
+
+<a id="zephyr_kernel_services_docs"></a>
+### zephyr_kernel_services_docs
+
+The Zephyr Project, *Zephyr Project Documentation, Kernel Services*: [Threads](https://docs.zephyrproject.org/latest/kernel/services/threads/index.html), [Scheduling](https://docs.zephyrproject.org/latest/kernel/services/scheduling/index.html), [Workqueue Threads](https://docs.zephyrproject.org/latest/kernel/services/threads/workqueue.html), [Message Queues](https://docs.zephyrproject.org/latest/kernel/services/data_passing/message_queues.html), [Semaphores](https://docs.zephyrproject.org/latest/kernel/services/synchronization/semaphores.html) and [Atomic Services](https://docs.zephyrproject.org/latest/kernel/services/other/atomic.html), documentation version "latest", accessed 7 December 2026. The firmware pins Zephyr `357467a011cd`; the pages describe the current release line. Used for: numerically lower priority takes precedence, negative = cooperative and non-negative = preemptible threads, one stack per thread, workqueue processes work items in FIFO order on a dedicated thread, message queues pass fixed-size items between threads and ISRs, semaphore count and limit, atomic variables.
+
+**Cited by:** [Die Firmware erklärt](firmware-erklaert/README.md).
