@@ -205,7 +205,8 @@ Jede Zeile des Fehlerkatalogs hat drei Merkmale ([control_error_policy.c](../../
 Aus dem Code folgt ein Fall, den kein Test abdeckt: `WIFI_CLEANUP_FAILURE` hat niedrige Priorität und ist
 nur durch Neustart löschbar, erlaubt aber den Start. Tritt danach ein Start sperrender Fehler gleicher
 Priorität auf (z. B. `MEASUREMENT_INVALID` nach einer schlechten Messung oder `DELIVERY_FAILURE`, weil die
-Zustellung bei gespeichertem Aufräumfehler sofort endgültig scheitert), bleibt der Aufräumfehler der
+Zustellung bei gespeichertem Aufräumfehler sofort endgültig scheitert; ohne zuvor eingefrorenes Messende
+endet sie stattdessen mit `SERVER_CONNECTION_FAILURE`, das Start nicht sperrt), bleibt der Aufräumfehler der
 angezeigte (zuerst gespeichert). Er ist nicht per Druck löschbar, also greift Regel 2 nicht; Regel 3
 weist jeden Druck ab. Der zweite Fehler kann nie quittiert werden, **Start bleibt bis zum Neustart
 gesperrt**. Das widerspricht REQ-13 („nach WLAN-Fehlern startet das Hören offline“). Eine mögliche

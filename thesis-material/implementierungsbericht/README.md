@@ -1,6 +1,6 @@
 # Implementierungsbericht: Firmware des digitalen Stethoskops
 
-[Zum Schreibbaukasten](../README.md) · [Quellenverzeichnis](../quellen.md)
+[Zum Schreibbaukasten](../README.md) · [Lesefassung ohne Vorwissen: Die Firmware erklärt](../firmware-erklaert/README.md) · [Quellenverzeichnis](../quellen.md)
 
 Dieser Bericht erklärt die Firmware so genau, dass sich jede Zahl, jede Formel und jede Entscheidung in
 der Bachelorarbeit und im Kolloquium begründen lässt. Er beschreibt den Stand **`d9cb61a3`** auf

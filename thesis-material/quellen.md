@@ -2127,3 +2127,24 @@ H.-J. Boehm, "Can seqlocks get along with programming language memory models?", 
 H. Hinnant, *chrono-Compatible Low-Level Date Algorithms*, web document dated 2021-09-01, <https://howardhinnant.github.io/date_algorithms.html>, accessed 7 December 2026. Function `civil_from_days`: shift by 719 468 days, 146 097-day eras, year-of-era and month formulas.
 
 **Cited by:** [Implementierungsbericht](implementierungsbericht/README.md), Kapitel 7.
+
+<a id="jos_introduction_digital_filters_2007"></a>
+### jos_introduction_digital_filters_2007
+
+J. O. Smith III, *Introduction to Digital Filters with Audio Applications*, September 2007 edition, Center for Computer Research in Music and Acoustics (CCRMA), Stanford University, online book <https://ccrma.stanford.edu/~jos/filters/>, accessed 7 December 2026. Publisher and ISBN not shown on the online edition. Chapters used: one-pole filters and their time constant, the biquad section, transposed direct forms, bilinear transformation and frequency warping, Butterworth lowpass design and its poles and zeros. No page numbers; cite by section.
+
+**Cited by:** [Die Firmware erklärt](firmware-erklaert/README.md).
+
+<a id="jos_mathematics_dft_2007"></a>
+### jos_mathematics_dft_2007
+
+J. O. Smith III, *Mathematics of the Discrete Fourier Transform (DFT), with Audio Applications*, 2nd edition, W3K Publishing, 2007, ISBN 978-0-9745607-4-8, online edition <https://ccrma.stanford.edu/~jos/mdft/>, accessed 7 December 2026. Chapters used: sampling theory and aliasing, logarithms and decibels, digital audio number systems (PCM, two's complement), correlation. No page numbers; cite by section.
+
+**Cited by:** [Die Firmware erklärt](firmware-erklaert/README.md).
+
+<a id="zephyr_kernel_services_docs"></a>
+### zephyr_kernel_services_docs
+
+The Zephyr Project, *Zephyr Project Documentation, Kernel Services*: [Threads](https://docs.zephyrproject.org/latest/kernel/services/threads/index.html), [Scheduling](https://docs.zephyrproject.org/latest/kernel/services/scheduling/index.html), [Workqueue Threads](https://docs.zephyrproject.org/latest/kernel/services/threads/workqueue.html), [Message Queues](https://docs.zephyrproject.org/latest/kernel/services/data_passing/message_queues.html), [Semaphores](https://docs.zephyrproject.org/latest/kernel/services/synchronization/semaphores.html) and [Atomic Services](https://docs.zephyrproject.org/latest/kernel/services/other/atomic.html), documentation version "latest", accessed 7 December 2026. The firmware pins Zephyr `357467a011cd`; the pages describe the current release line. Used for: numerically lower priority takes precedence, negative = cooperative and non-negative = preemptible threads, one stack per thread, workqueue processes work items in FIFO order on a dedicated thread, message queues pass fixed-size items between threads and ISRs, semaphore count and limit, atomic variables.
+
+**Cited by:** [Die Firmware erklärt](firmware-erklaert/README.md).
