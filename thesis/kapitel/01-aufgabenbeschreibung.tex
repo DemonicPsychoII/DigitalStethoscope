@@ -1,27 +1,61 @@
-\chapter{Aufgabenbeschreibung/Firmenvorstellung}\label{chap:aufgabenbeschreibung}
+\chapter{Aufgabenbeschreibung und Firmenvorstellung}\label{chap:aufgabenbeschreibung}
 
-In diesem Kapitel wird die Aufgabenstellung beschrieben. Dazu ist es notwendig, das Arbeitsumfeld
-zu erklären, die Problemstellung, in die die eigentliche Aufgabenstellung eingebunden ist, kurz zu
-umreißen und auch die Firma bzw.\ die Abteilung, in der die Arbeit angefertigt wird, kurz
-vorzustellen.
+\section{Firmenvorstellung}
 
-Folgende Überlegungen liegen diesem Kapitel zugrunde:
+Die NewTec GmbH ist ein mittelgroßes Unternehmen mit rund 400~Mitarbeitenden, verteilt auf sechs
+Standorte. % TODO: Quelle für Mitarbeiterzahl, Standorte und Geschäftsbereiche der NewTec GmbH ergänzen
+Das Unternehmen ist ein Hard- und Software-Dienstleister, der in den Branchen Transport,
+Kommunikation, Industrie sowie Medizintechnik tätig ist und dabei einen besonderen Schwerpunkt auf
+Safety und Security legt.
+
+In jedem dieser Bereiche unterstützt die NewTec GmbH mit Kenntnissen über den gesamten
+Entwicklungsprozess nach dem V-Modell sowie der Umsetzung der einzelnen Phasen, von System- und
+Softwareanforderungen über Architektur und Feindesign, bis hin zur Implementierung und den
+zugehörigen Tests (Unit-, Integrations-, System- und Abnahmetests). Zusätzlich zu diesem
+Prozesswissen bietet das Unternehmen Expertise in der Vernetzung von Geräten und Systemen.
+
+In der Medizintechnik wird dieses Wissen über das interne NT-MedLink-Projekt weiter vertieft und
+aktiv angewandt. Ziel ist es, neben dem Wissensaufbau auch Demonstratoren zu entwickeln, die bei
+Schulungen und auf Messen als physische Beispielprodukte eingesetzt werden können. Beispielsweise
+entstanden im Rahmen dieses Projekts bereits ein Pulsoxymeter sowie ein Server-Backend auf Basis
+von \ac{FHIR}, das ein Krankenhausnetzwerk simuliert.
+
+\section{Ausgangssituation und Motivation}
+
+Bei Stethoskopen wird zwischen akustischen, elektronischen und digitalen Stethoskopen
+unterschieden. Die genauen Unterschiede werden im Stand der Technik (\cref{chap:stand-der-technik})
+betrachtet. Bei einem akustischen Stethoskop hört der Arzt die Körpergeräusche des Patienten direkt
+über eine luftdichte Verbindung bis zum Trommelfell, während elektronische und digitale Stethoskope
+die Signale so aufbereiten, dass die Diagnose erleichtert wird.
+
+Zusätzlich ermöglicht der Übergang zu digitalen Systemen die Weiterverarbeitung der aufgenommenen
+und gemessenen Daten, entweder direkt auf dem Gerät, oder auf einem leistungsstärkeren Server,
+wodurch der Arzt bei Routineaufgaben entlastet werden kann. Dies setzt jedoch voraus, dass das
+Stethoskop ein standardisiertes Protokoll des Krankenhauses oder der Praxis unterstützt, um
+Auskultations- und Messdaten an eine externe Stelle zu übermitteln. Ein weit verbreiteter Standard
+hierfür ist \ac{HL7}~\ac{FHIR}. % TODO: allgemeine HL7-FHIR-Quelle ergänzen
+Eine solche Standardisierung ist notwendig, da in einem Krankenhausnetzwerk zahlreiche verschiedene
+Geräte zusammenwirken. Würde jedes Gerät ein eigenes, proprietäres Protokoll verwenden, entstünde
+ein hoher Integrationsaufwand, weshalb ein gemeinsamer Standard erforderlich ist.
+
+\section{Aufgabenstellung und Zielsetzung}
+
+Im Rahmen von NT-MedLink besteht die Aufgabe dieser Arbeit darin, den Produktentwicklungsprozess
+nach dem V-Modell für ein digitales Stethoskop zu durchlaufen. Dies umfasst sowohl die Hardware-
+als auch die Softwareentwicklung. Die geforderten Kernfunktionen sind:
 \begin{itemize}
-  \item Einleitung/Problemstellung/Aufgabenstellung/Aufgabenbeschreibung
-  \item Was ist das Problem? Warum ist es wichtig?
-  \item Was ist das Ziel und wie soll es erreicht werden?
+  \item Audiosignale eines Stethoskop-Bruststücks über ein Mikrofon aufnehmen
+  \item die aufgenommenen Audiodaten so aufbereiten, dass sie die Diagnose für den Arzt
+    vereinfachen
+  \item die Herzfrequenz automatisiert bestimmen und über \ac{FHIR} an das NT-MedLink-Backend
+    übermitteln
+  \item die aufbereiteten Audiodaten ohne hörbare Verzögerung ausgeben
 \end{itemize}
 
-Erforderlich sind daher zum einen Anleitungen zur Erstellung von wissenschaftlichen Arbeiten, die
-bereits auf das verwendete Werkzeug, das Textsatzsystem, hin orientiert sind. Zum anderen werden
-technische Handreichungen und insbesondere auch Vorlagen benötigt, die den technischen Prozess der
-Texterstellung unterstützen. Schließlich wird eine einfache Anleitung benötigt, um alle gebotenen
-technischen Mittel auch erfolgreich nutzen zu können.
+Nicht Bestandteil dieser Arbeit sind die Prüfung des Endgeräts nach medizintechnischen Normen sowie
+eine klinische Validierung.
 
-Erliegen Sie bei der Vorstellung der Firma nicht der Versuchung, einen Text aus dem
-Internetauftritt der Firma oder aus dem Firmenprospekt zu kopieren. Dieser Text ist meist in einem
-Marketing-Stil verfasst, der sich von Ihrem Stil deutlich unterscheidet. Natürlich können Sie Fotos
-und auch Zahlen daraus verwenden, Sie sollen aber die Herkunft\footnote{Der Bezug auf eine
-verwendete Quelle kann auch in einer Fußnote erfolgen. In technischen Dokumentationen wird häufig
-auf Fußnoten verzichtet.} des Materials im Quellenverzeichnis belegen und im Text als Zitat darauf
-hinweisen.
+\section{Aufbau der Arbeit}
+
+% TODO: Aufbau der Arbeit am Ende ergänzen, sobald die Kapitelstruktur feststeht.
+Im Folgenden \ldots
