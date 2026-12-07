@@ -60,7 +60,7 @@ die Korrelation nicht. → [4.5](04-bpm-erkennung.md#45-stufe-c-periodenschätzu
 
 **Wie verhindern Sie Verdopplung und Halbierung?**
 Halbierung: Gewichtung mit dem Überlappungsanteil und die Schnellere-Rate-Prüfung (Teiler 4, 3, 2 bei 60 %
-Höhe). Verdopplung: ab 70 BPM muss eine Spitze bei halber Periode 95 % erreichen, weil sie dort meist
+Höhe). Verdopplung: liegt die höchste Spitze bei ≥ 70 BPM, muss jeder Kandidat (¼, ⅓, ½ der Periode) 95 % erreichen, weil eine Spitze bei halber Periode dort meist
 S1-auf-S2 ist. → [4.7](04-bpm-erkennung.md#d2-schnellere-rate-prüfung-gegen-halbierung)
 
 **Woher kommt die Stärkegrenze 0,4?**
@@ -86,14 +86,14 @@ Seqlock für den Aktualisierungsdatensatz, Pending-Bits, Semaphor. Der Audio-Thr
 
 **Warum hält der Worker sein 4-ms-Budget nicht?**
 Mit `-Os` lag der Akkumulator im Speicher und es gab kein fused multiply-add (13 Zyklen/MAC). `-O2
--ffp-contract=fast` halbierte die Zeit auf 4,40 ms; der Rest sind 800 `logf`. CPU-Last 0,44 %, Latenz
+-ffp-contract=fast` halbierte die Zeit auf 4,40 ms: Korrelation 3,13 ms, Log-Schritt (800 `logf` + Divisionen) 1,05 ms, Rest Kopie/Entscheidung. CPU-Last 0,44 %, Latenz
 5 ms von 100 ms erlaubt: funktional unkritisch, als Vorgabe offen (Issue #248). Mögliche nächste Schritte:
 schnellere Logarithmus-Näherung oder FFT-Korrelation. → [4.10](04-bpm-erkennung.md#410-laufzeit-und-speicher-gemessen)
 
 ## 9.3 System, Steuerung, Echtzeit
 
 **Wie garantieren Sie Echtzeit fürs Audio?**
-Höchste Priorität, präemptiver Scheduler, kein Warten auf niedrigere Threads (Atomics, nicht blockierende
+Höchste Priorität unter den Anwendungsthreads, präemptiver Scheduler, der Audio-Thread wartet nie auf andere Threads (Atomics, nicht blockierende
 Queues), statische Puffer im internen RAM, Netzwerkarbeit ruht während des Hörens, gemessene Blockzeit
 ≤ 0,4 ms von 3 ms. → [1.4](01-system-und-firmwarestruktur.md#14-threads-und-prioritäten), [5.3](05-steuerung-bedienung-fehler.md#53-netzwerk-lease-kein-netzwerkverkehr-während-des-hörens)
 
@@ -136,7 +136,7 @@ für die Zuordnung. → [7.2](07-serverkommunikation-fhir-tls.md#72-zeit-sntp-un
 
 **Ist das Einrichtungsportal sicher?**
 Nein, nicht gegen einen Angreifer in Funkreichweite während der Einrichtung: offener Hotspot, Klartext-HTTP,
-keine Authentifizierung. Begrenzt durch 1 Client, Öffnen nur auf Anforderung, 5-min-Timeout. Bewusst
+keine Authentifizierung. Begrenzt durch 1 Client, Öffnen nur ohne gespeichertes Netz, per 2-s-Druck oder nach gescheitertem Wiederverbinden, 5-min-Timeout. Bewusst
 akzeptiertes Risiko. → [6.4](06-wlan-portal-speicher.md#sicherheitsabwägung)
 
 **Wo liegen Patientendaten?**
@@ -152,7 +152,7 @@ sein, weil Prüfende danach fragen können.
 | B1 | Startsperre bis Neustart, wenn nach `WIFI_CLEANUP_FAILURE` ein Start sperrender Fehler gleicher Priorität auftritt; widerspricht REQ-13 | Fehler, ungetestet | [5.6](05-steuerung-bedienung-fehler.md#befund-startsperre-nach-einem-aufräumfehler) |
 | B2 | `MONITOR` leer: keine Stillstandserkennung für Audio-Thread und BPM-Worker; zwei Katalogcodes werden nie ausgelöst; kein Watchdog | fehlende Funktion | [4.11](04-bpm-erkennung.md#411-grenzen-und-implementierungsstand) |
 | B3 | BPM-Worker 4,40 ms > 4 ms Budget | Vorgabe verfehlt, funktional unkritisch | [4.10](04-bpm-erkennung.md#410-laufzeit-und-speicher-gemessen) |
-| B4 | Schalter zwischen zwei Stellungen ist im Code nach 1 s ein Neustartfehler, im Design „kein Fehler“ | Design-Code-Abweichung | [5.7](05-steuerung-bedienung-fehler.md#57-weitere-abweichungen-zwischen-design-und-code) |
+| B4 | Schalter zwischen zwei Stellungen ist im Code beim Start bzw. nach 1 s während des Hörens ein Neustartfehler, im Design „kein Fehler“ | Design-Code-Abweichung | [5.7](05-steuerung-bedienung-fehler.md#57-weitere-abweichungen-zwischen-design-und-code) |
 | B5 | Patientenverweis (`subject`) und serverseitig angeforderte Untersuchung nicht implementiert (REQ-09 teilweise) | fehlende Funktion | [7.11](07-serverkommunikation-fhir-tls.md#711-abweichungen-zwischen-design-und-code) |
 | B6 | Wiederverwendung einer gehaltenen TLS-Verbindung prüft weniger als im Design beschrieben | Design-Code-Abweichung | 7.11 |
 | B7 | Mehrere Fehlercodes werden nie ausgelöst (`SESSION_CONTEXT_CHANGE`, `RESET_UNEXPECTED`, `STARTUP_FAILURE`, `SETTINGS_READ/SAVE_FAILURE`) | fehlende Funktion | 5.7 |

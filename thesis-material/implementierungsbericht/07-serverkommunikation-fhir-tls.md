@@ -35,7 +35,7 @@ Observation in UTC. Die Firmware bezieht die Uhrzeit nach jedem Start per SNTP n
 
 **Ablauf** (`wifi.c`, Z. 1086–1325; `communication.c`, Z. 2040–2229):
 
-- Server `pool.ntp.org`, UDP/123, **eine** Anfrage je Vorgang (`sntp_query`), höchstens 10 s.
+- Server `pool.ntp.org`, UDP/123, **eine** Anfrage je Vorgang (`sntp_query`); begrenzt durch die Aufbaufrist (10 s in Idle, 3 s je Zustellversuch, geteilt mit DNS, TCP und TLS).
 - Vor dem Auswerten prüft die Firmware den Kopf: **Leap Indicator 3** (Uhr nicht synchronisiert) oder
   **Stratum außerhalb 1–15** → verworfen ([ietf_sntp_4330_2006](../quellen.md#ietf_sntp_4330_2006)).
 - Zephyr liefert mit `CONFIG_SNTP_UNCERTAINTY` eine Unsicherheit; ist sie > **100 ms**, wird die Probe
@@ -88,7 +88,7 @@ verwendet, weil sie den ganzen Handshake blockieren und ein Start dann nicht sch
    (Ursache TRUST), andere → `-EPROTO`.
 
 Das PC-Werkzeug prüft zusätzlich beim Erzeugen des Profils: selbst ausgestellt mit gültiger
-Selbstsignatur, KeyUsage enthält digitalSignature, ExtendedKeyUsage enthält serverAuth
+Selbstsignatur; falls vorhanden muss KeyUsage digitalSignature und ExtendedKeyUsage serverAuth oder anyExtendedKeyUsage enthalten
 ([server_profile.py](../../Development/system/coding/tools/server-profile/server_profile.py), Z. 131–184;
 Hintergrund [mbedtls_cert_usage_098e120](../quellen.md#mbedtls_cert_usage_098e120)).
 
@@ -119,7 +119,7 @@ wiederholbar und nach einem Werksreset auffindbar.
 
 **Antwort auswerten:** ID aus `Location` (`…/Device/<id>[/_history/<v>]`) und/oder Body; beide müssen
 übereinstimmen. Gültige ID: 1–64 Zeichen aus `[A-Za-z0-9-.]` (FHIR-R4-`id`). Der JSON-Leser ist
-nicht rekursiv (16-stufiger Klammerstapel), verwirft doppelte Schlüssel, Escape-Sequenzen in erfassten
+nicht rekursiv (16-stufiger Klammerstapel), verwirft doppelte `resourceType`, `id` und `identifier`, Escape-Sequenzen in erfassten
 Strings und Restbytes.
 
 **Speichern:** 343-Byte-Datensatz `fhir/device-registration` = Version (1) + Basis-URL [257] +
@@ -127,8 +127,8 @@ physische Kennung [20] + Server-ID [65], NUL-terminiert und mit Nullen aufgefül
 exakt passen; eine andere Basis-URL oder ein anderes Board → `-ESTALE` → neu registrieren (bedingtes
 Anlegen findet dieselbe Ressource). „Bereit“ wird erst nach erfolgreichem Speichern gemeldet.
 
-**Wiederholung** (P27): ein Versuch ≤ 10 s; Pausen 60 · 2<sup>n−1</sup> s (60, 120, 240 s); nach 4
-Fehlversuchen bis zum Neustart nicht verfügbar → `DEVICE_REGISTRATION_FAILURE`.
+**Wiederholung** (P27): ein Versuch ≤ 10 s; Pausen 60 · 2<sup>n−1</sup> s (60, 120, 240 s); `DEVICE_REGISTRATION_FAILURE` schon beim ersten Fehlversuch einer
+Fehlerserie; nach 4 Fehlversuchen ist die Registrierung bis zum Neustart nicht verfügbar.
 
 ## 7.5 Die Observation
 
@@ -197,7 +197,7 @@ Content-Length: <n>
   ([ietf_http_semantics_2022](../quellen.md#ietf_http_semantics_2022)).
 - **Schutz vor Header-Injection:** Bedingung und Host nur sichtbares ASCII 0x21–0x7E (kein CR/LF),
   Ressourcenname nur Buchstaben; eine leere Bedingung wird abgewiesen, ein unbedingtes POST ist also unmöglich.
-- Prozentkodierung der Bedingung nach RFC 3986 (unreservierte Zeichen bleiben;
+- Prozentkodierung nur des Kennungswerts der Observation nach RFC 3986 (Präfix und `|` bleiben wörtlich, die Device-Bedingung ist eine Konstante) (unreservierte Zeichen bleiben;
   [ietf_uri_3986_2005](../quellen.md#ietf_uri_3986_2005)).
 
 **Antwort:** Zephyrs inkrementeller `http_parser` (Content-Length und chunked). Grenzen: Kopfzeilen
@@ -209,11 +209,11 @@ Antwort sie erlaubt, keine Restbytes folgen und mbedTLS nichts mehr gepuffert ha
 
 | Status | Klasse | Folge |
 |---|---|---|
-| 201, 200 | Erfolg | Quittung |
+| genau 201 oder 200 | Erfolg | Quittung |
 | 500–599 außer 501 | Serverfehler | wiederholbar |
 | 412 | mehrere Treffer | endgültig |
 | 501 | nicht unterstützt | endgültig |
-| alles andere (3xx, 4xx) | abgewiesen | endgültig |
+| alles andere (andere 2xx, 1xx, 3xx, 4xx) | abgewiesen | endgültig |
 
 Für eine Observation zählt nur der Status; es gibt kein Zurücklesen.
 
@@ -232,7 +232,7 @@ Für eine Observation zählt nur der Status; es gibt kein Zurücklesen.
 
 | wiederholbar | endgültig |
 |---|---|
-| Transportfehler, Timeouts, Verbindungsabbrüche, fehlerhafte/zu große Antworten, 5xx außer 501, SNTP/DNS/TCP-Fehler, noch keine Uhrzeit | Zertifikat zur aktuellen Zeit ungültig, fehlende Konfiguration, Start während der Zustellung, Aufräumfehler, 412, 501, jeder andere Nicht-2xx-Status |
+| Transportfehler, Timeouts, Verbindungsabbrüche, fehlerhafte/zu große Antworten, 5xx außer 501, SNTP/DNS/TCP-Fehler, noch keine Uhrzeit | jede gescheiterte Serverprüfung (`-EACCES`: Signatur, Name, Gültigkeit; andere TLS-Fehler sind wiederholbar), fehlende Konfiguration, Start während der Zustellung, Aufräumfehler, 412, 501, jeder andere Nicht-2xx-Status |
 
 Ergebnisse: zugestellt → `DELIVERY_RECEIVED`; nie mit Zeit versehen → `SERVER_CONNECTION_FAILURE`; sonst
 `DELIVERY_FAILURE`. Das Ergebnis wird in keinem Fehlerfall behalten.
@@ -272,8 +272,8 @@ DNS-Server kommt per DHCP. Ist der Host eine IPv4-Adresse, entfällt DNS. Die TL
 
 ## 7.10 Gemessen
 
-Am 2026-12-01 (Firmware `f44852ca`, lokaler HAPI-FHIR-Server mit TLS): `Observation/7603` mit 86,7 /min,
-LOINC 8867-4, `Device/7505`, HTTP 201 im ersten Versuch nach 554 ms; in der ersten Sitzung
+Am 2026-12-01 (lokaler HAPI-FHIR-Server mit TLS; Sitzung 2 mit Firmware `f44852ca`, einem nicht gemergten Messzweig): `Observation/7603` mit 86,7 /min,
+LOINC 8867-4, `Device/7505`, HTTP 201 im ersten Versuch nach 554 ms; in Sitzung 1 (Firmware `5f53417c`)
 `Observation/7601` nach einer Wiederholung ([Messprotokoll](../../Development/system/testing/evidence/2026-12-01-target-bpm-timing-and-delivery.md)).
 
 ## 7.11 Abweichungen zwischen Design und Code
@@ -283,4 +283,3 @@ LOINC 8867-4, `Device/7505`, HTTP 201 im ersten Versuch nach 554 ms; in der erst
 | Wiederverwendung einer gehaltenen Verbindung | vor jedem Request nicht blockierend auf Schließen prüfen, Zertifikatsgültigkeit und Uhr neu prüfen | nur Leerlauffrist und 12,5-h-Anker; veraltete Verbindung wird beim Gebrauch erkannt und einmal ersetzt |
 | Patientenverweis / serverseitig angeforderte Untersuchung | vorgesehen (REQ-09) | `patientReference` immer NULL; kein Adapter |
 | Abgleich bei gelöschter Device-Ressource | autoritatives Lesen invalidiert die Bereitschaft | kein Codepfad |
-| TCP-Keep-Alive | „deaktiviert“ | nicht gesetzt; Zephyr-Standard |

@@ -15,7 +15,7 @@ Ablaufsteuerung in [communication.c](../../Development/system/coding/app/L2_appl
 `CONFIG_WIFI_USAGE_MODE_STA_AP=y` lässt Station (Client) und SoftAP gleichzeitig laufen. Das Gerät kann
 dadurch scannen und einem Netz beitreten, **während der Hotspot offen bleibt**, und die Einrichtungsseite
 zeigt den Beitritt live. Der ESP32-S3 hat ein Funkmodul; der Hotspot folgt dem Kanal der Station
-(`WIFI_CHANNEL_ANY`), die Seite warnt deshalb, dass ein Kanalwechsel den Hotspot kurz trennen kann.
+(`WIFI_CHANNEL_ANY`); laut Kommentar im Seitencode kann ein Kanalwechsel den Hotspot kurz trennen, die Seite zeigt dann „No answer from the device …“ und fragt weiter ab.
 
 **Ereignisse** (`net_mgmt`): CONNECT_RESULT, DISCONNECT_RESULT, SCAN_RESULT, SCAN_DONE, IPV4_ADDR_ADD,
 IPV4_ADDR_DEL, nur von der Station-Schnittstelle. Der Handler setzt Bits in einem `k_event`; die
@@ -125,15 +125,16 @@ Einfügen HTML-escaped. Eine SSID ist angreiferkontrolliert (jedes Nachbar-AP ka
 
 **Anfragewarteschlange:** Ring aus 4 Einträgen. Angenommen wird nur im Zustand „Auswahl“ oder „Verbinden
 fehlgeschlagen“; der Status wechselt **sofort** (Connect → connecting), damit die nächste Abfrage keinen
-alten Zustand sieht. Ab Connect bis zum Ende der Einrichtung wird die Seite ignoriert, damit ein Abbruch
-weder einen Beitritt noch das Speichern unterbricht. Die Seite fragt `/status` jede Sekunde ab, immer nur
+alten Zustand sieht. Während eines Beitritts (CONNECTING) und nach einem erfolgreichen Beitritt
+lehnt das Portal Anfragen mit 409 ab, damit ein Abbruch weder den Beitritt noch das Speichern unterbricht;
+nach einem gescheiterten Beitritt (CONNECT_FAILED) sind `/connect` und `/rescan` wieder möglich. Die Seite fragt `/status` jede Sekunde ab, immer nur
 eine Anfrage gleichzeitig.
 
 ### Sicherheitsabwägung
 
 | Eigenschaft | Folge | Gegenmaßnahme |
 |---|---|---|
-| offener Hotspot, Klartext-HTTP | WLAN-Passwort ist zwischen Telefon und Gerät mitlesbar | nur 1 Client, nur auf Anforderung geöffnet, 5 min Inaktivität, Server nur am AP |
+| offener Hotspot, Klartext-HTTP | WLAN-Passwort ist zwischen Telefon und Gerät mitlesbar | nur 1 Client, nur geöffnet ohne gespeichertes Netz, nach 2-s-Druck oder nach gescheitertem Wiederverbinden, 5 min Inaktivität, Server nur am AP |
 | keine Authentifizierung, kein CSRF-Token, keine Origin-Prüfung | jeder verbundene Client darf Connect/Cancel senden | 1 Client; begrenzte Puffer, Queue (4), Clients (8), Timeouts |
 | Passwort im Flash unverschlüsselt (`wifi/network`, 98 Byte roh) | physischer Zugriff liest es aus | Settings-Shell deaktiviert; keine Passwörter in Logs |
 
@@ -159,7 +160,7 @@ schreibgeschützt). `BUILD_ASSERT`s prüfen, dass die Bereiche sich nicht überl
   gespeichert“). Die Größe ist die einzige Versionsprüfung des WLAN-Datensatzes.
 - `storage_write` lehnt Größe 0 ab, weil ein Speichern mit Länge 0 den Datensatz löschen und trotzdem
   Erfolg melden würde.
-- Die Geräteidentität wird nicht gespeichert, sondern jedes Mal aus der eFuse-MAC abgeleitet.
+- Die Geräteidentität wird bei jedem Start aus der eFuse-MAC abgeleitet; `fhir/device-registration` speichert eine Kopie nur für die Bindungsprüfung.
 - Es gibt keinen Werksreset in der Firmware; ein externes Löschen der Settings-Partition entfernt WLAN und
   Registrierung.
 

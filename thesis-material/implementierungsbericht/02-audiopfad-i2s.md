@@ -59,7 +59,7 @@ Vorzeichenbit fiel heraus, laute Werte liefen über („wrap“). Die Firmware k
 `I2S_FMT_DATA_FORMAT_LEFT_JUSTIFIED | I2S_FMT_FRAME_CLK_INV`. Die Invertierung hält den linken Slot
 auf WS = low, und das linksbündige Format entfernt die Ein-Bit-Verzögerung nach der WS-Flanke, so dass
 ein Bittakt früher abgetastet wird
-([i2s.c](../../Development/system/coding/app/L1_services/L1_I2S/i2s.c), Z. 80–96; Begründung in
+([i2s.c](../../Development/system/coding/app/L1_services/L1_I2S/i2s.c), Z. 81–97; Begründung in
 [interfaces-and-behavior.md, Receive format](../../Development/system/design/AUDIO/interfaces-and-behavior.md)).
 TX bleibt im Standard-I²S-Format.
 
@@ -196,13 +196,17 @@ Schreiboperation schlägt fehl, und die Firmware meldet einen Audiofehler mit St
 
 | `i2s_result` | Ursache | Katalogcode | Folge |
 |---|---|---|---|
-| `I2S_RESULT_MICROPHONE_FAILURE` | RX-Gerät nicht bereit, Konfiguration abgelehnt, Lese-Timeout, falsche Blockgröße, STOP abgelehnt, RX-Blöcke belegt | `MICROPHONE_FAILURE` | stumm, alle Eingaben gesperrt, Neustart nötig |
-| `I2S_RESULT_OUTPUT_FAILURE` | TX-Gerät nicht bereit, kein freier TX-Block in 20 ms, Schreibfehler, TX-Blöcke belegt | `AUDIO_OUTPUT_FAILURE` | wie oben |
+| `I2S_RESULT_MICROPHONE_FAILURE` | RX-Gerät nicht bereit, RX-Konfiguration oder -Start abgelehnt, Lese-Timeout, falsche Blockgröße, STOP/DROP auf RX abgelehnt, RX-Blöcke belegt (bei Fehlern auf beiden Links wird das Mikrofon gemeldet) | `MICROPHONE_FAILURE` | stumm, alle Eingaben gesperrt, Neustart nötig |
+| `I2S_RESULT_OUTPUT_FAILURE` | TX-Gerät nicht bereit, TX-Konfiguration oder -Start abgelehnt, kein freier TX-Block in 20 ms, Schreibfehler, STOP/DROP auf TX abgelehnt, TX-Blöcke belegt | `AUDIO_OUTPUT_FAILURE` | wie oben |
 
 (`audio_getFaultCode`, [audio.c](../../Development/system/coding/app/L2_application/L2_AUDIO/audio.c), Z. 497.)
 `i2s_initialize` kann nicht erkennen, ob Mikrofon oder DAC angeschlossen sind: Beide antworten auf ihrem
-Link nicht, ein fehlendes Bauteil fällt erst beim ersten Lesen nach Start auf (20-ms-Timeout bzw.
-Datenstille, siehe die Stille-Prüfung in [4.6](04-bpm-erkennung.md#46-qualitätsprüfungen-übersteuerung-und-stille)).
+Link nicht. Auch danach erkennt die Firmware ein fehlendes Bauteil nicht als Audiofehler: Der ESP32-S3
+erzeugt Bit- und Worttakt selbst, RX liefert also auch ohne Mikrofon Blöcke, und TX-Schreibvorgänge
+gelingen auch ohne DAC. Die Datenleitung GPIO6 hat keinen Pull-Widerstand; ein fehlendes Mikrofon kann
+Rauschen statt Nullen liefern und fällt höchstens indirekt über die BPM-Prüfungen auf
+([4.6](04-bpm-erkennung.md#46-qualitätsprüfungen-übersteuerung-und-stille)), ein fehlender DAC gar nicht.
+(Folgerung aus der Konfiguration, nicht an der Hardware geprüft.)
 
 ## 2.8 Speicherbedarf des Audiopfads
 

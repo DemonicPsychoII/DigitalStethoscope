@@ -188,7 +188,7 @@ der Audio-Thread liest sie einmal je Block ohne Sperre und wartet nie.
 ## 3.7 Spitzenbegrenzer mit Vorausschau
 
 Bei +24 dB würde ein lautes Ereignis (Klopfen am Bruststück) den DAC hart übersteuern. Der Begrenzer
-verhindert das ohne harte Clipping-Verzerrung (Code Z. 260–305):
+verhindert das ohne harte Clipping-Verzerrung (Code Z. 274–306):
 
 **Parameter (P09):** Decke C = 0,85 · 2<sup>23</sup> = 7 130 316,8 (85 % Vollaussteuerung), Release 150 ms,
 Vorausschau 1 Block (64 Werte, 4 ms).
@@ -205,11 +205,11 @@ Vorausschau 1 Block (64 Werte, 4 ms).
 E<sub>b−1</sub> ≥ P<sub>b−1</sub> (er war in Schritt b−1 der „aktuelle“) und E<sub>b</sub> ≥ P<sub>b−1</sub> (als verzögerte Spitze). Also sind
 G<sub>b−1</sub> ≤ C/P<sub>b−1</sub> und G<sub>b</sub> ≤ C/P<sub>b−1</sub>, und jede lineare Zwischenstufe auch. Jeder Ausgabewert bleibt so innerhalb
 ±C. Die Vorausschau lässt die Verstärkung schon vor einer Spitze sinken, statt sie abzuschneiden.
-Danach erholt sich die Verstärkung exponentiell mit τ = 150 ms (Halbwertszeit 150 ms · ln 2 ≈ 104 ms).
+Danach fällt die Hüllkurve mit τ = 150 ms; die Verstärkung C/E verdoppelt sich daher etwa alle 150 ms · ln 2 ≈ 104 ms (≈ 0,058 dB/ms), bis sie 1 erreicht.
 
 **Ausgangswandlung** (`audio_convertToOutputSample`, Z. 329): runden, auf ±7 130 316 klemmen (Rundungsschutz),
 × 256 zurück in den linksbündigen 32-Bit-Slot. Bei 80 % Lautstärke und Werten unter der Decke gibt Raw die
-Abtastwerte nach einem Block unverändert weiter; das prüft der Host-Test „bit-exakt nach Lookahead“.
+Abtastwerte nach einem Block unverändert weiter; das prüft der Host-Test `test_raw_at_unity_gain_passes_every_sample_unchanged` (64 stille Werte, danach gleich dem Eingang).
 
 **Startverhalten:** Verzögerung und Hüllkurve beginnen bei 0, die Begrenzerverstärkung bei 1; der erste
 ausgegebene Block ist deshalb still. Das ist der vierte Millisekundenblock in der Latenzrechnung von

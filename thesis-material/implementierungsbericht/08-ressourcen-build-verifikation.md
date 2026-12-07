@@ -10,7 +10,7 @@
 | BPM-Worker CPU je Aktualisierung (P29) | ≤ 4 ms | 8,64 ms (`-Os`); 4,40 ms nach `-O2 -ffp-contract=fast` | **nicht erfüllt**, Issue #248 offen |
 | BPM Signal → Entscheidung | ≤ 100 ms | 15,3 ms Max (`-Os`); 5,42 ms Max danach | erfüllt |
 | Raw-Hörlatenz (P03) | < 30 ms | berechnet ≈ 22,3 ms (Kapitel [2.4](02-audiopfad-i2s.md#24-blockgröße-64-frames-und-puffer)); nicht gemessen | Rechnung |
-| Zustellung (P13) | ≤ 10 s ab Stopp | 554 ms bis HTTP 201 | erfüllt (eine Messung) |
+| Zustellung (P13) | ≤ 10 s ab Stopp | erster Versuch bis HTTP 201: 554 ms (Gesamtzeit ab Stopp nicht protokolliert) | erfüllt (eine Messung) |
 
 Messverfahren: Zykluszähler `k_cycle_get_32()` (240 MHz) je Block bzw. je Stufe; Thread-Laufzeitstatistik
 für die Eigen-CPU-Zeit des Workers; `kernel thread stacks` für Watermarks. Quellen:
@@ -18,8 +18,9 @@ für die Eigen-CPU-Zeit des Workers; `kernel thread stacks` für Watermarks. Que
 Nachmessung 2026-12-02 im Kommentar zu GitHub-Issue #248 (Commit `35d49c3`, 33 Aktualisierungen).
 
 **CPU-Last-Abschätzung** aus den Messungen: Audio 85,8 µs / 4 ms ≈ 2,1 %; BPM-Worker 4,40 ms / 1 s ≈ 0,44 %.
-Der Prozessor ist also weit von der Sättigung entfernt; das 4-ms-Budget des Workers ist eine
-Selbstverpflichtung zur Vorhersagbarkeit, kein Kapazitätsengpass.
+Der Prozessor ist also weit von der Sättigung entfernt. Das 4-ms-Budget leitet das Design aus der
+100-ms-Grenze ab: Der Audio-Thread darf 3 von 4 ms belegen, dem Worker bleibt mindestens ein Viertel, und
+4 ms Arbeit enden so innerhalb 16 ms ([audio-processing.md (Design)](../../Development/system/design/AUDIO/audio-processing.md), BPM worker).
 
 ## 8.2 Stacks
 
@@ -68,7 +69,7 @@ AddressSanitizer/UndefinedBehaviorSanitizer
 |---|---|---|
 | `l1_filter` | 9 | Koeffizienten, Frequenzgang gegen Doppelgenauigkeit (≤ 0,1 dB), Hüllkurve |
 | `l1_bpm` | 23 | Stufen A–E mit synthetischen Hüllkurven (35/60/120/190 BPM, Grenzen 30/200, 202–300 BPM abgelehnt, S1/S2-Fälle, Rauschen, Übersteuerung, Stille, Halteregel, Median, Abdeckung) |
-| `l2_audio` | 19 | Hörpfade (bit-exakt nach Lookahead, Überblendung, Lautstärkerampe, Begrenzer), BPM-Signale und Sitzungspolitik, Nebenläufigkeitsfälle |
+| `l2_audio` | 19 | Hörpfade (Raw bei Verstärkung 1 nach einem Block unverändert, Überblendung, Lautstärkerampe, Begrenzer), BPM-Signale und Sitzungspolitik, Nebenläufigkeitsfälle |
 | `l2_control` | 13 + 5 | Analysing/Ergebnisreihenfolge, Busy, Queue-Reserve, Halten in Analysing, veraltete Sitzungen, Start in Sending; Zustellentscheidung |
 | `l1_physicalinterface` | 6 | Schalterdekodierung, Entprellung, Lautstärke |
 | `l1_fhir` | 34 | Serialisierung, Parser, Datensatz |

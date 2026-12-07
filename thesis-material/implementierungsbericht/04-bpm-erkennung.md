@@ -83,7 +83,7 @@ hat die Periode 6 000 / R Werte. Ein Schritt ändert das Ergebnis um ungefähr R
 | 100 BPM | 0,6 s | 60 | 1,7 BPM | 0,8 BPM |
 | 200 BPM | 0,3 s | 30 | 6,5 BPM | 3,3 BPM |
 
-Schon ohne Verfeinerung bleibt der Rundungsfehler im Bereich 30–200 BPM unter der Abnahmegrenze ±5 BPM
+Schon ohne Verfeinerung bleibt der Rundungsfehler im Bereich 30–200 BPM unter der Abnahmegrenze (±5 BPM bzw. ±10 %, der größere Wert)
 (P06). 50 Werte/s gäben bei 200 BPM 6,5 BPM Fehler (zu grob), 200 Werte/s vervierfachten den
 Korrelationsaufwand für Details, die die Glättung schon entfernt hat.
 
@@ -99,7 +99,7 @@ Der Ringspeicher `bpm_envelope_store` hält 900 Werte als `atomic_uint` (Bitmust
 32-Bit-Zähler `startedCount`: die Zahl der Werte, deren Schreiben seit Sitzungsbeginn begonnen hat. Wert
 Nummer i liegt an Position i mod 900.
 
-**Aktualisierungen:** Immer wenn der Zähler ein Vielfaches von 100 überschreitet und mindestens 800 ist,
+**Aktualisierungen:** Immer wenn der Zähler ein Vielfaches von 100 erreicht und mindestens 800 ist,
 schreibt der Audio-Thread einen Aktualisierungsdatensatz mit dem Zählerstand u (800, 900, 1 000, …) und
 weckt den Worker (`audio_closeUpdateInterval`,
 [audio_bpm.c](../../Development/system/coding/app/L2_application/L2_AUDIO/audio_bpm.c), Z. 332). Das Fenster der
@@ -406,7 +406,7 @@ löscht, und gibt dann ein Semaphor mit Höchststand 1 (`K_SEM_DEFINE(audio_BpmW
 Z. 300–330):
 
 ```
-Schreiber:  seq ← seq+1 (ungerade); Release-Fence; Felder schreiben; seq ← seq+2 (gerade, Release-Store)
+Schreiber:  seq ← seq+1 (ungerade); Release-Fence; Felder schreiben; seq ← seq+1 (wieder gerade, Release-Store)
 Leser:      s1 ← seq (Acquire); Felder lesen; Acquire-Fence; s2 ← seq
             wiederholen, solange s1 ungerade oder s1 ≠ s2
 ```
@@ -452,7 +452,7 @@ Jede fällige Aktualisierung zählt genau einmal: bearbeitet, ersetzt oder über
 
 | Bericht | Weg | verlierbar? |
 |---|---|---|
-| Gültigkeitsupdate je Fenster (angenommen + BPM oder Grund) | Ereigniswarteschlange von `L2_CONTROL`, ohne Warten | ja, bei voller Queue verworfen (nur Anzeige) |
+| Gültigkeitsupdate je Fenster (angenommen + BPM oder Grund) | Ereigniswarteschlange von `L2_CONTROL`, ohne Warten | ja: verworfen, wenn höchstens die Reserve von 2 Plätzen frei ist oder die Eingabesperre belegt ist (nur Anzeige) |
 | Mindestlänge erreicht | Slot unter Spinlock + Signal | nein, `L2_CONTROL` leert den Slot beim Lesen |
 | Ergebnis (abgebrochen / gültig + BPM / ungültig + Grund) | Slot unter Spinlock + Signal | nein |
 
@@ -474,11 +474,11 @@ Damit blockiert eine volle Ereigniswarteschlange nie das Ergebnis, und `L2_CONTR
 Quellen: [Messprotokoll 2026-12-01](../../Development/system/testing/evidence/2026-12-01-target-bpm-timing-and-delivery.md)
 (Firmware `f44852ca`, SHA-256 der `zephyr.bin` dort angegeben) und Kommentar vom 2026-12-02 in GitHub-Issue #248.
 
-**Ursachenanalyse:** Der Designschätzwert war ≈ 4 Zyklen je MAC (≈ 2,6 ms). Ein Mikrobenchmark beim Booten
+**Ursachenanalyse:** Die Designschätzung war ≈ 4 Zyklen je MAC und ≈ 150 je `logf`, zusammen ≈ 630 000 Zyklen ≈ 2,6 ms. Ein Mikrobenchmark beim Booten
 maß 13,0 Zyklen/MAC mit `-Os`; die Disassemblierung zeigte, dass der Akkumulator in jeder Iteration auf den
 Stack geschrieben und nicht zu `madd.s` (fused multiply-add) zusammengefasst wurde. `-O2` hält ihn im
-Register, `-ffp-contract=fast` erlaubt `madd.s`: die Korrelation sank von 7,47 auf 3,13 ms. Der Rest
-(≈ 1,05 ms für 800 `logf` + Divisionen) hält die Gesamtzeit knapp über 4 ms. Funktional ist das unkritisch,
+Register, `-ffp-contract=fast` erlaubt `madd.s`: die Korrelation sank von 7,47 auf 3,13 ms. Korrelation 3,13 ms + Log-Schritt
+(800 `logf` + Divisionen) 1,05 ms = 4,18 ms; Kopie, Entscheidung und Sammeln ergeben zusammen 4,40 ms. Funktional ist das unkritisch,
 weil der Abstand zur 100-ms-Grenze groß ist und der Worker unter dem Audio-Thread läuft; das Budget von
 4 ms ist aber als Vorgabe nicht erreicht (Issue #248 offen).
 

@@ -16,7 +16,7 @@ Eingaben und Leuchten: `L1_PHYSICALINTERFACE`.
 | IDLE | Audio aus (stumm), Netzwerkarbeit erlaubt | grün gedimmt (20 %); bei WLAN-Aktivität violett |
 | STARTING | Start an `L2_AUDIO` gesendet, warten auf „started“ | – |
 | LISTENING | Hören **und** Messen (jede Hörsitzung ist eine Messsitzung) | cyan langsam blinkend (< 15 s), cyan dauernd (≥ 15 s) |
-| STOPPING | Stopp gesendet, warten auf „stopped“ | – |
+| STOPPING | Stopp gesendet, warten auf „stopped“ | cyan „atmend“ |
 | ANALYSING | auf das Sitzungsergebnis warten; Start → „Busy“ | cyan „atmend“ |
 | SENDING | Ergebnis oder Fehlerbericht bei `L2_COMMUNICATION` | blau „atmend“; Erfolg: 3 blaue Kurzblitze |
 | HALTED | Fehler mit Neustartpflicht wirkt; Eingaben werden verworfen | Kontextfarbe dauernd + roter Blinkcode |
@@ -31,7 +31,8 @@ STARTUP ──► IDLE ──kurz──► STARTING ──started──► LISTE
              │                    abgebrochen (<15 s) oder nicht sendbar                      │
              ├────────────────────────────────────────────────────────────────────────────────┤
              │                                                                    Ergebnis    ▼
-             └──────────────── Zustellergebnis (oder Start bricht ab) ◄────────────── SENDING
+             └──────────────── Zustellergebnis ◄──────────────────────────────── SENDING
+   SENDING ──kurz (Start)──► STARTING: Zustellung abgebrochen
    Audiofehler aus jedem Zustand ──► HALTED (stumm, bis Neustart)
 ```
 
@@ -42,7 +43,7 @@ haltender Eingabefehler ein im selben Durchlauf eintreffendes Ergebnis verwirft.
 
 **Ereigniswarteschlange:** 16 Einträge (P11). Eingabeereignisse werden nur eingereiht, solange mehr als
 2 Plätze frei sind; diese 2 bleiben für Audioberichte reserviert, damit ein Tastengewitter nie ein
-„started/stopped/fault“ verdrängt. Ein abgewiesener Tastendruck zeigt `INPUT_REJECTED` (RGB 250 ms auf 50 %).
+„started/stopped/fault“ verdrängt. Ein abgewiesener Tastendruck zeigt `INPUT_REJECTED` (aktuelle RGB-Helligkeit 250 ms halbiert, z. B. Idle von 20 % auf 10 %).
 
 ## 5.2 Messsitzung aus Sicht von `L2_CONTROL`
 
@@ -80,7 +81,7 @@ haltender Eingabefehler ein im selben Durchlauf eintreffendes Ergebnis verwirft.
 | fehlgeschlagen | `DELIVERY_FAILURE` (blau + 3 rot); Ergebnis verloren (REQ-10) |
 | keine Uhrzeit verfügbar | `SERVER_CONNECTION_FAILURE` (blau + 1 rot) |
 
-Ein Start während SENDING bricht die Zustellung ab; das Ergebnis geht verloren (bewusste Abwägung: Hören hat Vorrang).
+Ein Start während SENDING bricht die Zustellung ab; das Ergebnis geht verloren. Gespeichert wird `DELIVERY_FAILURE` (bzw. `SERVER_CONNECTION_FAILURE` ohne Zeitanker); der Fehler erscheint nach dem nächsten Stopp und sperrt Start bis zur Quittung.
 
 ## 5.3 Netzwerk-Lease: kein Netzwerkverkehr während des Hörens
 
@@ -136,7 +137,8 @@ volle Lautstärke liegt ohnehin ab 95 % an (Kapitel [3.6](03-hoerpfad-filter-lau
 **RGB-LED** (WS2812 auf dem DevKit, GPIO48): angesteuert über die SPI3-MOSI-Leitung mit 6,4 MHz; ein
 SPI-Byte kodiert ein WS2812-Bit (0xF0 = 1, 0xC0 = 0), Farbreihenfolge GRB
 ([Overlay](../../Development/system/coding/app/boards/esp32s3_devkitc_procpu.overlay)). Die Ansteuerung über SPI
-erzeugt das enge WS2812-Timing in Hardware statt per Bit-Banging.
+erzeugt das WS2812-Timing in Hardware; die I²S-Variante des Treibers kommt nicht in Frage, weil beide
+I²S-Controller dem Audio gehören (Kommentar im Overlay).
 
 **Rote LED** im Taster (GPIO17, aktiv high, 330 Ω).
 
@@ -151,7 +153,7 @@ Fehler-LED vorbehalten; die RGB-LED zeigt kein Rot, Gelb oder Orange, und Grün 
 | langsam blinkend | 1 s an / 1 s aus (0,5 Hz) |
 | atmend | 3-s-Dreieck |
 | 3 Kurzblitze | 3 × 250 ms an/aus (2 Hz) |
-| roter Code N | N × (250 ms an, 250 ms aus), dann 2 000 ms Pause; Gruppendauer (2N−1)·250 ms + 2 000 ms |
+| roter Code N | N × 250 ms an mit je 250 ms Abstand, nach dem letzten Blink 2 000 ms dunkel; Gruppendauer (2N−1)·250 ms + 2 000 ms |
 | Quittung | rote LED 1 s lang an |
 | akzeptierter Langdruck | rote LED 4 Hz, solange gehalten |
 

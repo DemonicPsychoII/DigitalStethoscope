@@ -82,12 +82,12 @@ In Zephyr bedeutet eine **kleinere Zahl eine höhere Priorität**; präemptive T
 [prj.conf](../../Development/system/coding/app/prj.conf).)
 
 **Begründung der Reihenfolge:** Das Hören ist hart echtzeitkritisch (ein verspäteter Block ist hörbar und
-führt nach 12 ms zum Streamabbruch), also höchste Priorität. Bedienung muss sich auch unter Analyselast
+führt nach 12 ms zum Streamabbruch), also die höchste Priorität unter den Anwendungsthreads (Zephyrs System-Work-Queue, `main` und Netzwerkthreads können darüber liegen). Bedienung muss sich auch unter Analyselast
 sofort anfühlen, daher `control` vor dem BPM-Worker. Die BPM-Schätzung darf sich um Millisekunden
 verzögern (Grenze 100 ms), die Netzwerkarbeit um Sekunden. Zusätzlich ruht die Netzwerkarbeit während des
 Hörens ganz (Kapitel [5.3](05-steuerung-bedienung-fehler.md#53-netzwerk-lease-kein-netzwerkverkehr-während-des-hörens)).
 
-**Kommunikation zwischen Threads**, durchweg ohne dass ein höher priorisierter Thread auf einen niedrigeren wartet:
+**Kommunikation zwischen Threads**; der Audio-Thread wartet dabei nie auf einen anderen Thread (Eingabe-Handler und `communication` teilen sich allerdings eine kurze Sperre für Eingabeereignisse von `L2_CONTROL`):
 
 | Weg | Mechanismus |
 |---|---|
@@ -129,4 +129,4 @@ Die Anwendung nutzt kein `malloc`; alle Puffer haben feste, zur Übersetzungszei
 4. `main` kehrt zurück.
 
 `L2_CONTROL` übernimmt bei `STARTUP_COMPLETED` einen etwaigen I²S-Initialisierungsfehler und geht nach
-Idle (stumm, Verstärkung 0; REQ-01) oder, bei einem Audiofehler, nach HALTED.
+Idle (stumm, Verstärkung 0; REQ-01) oder, bei einem gespeicherten Fehler mit Neustartpflicht (z. B. einem I²S-Initialisierungsfehler), nach HALTED.
