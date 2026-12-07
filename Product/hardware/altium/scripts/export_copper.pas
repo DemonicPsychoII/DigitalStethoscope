@@ -1,4 +1,5 @@
-{ Writes the free copper of a PcbDoc (tracks, arcs and vias that belong to no component) as text, for
+{ Writes the free copper of a PcbDoc (tracks, arcs, vias, polygon pours, solid regions and fills that belong
+  to no component, keep-outs and the pieces of a poured polygon excepted) as text, for
   Product/hardware/kicad/generator/altium_copper_import.py.
 
   Run from a command line (Altium Designer must not be running):
@@ -10,6 +11,11 @@
     T|layer|x1|y1|x2|y2|width|net|locked
     A|layer|centre x|centre y|radius|start angle|end angle|width|net|locked
     V|x|y|size|hole|net|locked
+    P|layer|net|pour index|count|segment|...   polygon pour outline
+    R|layer|net|hole count|count|x|y|...       solid region, outer contour
+    F|layer|net|x1|y1|x2|y2|rotation           fill
+  A polygon segment is L,x,y (a vertex) or A,x,y,centre x,centre y,radius,start angle,end angle (an arc,
+  counter-clockwise from the start angle).
   Layers are TOP, MID1..MID4, PLANE1..PLANE4 and BOTTOM, the names of the exchange file. }
 
 Var
@@ -49,6 +55,35 @@ Begin
   Result := IntToStr(Round(Value * 1000));
 End;
 
+Function PolygonLine(Prim : IPCB_Primitive; NetName : String; Ox, Oy : TCoord) : String;
+Var
+  I : Integer;
+  Segment : TPolySegment;
+Begin
+  Result := 'P|' + LayerName(Prim.Layer) + '|' + NetName + '|' + IntToStr(Prim.PourIndex) + '|' + IntToStr(Prim.PointCount);
+  For I := 0 To Prim.PointCount - 1 Do
+  Begin
+    Segment := Prim.Segments[I];
+    If Segment.Kind = ePolySegmentArc Then
+      Result := Result + '|A,' + Nanometres(Segment.vx - Ox) + ',' + Nanometres(Segment.vy - Oy) + ','
+        + Nanometres(Segment.cx - Ox) + ',' + Nanometres(Segment.cy - Oy) + ',' + Nanometres(Segment.Radius) + ','
+        + Degrees(Segment.Angle1) + ',' + Degrees(Segment.Angle2)
+    Else
+      Result := Result + '|L,' + Nanometres(Segment.vx - Ox) + ',' + Nanometres(Segment.vy - Oy);
+  End;
+End;
+
+Function RegionLine(Prim : IPCB_Primitive; NetName : String; Ox, Oy : TCoord) : String;
+Var
+  I : Integer;
+  Contour : IPCB_Contour;
+Begin
+  Contour := Prim.MainContour;
+  Result := 'R|' + LayerName(Prim.Layer) + '|' + NetName + '|' + IntToStr(Prim.HoleCount) + '|' + IntToStr(Contour.Count);
+  For I := 0 To Contour.Count - 1 Do
+    Result := Result + '|' + Nanometres(Contour.x[I] - Ox) + '|' + Nanometres(Contour.y[I] - Oy);
+End;
+
 Procedure ExportCopper(Board : IPCB_Board; Path : String);
 Var
   Iterator : IPCB_BoardIterator;
@@ -61,13 +96,13 @@ Begin
   Oy := Board.YOrigin;
   Lines := TStringList.Create;
   Iterator := Board.BoardIterator_Create;
-  Iterator.AddFilter_ObjectSet(MkSet(eTrackObject, eArcObject, eViaObject));
+  Iterator.AddFilter_ObjectSet(MkSet(eTrackObject, eArcObject, eViaObject, ePolyObject, eRegionObject, eFillObject));
   Iterator.AddFilter_LayerSet(AllLayers);
   Iterator.AddFilter_Method(eProcessAll);
   Prim := Iterator.FirstPCBObject;
   While Prim <> Nil Do
   Begin
-    If Not Prim.InComponent Then
+    If (Not Prim.InComponent) And (Not Prim.IsKeepout) And (Not Prim.InPolygon) Then
     Begin
       If Prim.Net <> Nil Then NetName := Prim.Net.Name Else NetName := '';
       If Prim.Moveable Then Locked := '0' Else Locked := '1';
@@ -80,7 +115,15 @@ Begin
           + '|' + NetName + '|' + Locked)
       Else If Prim.ObjectId = eViaObject Then
         Lines.Add('V|' + Nanometres(Prim.X - Ox) + '|' + Nanometres(Prim.Y - Oy) + '|' + Nanometres(Prim.Size) + '|'
-          + Nanometres(Prim.HoleSize) + '|' + NetName + '|' + Locked);
+          + Nanometres(Prim.HoleSize) + '|' + NetName + '|' + Locked)
+      Else If Prim.ObjectId = ePolyObject Then
+        Lines.Add(PolygonLine(Prim, NetName, Ox, Oy))
+      Else If (Prim.ObjectId = eRegionObject) And (Prim.Kind = eRegionKind_Copper) Then
+        Lines.Add(RegionLine(Prim, NetName, Ox, Oy))
+      Else If Prim.ObjectId = eFillObject Then
+        Lines.Add('F|' + LayerName(Prim.Layer) + '|' + NetName + '|' + Nanometres(Prim.X1Location - Ox) + '|'
+          + Nanometres(Prim.Y1Location - Oy) + '|' + Nanometres(Prim.X2Location - Ox) + '|' + Nanometres(Prim.Y2Location - Oy)
+          + '|' + Degrees(Prim.Rotation));
     End;
     Prim := Iterator.NextPCBObject;
   End;

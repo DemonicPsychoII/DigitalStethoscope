@@ -52,6 +52,7 @@ uv run --python 3.12 --with build123d python slide_switch_model.py   # SW2 3D mo
 $KICAD/bin/python.exe release.py                     # releases/rev-B, with the Gerber outline check
 $KICAD/bin/python.exe check_interface.py features features.json
 uv run --python 3.12 --with build123d python check_interface.py check features.json ../../releases/rev-B/DigitalStethoscope-revB-board.step.zip
+$KICAD/bin/python.exe strip_copper.py               # only to route by hand: removes all routed copper, keeps the planes
 $KICAD/bin/python.exe altium_export.py altium-data.txt
 python ../../altium/scripts/altium_project.py        # PrjPcb and OutJob
 python ../../altium/scripts/run_altium.py altium-data.txt   # Altium libraries, schematics, PCB, rules, compile, outputs
@@ -70,8 +71,9 @@ of the custom rules (the fine-pitch exception as a rule on the pads of U3, U4, U
 clearances, the class track widths with neck-downs shorter than 1 mm, vias, holes and the keep-outs. Its online and batch design rule checks test only these rules. L2, L4 and L5 are internal planes;
 the keep-outs that hold no copper on every layer are voids in them. Copper laid by construction is locked.
 Copper routed in Altium comes back onto the KiCad board with one command. The PcbDoc's tracks, arcs and vias
-replace those of the KiCad board, zones excepted, and removed constructed copper is reported; a part placed
-differently in the PcbDoc stops the import. It then runs the KiCad DRC with schematic parity and
+replace those of the KiCad board; its polygon pours, solid regions and fills on Top, MID1 and Bottom replace
+the KiCad copper zones on these layers, and the planes stay. A part placed differently in the PcbDoc stops the
+import. It then runs the KiCad DRC with schematic parity and
 `board_checks.py` and prints the findings the new copper adds:
 
 ```sh

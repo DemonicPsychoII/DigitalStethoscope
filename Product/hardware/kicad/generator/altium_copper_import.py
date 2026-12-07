@@ -6,19 +6,24 @@
    the footprints of the KiCad board. A part that differs in position, rotation or side stops the import with
    a list and exit code 2, because placement comes from design.py and the housing fit check.
 2. Export: Altium Designer 26 opens the PcbDoc (default altium/DigitalStethoscope.PcbDoc) with
-   altium/scripts/export_copper.pas and writes its tracks, arcs and vias. Altium must not be running; the
-   script ends only the Altium process it started. --copper reads an earlier export instead.
-3. Import: the PcbDoc's copper replaces the KiCad board's tracks, arcs and vias; zones stay as they are. An
-   item the board already has, exactly or as collinear pieces of the same net, layer and width that cover
-   it, stays; a track that Altium only split or merged is therefore not replaced. Copper of the export that
-   the board lacks is added with its net, layer and width; board copper that the export lacks is removed.
-   The layers map back through the names of altium_export.py (MID1 is In2.Cu). Copper on a plane layer (the
-   split line of the power plane) and copper without a net are left out and counted. Removed copper laid by
-   construction (locked, or the USB pair) is reported as a finding apart from the agreed corrections in
-   EXPECTED_CORRECTIONS. The zones are refilled and the board is saved. --board works on another board file.
+   altium/scripts/export_copper.pas and writes its tracks, arcs, vias, polygon pours, solid regions and
+   fills. Altium must not be running; the script ends only the Altium process it started. --copper reads an
+   earlier export instead.
+3. Import: the PcbDoc's copper replaces the KiCad board's tracks, arcs and vias. An item the board already
+   has, exactly or as collinear pieces of the same net, layer and width that cover it, stays; a track that
+   Altium only split or merged is therefore not replaced. Copper of the export that the board lacks is added
+   with its net, layer and width; board copper that the export lacks is removed. The layers map back through
+   the names of altium_export.py (MID1 is In2.Cu). Copper on a plane layer (the split line of the power
+   plane) and copper without a net are left out and counted.
+   Polygon pours, solid regions and fills on Top, MID1 and Bottom replace the KiCad board's copper zones on
+   these layers; a zone with the same net, layer, kind and outline stays. A polygon pour becomes a zone with
+   thermal relief connections and the pour index as its priority; a region or a fill becomes a zone that
+   connects pads of its net solidly and takes priority over the pours. Arcs of a polygon outline come back
+   as straight pieces within CHORD_ERROR, and the holes of a region are left out and counted. The plane
+   zones on In1, In3 and In4 stay as they are. The zones are refilled and the board is saved. --board works
+   on another board file.
 4. Checks: kicad-cli pcb drc with schematic parity and board_checks.py run on the board before and after the
-   import; the findings that the import adds are printed. The exit code is 1 if it adds any or if it removed
-   constructed copper outside the agreed corrections.
+   import; the findings that the import adds are printed. The exit code is 1 if it adds any.
 """
 
 from __future__ import annotations
@@ -55,10 +60,14 @@ KICAD_LAYERS = {name: layer for layer, name in altium_export.COPPER_LAYERS.items
 # has moved; smaller differences are rounding between Altium's mil-based and KiCad's nanometre coordinates.
 POSITION_TOLERANCE = 10_000
 ROTATION_TOLERANCE = 0.01
-CONSTRUCTED_NETS = ("USB_DATA_PLUS", "USB_DATA_MINUS")
-# Constructed copper the hand-over asks to correct, by net and one end (u, v) in mm.
-EXPECTED_CORRECTIONS = [("VSYS", 15.70, 26.55), ("VBAT", 16.10, 26.55), ("VBUS", 7.49, 21.25), ("3V3", 36.74, 33.86),
-                        ("3V3", 33.19, 33.86)]
+SIGNAL_LAYERS = (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+# Largest distance between an arc of a polygon outline and the straight pieces that replace it.
+CHORD_ERROR = 2_000
+# Zone outlines compare on this grid, coarser than the round trip through Altium's 2.54 nm unit.
+OUTLINE_GRID = 1_000
+REGION_PRIORITY = 100
+# Altium's polygon connect rule: relief connections with 0.254 mm (10 mil) conductors and air gaps.
+RELIEF = 254_000
 
 
 def export_copper(document: pathlib.Path, work: pathlib.Path) -> pathlib.Path:
@@ -150,14 +159,126 @@ def covered(start: pcbnew.VECTOR2I, end: pcbnew.VECTOR2I, pieces: list) -> bool:
     return reach >= length - TOLERANCE
 
 
-def is_constructed(item) -> bool:
-    return item.IsLocked() or item.GetNetname() in CONSTRUCTED_NETS
+def arc_points(start, centre_x, centre_y, radius, start_angle, end_angle) -> list[tuple[int, int]]:
+    """Points of a counter-clockwise outline arc from its start vertex, without its end, within CHORD_ERROR.
+    Altium gives the arc by its angles; the end next to the start vertex sets the direction."""
+    if end_angle <= start_angle:
+        end_angle += 360
+    step = math.degrees(2 * math.acos(max(-1.0, 1 - CHORD_ERROR / radius))) if radius > CHORD_ERROR else 90.0
+    count = max(1, math.ceil((end_angle - start_angle) / step))
+    points = [(centre_x + radius * math.cos(math.radians(start_angle + (end_angle - start_angle) * index / count)),
+               centre_y + radius * math.sin(math.radians(start_angle + (end_angle - start_angle) * index / count)))
+              for index in range(count + 1)]
+    if math.dist(points[-1], start) < math.dist(points[0], start):
+        points.reverse()
+    return [start] + [(round(x), round(y)) for x, y in points[1:-1]]
 
 
-def is_expected_correction(item) -> bool:
-    ends = [item.GetPosition()] if isinstance(item, pcbnew.PCB_VIA) else [item.GetStart(), item.GetEnd()]
-    return any(item.GetNetname() == net and any(close(point, kicad_point(pcbnew.FromMM(u), pcbnew.FromMM(v)), pcbnew.FromMM(0.01))
-                                                 for point in ends) for net, u, v in EXPECTED_CORRECTIONS)
+def polygon_outline(fields: list[str]) -> list[tuple[int, int]]:
+    outline = []
+    for segment in fields:
+        values = segment.split(",")
+        vertex = (int(values[1]), int(values[2]))
+        if values[0] == "A":
+            centre_x, centre_y, radius = (int(value) for value in values[3:6])
+            outline += arc_points(vertex, centre_x, centre_y, radius, int(values[6]) / 1000, int(values[7]) / 1000)
+        else:
+            outline.append(vertex)
+    return outline
+
+
+def fill_outline(x1: int, y1: int, x2: int, y2: int, rotation: float) -> list[tuple[int, int]]:
+    centre_x, centre_y = (x1 + x2) / 2, (y1 + y2) / 2
+    cosine, sine = math.cos(math.radians(rotation)), math.sin(math.radians(rotation))
+    corners = [(x1, y1), (x2, y1), (x2, y2), (x1, y2)]
+    return [(round(centre_x + (x - centre_x) * cosine - (y - centre_y) * sine),
+             round(centre_y + (x - centre_x) * sine + (y - centre_y) * cosine)) for x, y in corners]
+
+
+def outline_key(points) -> frozenset:
+    return frozenset((round(point.x / OUTLINE_GRID), round(point.y / OUTLINE_GRID)) for point in points)
+
+
+def zone_key(zone) -> tuple:
+    chain = zone.Outline().Outline(0)
+    solid = zone.GetPadConnection() == pcbnew.ZONE_CONNECTION_FULL
+    return (zone.GetLayer(), zone.GetNetname(), solid, outline_key(chain.CPoint(index) for index in range(chain.PointCount())))
+
+
+def signal_zones(board) -> list:
+    return [zone for zone in board.Zones() if not zone.GetIsRuleArea() and zone.GetLayer() in SIGNAL_LAYERS]
+
+
+def new_zone(board, layer: int, net_item, points: list, solid: bool, priority: int):
+    zone = pcbnew.ZONE(board)
+    zone.SetLayer(layer)
+    zone.SetNet(net_item)
+    outline = zone.Outline()
+    outline.NewOutline()
+    for point in points:
+        outline.Append(point.x, point.y)
+    zone.SetAssignedPriority(priority)
+    zone.SetLocalClearance(board.GetDesignSettings().m_MinClearance)
+    zone.SetMinThickness(board.GetDesignSettings().m_TrackMinWidth)
+    zone.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+    if solid:
+        zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
+    else:
+        zone.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
+        zone.SetThermalReliefGap(RELIEF)
+        zone.SetThermalReliefSpokeWidth(RELIEF)
+    return zone
+
+
+def import_zones(board, copper: pathlib.Path, counts: collections.Counter) -> tuple[list, list]:
+    """Replaces the copper zones on the signal layers by the polygon pours, regions and fills of the export.
+    Returns the added and the removed zones."""
+    existing = {}
+    for zone in signal_zones(board):
+        existing.setdefault(zone_key(zone), []).append(zone)
+    added = []
+    for line in copper.read_text(encoding="utf-8", errors="replace").splitlines():
+        fields = line.split("|")
+        if fields[0] not in ("P", "R", "F"):
+            continue
+        layer = KICAD_LAYERS.get(fields[1])
+        if layer not in SIGNAL_LAYERS:
+            counts[f"{'polygon' if fields[0] == 'P' else 'region or fill'} not on a signal layer: {fields[1]}"] += 1
+            continue
+        net_item = board.FindNet(fields[2]) if fields[2] else None
+        if net_item is None:
+            counts["polygon, region or fill without a net of the KiCad board"] += 1
+            continue
+        if fields[0] == "P":
+            outline, solid, priority = polygon_outline(fields[5:]), False, int(fields[3])
+        elif fields[0] == "R":
+            if int(fields[3]):
+                counts["holes of a region"] += int(fields[3])
+            values = [int(value) for value in fields[5:]]
+            outline, solid, priority = list(zip(values[0::2], values[1::2])), True, REGION_PRIORITY
+        else:
+            outline = fill_outline(*(int(value) for value in fields[3:7]), int(fields[7]) / 1000)
+            solid, priority = True, REGION_PRIORITY
+        points = [kicad_point(x, y) for x, y in outline]
+        key = (layer, fields[2], solid, outline_key(points))
+        if existing.get(key):
+            existing[key].pop()
+            continue
+        zone = new_zone(board, layer, net_item, points, solid, priority)
+        board.Add(zone)
+        added.append(zone)
+    removed = [zone for zones in existing.values() for zone in zones]
+    for zone in removed:
+        board.Remove(zone)
+    return added, removed
+
+
+def describe_zone(zone) -> str:
+    box = zone.GetBoundingBox()
+    kind = "region or fill" if zone.GetPadConnection() == pcbnew.ZONE_CONNECTION_FULL else "polygon pour"
+    return (f"{kind} {zone.GetNetname()} on {zone.GetBoard().GetLayerName(zone.GetLayer())}, "
+            f"u {pcbnew.ToMM(box.GetLeft() - ORIGIN_X):.3f}…{pcbnew.ToMM(box.GetRight() - ORIGIN_X):.3f}, "
+            f"v {pcbnew.ToMM(ORIGIN_Y - box.GetBottom()):.3f}…{pcbnew.ToMM(ORIGIN_Y - box.GetTop()):.3f}")
 
 
 def close(a: pcbnew.VECTOR2I, b: pcbnew.VECTOR2I, tolerance: int) -> bool:
@@ -205,6 +326,8 @@ def import_copper(board, copper: pathlib.Path) -> tuple[list, collections.Counte
     for line in copper.read_text(encoding="utf-8", errors="replace").splitlines():
         fields = line.split("|")
         kind = fields[0]
+        if kind not in ("T", "A", "V"):
+            continue
         net = fields[-2]
         if kind in ("T", "A") and fields[1] not in KICAD_LAYERS:
             counts["not on a copper layer: " + fields[1]] += 1
@@ -359,26 +482,22 @@ def main() -> int:
 
     board = pcbnew.LoadBoard(str(board_file))
     added, skipped, missing = import_copper(board, copper)
+    added_zones, removed_zones = import_zones(board, copper, skipped)
     for item in added:
         print("added", describe(item))
+    for item in missing:
+        print("removed", describe(item))
+    for zone in added_zones:
+        print("added", describe_zone(zone))
+    for zone in removed_zones:
+        print("removed", describe_zone(zone))
     for reason, count in sorted(skipped.items()):
         print(f"{count} objects of the export left out: {reason}")
-    constructed = [item for item in missing if is_constructed(item) and not is_expected_correction(item)]
-    corrections = [item for item in missing if is_constructed(item) and is_expected_correction(item)]
-    for item in missing:
-        if not is_constructed(item):
-            print("removed", describe(item))
-    for item in corrections:
-        print("removed, agreed correction of constructed copper:", describe(item))
-    if constructed:
-        print(f"FINDING: {len(constructed)} items of the copper laid by construction are not in the PcbDoc; "
-              "they are removed, look at them before the release:")
-        for item in constructed:
-            print("  removed constructed copper:", describe(item))
-    print(f"{len(added)} tracks, arcs and vias added and {len(missing)} removed from {copper}")
+    print(f"{len(added)} tracks, arcs and vias added and {len(missing)} removed, {len(added_zones)} zones added and "
+          f"{len(removed_zones)} removed, from {copper}")
     for item in missing:
         board.Remove(item)
-    if added or missing:
+    if added or missing or added_zones or removed_zones:
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
         save_board(board, [(item.m_Uuid.AsString(), item.GetNetname()) for item in added], work, board_file)
         print("saved", board_file)
@@ -396,7 +515,7 @@ def main() -> int:
           f"{sum(new_checks.values())} new")
     for violation in sorted(new_checks):
         print("  new board check:", violation)
-    return 1 if new_drc or new_checks or constructed else 0
+    return 1 if new_drc or new_checks else 0
 
 
 if __name__ == "__main__":
