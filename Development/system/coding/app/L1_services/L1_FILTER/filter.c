@@ -6,57 +6,14 @@
 /** @addtogroup L1_FILTER
  * @{
  * @file
- * Implementation of the L1_FILTER band filters and the envelope low-pass.
+ * Implementation of the L1_FILTER band filters and envelope low-pass.
  */
-
-/***********************************************************************/
-/* INCLUDES                                                            */
-/***********************************************************************/
 
 #include "filter.h"
 
+#include <string.h>
+
 #include "filter_coefficients.h"
-
-/***********************************************************************/
-/* DEFINES                                                             */
-/***********************************************************************/
-
-/***********************************************************************/
-/* TYPES                                                               */
-/***********************************************************************/
-
-/***********************************************************************/
-/* GLOBAL CONSTANTS                                                    */
-/***********************************************************************/
-
-/***********************************************************************/
-/* LOCAL CONSTANTS                                                     */
-/***********************************************************************/
-
-/***********************************************************************/
-/* GLOBAL VARIABLES                                                    */
-/***********************************************************************/
-
-/***********************************************************************/
-/* LOCAL VARIABLES                                                     */
-/***********************************************************************/
-
-/***********************************************************************/
-/* LOCAL FUNCTION PROTOTYPES                                           */
-/***********************************************************************/
-
-/**
- * @brief Select the coefficient table of a kind.
- *
- * @param[in] kind Band filter.
- *
- * @return First of the FILTER_SECTION_COUNT sections of the kind.
- */
-static const struct filter_section_coefficients *filter_getSections(enum filter_kind kind);
-
-/***********************************************************************/
-/* GLOBAL FUNCTIONS                                                    */
-/***********************************************************************/
 
 void filter_initialize(struct filter_instance *instance, enum filter_kind kind)
 {
@@ -66,18 +23,12 @@ void filter_initialize(struct filter_instance *instance, enum filter_kind kind)
 
 void filter_clear(struct filter_instance *instance)
 {
-    for(size_t section = 0U; section < FILTER_SECTION_COUNT; section++)
-    {
-        for(size_t value = 0U; value < FILTER_SECTION_STATE_SIZE; value++)
-        {
-            instance->sectionState[section][value] = 0.0f;
-        }
-    }
+    (void)memset(instance->sectionState, 0, sizeof(instance->sectionState));
 }
 
 void filter_processBlock(struct filter_instance *instance, const float *input, float *output, size_t sampleCount)
 {
-    const struct filter_section_coefficients *sections = filter_getSections(instance->kind);
+    const struct filter_section_coefficients *sections = (instance->kind == FILTER_KIND_MURMUR) ? filter_MurmurSections : filter_BPMSections;
 
     for(size_t sample = 0U; sample < sampleCount; sample++)
     {
@@ -118,26 +69,6 @@ void filter_smoothEnvelope(struct filter_envelope *envelope, const float *rectif
 
     envelope->firstState = firstState;
     envelope->secondState = secondState;
-}
-
-/***********************************************************************/
-/* LOCAL FUNCTIONS                                                     */
-/***********************************************************************/
-
-static const struct filter_section_coefficients *filter_getSections(enum filter_kind kind)
-{
-    const struct filter_section_coefficients *sections = filter_BPMSections;
-
-    if(kind == FILTER_KIND_MURMUR)
-    {
-        sections = filter_MurmurSections;
-    }
-    else
-    {
-        sections = filter_BPMSections;
-    }
-
-    return sections;
 }
 
 /** @} */

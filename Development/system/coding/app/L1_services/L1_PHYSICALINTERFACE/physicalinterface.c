@@ -6,15 +6,10 @@
 /** @addtogroup L1_PHYSICALINTERFACE
  * @{
  * @file
- * Implementation of the L1_PHYSICALINTERFACE module. P10 is defined in design/cross-module.md.
+ * Implementation of the L1_PHYSICALINTERFACE module (P10, P22).
  */
 
-/***********************************************************************/
-/* INCLUDES                                                            */
-/***********************************************************************/
-
 #include "physicalinterface.h"
-#include "physicalinterface_indication.h"
 #include "physicalinterface_input.h"
 
 #include <errno.h>
@@ -28,38 +23,90 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-/***********************************************************************/
-/* DEFINES                                                             */
-/***********************************************************************/
+#define PHYSICALINTERFACE_RENDER_PERIOD_MILLISECONDS           20
+#define PHYSICALINTERFACE_STATUS_LIGHT_NODE                    DT_NODELABEL(status_light)
+#define PHYSICALINTERFACE_BUTTON_LONG_PRESS_MILLISECONDS       2000
+#define PHYSICALINTERFACE_USER_NODE                            DT_PATH(zephyr_user)
+#define PHYSICALINTERFACE_SWITCH_POLL_MILLISECONDS             10 /**< With 30 ms debounce, reports within ~40 ms (P10: <=100 ms). */
+#define PHYSICALINTERFACE_SWITCH_SETTLE_MICROSECONDS           20 /**< Settling time after driving GPIO18 low. */
+#define PHYSICALINTERFACE_VOLUME_POLL_MILLISECONDS             50 /**< Within P10 (<=100 ms). */
+#define PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT              100
+#define PHYSICALINTERFACE_IDLE_DIM_BRIGHTNESS_PERCENT          20   /**< P22: Idle dim brightness. */
+#define PHYSICALINTERFACE_REJECTION_DIM_PERCENT                50   /**< Catalogue: input rejected dims by at least 50 %. */
+#define PHYSICALINTERFACE_SLOW_BLINK_HALF_PERIOD_MILLISECONDS  1000 /**< P22: 0.5 Hz slow blink. */
+#define PHYSICALINTERFACE_BREATHING_PERIOD_MILLISECONDS        3000 /**< P22: 3 s breathing. */
+#define PHYSICALINTERFACE_QUICK_FLASH_HALF_PERIOD_MILLISECONDS 250  /**< P22: 2 Hz quick flashes. */
+#define PHYSICALINTERFACE_QUICK_FLASH_COUNT                    3
+#define PHYSICALINTERFACE_REJECTION_DIM_MILLISECONDS           250  /**< P22: input-rejected dimming. */
+#define PHYSICALINTERFACE_CODE_BLINK_HALF_PERIOD_MILLISECONDS  250  /**< P22: 2 Hz error code blinks. */
+#define PHYSICALINTERFACE_CODE_GROUP_PAUSE_MILLISECONDS        2000 /**< P22: dark pause between blink groups. */
+#define PHYSICALINTERFACE_LONG_FLASH_MILLISECONDS              1000 /**< P22: 1 s acknowledgement flash. */
+#define PHYSICALINTERFACE_HOLD_BLINK_HALF_PERIOD_MILLISECONDS  125  /**< 4 Hz accepted hold blink, distinct from 2 Hz error codes. */
 
-/** Pattern steps are rendered at this period; fine enough for smooth breathing and 250 ms code blinks. */
-#define PHYSICALINTERFACE_RENDER_PERIOD_MILLISECONDS 20
+enum physicalinterface_colour
+{
+    PHYSICALINTERFACE_COLOUR_OFF,
+    PHYSICALINTERFACE_COLOUR_BLUE,
+    PHYSICALINTERFACE_COLOUR_CYAN,
+    PHYSICALINTERFACE_COLOUR_GREEN,
+    PHYSICALINTERFACE_COLOUR_VIOLET,
+    PHYSICALINTERFACE_COLOUR_WHITE,
+};
 
-#define PHYSICALINTERFACE_STATUS_LIGHT_NODE DT_NODELABEL(status_light)
+enum physicalinterface_pattern
+{
+    PHYSICALINTERFACE_PATTERN_NO_CHANGE,
+    PHYSICALINTERFACE_PATTERN_OFF,
+    PHYSICALINTERFACE_PATTERN_STEADY,
+    PHYSICALINTERFACE_PATTERN_STEADY_DIM,
+    PHYSICALINTERFACE_PATTERN_BLINK_SLOW,
+    PHYSICALINTERFACE_PATTERN_BREATHING_SLOW,
+    PHYSICALINTERFACE_PATTERN_THREE_QUICK_FLASHES,
+    PHYSICALINTERFACE_PATTERN_DIM_ONCE,
+};
 
-#define PHYSICALINTERFACE_BUTTON_LONG_PRESS_MILLISECONDS 2000 /**< Long press: at least 2 s. */
+enum physicalinterface_button_light_pattern
+{
+    PHYSICALINTERFACE_BUTTON_LIGHT_NO_CHANGE,
+    PHYSICALINTERFACE_BUTTON_LIGHT_OFF,
+    PHYSICALINTERFACE_BUTTON_LIGHT_STEADY,
+    PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,
+    PHYSICALINTERFACE_BUTTON_LIGHT_LONG_FLASH_ONCE,
+    PHYSICALINTERFACE_BUTTON_LIGHT_HOLD_BLINK,
+};
 
-#define PHYSICALINTERFACE_USER_NODE DT_PATH(zephyr_user)
+struct physicalinterface_indication_row
+{
+    enum physicalinterface_colour colour;
+    enum physicalinterface_pattern statusLightPattern;
+    enum physicalinterface_button_light_pattern buttonLightPattern;
+    uint8_t blinkCount;
+};
 
-/** Murmur and BPM give no edge, because their pins rest high; so the switch is polled. With the 30 ms debounce, a change is reported after about 40 ms (P10: ≤100 ms). */
-#define PHYSICALINTERFACE_SWITCH_POLL_MILLISECONDS   10
-#define PHYSICALINTERFACE_SWITCH_SETTLE_MICROSECONDS 20 /**< Settling time after driving GPIO18 low, before the Murmur and BPM contacts are read. */
-#define PHYSICALINTERFACE_VOLUME_POLL_MILLISECONDS   50 /**< Polling period within P10 (≤100 ms). */
+struct physicalinterface_indication
+{
+    enum feedback_code shownCode;
+    int64_t shownSinceMilliseconds;
+    enum feedback_code pendingCode;
+    bool hasPendingCode;
+    bool isLongFlashActive;
+    int64_t longFlashEndMilliseconds;
+    int64_t rejectionDimEndMilliseconds;
+    bool isButtonPressed;
+    bool isHoldBlinkActive;
+    int64_t holdBlinkSinceMilliseconds;
+};
 
-/***********************************************************************/
-/* TYPES                                                               */
-/***********************************************************************/
+struct physicalinterface_indication_output
+{
+    enum physicalinterface_colour colour;
+    uint32_t statusLightBrightnessPercent;
+    bool isButtonLightOn;
+    bool isAnimated;
+};
 
-/***********************************************************************/
-/* GLOBAL CONSTANTS                                                    */
-/***********************************************************************/
-
-/***********************************************************************/
-/* LOCAL CONSTANTS                                                     */
-/***********************************************************************/
-
-/** Full-brightness components per colour. Violet keeps red low, because red is reserved for errors. */
-static const struct led_rgb physicalinterface_colourComponents[] = {
+/** Violet keeps red low because red is reserved for errors. */
+static const struct led_rgb physicalinterface_ColourComponents[] = {
     [PHYSICALINTERFACE_COLOUR_OFF] = {.r = 0, .g = 0, .b = 0},
     [PHYSICALINTERFACE_COLOUR_BLUE] = {.r = 0, .g = 0, .b = 255},
     [PHYSICALINTERFACE_COLOUR_CYAN] = {.r = 0, .g = 255, .b = 255},
@@ -68,330 +115,338 @@ static const struct led_rgb physicalinterface_colourComponents[] = {
     [PHYSICALINTERFACE_COLOUR_WHITE] = {.r = 255, .g = 255, .b = 255},
 };
 
-static const struct device *const physicalinterface_statusLightDevice = DEVICE_DT_GET(PHYSICALINTERFACE_STATUS_LIGHT_NODE);
+/* clang-format off */
+static const struct physicalinterface_indication_row physicalinterface_IndicationRows[FEEDBACK_CODE_COUNT] = {
+    [FEEDBACK_NONE]                        = {PHYSICALINTERFACE_COLOUR_OFF,    PHYSICALINTERFACE_PATTERN_OFF,                 PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_DELIVERY_SENDING]            = {PHYSICALINTERFACE_COLOUR_BLUE,   PHYSICALINTERFACE_PATTERN_BREATHING_SLOW,      PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_DELIVERY_PENDING]            = {PHYSICALINTERFACE_COLOUR_BLUE,   PHYSICALINTERFACE_PATTERN_BLINK_SLOW,          PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_DELIVERY_RECEIVED]           = {PHYSICALINTERFACE_COLOUR_BLUE,   PHYSICALINTERFACE_PATTERN_THREE_QUICK_FLASHES, PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_DELIVERY_FAILURE]            = {PHYSICALINTERFACE_COLOUR_BLUE,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      3},
+    [FEEDBACK_DELIVERY_NOT_POSSIBLE]       = {PHYSICALINTERFACE_COLOUR_BLUE,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      4},
+    [FEEDBACK_SERVER_CONNECTION_FAILURE]   = {PHYSICALINTERFACE_COLOUR_BLUE,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      1},
+    [FEEDBACK_DEVICE_REGISTRATION_FAILURE] = {PHYSICALINTERFACE_COLOUR_BLUE,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      2},
+    [FEEDBACK_LISTENING]                   = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_MEASUREMENT_RUNNING]         = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_BLINK_SLOW,          PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_MEASUREMENT_MINIMUM_REACHED] = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_ANALYSIS_RUNNING]            = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_BREATHING_SLOW,      PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_MICROPHONE_FAILURE]          = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      4},
+    [FEEDBACK_AUDIO_WORKER_STALL]          = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      1},
+    [FEEDBACK_AUDIO_OUTPUT_FAILURE]        = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      5},
+    [FEEDBACK_HEART_RATE_WORKER_STALL]     = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      2},
+    [FEEDBACK_MEASUREMENT_INVALID]         = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      3},
+    [FEEDBACK_CONTROL_INPUT_FAILURE]       = {PHYSICALINTERFACE_COLOUR_CYAN,   PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      6},
+    [FEEDBACK_IDLE]                        = {PHYSICALINTERFACE_COLOUR_GREEN,  PHYSICALINTERFACE_PATTERN_STEADY_DIM,          PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_WIFI_CONNECTING]             = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_BREATHING_SLOW,      PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_WIFI_CONNECTED]              = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_THREE_QUICK_FLASHES, PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_PORTAL_OPEN]                 = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_OFF,             0},
+    [FEEDBACK_JOIN_FAILURE]                = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      3},
+    [FEEDBACK_RECONNECT_FAILURE]           = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      4},
+    [FEEDBACK_SCAN_FAILURE]                = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      2},
+    [FEEDBACK_HOTSPOT_START_FAILURE]       = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      5},
+    [FEEDBACK_WIFI_SETTINGS_SAVE_FAILURE]  = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      1},
+    [FEEDBACK_WIFI_CLEANUP_FAILURE]        = {PHYSICALINTERFACE_COLOUR_VIOLET, PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      6},
+    [FEEDBACK_STARTUP_RUNNING]             = {PHYSICALINTERFACE_COLOUR_WHITE,  PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_STEADY,          0},
+    [FEEDBACK_SETTINGS_READ_FAILURE]       = {PHYSICALINTERFACE_COLOUR_WHITE,  PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      1},
+    [FEEDBACK_SETTINGS_SAVE_FAILURE]       = {PHYSICALINTERFACE_COLOUR_WHITE,  PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      4},
+    [FEEDBACK_STARTUP_FAILURE]             = {PHYSICALINTERFACE_COLOUR_WHITE,  PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      2},
+    [FEEDBACK_RESET_UNEXPECTED]            = {PHYSICALINTERFACE_COLOUR_WHITE,  PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      3},
+    [FEEDBACK_SESSION_CONTEXT_CHANGE]      = {PHYSICALINTERFACE_COLOUR_WHITE,  PHYSICALINTERFACE_PATTERN_STEADY,              PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE,      5},
+    [FEEDBACK_INPUT_REJECTED]              = {PHYSICALINTERFACE_COLOUR_OFF,    PHYSICALINTERFACE_PATTERN_DIM_ONCE,            PHYSICALINTERFACE_BUTTON_LIGHT_NO_CHANGE,       0},
+    [FEEDBACK_ERROR_ACKNOWLEDGED]          = {PHYSICALINTERFACE_COLOUR_OFF,    PHYSICALINTERFACE_PATTERN_NO_CHANGE,           PHYSICALINTERFACE_BUTTON_LIGHT_LONG_FLASH_ONCE, 0},
+    [FEEDBACK_BUTTON_HOLD_ACKNOWLEDGED]    = {PHYSICALINTERFACE_COLOUR_OFF,    PHYSICALINTERFACE_PATTERN_NO_CHANGE,           PHYSICALINTERFACE_BUTTON_LIGHT_HOLD_BLINK,      0},
+};
+/* clang-format on */
 
-static const struct gpio_dt_spec physicalinterface_button = GPIO_DT_SPEC_GET(PHYSICALINTERFACE_USER_NODE, start_stop_button_gpios);
-static const struct gpio_dt_spec physicalinterface_buttonLight = GPIO_DT_SPEC_GET(PHYSICALINTERFACE_USER_NODE, start_stop_button_light_gpios);
+static const struct device *const physicalinterface_StatusLightDevice = DEVICE_DT_GET(PHYSICALINTERFACE_STATUS_LIGHT_NODE);
+static const struct gpio_dt_spec physicalinterface_Button = GPIO_DT_SPEC_GET(PHYSICALINTERFACE_USER_NODE, start_stop_button_gpios);
+static const struct gpio_dt_spec physicalinterface_ButtonLight = GPIO_DT_SPEC_GET(PHYSICALINTERFACE_USER_NODE, start_stop_button_light_gpios);
+static const struct gpio_dt_spec physicalinterface_RawContact = GPIO_DT_SPEC_GET_BY_IDX(PHYSICALINTERFACE_USER_NODE, listening_filter_switch_gpios, 0);
+static const struct gpio_dt_spec physicalinterface_MurmurContact = GPIO_DT_SPEC_GET_BY_IDX(PHYSICALINTERFACE_USER_NODE, listening_filter_switch_gpios, 1);
+static const struct gpio_dt_spec physicalinterface_BpmContact = GPIO_DT_SPEC_GET_BY_IDX(PHYSICALINTERFACE_USER_NODE, listening_filter_switch_gpios, 2);
+static const struct adc_dt_spec physicalinterface_Potentiometer = ADC_DT_SPEC_GET(PHYSICALINTERFACE_USER_NODE);
 
-static const struct gpio_dt_spec physicalinterface_rawContact = GPIO_DT_SPEC_GET_BY_IDX(PHYSICALINTERFACE_USER_NODE, listening_filter_switch_gpios, 0);
-static const struct gpio_dt_spec physicalinterface_murmurContact = GPIO_DT_SPEC_GET_BY_IDX(PHYSICALINTERFACE_USER_NODE, listening_filter_switch_gpios, 1);
-static const struct gpio_dt_spec physicalinterface_bpmContact = GPIO_DT_SPEC_GET_BY_IDX(PHYSICALINTERFACE_USER_NODE, listening_filter_switch_gpios, 2);
+static struct k_spinlock physicalinterface_IndicationLock;
+static struct physicalinterface_indication physicalinterface_LightsIndication;
+static struct k_work_delayable physicalinterface_LightsWork;
+static struct led_rgb physicalinterface_ShownPixel;
+static bool physicalinterface_IsPixelShown;
+static bool physicalinterface_IsStatusLightReady;
+static bool physicalinterface_IsButtonLightShownOn;
+static bool physicalinterface_IsButtonLightLevelShown;
+static bool physicalinterface_IsButtonLightReady;
 
-static const struct adc_dt_spec physicalinterface_potentiometer = ADC_DT_SPEC_GET(PHYSICALINTERFACE_USER_NODE);
+static struct gpio_callback physicalinterface_ButtonEdgeCallback;
+static struct k_work_delayable physicalinterface_ButtonDebounceWork;
+static struct k_work_delayable physicalinterface_ButtonLongPressWork;
+static struct physicalinterface_input_handlers physicalinterface_Handlers;
+static bool physicalinterface_IsButtonPressed;
+static bool physicalinterface_IsLongPressReported;
 
-/***********************************************************************/
-/* GLOBAL VARIABLES                                                    */
-/***********************************************************************/
+static struct k_work_delayable physicalinterface_SwitchPollWork;
+static struct physicalinterface_switch_debounce physicalinterface_SwitchDebounce;
+static bool physicalinterface_IsSwitchReady;
 
-/***********************************************************************/
-/* LOCAL VARIABLES                                                     */
-/***********************************************************************/
-
-static struct k_spinlock physicalinterface_indicationLock;
-static struct physicalinterface_indication physicalinterface_lightsIndication;
-static struct k_work_delayable physicalinterface_lightsWork;
-static struct led_rgb physicalinterface_shownPixel;
-static bool physicalinterface_isPixelShown;
-static bool physicalinterface_isStatusLightReady;
-static bool physicalinterface_isButtonLightShownOn;
-static bool physicalinterface_isButtonLightLevelShown;
-static bool physicalinterface_isButtonLightReady;
-
-static struct gpio_callback physicalinterface_buttonEdgeCallback;
-static struct k_work_delayable physicalinterface_buttonDebounceWork;
-static struct k_work_delayable physicalinterface_buttonLongPressWork;
-static struct physicalinterface_input_handlers physicalinterface_handlers;
-static bool physicalinterface_isButtonPressed;
-static bool physicalinterface_isLongPressReported;
-
-static struct k_work_delayable physicalinterface_switchPollWork;
-static struct physicalinterface_switch_debounce physicalinterface_switchDebounce;
-static bool physicalinterface_isSwitchReady;
-
-static struct k_work_delayable physicalinterface_volumePollWork;
-static struct physicalinterface_volume_tracker physicalinterface_volumeTracker;
-static bool physicalinterface_isPotentiometerReady;
-
-/***********************************************************************/
-/* LOCAL FUNCTION PROTOTYPES                                           */
-/***********************************************************************/
-
-/**
- * @brief Render the current pattern step on both lights and schedule the next step if a pattern is animated.
- *
- * @param[in] work Lights work item.
- */
-static void physicalinterface_updateLights(struct k_work *work);
-
-/**
- * @brief Show a colour at a brightness on the status light, if it changed.
- *
- * @param[in] colour Context colour.
- * @param[in] brightnessPercent Brightness, 0 to 100.
- */
-static void physicalinterface_writeStatusLight(enum physicalinterface_colour colour, uint32_t brightnessPercent);
-
-/**
- * @brief Set the red button light, if its level changed.
- *
- * @param[in] isOn True to switch the light on.
- */
-static void physicalinterface_writeButtonLight(bool isOn);
-
-/**
- * @brief Initialize the status light.
- *
- * @return 0 on success, -ENODEV if the LED strip driver is not ready.
- */
-static int physicalinterface_initStatusLight(void);
-
-/**
- * @brief Configure the red button light as an output, switched off.
- *
- * @return 0 on success, -ENODEV if the GPIO port is not ready, or the GPIO error.
- */
-static int physicalinterface_initButtonLight(void);
-
-/**
- * @brief Configure the Start/Stop button input and its edge interrupt.
- *
- * @return 0 on success, -ENODEV if the GPIO port is not ready, or the GPIO error.
- */
-static int physicalinterface_initButton(void);
-
-/**
- * @brief Restart the debounce time on every button edge.
- *
- * @param[in] port GPIO port of the button.
- * @param[in] callback Registered edge callback.
- * @param[in] pins Pins that changed.
- */
-static void physicalinterface_onButtonEdge(const struct device *port, struct gpio_callback *callback, gpio_port_pins_t pins);
-
-/**
- * @brief Take the button level once it has been stable for the debounce time and report a short press.
- *
- * @param[in] work Debounce work item.
- */
-static void physicalinterface_debounceButton(struct k_work *work);
-
-/**
- * @brief Report a long press if the button is still held.
- *
- * @param[in] work Long-press work item.
- */
-static void physicalinterface_reportLongPress(struct k_work *work);
-
-/**
- * @brief Configure the switch contacts as inputs and start polling them.
- *
- * Polling also starts after a failure, so the failure is reported as a FAILED reading.
- *
- * @return 0 on success, -ENODEV if a GPIO port is not ready, or the GPIO error.
- */
-static int physicalinterface_initSwitch(void);
-
-/**
- * @brief Read the switch once, debounce it, report a stable transition and schedule the next poll.
- *
- * @param[in] work Switch poll work item.
- */
-static void physicalinterface_pollSwitch(struct k_work *work);
-
-/**
- * @brief Read the active-low contact levels and decode the switch position.
- *
- * GPIO18 is driven only low, so a contact to ground cannot short a driven high level.
- *
- * @return Decoded sample; invalid if a GPIO access failed.
- */
-static struct physicalinterface_switch_sample physicalinterface_readSwitch(void);
-
-/**
- * @brief Set up the potentiometer ADC channel and start polling it.
- *
- * Without a fitted potentiometer the ADC is not touched; the first poll reports
- * it absent and the polling ends.
- *
- * @return 0 on success or if the potentiometer is not fitted, -ENODEV if the ADC is not ready, or the ADC error.
- */
-static int physicalinterface_initPotentiometer(void);
-
-/**
- * @brief Read the potentiometer once, report a volume change and schedule the next poll.
- *
- * @param[in] work Volume poll work item.
- */
-static void physicalinterface_pollVolume(struct k_work *work);
-
-/**
- * @brief Read the potentiometer wiper voltage.
- *
- * @param[out] millivolts Wiper voltage.
- *
- * @return 0 on success, -ENODEV if the ADC is not set up, or the ADC error.
- */
-static int physicalinterface_readPotentiometerMillivolts(int32_t *millivolts);
-
-/***********************************************************************/
-/* MACROS                                                              */
-/***********************************************************************/
+static struct k_work_delayable physicalinterface_VolumePollWork;
+static struct physicalinterface_volume_tracker physicalinterface_VolumeTracker;
+static bool physicalinterface_IsPotentiometerReady;
 
 LOG_MODULE_REGISTER(physicalinterface, LOG_LEVEL_INF);
 
-/***********************************************************************/
-/* GLOBAL FUNCTIONS                                                    */
-/***********************************************************************/
-
-int physicalinterface_init(const struct physicalinterface_input_handlers *handlers)
+static void physicalinterface_applyIndication(struct physicalinterface_indication *indication, enum feedback_code code, int64_t nowMilliseconds)
 {
-    physicalinterface_handlers = *handlers;
-    physicalinterface_resetIndication(&physicalinterface_lightsIndication);
-    k_work_init_delayable(&physicalinterface_lightsWork, physicalinterface_updateLights);
+    const struct physicalinterface_indication_row *row = &physicalinterface_IndicationRows[code];
 
-    int statusLightResult = physicalinterface_initStatusLight();
-    int buttonLightResult = physicalinterface_initButtonLight();
-    int buttonResult = physicalinterface_initButton();
-    int switchResult = physicalinterface_initSwitch();
-    int potentiometerResult = physicalinterface_initPotentiometer();
-    int firstError = potentiometerResult;
+    if(row->statusLightPattern == PHYSICALINTERFACE_PATTERN_DIM_ONCE)
+    {
+        indication->rejectionDimEndMilliseconds = nowMilliseconds + PHYSICALINTERFACE_REJECTION_DIM_MILLISECONDS;
+        return;
+    }
 
-    physicalinterface_showFeedback(FEEDBACK_NONE);
+    if(row->buttonLightPattern == PHYSICALINTERFACE_BUTTON_LIGHT_HOLD_BLINK)
+    {
+        if(indication->isButtonPressed && !indication->isHoldBlinkActive)
+        {
+            indication->isHoldBlinkActive = true;
+            indication->holdBlinkSinceMilliseconds = nowMilliseconds;
+        }
+        return;
+    }
 
-    if(statusLightResult != 0)
+    if(row->buttonLightPattern == PHYSICALINTERFACE_BUTTON_LIGHT_LONG_FLASH_ONCE)
     {
-        firstError = statusLightResult;
+        indication->isLongFlashActive = true;
+        indication->longFlashEndMilliseconds = nowMilliseconds + PHYSICALINTERFACE_LONG_FLASH_MILLISECONDS;
+        return;
     }
-    else if(buttonLightResult != 0)
+
+    if(indication->isLongFlashActive && (nowMilliseconds < indication->longFlashEndMilliseconds))
     {
-        firstError = buttonLightResult;
+        indication->pendingCode = code;
+        indication->hasPendingCode = true;
+        return;
     }
-    else if(buttonResult != 0)
+
+    indication->shownCode = code;
+    indication->shownSinceMilliseconds = nowMilliseconds;
+    indication->hasPendingCode = false;
+    indication->isLongFlashActive = false;
+}
+
+static uint32_t physicalinterface_getStatusLightBrightnessPercent(enum physicalinterface_pattern pattern, int64_t elapsedMilliseconds, bool *isAnimated)
+{
+    *isAnimated = false;
+
+    switch(pattern)
     {
-        firstError = buttonResult;
+    case PHYSICALINTERFACE_PATTERN_STEADY:
+        return PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT;
+
+    case PHYSICALINTERFACE_PATTERN_STEADY_DIM:
+        return PHYSICALINTERFACE_IDLE_DIM_BRIGHTNESS_PERCENT;
+
+    case PHYSICALINTERFACE_PATTERN_BLINK_SLOW:
+        *isAnimated = true;
+        return ((elapsedMilliseconds % (2 * PHYSICALINTERFACE_SLOW_BLINK_HALF_PERIOD_MILLISECONDS)) < PHYSICALINTERFACE_SLOW_BLINK_HALF_PERIOD_MILLISECONDS) ? PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT : 0U;
+
+    case PHYSICALINTERFACE_PATTERN_BREATHING_SLOW:
+    {
+        const int64_t halfPeriodMilliseconds = PHYSICALINTERFACE_BREATHING_PERIOD_MILLISECONDS / 2;
+        const int64_t phaseMilliseconds = elapsedMilliseconds % PHYSICALINTERFACE_BREATHING_PERIOD_MILLISECONDS;
+        const int64_t distanceFromPeakMilliseconds = (phaseMilliseconds < halfPeriodMilliseconds) ? phaseMilliseconds : (PHYSICALINTERFACE_BREATHING_PERIOD_MILLISECONDS - phaseMilliseconds);
+
+        *isAnimated = true;
+        return (uint32_t)((distanceFromPeakMilliseconds * PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT) / halfPeriodMilliseconds);
     }
-    else if(switchResult != 0)
+
+    case PHYSICALINTERFACE_PATTERN_THREE_QUICK_FLASHES:
+        if(elapsedMilliseconds < (2 * PHYSICALINTERFACE_QUICK_FLASH_COUNT * PHYSICALINTERFACE_QUICK_FLASH_HALF_PERIOD_MILLISECONDS))
+        {
+            *isAnimated = true;
+            return (((elapsedMilliseconds / PHYSICALINTERFACE_QUICK_FLASH_HALF_PERIOD_MILLISECONDS) % 2) == 0) ? PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT : 0U;
+        }
+        return 0U;
+
+    default:
+        return 0U;
+    }
+}
+
+static bool physicalinterface_isButtonLightOn(const struct physicalinterface_indication_row *row, int64_t elapsedMilliseconds, bool *isAnimated)
+{
+    *isAnimated = false;
+
+    if(row->buttonLightPattern == PHYSICALINTERFACE_BUTTON_LIGHT_STEADY)
     {
-        firstError = switchResult;
+        return true;
+    }
+
+    if((row->buttonLightPattern == PHYSICALINTERFACE_BUTTON_LIGHT_BLINK_CODE) && (row->blinkCount > 0U))
+    {
+        const int64_t blinkGroupMilliseconds = ((2 * (int64_t)row->blinkCount) - 1) * PHYSICALINTERFACE_CODE_BLINK_HALF_PERIOD_MILLISECONDS;
+        const int64_t phaseMilliseconds = elapsedMilliseconds % (blinkGroupMilliseconds + PHYSICALINTERFACE_CODE_GROUP_PAUSE_MILLISECONDS);
+
+        *isAnimated = true;
+        return (phaseMilliseconds < blinkGroupMilliseconds) && (((phaseMilliseconds / PHYSICALINTERFACE_CODE_BLINK_HALF_PERIOD_MILLISECONDS) % 2) == 0);
+    }
+
+    return false;
+}
+
+static struct physicalinterface_indication_output physicalinterface_renderIndication(struct physicalinterface_indication *indication, int64_t nowMilliseconds)
+{
+    struct physicalinterface_indication_output output = {0};
+    bool isStatusLightAnimated = false;
+    bool isButtonLightAnimated = false;
+
+    if(indication->isLongFlashActive && (nowMilliseconds >= indication->longFlashEndMilliseconds))
+    {
+        indication->isLongFlashActive = false;
+
+        if(indication->hasPendingCode)
+        {
+            indication->shownCode = indication->pendingCode;
+            indication->shownSinceMilliseconds = indication->longFlashEndMilliseconds;
+            indication->hasPendingCode = false;
+        }
+    }
+
+    const struct physicalinterface_indication_row *row = &physicalinterface_IndicationRows[indication->shownCode];
+    const int64_t elapsedMilliseconds = nowMilliseconds - indication->shownSinceMilliseconds;
+
+    output.colour = row->colour;
+    output.statusLightBrightnessPercent = physicalinterface_getStatusLightBrightnessPercent(row->statusLightPattern, elapsedMilliseconds, &isStatusLightAnimated);
+
+    if(nowMilliseconds < indication->rejectionDimEndMilliseconds)
+    {
+        output.statusLightBrightnessPercent = (output.statusLightBrightnessPercent * PHYSICALINTERFACE_REJECTION_DIM_PERCENT) / PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT;
+        isStatusLightAnimated = true;
+    }
+
+    if(indication->isButtonPressed && indication->isHoldBlinkActive)
+    {
+        output.isButtonLightOn = ((((nowMilliseconds - indication->holdBlinkSinceMilliseconds) / PHYSICALINTERFACE_HOLD_BLINK_HALF_PERIOD_MILLISECONDS) % 2) == 0);
+        isButtonLightAnimated = true;
+    }
+    else if(indication->isButtonPressed)
+    {
+        output.isButtonLightOn = true;
+    }
+    else if(indication->isLongFlashActive)
+    {
+        output.isButtonLightOn = true;
+        isButtonLightAnimated = true;
     }
     else
     {
-        /* The potentiometer result stays. */
+        output.isButtonLightOn = physicalinterface_isButtonLightOn(row, elapsedMilliseconds, &isButtonLightAnimated);
     }
 
-    return firstError;
+    output.isAnimated = isStatusLightAnimated || isButtonLightAnimated || indication->isLongFlashActive;
+    return output;
 }
 
-void physicalinterface_showFeedback(enum feedback_code code)
+static void physicalinterface_writeStatusLight(enum physicalinterface_colour colour, uint32_t brightnessPercent)
 {
-    const bool isKnownCode = physicalinterface_isFeedbackCode(code);
+    const struct led_rgb *fullColour = &physicalinterface_ColourComponents[colour];
+    struct led_rgb pixel = {
+        .r = (uint8_t)((fullColour->r * brightnessPercent) / PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT),
+        .g = (uint8_t)((fullColour->g * brightnessPercent) / PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT),
+        .b = (uint8_t)((fullColour->b * brightnessPercent) / PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT),
+    };
 
-    if(!isKnownCode)
+    if(physicalinterface_IsPixelShown &&
+       (pixel.r == physicalinterface_ShownPixel.r) &&
+       (pixel.g == physicalinterface_ShownPixel.g) &&
+       (pixel.b == physicalinterface_ShownPixel.b))
     {
-        LOG_WRN("Unknown feedback code %d", code);
+        return;
     }
-    else if(physicalinterface_isStatusLightReady || physicalinterface_isButtonLightReady)
-    {
-        k_spinlock_key_t key = k_spin_lock(&physicalinterface_indicationLock);
 
-        physicalinterface_applyIndication(&physicalinterface_lightsIndication, code, k_uptime_get());
-        k_spin_unlock(&physicalinterface_indicationLock, key);
+    const int result = led_strip_update_rgb(physicalinterface_StatusLightDevice, &pixel, 1);
 
-        (void)k_work_reschedule(&physicalinterface_lightsWork, K_NO_WAIT);
-    }
-    else
+    if(result != 0)
     {
-        /* Neither light works; the serial log keeps the cause. */
+        LOG_WRN("Status light update failed: %d", result);
+        return;
     }
+
+    physicalinterface_ShownPixel = pixel;
+    physicalinterface_IsPixelShown = true;
 }
 
-/***********************************************************************/
-/* LOCAL FUNCTIONS                                                     */
-/***********************************************************************/
+static void physicalinterface_writeButtonLight(bool isOn)
+{
+    if(physicalinterface_IsButtonLightLevelShown && (isOn == physicalinterface_IsButtonLightShownOn))
+    {
+        return;
+    }
+
+    const int result = gpio_pin_set_dt(&physicalinterface_ButtonLight, isOn ? 1 : 0);
+
+    if(result != 0)
+    {
+        LOG_WRN("Button light update failed: %d", result);
+        return;
+    }
+
+    physicalinterface_IsButtonLightShownOn = isOn;
+    physicalinterface_IsButtonLightLevelShown = true;
+}
+
+static void physicalinterface_updateLights(struct k_work *work)
+{
+    ARG_UNUSED(work);
+
+    k_spinlock_key_t key = k_spin_lock(&physicalinterface_IndicationLock);
+    const struct physicalinterface_indication_output output = physicalinterface_renderIndication(&physicalinterface_LightsIndication, k_uptime_get());
+    k_spin_unlock(&physicalinterface_IndicationLock, key);
+
+    if(physicalinterface_IsStatusLightReady)
+    {
+        physicalinterface_writeStatusLight(output.colour, output.statusLightBrightnessPercent);
+    }
+
+    if(physicalinterface_IsButtonLightReady)
+    {
+        physicalinterface_writeButtonLight(output.isButtonLightOn);
+    }
+
+    if(output.isAnimated)
+    {
+        (void)k_work_schedule(&physicalinterface_LightsWork, K_MSEC(PHYSICALINTERFACE_RENDER_PERIOD_MILLISECONDS));
+    }
+}
 
 static int physicalinterface_initStatusLight(void)
 {
-    const bool isDriverReady = device_is_ready(physicalinterface_statusLightDevice);
-    int result = 0;
+    physicalinterface_IsStatusLightReady = device_is_ready(physicalinterface_StatusLightDevice);
 
-    if(!isDriverReady)
+    if(!physicalinterface_IsStatusLightReady)
     {
-        LOG_ERR("Status light driver %s is not ready", physicalinterface_statusLightDevice->name);
-        result = -ENODEV;
+        LOG_ERR("Status light driver %s is not ready", physicalinterface_StatusLightDevice->name);
+        return -ENODEV;
     }
 
-    physicalinterface_isStatusLightReady = (result == 0);
-
-    return result;
+    return 0;
 }
 
 static int physicalinterface_initButtonLight(void)
 {
-    const bool isPortReady = gpio_is_ready_dt(&physicalinterface_buttonLight);
-    int result = 0;
-
-    if(!isPortReady)
+    if(!gpio_is_ready_dt(&physicalinterface_ButtonLight))
     {
-        LOG_ERR("Button light GPIO port %s is not ready", physicalinterface_buttonLight.port->name);
-        result = -ENODEV;
-    }
-    else
-    {
-        result = gpio_pin_configure_dt(&physicalinterface_buttonLight, GPIO_OUTPUT_INACTIVE);
-
-        if(result != 0)
-        {
-            LOG_ERR("Button light output configuration failed: %d", result);
-        }
-    }
-
-    physicalinterface_isButtonLightReady = (result == 0);
-
-    return result;
-}
-
-static int physicalinterface_initButton(void)
-{
-    k_work_init_delayable(&physicalinterface_buttonDebounceWork, physicalinterface_debounceButton);
-    k_work_init_delayable(&physicalinterface_buttonLongPressWork, physicalinterface_reportLongPress);
-
-    const bool isPortReady = gpio_is_ready_dt(&physicalinterface_button);
-
-    if(!isPortReady)
-    {
-        LOG_ERR("Button GPIO port %s is not ready", physicalinterface_button.port->name);
+        LOG_ERR("Button light GPIO port %s is not ready", physicalinterface_ButtonLight.port->name);
+        physicalinterface_IsButtonLightReady = false;
         return -ENODEV;
     }
 
-    int result = gpio_pin_configure_dt(&physicalinterface_button, GPIO_INPUT);
+    const int result = gpio_pin_configure_dt(&physicalinterface_ButtonLight, GPIO_OUTPUT_INACTIVE);
 
     if(result != 0)
     {
-        LOG_ERR("Button input configuration failed: %d", result);
-        return result;
+        LOG_ERR("Button light output configuration failed: %d", result);
     }
 
-    /* A press already held at boot is the baseline, not an event. */
-    physicalinterface_isButtonPressed = (gpio_pin_get_dt(&physicalinterface_button) == 1);
-    physicalinterface_isLongPressReported = physicalinterface_isButtonPressed;
-
-    gpio_init_callback(&physicalinterface_buttonEdgeCallback, physicalinterface_onButtonEdge, BIT(physicalinterface_button.pin));
-
-    result = gpio_add_callback_dt(&physicalinterface_button, &physicalinterface_buttonEdgeCallback);
-
-    if(result != 0)
-    {
-        LOG_ERR("Button callback registration failed: %d", result);
-        return result;
-    }
-
-    result = gpio_pin_interrupt_configure_dt(&physicalinterface_button, GPIO_INT_EDGE_BOTH);
-
-    if(result != 0)
-    {
-        LOG_ERR("Button interrupt configuration failed: %d", result);
-    }
-
+    physicalinterface_IsButtonLightReady = (result == 0);
     return result;
 }
 
@@ -401,14 +456,14 @@ static void physicalinterface_onButtonEdge(const struct device *port, struct gpi
     ARG_UNUSED(callback);
     ARG_UNUSED(pins);
 
-    (void)k_work_reschedule(&physicalinterface_buttonDebounceWork, K_MSEC(PHYSICALINTERFACE_DEBOUNCE_MILLISECONDS));
+    (void)k_work_reschedule(&physicalinterface_ButtonDebounceWork, K_MSEC(PHYSICALINTERFACE_DEBOUNCE_MILLISECONDS));
 }
 
 static void physicalinterface_debounceButton(struct k_work *work)
 {
     ARG_UNUSED(work);
 
-    int level = gpio_pin_get_dt(&physicalinterface_button);
+    const int level = gpio_pin_get_dt(&physicalinterface_Button);
 
     if(level < 0)
     {
@@ -416,32 +471,33 @@ static void physicalinterface_debounceButton(struct k_work *work)
         return;
     }
 
-    bool isPressed = (level == 1);
+    const bool isPressed = (level == 1);
 
-    if(isPressed == physicalinterface_isButtonPressed)
+    if(isPressed == physicalinterface_IsButtonPressed)
     {
         return;
     }
 
-    physicalinterface_isButtonPressed = isPressed;
+    physicalinterface_IsButtonPressed = isPressed;
 
-    k_spinlock_key_t key = k_spin_lock(&physicalinterface_indicationLock);
-    physicalinterface_setIndicationButtonPressed(&physicalinterface_lightsIndication, isPressed);
-    k_spin_unlock(&physicalinterface_indicationLock, key);
-    (void)k_work_reschedule(&physicalinterface_lightsWork, K_NO_WAIT);
+    k_spinlock_key_t key = k_spin_lock(&physicalinterface_IndicationLock);
+    physicalinterface_LightsIndication.isButtonPressed = isPressed;
+    physicalinterface_LightsIndication.isHoldBlinkActive = false;
+    k_spin_unlock(&physicalinterface_IndicationLock, key);
+    (void)k_work_reschedule(&physicalinterface_LightsWork, K_NO_WAIT);
 
     if(isPressed)
     {
-        physicalinterface_isLongPressReported = false;
-        (void)k_work_schedule(&physicalinterface_buttonLongPressWork, K_MSEC(PHYSICALINTERFACE_BUTTON_LONG_PRESS_MILLISECONDS));
+        physicalinterface_IsLongPressReported = false;
+        (void)k_work_schedule(&physicalinterface_ButtonLongPressWork, K_MSEC(PHYSICALINTERFACE_BUTTON_LONG_PRESS_MILLISECONDS));
         return;
     }
 
-    (void)k_work_cancel_delayable(&physicalinterface_buttonLongPressWork);
+    (void)k_work_cancel_delayable(&physicalinterface_ButtonLongPressWork);
 
-    if(!physicalinterface_isLongPressReported)
+    if(!physicalinterface_IsLongPressReported)
     {
-        physicalinterface_handlers.button(PHYSICALINTERFACE_BUTTON_SHORT_PRESS, k_uptime_get());
+        physicalinterface_Handlers.button(PHYSICALINTERFACE_BUTTON_SHORT_PRESS, k_uptime_get());
     }
 }
 
@@ -449,93 +505,73 @@ static void physicalinterface_reportLongPress(struct k_work *work)
 {
     ARG_UNUSED(work);
 
-    if(physicalinterface_isButtonPressed && !physicalinterface_isLongPressReported)
+    if(physicalinterface_IsButtonPressed && !physicalinterface_IsLongPressReported)
     {
-        physicalinterface_isLongPressReported = true;
-        physicalinterface_handlers.button(PHYSICALINTERFACE_BUTTON_LONG_PRESS, k_uptime_get());
+        physicalinterface_IsLongPressReported = true;
+        physicalinterface_Handlers.button(PHYSICALINTERFACE_BUTTON_LONG_PRESS, k_uptime_get());
     }
 }
 
-static int physicalinterface_initSwitch(void)
+static int physicalinterface_initButton(void)
 {
-    const struct gpio_dt_spec *contacts[] = {&physicalinterface_rawContact, &physicalinterface_murmurContact, &physicalinterface_bpmContact};
-    const size_t contactCount = ARRAY_SIZE(contacts);
-    int result = 0;
+    k_work_init_delayable(&physicalinterface_ButtonDebounceWork, physicalinterface_debounceButton);
+    k_work_init_delayable(&physicalinterface_ButtonLongPressWork, physicalinterface_reportLongPress);
 
-    physicalinterface_resetSwitchDebounce(&physicalinterface_switchDebounce);
-    k_work_init_delayable(&physicalinterface_switchPollWork, physicalinterface_pollSwitch);
-
-    for(size_t index = 0; (index < contactCount) && (result == 0); index++)
+    if(!gpio_is_ready_dt(&physicalinterface_Button))
     {
-        const bool isPortReady = gpio_is_ready_dt(contacts[index]);
-
-        if(!isPortReady)
-        {
-            LOG_ERR("Switch GPIO port %s is not ready", contacts[index]->port->name);
-            result = -ENODEV;
-        }
-        else
-        {
-            result = gpio_pin_configure_dt(contacts[index], GPIO_INPUT);
-
-            if(result != 0)
-            {
-                LOG_ERR("Switch input %u configuration failed: %d", contacts[index]->pin, result);
-            }
-        }
+        LOG_ERR("Button GPIO port %s is not ready", physicalinterface_Button.port->name);
+        return -ENODEV;
     }
 
-    physicalinterface_isSwitchReady = (result == 0);
-    (void)k_work_schedule(&physicalinterface_switchPollWork, K_NO_WAIT);
+    int result = gpio_pin_configure_dt(&physicalinterface_Button, GPIO_INPUT);
+
+    if(result != 0)
+    {
+        LOG_ERR("Button input configuration failed: %d", result);
+        return result;
+    }
+
+    /* A press already held at boot is the baseline, not an event. */
+    physicalinterface_IsButtonPressed = (gpio_pin_get_dt(&physicalinterface_Button) == 1);
+    physicalinterface_IsLongPressReported = physicalinterface_IsButtonPressed;
+
+    gpio_init_callback(&physicalinterface_ButtonEdgeCallback, physicalinterface_onButtonEdge, BIT(physicalinterface_Button.pin));
+
+    result = gpio_add_callback_dt(&physicalinterface_Button, &physicalinterface_ButtonEdgeCallback);
+
+    if(result != 0)
+    {
+        LOG_ERR("Button callback registration failed: %d", result);
+        return result;
+    }
+
+    result = gpio_pin_interrupt_configure_dt(&physicalinterface_Button, GPIO_INT_EDGE_BOTH);
+
+    if(result != 0)
+    {
+        LOG_ERR("Button interrupt configuration failed: %d", result);
+    }
 
     return result;
 }
 
-static void physicalinterface_pollSwitch(struct k_work *work)
-{
-    ARG_UNUSED(work);
-
-    struct physicalinterface_switch_sample sample = physicalinterface_readSwitch();
-    int64_t nowMilliseconds = k_uptime_get();
-    const bool isStablePositionNew = physicalinterface_debounceSwitch(&physicalinterface_switchDebounce, sample, nowMilliseconds);
-
-    if(isStablePositionNew)
-    {
-        struct physicalinterface_listening_filter_reading reading = {
-            .filter = physicalinterface_switchDebounce.stable.filter,
-            .status = (physicalinterface_switchDebounce.stable.isValid ? PHYSICALINTERFACE_INPUT_VALID : PHYSICALINTERFACE_INPUT_FAILED),
-            .timestampMilliseconds = nowMilliseconds,
-        };
-
-        physicalinterface_handlers.listeningFilter(&reading);
-    }
-
-    (void)k_work_schedule(&physicalinterface_switchPollWork, K_MSEC(PHYSICALINTERFACE_SWITCH_POLL_MILLISECONDS));
-}
-
 static struct physicalinterface_switch_sample physicalinterface_readSwitch(void)
 {
-    int rawContactLevel = -ENODEV;
+    int rawContactLevel = physicalinterface_IsSwitchReady ? gpio_pin_get_dt(&physicalinterface_RawContact) : -ENODEV;
     int murmurContactLevel = -ENODEV;
     int bpmContactLevel = -ENODEV;
 
-    if(physicalinterface_isSwitchReady)
-    {
-        rawContactLevel = gpio_pin_get_dt(&physicalinterface_rawContact);
-    }
-
     if(rawContactLevel == 0)
     {
-        int driveResult = gpio_pin_configure_dt(&physicalinterface_rawContact, GPIO_OUTPUT_ACTIVE);
-
-        if(driveResult == 0)
+        /* Drive GPIO18 only low so a contact to ground cannot short a driven high level. */
+        if(gpio_pin_configure_dt(&physicalinterface_RawContact, GPIO_OUTPUT_ACTIVE) == 0)
         {
             k_busy_wait(PHYSICALINTERFACE_SWITCH_SETTLE_MICROSECONDS);
-            murmurContactLevel = gpio_pin_get_dt(&physicalinterface_murmurContact);
-            bpmContactLevel = gpio_pin_get_dt(&physicalinterface_bpmContact);
+            murmurContactLevel = gpio_pin_get_dt(&physicalinterface_MurmurContact);
+            bpmContactLevel = gpio_pin_get_dt(&physicalinterface_BpmContact);
         }
 
-        int releaseResult = gpio_pin_configure_dt(&physicalinterface_rawContact, GPIO_INPUT);
+        const int releaseResult = gpio_pin_configure_dt(&physicalinterface_RawContact, GPIO_INPUT);
 
         if(releaseResult != 0)
         {
@@ -546,29 +582,139 @@ static struct physicalinterface_switch_sample physicalinterface_readSwitch(void)
     return physicalinterface_decodeSwitch(rawContactLevel, murmurContactLevel, bpmContactLevel);
 }
 
+static void physicalinterface_pollSwitch(struct k_work *work)
+{
+    ARG_UNUSED(work);
+
+    const struct physicalinterface_switch_sample sample = physicalinterface_readSwitch();
+    const int64_t nowMilliseconds = k_uptime_get();
+
+    if(physicalinterface_debounceSwitch(&physicalinterface_SwitchDebounce, sample, nowMilliseconds))
+    {
+        const struct physicalinterface_listening_filter_reading reading = {
+            .filter = physicalinterface_SwitchDebounce.stable.filter,
+            .status = physicalinterface_SwitchDebounce.stable.isValid ? PHYSICALINTERFACE_INPUT_VALID : PHYSICALINTERFACE_INPUT_FAILED,
+            .timestampMilliseconds = nowMilliseconds,
+        };
+
+        physicalinterface_Handlers.listeningFilter(&reading);
+    }
+
+    (void)k_work_schedule(&physicalinterface_SwitchPollWork, K_MSEC(PHYSICALINTERFACE_SWITCH_POLL_MILLISECONDS));
+}
+
+static int physicalinterface_initSwitch(void)
+{
+    const struct gpio_dt_spec *contacts[] = {&physicalinterface_RawContact, &physicalinterface_MurmurContact, &physicalinterface_BpmContact};
+    int result = 0;
+
+    physicalinterface_resetSwitchDebounce(&physicalinterface_SwitchDebounce);
+    k_work_init_delayable(&physicalinterface_SwitchPollWork, physicalinterface_pollSwitch);
+
+    for(size_t index = 0U; index < ARRAY_SIZE(contacts); index++)
+    {
+        if(!gpio_is_ready_dt(contacts[index]))
+        {
+            LOG_ERR("Switch GPIO port %s is not ready", contacts[index]->port->name);
+            result = -ENODEV;
+            break;
+        }
+
+        result = gpio_pin_configure_dt(contacts[index], GPIO_INPUT);
+
+        if(result != 0)
+        {
+            LOG_ERR("Switch input %u configuration failed: %d", contacts[index]->pin, result);
+            break;
+        }
+    }
+
+    physicalinterface_IsSwitchReady = (result == 0);
+    (void)k_work_schedule(&physicalinterface_SwitchPollWork, K_NO_WAIT);
+    return result;
+}
+
+static int physicalinterface_readPotentiometerMillivolts(int32_t *millivolts)
+{
+    if(!physicalinterface_IsPotentiometerReady)
+    {
+        return -ENODEV;
+    }
+
+    int16_t sample = 0;
+    struct adc_sequence sequence = {.buffer = &sample, .buffer_size = sizeof(sample)};
+    int result = adc_sequence_init_dt(&physicalinterface_Potentiometer, &sequence);
+
+    if(result != 0)
+    {
+        return result;
+    }
+
+    result = adc_read_dt(&physicalinterface_Potentiometer, &sequence);
+
+    if(result != 0)
+    {
+        return result;
+    }
+
+    *millivolts = sample;
+    return adc_raw_to_millivolts_dt(&physicalinterface_Potentiometer, millivolts);
+}
+
+static void physicalinterface_pollVolume(struct k_work *work)
+{
+    ARG_UNUSED(work);
+
+    const bool isFitted = IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED);
+    int32_t millivolts = 0;
+    const int result = isFitted ? physicalinterface_readPotentiometerMillivolts(&millivolts) : 0;
+    const int64_t nowMilliseconds = k_uptime_get();
+    enum physicalinterface_input_status status = PHYSICALINTERFACE_INPUT_ABSENT;
+
+    if(isFitted)
+    {
+        status = (result == 0) ? PHYSICALINTERFACE_INPUT_VALID : PHYSICALINTERFACE_INPUT_FAILED;
+    }
+
+    if(physicalinterface_trackVolume(&physicalinterface_VolumeTracker, status, millivolts))
+    {
+        if(status == PHYSICALINTERFACE_INPUT_FAILED)
+        {
+            LOG_WRN("Potentiometer read failed: %d", result);
+        }
+
+        const struct physicalinterface_volume_reading reading = {
+            .percent = physicalinterface_VolumeTracker.reportedPercent,
+            .status = physicalinterface_VolumeTracker.reportedStatus,
+            .timestampMilliseconds = nowMilliseconds,
+        };
+
+        physicalinterface_Handlers.volume(&reading);
+    }
+
+    if(isFitted)
+    {
+        (void)k_work_schedule(&physicalinterface_VolumePollWork, K_MSEC(PHYSICALINTERFACE_VOLUME_POLL_MILLISECONDS));
+    }
+}
+
 static int physicalinterface_initPotentiometer(void)
 {
     int result = 0;
 
-    physicalinterface_resetVolumeTracker(&physicalinterface_volumeTracker);
-    k_work_init_delayable(&physicalinterface_volumePollWork, physicalinterface_pollVolume);
+    physicalinterface_resetVolumeTracker(&physicalinterface_VolumeTracker);
+    k_work_init_delayable(&physicalinterface_VolumePollWork, physicalinterface_pollVolume);
 
-    if(!IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED))
+    if(IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED))
     {
-        LOG_DBG("Volume potentiometer not fitted; reporting it absent");
-    }
-    else
-    {
-        const bool isADCReady = adc_is_ready_dt(&physicalinterface_potentiometer);
-
-        if(!isADCReady)
+        if(!adc_is_ready_dt(&physicalinterface_Potentiometer))
         {
-            LOG_ERR("Potentiometer ADC %s is not ready", physicalinterface_potentiometer.dev->name);
+            LOG_ERR("Potentiometer ADC %s is not ready", physicalinterface_Potentiometer.dev->name);
             result = -ENODEV;
         }
         else
         {
-            result = adc_channel_setup_dt(&physicalinterface_potentiometer);
+            result = adc_channel_setup_dt(&physicalinterface_Potentiometer);
 
             if(result != 0)
             {
@@ -577,143 +723,55 @@ static int physicalinterface_initPotentiometer(void)
         }
     }
 
-    physicalinterface_isPotentiometerReady = (IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED) && (result == 0));
-    (void)k_work_schedule(&physicalinterface_volumePollWork, K_NO_WAIT);
-
+    physicalinterface_IsPotentiometerReady = IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED) && (result == 0);
+    (void)k_work_schedule(&physicalinterface_VolumePollWork, K_NO_WAIT);
     return result;
 }
 
-static void physicalinterface_pollVolume(struct k_work *work)
+void physicalinterface_showFeedback(enum feedback_code code)
 {
-    ARG_UNUSED(work);
-
-    bool isFitted = IS_ENABLED(CONFIG_PHYSICALINTERFACE_VOLUME_POTENTIOMETER_FITTED);
-    int32_t millivolts = 0;
-    int result = (isFitted ? physicalinterface_readPotentiometerMillivolts(&millivolts) : 0);
-    int64_t nowMilliseconds = k_uptime_get();
-    enum physicalinterface_input_status status = PHYSICALINTERFACE_INPUT_ABSENT;
-
-    if(isFitted)
+    if(((int)code < (int)FEEDBACK_NONE) || ((int)code >= (int)FEEDBACK_CODE_COUNT))
     {
-        status = ((result == 0) ? PHYSICALINTERFACE_INPUT_VALID : PHYSICALINTERFACE_INPUT_FAILED);
+        LOG_WRN("Unknown feedback code %d", code);
+        return;
     }
 
-    const bool isVolumeReportNeeded = physicalinterface_trackVolume(&physicalinterface_volumeTracker, status, millivolts);
-
-    if(isVolumeReportNeeded)
+    if(!physicalinterface_IsStatusLightReady && !physicalinterface_IsButtonLightReady)
     {
-        if(status == PHYSICALINTERFACE_INPUT_FAILED)
-        {
-            LOG_WRN("Potentiometer read failed: %d", result);
-        }
-
-        struct physicalinterface_volume_reading reading = {
-            .percent = physicalinterface_volumeTracker.reportedPercent,
-            .status = physicalinterface_volumeTracker.reportedStatus,
-            .timestampMilliseconds = nowMilliseconds,
-        };
-
-        physicalinterface_handlers.volume(&reading);
+        return;
     }
 
-    if(isFitted)
-    {
-        (void)k_work_schedule(&physicalinterface_volumePollWork, K_MSEC(PHYSICALINTERFACE_VOLUME_POLL_MILLISECONDS));
-    }
+    k_spinlock_key_t key = k_spin_lock(&physicalinterface_IndicationLock);
+    physicalinterface_applyIndication(&physicalinterface_LightsIndication, code, k_uptime_get());
+    k_spin_unlock(&physicalinterface_IndicationLock, key);
+    (void)k_work_reschedule(&physicalinterface_LightsWork, K_NO_WAIT);
 }
 
-static int physicalinterface_readPotentiometerMillivolts(int32_t *millivolts)
+int physicalinterface_init(const struct physicalinterface_input_handlers *handlers)
 {
-    int16_t sample = 0;
-    struct adc_sequence sequence = {.buffer = &sample, .buffer_size = sizeof(sample)};
-    int result = (physicalinterface_isPotentiometerReady ? 0 : -ENODEV);
+    physicalinterface_Handlers = *handlers;
+    physicalinterface_LightsIndication = (struct physicalinterface_indication){0};
+    k_work_init_delayable(&physicalinterface_LightsWork, physicalinterface_updateLights);
 
-    if(result == 0)
-    {
-        result = adc_sequence_init_dt(&physicalinterface_potentiometer, &sequence);
-    }
-
-    if(result == 0)
-    {
-        result = adc_read_dt(&physicalinterface_potentiometer, &sequence);
-    }
-
-    if(result == 0)
-    {
-        *millivolts = sample;
-        result = adc_raw_to_millivolts_dt(&physicalinterface_potentiometer, millivolts);
-    }
-
-    return result;
-}
-
-static void physicalinterface_updateLights(struct k_work *work)
-{
-    ARG_UNUSED(work);
-
-    k_spinlock_key_t key = k_spin_lock(&physicalinterface_indicationLock);
-    struct physicalinterface_indication_output output = physicalinterface_renderIndication(&physicalinterface_lightsIndication, k_uptime_get());
-    k_spin_unlock(&physicalinterface_indicationLock, key);
-
-    if(physicalinterface_isStatusLightReady)
-    {
-        physicalinterface_writeStatusLight(output.colour, output.statusLightBrightnessPercent);
-    }
-
-    if(physicalinterface_isButtonLightReady)
-    {
-        physicalinterface_writeButtonLight(output.isButtonLightOn);
-    }
-
-    if(output.isAnimated)
-    {
-        (void)k_work_schedule(&physicalinterface_lightsWork, K_MSEC(PHYSICALINTERFACE_RENDER_PERIOD_MILLISECONDS));
-    }
-}
-
-static void physicalinterface_writeStatusLight(enum physicalinterface_colour colour, uint32_t brightnessPercent)
-{
-    const struct led_rgb *fullColour = &physicalinterface_colourComponents[colour];
-    struct led_rgb pixel = {
-        .r = (uint8_t)((fullColour->r * brightnessPercent) / PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT),
-        .g = (uint8_t)((fullColour->g * brightnessPercent) / PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT),
-        .b = (uint8_t)((fullColour->b * brightnessPercent) / PHYSICALINTERFACE_FULL_BRIGHTNESS_PERCENT),
+    const int results[] = {
+        physicalinterface_initStatusLight(),
+        physicalinterface_initButtonLight(),
+        physicalinterface_initButton(),
+        physicalinterface_initSwitch(),
+        physicalinterface_initPotentiometer(),
     };
 
-    bool isPixelChanged = (!physicalinterface_isPixelShown || (pixel.r != physicalinterface_shownPixel.r) || (pixel.g != physicalinterface_shownPixel.g) || (pixel.b != physicalinterface_shownPixel.b));
+    physicalinterface_showFeedback(FEEDBACK_NONE);
 
-    if(isPixelChanged)
+    for(size_t index = 0U; index < ARRAY_SIZE(results); index++)
     {
-        int result = led_strip_update_rgb(physicalinterface_statusLightDevice, &pixel, 1);
-
-        if(result == 0)
+        if(results[index] != 0)
         {
-            physicalinterface_shownPixel = pixel;
-            physicalinterface_isPixelShown = true;
-        }
-        else
-        {
-            LOG_WRN("Status light update failed: %d", result);
+            return results[index];
         }
     }
-}
 
-static void physicalinterface_writeButtonLight(bool isOn)
-{
-    if(!physicalinterface_isButtonLightLevelShown || (isOn != physicalinterface_isButtonLightShownOn))
-    {
-        int result = gpio_pin_set_dt(&physicalinterface_buttonLight, isOn ? 1 : 0);
-
-        if(result == 0)
-        {
-            physicalinterface_isButtonLightShownOn = isOn;
-            physicalinterface_isButtonLightLevelShown = true;
-        }
-        else
-        {
-            LOG_WRN("Button light update failed: %d", result);
-        }
-    }
+    return 0;
 }
 
 /** @} */

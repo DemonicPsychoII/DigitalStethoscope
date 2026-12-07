@@ -1,6 +1,6 @@
 """VT-06: handoff of the BPM reports from L2_AUDIO to L2_CONTROL on the host.
 
-The harness compiles the production control.c, control_error_policy.c, audio.c, audio_bpm.c,
+The harness compiles the production control.c, audio.c, audio_bpm.c,
 audio_processing.c, bpm.c and filter.c unchanged. Host stand-ins replace the kernel objects, L1_I2S,
 L1_PHYSICALINTERFACE and L2_COMMUNICATION; the harness plays the input handlers, the audio thread
 and the BPM worker and runs one pass of the control thread after each step.
@@ -30,8 +30,6 @@ def harness(host_build_directory):
         "control",
         [
             HERE / "control_harness.c",
-            APPLICATION / "L2_application/L2_CONTROL/control_error_policy.c",
-            APPLICATION / "L2_application/L2_CONTROL/control_delivery_policy.c",
             APPLICATION / "L2_application/L2_AUDIO/audio_processing.c",
             APPLICATION / "L2_application/L2_AUDIO/audio_bpm.c",
             APPLICATION / "L1_services/L1_BPM/bpm.c",
