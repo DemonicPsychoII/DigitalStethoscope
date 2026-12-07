@@ -56,6 +56,8 @@ colorlinks=true
 \DeclareStringOption[Please provide author e-mail]{authorEMail}
 \DeclareStringOption[Please provide author phone]{authorPhone}
 \DeclareStringOption[Augsburg]{authorSignaturePlace}
+% Leer lässt das Datum der Erklärung zum handschriftlichen Eintragen beim Unterschreiben frei
+\DeclareStringOption{signatureDate}
 \DeclareStringOption[Please provide study program]{studyProgram}
 \DeclareStringOption[Please provide thesis title]{thesisTitle}
 \DeclareStringOption{thesisSubtitle}
@@ -408,7 +410,7 @@ colorlinks=true
   \par\vspace{25mm}%
   \noindent
   \begin{tabular}{@{}p{65mm}@{\hspace{10mm}}p{70mm}@{}}
-    \thesis@authorSignaturePlace, \thesis@submissionDate & \\[-1ex]
+    \thesis@authorSignaturePlace, \thesis@signatureDate & \\[-1ex]
     \rule{65mm}{0.4pt} & \rule{70mm}{0.4pt} \\
     \small\localePlaceDate & \small\localeSignature
   \end{tabular}\par
