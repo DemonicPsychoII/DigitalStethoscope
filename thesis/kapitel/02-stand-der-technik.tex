@@ -22,3 +22,200 @@ genommen werden.
 \section{Thematik 3}
 
 Beschreibung eines dritten Themas, auf das diese Arbeit aufbaut.
+
+--
+
+% ============================================================================
+% Strukturhilfe für Kapitel 2: Stand der Technik (und Grundlagen)
+%
+% Goldene Regeln für Kapitel 2:
+% - Roter Faden entlang der Wirkkette: Medizinisches Signal -> existierende
+%   Stethoskope -> Signalverarbeitung/Herzfrequenz -> Vernetzung (FHIR) ->
+%   Vorgehensmodell.
+% - Neutral & stark quellenbasiert schreiben (Fachliteratur, Standards,
+%   Datenblätter). Noch KEINE eigenen Entwurfsentscheidungen vorwegnehmen
+%   ("Wir wählen X") - das kommt erst in Kapitel 3/4.
+% - Nur Grundlagen erklären, die später wirklich gebraucht werden.
+% - Dein Recherchematerial + Quellen liegen bereits in thesis-material/.
+% ============================================================================
+
+\section{Medizinische Grundlagen der Auskultation}
+% Material: thesis-material/02-grundlagen-medizinisch.md
+% 1. Was ist Auskultation? Herz- (S1, S2, Herzgeräusche/Murmurs) und ggf.
+%    Lungengeräusche kurz erklären.
+% 2. Relevante Frequenzbereiche und Dynamik der Körperschallsignale
+%    (liefert später die Begründung für Mikrofonwahl, Abtastrate und Filter).
+
+Auskultation bezeichnet das Abhören von Körpergeräuschen eines Patienten mithilfe eines
+Stethoskops. Dabei wird grundsätzlich zwischen zwei Hauptuntersuchungszielen unterschieden: zum einen
+lassen sich Lungen- und Atemgeräusche beurteilen, zum anderen die akustischen Signale des Herzens
+(Herztöne und Herzgeräusche). Da sich diese Arbeit auf die kardiale Auskultation konzentriert,
+werden Lungen- und Atemgeräusche im Folgenden nicht weiter betrachtet.
+
+Das Herz ist ein Hohlmuskel, der das Blut als Pumpe durch die beiden Kreisläufe des menschlichen
+Körpers bewegt. Der kleine Kreislauf pumpt sauerstoffarmes Blut zur Lunge, während der große
+Kreislauf das zurückkehrende, sauerstoffreiche Blut im gesamten Körper verteilt. % https://doi.org/10.1007/978-3-662-56468-4
+Während jedes Herzzyklus entstehen bis zu vier Herztöne (S1 bis S4), die über das Gewebe bis an
+die Körperoberfläche übertragen werden und dort abgehört werden können:
+% Hier zusätzlich eine Grafik mit Herzzyklus und S1 bis S3 einfügen und diese im Text explizit benennen
+\begin{itemize}
+  \item \textbf{Erster Herzton (S1):} Entsteht zu Beginn der Systole durch den Schluss der
+    Atrioventrikularklappen (Mitral- und Trikuspidalklappe) sowie die Anspannung und Kontraktion
+    der Herzkammern. Er ist deutlich hörbar und liegt im Frequenzbereich von etwa 50--150~Hz. % https://doi.org/10.1155/2020/5846191
+  \item \textbf{Zweiter Herzton (S2):} Folgt am Ende der Systole bzw.\ zu Beginn der Diastole und
+    entsteht durch den Schluss der Taschenklappen (Aorten- und Pulmonalklappe). Auch S2 ist gut
+    hörbar und liegt typischerweise im Bereich von 50--200~Hz. % https://doi.org/10.1155/2020/5846191
+  \item \textbf{Dritter und vierter Herzton (S3, S4):} Sehr niederfrequente Zusatzherztöne im
+    Bereich von etwa unter 30--70~Hz, die durch schnelle Ventrikelfüllung (S3) bzw.\ die
+    Vorhofkontraktion gegen eine steifere Herzwand (S4) entstehen. S3 kann bei Kindern und jungen
+    Erwachsenen physiologisch auftreten; bei älteren Patienten ist S3, ebenso wie S4, in der
+    Regel pathologisch. % https://doi.org/10.1155/2020/5846191
+\end{itemize} % TODO: Grafik mit Herzzyklus und Herztönen einfügen (z. B. aus https://doi.org/10.1155/2020/5846191 oder https://doi.org/10.1007/978-3-662-56468-4)
+Regelmäßig und gut hörbar treten bei jedem Herzschlag die Herztöne S1 und S2 auf. Der Abschnitt
+zwischen S1 und S2 entspricht der Systole, der Abschnitt zwischen S2 und dem darauffolgenden S1
+der Diastole.
+
+Die Bezeichnungen S1 bis S4 stehen dabei ausschließlich für diese zeitlichen Herztöne im
+Herzzyklus und sind von den räumlichen Auskultationspunkten auf dem Thorax zu unterscheiden.
+Für die gezielte Untersuchung werden in der klinischen Praxis definierte Auflagepunkte über dem
+Brustkorb verwendet (klassischerweise die Auskultationspunkte der Aorten-, Pulmonal-,
+Trikuspidal- und Mitralklappe sowie der Erb-Punkt), da sich einzelne Herztöne und
+Herzgeräusche je nach Lage der Herzklappen an unterschiedlichen Stellen des Thorax unterschiedlich
+stark ausbreiten. % TODO: Quelle für Auskultationspunkte ergänzen (z. B. Brandes/Lang/Schmidt)
+
+Neben diesen regelmäßig auftretenden Herztönen können zusätzliche Herzgeräusche (Murmurs)
+auftreten, die durch turbulente Blutströmungen, etwa infolge von Herzklappenfehlern oder anderen
+pathologischen Zuständen, entstehen. Im Gegensatz zu den kurzen Herztönen können Herzgeräusche
+sowohl während der Systole als auch während der Diastole (systolische und diastolische
+Herzgeräusche) auftreten. Sie erstrecken sich über ein deutlich breiteres Frequenzspektrum, das
+bis zu 1000~Hz reichen kann, während die Herztöne S1 bis S4 typischerweise unterhalb von 200~Hz
+liegen. % https://doi.org/10.1155/2020/5846191 && https://doi.org/10.1016/0002-9149(61)90178-3
+
+\begin{table}[htb]
+\centering
+\caption{Übersicht der kardialen Schallanteile und ihrer typischen Frequenzbereiche}\label{tab:herzschall-frequenzen} % TODO: Quelle(n) ergänzen, z. B. "(nach \cite{...})", sobald Opus-Prüfung vorliegt
+\begin{tabularx}{\textwidth}{lXl}
+\toprule
+Signal & Entstehung / Phase & Frequenzbereich \\
+\midrule
+1.\ Herzton (S1) & Schluss der AV-Klappen, Kammerkontraktion (Beginn der Systole) & ca.\ 50--150~Hz \\
+2.\ Herzton (S2) & Schluss der Taschenklappen (Ende der Systole / Beginn der Diastole) & ca.\ 50--200~Hz \\
+3.\ / 4.\ Herzton (S3, S4) & Ventrikelfüllung bzw.\ Vorhofkontraktion (Diastole) & ca.\ $<30$--70~Hz \\
+Herzgeräusche (Murmurs) & Turbulente Blutströmung (systolisch oder diastolisch) & bis ca.\ 1000~Hz \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% https://doi.org/10.1155/2020/5846191 & https://doi.org/10.1016/0002-9149(61)90178-3
+
+Wie \cref{tab:herzschall-frequenzen} zeigt, sind für ein digitales Stethoskop sowohl die tiefen
+Frequenzen entscheidend, um die Herztöne S1 und S2 zuverlässig zu erfassen, als auch die höheren
+Frequenzanteile bis etwa 1000~Hz, da diese wichtige Hinweise auf pathologische Herzgeräusche
+liefern können.
+
+
+\section{Bauarten und Marktübersicht von Stethoskopen}
+% Material: thesis-material/04-stand-der-technik.md
+%           Leng et al. (2015), "The electronic stethoscope", DOI 10.1186/s12938-015-0056-y
+%           (akustisch vs. elektronisch, kommerzielle Geräte & Frequenzbänder/Filtermodi)
+% Knüpft direkt an den Verweis aus Kapitel 1 an!
+% 1. Abgrenzung der Bauarten: akustisch vs. elektronisch vs. digital
+%    (Funktionsprinzip, Vor- und Nachteile).
+% 2. Etablierte digitale Stethoskope am Markt kurz vergleichen (z. B.
+%    Filtermodi, Echtzeit-Wiedergabe, Herzfrequenzbestimmung, Konnektivität/
+%    FHIR-Anbindung) - idealerweise kompakt in einer Vergleichstabelle.
+
+Auf dem Markt existieren verschiedene Bauarten von Stethoskopen, die sich in ihrer Funktionsweise
+und ihrem Funktionsumfang unterscheiden. Grundsätzlich lässt sich zwischen drei Kategorien
+unterscheiden:
+
+\begin{itemize}
+  \item \textbf{Akustische Stethoskope:} Klassische Stethoskope bestehen aus einem Bruststück, das
+    über einen Schlauch luftdicht mit den Ohrstücken verbunden ist. Die Körpergeräusche werden
+    rein akustisch über die Luftsäule im Schlauch zum Trommelfell des Arztes übertragen. Sie
+    benötigen keine Stromversorgung und sind kostengünstig, bieten jedoch keine Möglichkeit zur
+    Signalverstärkung, gezielten Filterung oder digitalen Aufzeichnung der Auskultationsdaten.
+  \item \textbf{Elektronische Stethoskope:} Diese Geräte erfassen die akustischen Signale mithilfe
+    eines Schallwandlers bzw.\ Mikrofons und verstärken sie elektronisch. Häufig bieten sie
+    zusätzliche Funktionen wie Lautstärkeregelung, Frequenzfilterung und aktive
+    Rauschunterdrückung. Einzelne Modelle erlauben zwar eine lokale Aufnahme, die
+    Weiterverarbeitung auf dem Gerät sowie die Anbindung an externe Systeme bleiben jedoch meist
+    stark eingeschränkt.
+  \item \textbf{Digitale Stethoskope:} Diese Geräte digitalisieren die aufgenommenen Audiosignale,
+    sodass sie mithilfe eines leistungsfähigen Mikrocontrollers direkt auf dem Gerät verarbeitet
+    oder über drahtlose Schnittstellen (wie WLAN oder Bluetooth) an externe Endgeräte und Server
+    übertragen werden können. Dadurch werden erweiterte Funktionen wie Echtzeitanalyse,
+    automatisierte Herzfrequenzbestimmung, digitale Dokumentation sowie die Anbindung an
+    Krankenhausinformationssysteme über standardisierte Protokolle wie \ac{HL7}~\ac{FHIR} möglich.
+\end{itemize} % https://doi.org/10.3390/diagnostics13091545
+In der Fachliteratur werden die Begriffe elektronisches und digitales Stethoskop teilweise
+überschneidend verwendet; im Rahmen dieser Arbeit bezeichnet ein digitales Stethoskop Systeme mit
+digitaler Signalverarbeitung und Netzwerkanbindung.
+
+Um den aktuellen Stand der Technik einzuordnen, fasst \cref{tab:marktuebersicht-stethoskope}
+ausgewählte kommerzielle elektronische und digitale Stethoskope hinsichtlich Sensorprinzip,
+Filtermodi, Verstärkung und Anbindung zusammen.
+
+\begin{table}[htb]
+\centering
+\small
+\caption{Übersicht ausgewählter kommerzieller digitaler und elektronischer Stethoskope (nach Arjoune et al., 2023; Leng et al., 2015)}\label{tab:marktuebersicht-stethoskope} % TODO: \cite{...} statt Klartext in Caption einsetzen
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+Gerät & Sensor / Bauart & Filtermodi / Frequenzbänder & Verstärkung \& Anbindung \\
+\midrule
+3M Littmann 3200 & Piezoelektrischer Sensor & Bell (20--200~Hz), Diaphragm (100--500~Hz), Extended (20--1000~Hz) & Bis 24-fach, Umgebungs- und Reibungsgeräuschdämpfung; 12~lokale Speicherplätze, Export an StethAssist (4~kHz) \\
+\addlinespace
+Eko Core & Analog-/Digital-Hybridaufsatz & Cardiac, Pulmonary, Wideband (per App wählbar) & Bis 40~Stufen, aktive Rauschunterdrückung (ANC); keine lokale Aufnahme, drahtlose Anbindung an Eko-App/Cloud (4~kHz) \\
+\addlinespace
+Thinklabs One & Kapazitiver Wandler, schlauchlos & Bell (30--500 / 60--500~Hz), Diaphragm (80--500 / 100--1000~Hz), Extended (20--2000~Hz) & Bis 100-fach, Umgebungsgeräuschunterdrückung; Filterwahl am Gerät, Export über ThinkLabWAV \\
+\addlinespace
+JABES Life Sound System & Elektronisches Stethoskop (k.\,A. zum Wandler) & Bell (20--200~Hz), Diaphragm (200--500~Hz), Wide (20--1000~Hz) & Bis 20-fach, Umgebungsgeräusch- und Handtremor-Unterdrückung; integrierte Herzfrequenzberechnung \\
+\bottomrule
+\end{tabularx}
+\end{table} 
+% https://doi.org/10.1080/03091902.2023.2174198 && https://doi.org/10.1186/s12938-015-0056-y
+
+Der Vergleich zeigt herstellerübergreifend ein einheitliches Grundkonzept: etablierte Geräte
+bieten umschaltbare Filtermodi für tiefe Herztöne (Bell/Cardiac), mittlere Frequenzbereiche
+(Diaphragm/Pulmonary) sowie ein erweitertes Breitband (Extended/Wide, typischerweise ab 20~Hz bis
+1000~Hz bzw.\ 2000~Hz) in Kombination mit Signalverstärkung und Rauschunterdrückung. Gleichzeitig
+belegen messtechnische Untersuchungen deutliche gerätespezifische Unterschiede im Frequenzgang
+selbst in nominal vergleichbaren Modi, sodass Hardware und Filtercharakteristik das aufgenommene
+Signal maßgeblich prägen. % https://doi.org/10.1080/03091902.2023.2174198
+Zudem erfolgt die Datenübertragung bei bestehenden Produkten überwiegend über proprietäre
+Begleitsoftware oder Hersteller-Apps (etwa StethAssist, Eko-App oder ThinkLabWAV) statt über eine
+direkte, standardisierte Anbindung an Krankenhausinformationssysteme mittels \ac{HL7}~\ac{FHIR}.
+
+
+
+% https://link.springer.com/article/10.1186/s12938-015-0056-y & https://www.tandfonline.com/doi/full/10.1080/03091902.2023.2174198?scroll=top&needAccess=true
+
+\section{Digitale Audiosignalverarbeitung und Herzfrequenzbestimmung}
+% Material: thesis-material/03-grundlagen-technisch/ (01 bis 06, 09) sowie
+%           thesis-material/04-stand-der-technik.md (Abschnitt Herzfrequenz)
+% Entlang der Signalkette (jeweils kurz als \subsection oder Absatz):
+% 1. Schallaufnahme & digitaler Audiopfad: Bruststück-Ankopplung,
+%    MEMS-Mikrofone, I2S, Abtastrate/Auflösung und Wahrnehmungsgrenze für
+%    Echtzeit-Latenz.
+% 2. Digitale Filterung: Frequenzselektion für Auskultationsmodi (z. B.
+%    Trichter/Membran/Herzgeräusche), Grundprinzip digitaler Filter (IIR/FIR).
+% 3. Herzfrequenzbestimmung aus Herztönen (Phonokardiogramm): gängige
+%    Verfahren (z. B. Hüllkurve/Autokorrelation/Peak-Detektion) und typische
+%    Genauigkeitsanforderungen im Vergleich zu etablierten Verfahren.
+
+\section{Interoperabilität im Gesundheitswesen mit HL7~FHIR}
+% Material: thesis-material/03-grundlagen-technisch/08-fhir-tls.md
+% 1. Warum HL7 FHIR? Grundkonzept (RESTful API, Ressourcen wie Device,
+%    Observation, Task/ServiceRequest).
+% 2. Sicherheitsgrundlagen bei der Übertragung medizinischer Daten (TLS).
+
+\section{Entwicklungsprozess nach dem V-Modell}
+% Material: thesis-material/09-ethik-datenschutz-regulatorik.md (optional)
+% Kurz halten (1-2 Absätze + ggf. kompakte Übersichtsgrafik):
+% 1. Aufbau des V-Modells: linker Ast (Anforderungen -> Architektur ->
+%    Feindesign), Implementierung, rechter Ast (Unit-, Integrations-,
+%    System- und Abnahmetests) mit direkter Zuordnung / Rückverfolgbarkeit.
+% 2. Warum das V-Modell gerade in der Medizintechnik etabliert ist (Verweis
+%    auf normatives Umfeld, z. B. IEC 62304, ohne in Zulassungsdetails
+%    abzudriften).
+
