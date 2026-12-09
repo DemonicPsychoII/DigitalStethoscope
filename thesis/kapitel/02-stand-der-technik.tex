@@ -23,7 +23,7 @@ genommen werden.
 
 Beschreibung eines dritten Themas, auf das diese Arbeit aufbaut.
 
---
+---
 
 % ============================================================================
 % Strukturhilfe für Kapitel 2: Stand der Technik (und Grundlagen)
@@ -75,21 +75,18 @@ Regelmäßig und gut hörbar treten bei jedem Herzschlag die Herztöne S1 und S2
 zwischen S1 und S2 entspricht der Systole, der Abschnitt zwischen S2 und dem darauffolgenden S1
 der Diastole.
 
-Die Bezeichnungen S1 bis S4 stehen dabei ausschließlich für diese zeitlichen Herztöne im
-Herzzyklus und sind von den räumlichen Auskultationspunkten auf dem Thorax zu unterscheiden.
-Für die gezielte Untersuchung werden in der klinischen Praxis definierte Auflagepunkte über dem
-Brustkorb verwendet (klassischerweise die Auskultationspunkte der Aorten-, Pulmonal-,
-Trikuspidal- und Mitralklappe sowie der Erb-Punkt), da sich einzelne Herztöne und
-Herzgeräusche je nach Lage der Herzklappen an unterschiedlichen Stellen des Thorax unterschiedlich
-stark ausbreiten. % TODO: Quelle für Auskultationspunkte ergänzen (z. B. Brandes/Lang/Schmidt)
+Die Bezeichnungen S1 bis S4 meinen hier die zeitlichen Herztöne im Herzzyklus und sollten nicht mit den
+räumlichen Auskultationspunkten auf dem Thorax verwechselt werden.
+Für die Untersuchung nutzt man am Brustkorb feste Auflagepunkte (Aorten-, Pulmonal-, Trikuspidal- und 
+Mitralklappe sowie der Erb-Punkt), weil sich einzelne Herztöne und Herzgeräusche je nach Position des Bruststücks
+eines Stethoskops auf dem Thorax an verschiedenen Stellen unterschiedlich gut hören lassen. 
+% TODO: Quelle für Auskultationspunkte ergänzen (z. B. Brandes/Lang/Schmidt)
 
-Neben diesen regelmäßig auftretenden Herztönen können zusätzliche Herzgeräusche (Murmurs)
-auftreten, die durch turbulente Blutströmungen, etwa infolge von Herzklappenfehlern oder anderen
-pathologischen Zuständen, entstehen. Im Gegensatz zu den kurzen Herztönen können Herzgeräusche
-sowohl während der Systole als auch während der Diastole (systolische und diastolische
-Herzgeräusche) auftreten. Sie erstrecken sich über ein deutlich breiteres Frequenzspektrum, das
-bis zu 1000~Hz reichen kann, während die Herztöne S1 bis S4 typischerweise unterhalb von 200~Hz
-liegen. % https://doi.org/10.1155/2020/5846191 && https://doi.org/10.1016/0002-9149(61)90178-3
+Neben den regelmäßigen Herztönen können auch Herzgeräusche (Murmurs genannt) auftreten, die durch
+turbulente Blutströmungen, zum Beispiel bei Herzklappenfehlern, entstehen. Anders als die kurzen und regelmäßigen
+Herztöne treten Herzgeräusche in der Systole oder in der Diastole (zwischen oder während S1 und S2) auf. Diese Zisch-,
+Fauch- oder Rauschgeräusche decken ein deutlich breiteres Frequenzspektrum ab, das bis zu 1000~Hz
+reichen kann, während die Herztöne S1 bis S4 in der Regel zwischen unter 30~Hz und 200~Hz liegen. % https://doi.org/10.1155/2020/5846191 && https://doi.org/10.1016/0002-9149(61)90178-3
 
 \begin{table}[htb]
 \centering
@@ -107,10 +104,9 @@ Herzgeräusche (Murmurs) & Turbulente Blutströmung (systolisch oder diastolisch
 \end{table}
 % https://doi.org/10.1155/2020/5846191 & https://doi.org/10.1016/0002-9149(61)90178-3
 
-Wie \cref{tab:herzschall-frequenzen} zeigt, sind für ein digitales Stethoskop sowohl die tiefen
-Frequenzen entscheidend, um die Herztöne S1 und S2 zuverlässig zu erfassen, als auch die höheren
-Frequenzanteile bis etwa 1000~Hz, da diese wichtige Hinweise auf pathologische Herzgeräusche
-liefern können.
+Für ein digitales Stethoskop sind nach \cref{tab:herzschall-frequenzen} nicht nur die tiefen Frequenzen
+(S1 und S2) wichtig, sondern ebenfalls die höheren Anteile bis etwa 1000~Hz. Das liegt daran, dass die hochfrequenteren
+Töne Hinweise auf pathologische Herzgeräusche und damit Krankheiten des Herzens liefern.
 
 
 \section{Bauarten und Marktübersicht von Stethoskopen}
@@ -143,17 +139,16 @@ unterscheiden:
   \item \textbf{Digitale Stethoskope:} Diese Geräte digitalisieren die aufgenommenen Audiosignale,
     sodass sie mithilfe eines leistungsfähigen Mikrocontrollers direkt auf dem Gerät verarbeitet
     oder über drahtlose Schnittstellen (wie WLAN oder Bluetooth) an externe Endgeräte und Server
-    übertragen werden können. Dadurch werden erweiterte Funktionen wie Echtzeitanalyse,
-    automatisierte Herzfrequenzbestimmung, digitale Dokumentation sowie die Anbindung an
+    übertragen werden können. Damit sind erweiterte Funktionen wie Echtzeitanalyse, automatisierte
+    Herzfrequenzbestimmung, digitale Dokumentation und die Anbindung an
     Krankenhausinformationssysteme über standardisierte Protokolle wie \ac{HL7}~\ac{FHIR} möglich.
 \end{itemize} % https://doi.org/10.3390/diagnostics13091545
 In der Fachliteratur werden die Begriffe elektronisches und digitales Stethoskop teilweise
 überschneidend verwendet; im Rahmen dieser Arbeit bezeichnet ein digitales Stethoskop Systeme mit
 digitaler Signalverarbeitung und Netzwerkanbindung.
 
-Um den aktuellen Stand der Technik einzuordnen, fasst \cref{tab:marktuebersicht-stethoskope}
-ausgewählte kommerzielle elektronische und digitale Stethoskope hinsichtlich Sensorprinzip,
-Filtermodi, Verstärkung und Anbindung zusammen.
+\Cref{tab:marktuebersicht-stethoskope} vergleicht vier elektronische und digitale
+Stethoskope, die auf dem freien Markt erhältlich sind, nach Sensorprinzip, Filtermodi, Verstärkung und Anbindung.
 
 \begin{table}[htb]
 \centering
@@ -175,17 +170,16 @@ JABES Life Sound System & Elektronisches Stethoskop (k.\,A. zum Wandler) & Bell 
 \end{table} 
 % https://doi.org/10.1080/03091902.2023.2174198 && https://doi.org/10.1186/s12938-015-0056-y
 
-Der Vergleich zeigt herstellerübergreifend ein einheitliches Grundkonzept: etablierte Geräte
-bieten umschaltbare Filtermodi für tiefe Herztöne (Bell/Cardiac), mittlere Frequenzbereiche
-(Diaphragm/Pulmonary) sowie ein erweitertes Breitband (Extended/Wide, typischerweise ab 20~Hz bis
-1000~Hz bzw.\ 2000~Hz) in Kombination mit Signalverstärkung und Rauschunterdrückung. Gleichzeitig
-belegen messtechnische Untersuchungen deutliche gerätespezifische Unterschiede im Frequenzgang
-selbst in nominal vergleichbaren Modi, sodass Hardware und Filtercharakteristik das aufgenommene
-Signal maßgeblich prägen. % https://doi.org/10.1080/03091902.2023.2174198
-Zudem erfolgt die Datenübertragung bei bestehenden Produkten überwiegend über proprietäre
-Begleitsoftware oder Hersteller-Apps (etwa StethAssist, Eko-App oder ThinkLabWAV) statt über eine
-direkte, standardisierte Anbindung an Krankenhausinformationssysteme mittels \ac{HL7}~\ac{FHIR}.
-
+Der Vergleich zeigt, dass alle Hersteller ein ähnliches Grundkonzept verfolgen: das Zurverfügungstellen von
+umschaltbaren Filtermodi, bei denen der Anwender den Frequenzbereich eingrenzen kann, um selektiv tiefe Herztöne (Bell/Cardiac), 
+mittlere Frequenzen (Diaphragm/Pulmonary) oder ein breites Band (Extended/Wide, meist ab 20~Hz bis 
+1000~Hz oder 2000~Hz) hören zu können. Dies wird zusätzlich mit Verstärkung und Rauschunterdrückung kombiniert, um so die Diagnose zu vereinfachen.
+Messungen zeigen allerdings deutliche Unterschiede im Frequenzgang zwischen
+den Geräten, selbst in vergleichbaren Modi: Hardware und Filter beeinflussen das aufgenommene
+Signal also stark. % https://doi.org/10.1080/03091902.2023.2174198
+Außerdem übertragen bestehende Geräte ihre Daten meist über eigene Begleitsoftware oder
+Hersteller-Apps (wie StethAssist, Eko-App oder ThinkLabWAV) und nicht direkt über einen
+Krankenhausstandard wie \ac{HL7}~\ac{FHIR}.
 
 
 % https://link.springer.com/article/10.1186/s12938-015-0056-y & https://www.tandfonline.com/doi/full/10.1080/03091902.2023.2174198?scroll=top&needAccess=true

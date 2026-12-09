@@ -5,9 +5,9 @@
 Die NewTec GmbH ist ein mittelgroßes Unternehmen mit rund 300~Mitarbeitenden, verteilt auf sechs
 Standorte. 
 % https://www.newtec.de/en/about-us
-Das Unternehmen ist ein Hard- und Software-Dienstleister, der in den Branchen Transport,
-Kommunikation, Industrie sowie Medizintechnik tätig ist und dabei einen besonderen Schwerpunkt auf
-Safety und Security legt.
+Das Unternehmen ist ein Hard- und Software-Dienstleister, der in den Branchen Bahntechnik,
+Automobilindustrie, Luftfahrt, Off-Highway, Industrie sowie Medizintechnik tätig ist und seinen
+Fokus auf Safety und Security legt.
 
 In jedem dieser Bereiche unterstützt die NewTec GmbH mit Kenntnissen über den gesamten
 Entwicklungsprozess nach dem V-Modell sowie der Umsetzung der einzelnen Phasen, von System- und
@@ -29,23 +29,23 @@ betrachtet. Bei einem akustischen Stethoskop hört der Arzt die Körpergeräusch
 über eine luftdichte Verbindung bis zum Trommelfell, während elektronische und digitale Stethoskope
 die Signale so aufbereiten, dass die Diagnose erleichtert wird.
 
-Zusätzlich ermöglicht der Übergang zu digitalen Systemen die Weiterverarbeitung der aufgenommenen
-und gemessenen Daten, entweder direkt auf dem Gerät, oder auf einem leistungsstärkeren Server,
-wodurch der Arzt bei Routineaufgaben entlastet werden kann. Dies setzt jedoch voraus, dass das
-Stethoskop ein standardisiertes Protokoll des Krankenhauses oder der Praxis unterstützt, um
-Auskultations- und Messdaten an eine externe Stelle zu übermitteln. Ein weit verbreiteter Standard
-hierfür ist \ac{HL7}~\ac{FHIR}. % https://www.hl7.org/fhir/summary.html
-Eine solche Standardisierung ist notwendig, da in einem Krankenhausnetzwerk zahlreiche verschiedene
-Geräte zusammenwirken. Würde jedes Gerät ein eigenes, proprietäres Protokoll verwenden, entstünde
-ein hoher Integrationsaufwand, weshalb ein gemeinsamer Standard erforderlich ist.
+Mit dem Wechsel zu digitalen Systemen lassen sich die aufgenommenen und gemessenen Daten
+weiterverarbeiten, entweder direkt auf dem Gerät oder auf einem leistungsstärkeren Server. Diese
+Automatisierung kann den Arzt bei Routineaufgaben entlasten und Diagnosen verbessern. Dafür muss
+das Stethoskop jedoch das vor Ort eingesetzte Protokoll des Krankenhauses oder der Praxis sprechen,
+um Auskultations- und Messdaten nach außen zu übertragen. Ein verbreiteter Standard dafür ist
+\ac{HL7}~\ac{FHIR}. % https://www.hl7.org/fhir/summary.html
+Weil in einem Krankenhausnetzwerk viele verschiedene Geräte zusammenarbeiten müssen, würde ein
+eigenes Protokoll pro Hersteller hohen Integrationsaufwand erzeugen. Aus diesem Grund ist ein
+gemeinsamer Standard nötig.
 
 % evtl. als Ergänzung: einleitung von https://onlinelibrary.wiley.com/doi/10.1155/2020/5846191 mit aufführen und zitieren
 
 \section{Aufgabenstellung und Zielsetzung}
 
 Im Rahmen von NT-MedLink besteht die Aufgabe dieser Arbeit darin, den Produktentwicklungsprozess
-nach dem V-Modell für ein digitales Stethoskop zu durchlaufen. Dies umfasst sowohl die Hardware-
-als auch die Softwareentwicklung. Die geforderten Kernfunktionen sind:
+nach dem V-Modell für ein digitales Stethoskop zu durchlaufen. Das umfasst Hardware und Software.
+Die geforderten Kernfunktionen sind:
 \begin{itemize}
   \item Audiosignale eines Stethoskop-Bruststücks über ein Mikrofon aufnehmen
   \item die aufgenommenen Audiodaten so aufbereiten, dass sie die Diagnose für den Arzt
