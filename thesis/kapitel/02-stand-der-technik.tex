@@ -1,44 +1,5 @@
 \chapter{Stand der Technik}\label{chap:stand-der-technik}
 
-Dieses Kapitel ist dazu da, den Leser in die Themen einzuführen, die zum Verständnis des
-eigentlichen Themas notwendig sind. Wird in der Aufgabenstellung als zentrales Element zum Beispiel
-ein hochgenauer \ac{ADU} verwendet, so kann in diesem Kapitel die prinzipielle Funktion von
-\acsp{ADU} erklärt werden.
-
-\section{Thematik 1}
-
-Hier wird explizit ein Thema behandelt mit Verweis auf die Literatur zu dieser Thematik. So können
-hier entsprechend dem Bezug auf \acsp{ADU} die Wandlerprinzipien sukzessive Approximation, das
-Dual-Slope-Verfahren \cite{TietzeSchenkGamm2016} oder Delta-Sigma-Wandler
-\cite{PavanSchreierTemes2017} erläutert werden.
-
-\section{Thematik 2}
-
-Beschreibung eines weiteren Themas, auf das diese Arbeit aufbaut. Bei der Vorstellung des Stands der
-Technik sollte umfangreich auf Quellen verwiesen werden. Beim späteren Beschreiben der eigentlichen
-Bearbeitung der Aufgabenstellung kann meist nur auf Datenblätter oder Application Notes Bezug
-genommen werden.
-
-\section{Thematik 3}
-
-Beschreibung eines dritten Themas, auf das diese Arbeit aufbaut.
-
----
-
-% ============================================================================
-% Strukturhilfe für Kapitel 2: Stand der Technik (und Grundlagen)
-%
-% Goldene Regeln für Kapitel 2:
-% - Roter Faden entlang der Wirkkette: Medizinisches Signal -> existierende
-%   Stethoskope -> Signalverarbeitung/Herzfrequenz -> Vernetzung (FHIR) ->
-%   Vorgehensmodell.
-% - Neutral & stark quellenbasiert schreiben (Fachliteratur, Standards,
-%   Datenblätter). Noch KEINE eigenen Entwurfsentscheidungen vorwegnehmen
-%   ("Wir wählen X") - das kommt erst in Kapitel 3/4.
-% - Nur Grundlagen erklären, die später wirklich gebraucht werden.
-% - Dein Recherchematerial + Quellen liegen bereits in thesis-material/.
-% ============================================================================
-
 \section{Medizinische Grundlagen der Auskultation}
 % Material: thesis-material/02-grundlagen-medizinisch.md
 % 1. Was ist Auskultation? Herz- (S1, S2, Herzgeräusche/Murmurs) und ggf.
@@ -70,8 +31,8 @@ S2 der Systole entspricht und der Abschnitt von S2 bis zum nächsten S1 der Dias
 Daneben können noch ein dritter und vierter Herzton (S3 und S4) vorkommen, die jedoch sehr
 tieffrequent sind (etwa unter 30--70~Hz). S3 entsteht durch eine schnelle Füllung der Herzkammern,
 S4 durch die Kontraktion der Vorhöfe gegen eine steifere Herzwand. Während S3 bei Kindern und
-jungen Erwachsenen noch normal (physiologisch) sein kann, deutet er bei älteren Patienten -- genau
-wie S4 -- in der Regel auf eine krankhafte Veränderung hin. % https://doi.org/10.1155/2020/5846191
+jungen Erwachsenen noch normal (physiologisch) sein kann, deutet er bei älteren Patienten, genau
+wie S4, in der Regel auf eine krankhafte Veränderung hin. % https://doi.org/10.1155/2020/5846191
 
 Wichtig ist, dass S1 bis S4 hier die zeitliche Abfolge der Töne im Herzzyklus meinen und nicht mit
 den räumlichen Auskultationspunkten auf dem Brustkorb verwechselt werden.
@@ -81,7 +42,7 @@ Herzgeräusche je nach Auflageposition unterschiedlich deutlich abhören lassen.
 % TODO: Quelle für Auskultationspunkte ergänzen (z. B. Brandes/Lang/Schmidt)
 
 Zusätzlich zu den regulären Herztönen treten manchmal Herzgeräusche (sogenannte Murmurs) auf, die
-durch turbulente Blutströmungen -- beispielsweise bei einem Herzklappenfehler -- entstehen. Anders
+durch turbulente Blutströmungen, beispielsweise bei einem Herzklappenfehler, entstehen. Anders
 als die kurzen, wiederkehrenden Herztöne liegen solche Geräusche in der Systole oder Diastole, also
 zwischen oder während S1 und S2. Als Zisch-, Fauch- oder Rauschgeräusche decken sie ein deutlich
 breiteres Frequenzspektrum ab, das bis etwa 1000~Hz hinaufreichen kann, wohingegen S1 bis S4
@@ -137,7 +98,7 @@ Aufnahme, eine tiefergehende Auswertung direkt auf dem Gerät oder die Anbindung
 bleibt jedoch in der Regel stark eingeschränkt.
 
 Digitale Stethoskope schließlich wandeln das Audiosignal direkt in digitale Daten um, sodass ein
-Mikrocontroller es noch im Gerät weiterverarbeiten oder drahtlos -- etwa über WLAN oder Bluetooth --
+Mikrocontroller es noch im Gerät weiterverarbeiten oder drahtlos, etwa über WLAN oder Bluetooth,
 an externe Endgeräte und Server schicken kann. Erst dadurch werden Funktionen wie eine
 Echtzeitanalyse, automatisierte Herzfrequenzbestimmung, digitale Dokumentation oder die Übergabe
 an Krankenhausinformationssysteme über Standards wie \ac{HL7}~\ac{FHIR} umsetzbar. % https://doi.org/10.3390/diagnostics13091545
@@ -171,12 +132,12 @@ JABES Life Sound System & Elektronisches Stethoskop (k.\,A. zum Wandler) & Bell 
 
 Schaut man sich den Vergleich an, verfolgen fast alle Hersteller ein ähnliches Grundkonzept: der
 Anwender kann über umschaltbare Filtermodi gezielt eingrenzen, welchen Frequenzbereich er hören
-möchte -- also tiefe Herztöne (Bell/Cardiac), mittlere Frequenzen (Diaphragm/Pulmonary) oder ein
+möchte, also tiefe Herztöne (Bell/Cardiac), mittlere Frequenzen (Diaphragm/Pulmonary) oder ein
 breites Band (Extended/Wide, meistens ab 20~Hz bis 1000~Hz oder 2000~Hz). Kombiniert wird das mit
 einer Signalverstärkung und Rauschunterdrückung, damit die Auskultation auch in unruhiger Umgebung
 funktioniert.
 Messungen zeigen aber trotzdem deutliche Unterschiede im Frequenzgang zwischen den einzelnen
-Geräten, selbst wenn ein vergleichbarer Modus gewählt ist -- die verbaute Hardware und die
+Geräten, selbst wenn ein vergleichbarer Modus gewählt ist; die verbaute Hardware und die
 jeweiligen Filter prägen das aufgenommene Signal also stark. % https://doi.org/10.1080/03091902.2023.2174198
 Hinzu kommt, dass etablierte Geräte ihre Daten fast immer über herstellereigene Begleitsoftware
 oder Apps (wie StethAssist, die Eko-App oder ThinkLabWAV) exportieren, statt sie direkt über einen
@@ -192,9 +153,8 @@ Krankenhausstandard wie \ac{HL7}~\ac{FHIR} auszutauschen.
 % Jede Subsection ca. 1-3 Absätze in eigenen Worten.
 % ============================================================================
 
-Die nächsten folgenden Abschnitte handeln nach dieser Einschätzung des aktuellen Marktes 
-nun über die Grundlagen und aktuellen Stand der Technik der inneren Funktionsweisen der
-digitalen Stethoskope.
+Die folgenden Abschnitte behandeln nach dieser Einschätzung des aktuellen Marktes nun die
+Grundlagen und den aktuellen Stand der Technik zur inneren Funktionsweise digitaler Stethoskope.
 
 \subsection{Schallaufnahme, Digitalisierung und Echtzeit-Audiopfad}
 % Material: thesis-material/03-grundlagen-technisch/01-akustik-bruststueck.md,
@@ -231,7 +191,7 @@ ist dies nach dem Bruststück möglich, d.\,h.\ anstelle eines Ohres treffen die
 auf ein Mikrofon, zum anderen können die Schwingungen direkt am Thorax des Patienten gemessen und
 digitalisiert werden.
 
-Je nach gewünschtem Aufnahmeort, werden andere Sensoren hergenommen (\cref{tab:schallwandler-vergleich}):
+Je nach gewünschtem Aufnahmeort werden andere Sensoren eingesetzt (\cref{tab:schallwandler-vergleich}):
 
 \begin{table}[htb]
 \centering
@@ -306,7 +266,7 @@ Genau diese Echtzeitanforderung beeinflusst auch die Wahl der Filter, die auf da
 
 Der Zweck der Filter ist in der Regel entweder das Separieren von Nutzsignal und Störgeräuschen oder das Rekonstruieren des Klangprofils, welches
 typisch für ein Bell- oder Membranbruststück bei einem akustischen Stethoskop bekannt ist. Hierfür verwendet werden Hoch- sowie Tiefpässe, die 
-zusammen alles außerhalb eines bestimmten Tonfrequenzbands (deshalb Bandpass benannt) stark dämpfen und ausblenden. Ein Hochpass lässt nur höher frequente
+zusammen alles außerhalb eines bestimmten Tonfrequenzbands (deshalb Bandpass benannt) stark dämpfen und ausblenden. Ein Hochpass lässt nur höherfrequente
 Töne als die gewählte Frequenz durch, während ein Tiefpass umgekehrt nur tiefere Frequenzen nicht dämpft. Beide Filtertypen lassen sich sowohl als \ac{IIR}-Filter
 als auch als \ac{FIR}-Filter umsetzen.
 
@@ -353,7 +313,7 @@ Lichtintensität über die Zeit bei jedem Pumpen des Herzens einmalig verändert
 die Periodendauer und damit die Herzfrequenz bestimmt werden kann.
 
 Im Vergleich dazu ist das Audiosignal etwas komplizierter, da man neben Störgeräuschen nun zwei pro Herzschlag
-zeitlich versetzte Herztöne auswerten muss anstelle eines einzelnen Peaks und diese nicht miteinander verwechseln 
+zeitlich versetzte Herztöne anstelle eines einzelnen Peaks auswerten muss und diese nicht miteinander verwechseln
 darf. Außerdem hören sich jede Untersuchung sowie die Herzgeräusche bei jedem Menschen anders an, was die Wiederholbarkeit
 ebenfalls erschwert. Die zusammenspielenden Parameter sind hier die S1- und S2-Amplituden, Bewegungen des Bruststücks 
 und des Patienten sowie Atmung und Umgebungsgeräusche.
@@ -431,7 +391,7 @@ jeder hält. Hier kommt das Austauschformat \ac{FHIR} von \ac{HL7} ins Spiel. % 
 \ac{FHIR} (insbesondere in der weit verbreiteten, normativen Version Release~4) einen modernen, webbasierten Nachfolger
 bzw.\ eine Ergänzung zu älteren Standards wie HL7~v2, HL7~v3 und CDA im Gesundheitswesen etabliert hat. % TODO: Quelle HL7 FHIR R4 ergänzen 
 
-Das Grundkonzept des Protokolls ist folgendes: Um eine Nachricht zu übertragen, stehen einem Gerät verschiedene
+Das Grundkonzept des Protokolls ist Folgendes: Um eine Nachricht zu übertragen, stehen einem Gerät verschiedene
 Bausteine (sogenannte Ressourcen) zur Verfügung, die je nach Anwendungsfall miteinander kombiniert werden können. So gibt es beispielsweise
 Bausteine für einen Patienten (Patient), ein Gerät (Device), einen Messwert wie zum Beispiel die Herzfrequenz (Observation)
 oder auch einen Baustein für Untersuchungsaufträge (ServiceRequest/Task).
@@ -455,18 +415,18 @@ um die Zeitpunkte von Untersuchungen und ermittelten Messwerten zu dokumentieren
 \section{Entwicklungsprozess nach dem V-Modell}
 % Material: thesis-material/09-ethik-datenschutz-regulatorik.md (optional)
 
-% --- Punkt 1: Grundidee & Aufbau des V-Modells (1-2 Absätze + ggf. Grafik) ---
-% - Linker Ast (Top-down): Systemanforderungen -> Systemarchitektur ->
-%   Software-/Hardware-Architektur -> Feindesign.
-% - Spitze: Implementierung / Realisierung.
-% - Rechter Ast (Verifikation & Validierung, Bottom-up): Unit-/Modultests ->
-%   Integrationstests -> Systemtests -> Abnahmetests.
-% - Kernprinzip: direkte Gegenüberstellung & durchgängige Rückverfolgbarkeit
-%   (Traceability) zwischen Anforderungen, Design und Tests.
+In der Medizintechnik orientiert sich die Produkt- und vor allem die Softwareentwicklung häufig am V-Modell. Das V-Modell besteht aus zwei
+Seiten. Die linke Seite (Top-down) beschreibt die Planung von den Systemanforderungen über Systemarchitektur, Software-Architektur
+und Feindesign bis hin zur Umsetzung bzw.\ Implementierung, während auf der rechten Seite festgelegt wird, wie verifiziert und validiert wird
+(Bottom-up). Hier geht es von Unit- und Modultests über Integrationstests zu den Systemtests und zuletzt zum Abnahmetest.
+Indem man jeweils einem Planungs- oder Entwurfsschritt einen passenden Verifikations- oder Validierungsschritt gegenüberstellt, erreicht man
+eine kontinuierliche Rückverfolgbarkeit (Traceability) zwischen Anforderungen, Feindesign sowie Tests.
+% TODO: V-Modell-Grafik einfügen
 
+In der Medizintechnik wird meist nach diesem Entwicklungsprinzip vorgegangen, da es schon früh Fehler sichtbar macht, was auf lange Sicht
+Geld und Zeit sparen kann, von Anfang an eine klare Dokumentation fordert sowie eine strukturierte und dokumentierte Art und Weise bereitstellt,
+einzelne Komponenten sowie das gesamte System zu testen und die Funktionalität nachzuweisen, wie es auch in der Norm IEC~62304
+(\enquote{Medical device software -- Software life cycle processes}) gefordert ist. % TODO: Quelle IEC 62304 ergänzen
 
-% --- Punkt 2: Bedeutung in der Medizintechnik + Überleitung (1 Absatz) ---
-% - Klare Dokumentation, frühe Fehlererkennung, Nachweisbarkeit (Verweis auf
-%   IEC 62304 / MDR-Kontext, ohne in Zulassungsdetails abzudriften -> Kap. 1).
-% - Abschluss-Satz von Kap. 2: kurzer Bogen in Kap. 3 (Anforderungen/Konzept).
-
+Im folgenden Kapitel wird nun auf Basis des genannten Stands der Technik der Weg von den Anforderungen bis hin zur Systemarchitektur
+des im Rahmen dieser Arbeit entwickelten Prototypen beschrieben.
