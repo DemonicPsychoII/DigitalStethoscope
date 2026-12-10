@@ -9,9 +9,10 @@ Linux `mkdir -p .claude && ln -sfT ../.agents/skills .claude/skills`.
 
 ## Thesis sources
 
-Applies to bachelor-thesis work: `thesis-material/`, `preThesis/`, the decision log and planning
-rationale under `Development/system/planning/`, and weekly slides or reports that feed the thesis.
-It does not apply to the product documents and code below.
+Applies to bachelor-thesis work: `thesis/`, `thesis-material/`, `preThesis/`, the decision log and
+planning rationale under `Development/system/planning/`, and weekly slides or reports that feed the
+thesis. It does not apply to the product documents and code below. For thesis writing, review, style,
+and LaTeX build rules, see [thesis/AGENTS.md](thesis/AGENTS.md).
 
 - Back every factual or technical claim with a verifiable source and a full citation: authors,
   title, venue/publisher or standard number, year/version, DOI/URL where available, and access
