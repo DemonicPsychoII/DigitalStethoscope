@@ -39,8 +39,10 @@ BAND_EXIT = (89.3, 26.7)   # centre of the band where the 45-degree fan-out to t
 JUNCTION_END_U = 11.6      # just past the module-side pins of U2: copper of the pair left of it belongs to the connector junction
 # Areas the band keeps clear, (u0, v0, u1, v1): the switching loops of the converter U5 with C5, C6, L1,
 # their ground vias and the VSYS via beyond C5, which the band must not split; and the strip above the
-# charger U3 and C3, where the top-row pins of U3 leave upwards into their vias and lanes.
-KEEP_OUT = [(27.9, 24.9, 34.3, 31.9), (13.7, 27.6, 22.8, 31.4)]
+# charger U3 and C3, where the top-row pins of U3 leave upwards into their vias and lanes; and the corner below
+# R59, where its 3V3 pad has its only via site between the resistor and the band; and the test points of
+# the UART, BOOT and MODULE_ENABLE with R10 south of the display screw H7, which the band passes north of.
+KEEP_OUT = [(27.9, 24.9, 34.3, 31.9), (13.7, 27.6, 22.8, 31.4), (57.0, 27.2, 58.0, 27.9), (41.0, 28.0, 50.0, 33.3)]
 SEARCH_AHEAD = 400         # raster cells the straightening looks past its last clear reach
 MATCH_POINT = (12.75, 27.0)  # on D- north of U2, where the bump that matches the two lengths sits, (u, v)
 MATCH_WIDTH = 0.6           # width of that bump along the track

@@ -550,13 +550,16 @@ KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/45-charger-and-usb-j
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/46-supply-pins.json            # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/47-ground-ties.json            # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/49-vsys-east.json              # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/48-long-signal-lanes.json      # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/50-vsys-and-u14.json           # new
+KP plane_vias.py                                                                         # new
 ```
 
-Result after a zone refill: KiCad DRC 0 errors, **316 unconnected**. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
+Result after a zone refill: KiCad DRC 0 errors, **205 unconnected**, all of them signal connections: every GND, 3V3 and VSYS pad reaches its plane. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
 reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
 necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
 
-The long signals are **not** on the board yet (11.4).
+The long signals are on the board only as In2 lanes through the corridor south of the microphone (job 48); their ends are open (11.4).
 
 ### 11.2 New jobs
 
@@ -611,6 +614,22 @@ The long signals are **not** on the board yet (11.4).
   down the display's part-free strip at u 33.9, L6 0.5 mm east at v 8.5 below all L6 lanes of 7.1 to a
   via at (49.5, 7.9), on to C35 and U14 pin 5. R45's VSYS pad is still open (between R66, R67, D7, R41).
 
+- `repairs/48-long-signal-lanes.json`: the 13 long signals as In2 lanes through the corridor south of the
+  microphone, u 58.5 to 77.0 (DAC lines from their vias at u 48.45…50.5): DAC_MASTER_CLOCK v 13.1,
+  DAC_BIT_CLOCK 12.4, DAC_WORD_CLOCK 12.05, DAC_DATA 11.7, DISPLAY_DATA 11.35, DISPLAY_CLOCK 11.05,
+  DISPLAY_DATA_COMMAND 10.75, STATUS_BLUE 10.45, STATUS_GREEN 10.15, STATUS_RED 9.85, BOOT 9.55,
+  UART_RECEIVE 9.25, UART_TRANSMIT 8.95. The DAC group lies on top, so it leaves its vias without
+  crossing; the others pass below the DAC vias at the west end and reach the module's left column on L1
+  over the DAC lines at the east end. The narrowest point is u 63.7 (1V8 via at v 13.65) and H3's keep-out
+  (top v 8.5 at u 68.3).
+- `repairs/50-vsys-and-u14.json`: VSYS for Q1, R10 (L6 under the display screw H7's clearance) and R45 (L3
+  to the U14 VSYS via), R65 and R66 and U14 pad 3 to vias outside U14's window.
+- `plane_vias.py` (new generator script): one via per GND, 3V3 and VSYS pad island that does not reach its
+  plane, on one of the eight directions from the pad centre with a straight stub, as close as clearance
+  allows; capacitor pads that decouple an IC pin get their via beyond the capacitor; supply pins with a
+  capacitor, exposed pads and through-hole pads get none; no via in U14's window; VSYS and 3V3 vias only
+  inside their L5 region with 0.5 mm margin. 113 vias on this board.
+
 ### 11.3 Deviations from the plan and why
 
 - **USB pair crossed the converter.** `route_usb_pair.py` ignores existing tracks; on this placement
@@ -636,7 +655,14 @@ The long signals are **not** on the board yet (11.4).
 - **Job 40:** C41's and R71's ground leave by L1 to the microphone ring's ground (v 14.99, then up at
   u 70.0) instead of a via at (66.05, 12.50), which sat in the middle of the In2 corridor south of the
   microphone (no via site there keeps 5.3 mm from the sound hole and stays out of that corridor).
-- **USB band end** at v 26.7 instead of 26.9, so that R59's 3V3 pad gets a via between R59 and the pair.
+- **USB band end** at v 26.7 instead of 26.9, and two more `KEEP_OUT` boxes (below R59; over the UART/BOOT
+  test points and R10): the band now runs along the north edge to u 59.6, between H9 and H2 down to
+  v 26.55, and east; R59's 3V3 pad gets its via. D+ 95.3 mm, D− 95.3 mm.
+- **Long-signal router not used.** Three runs of `long_signal_copper.py` (22 min each) left 6 to 10 of the
+  13 nets without a path: its greedy paths fill the corridor south of the microphone in arbitrary order.
+  The lanes of job 48 replace it; `long_signal_return_vias.py` still applies after the ends are routed.
+- **U4 and U16 exposed pads** have no via of their own (pads fully pasted); their ground pins tie into
+  them and carry the vias. U3's exposed pad has two vias in its paste opening, as the plan prescribes.
 - **Job 31 replaced by job 45.** Its grid router laid VBAT on L3 at v 25.7 below U3 and under U3's
   exposed pad, taking the sites U3's pins need.
 - **U3 bottom-row escape uses the fine-pitch rule.** CHARGER_STATUS runs straight down from pin 3 at
@@ -650,12 +676,11 @@ The long signals are **not** on the board yet (11.4).
 
 ### 11.4 Next step
 
-1. Long signals with an In2 guard over the corridor north of the microphone (u 60…76, v 19.7…37) in
-   `long_signal_copper.py`, so that all 13 pass south of the microphone; then
-   `long_signal_return_vias.py` and the missing return vias by job.
-2. Supply pins with a capacitor: pin → capacitor tracks by job, then the plane vias. A draft script
-   is at `C:/Users/nicop/pcbwork/round2/plane_vias_draft.py` on the routing machine.
-3. Then section 7 lanes, Freerouting for the remainder (6.9), the finish and the checks.
+1. Freerouting for the 205 open signal connections with all laid copper locked (`route.py export` now
+   locks everything), optimiser off, bounded passes; check its copper for shorts and widths.
+2. `long_signal_return_vias.py` and the missing return vias by job; `complete_routes.py` and computed
+   tracks for the remainder.
+3. Finish and checks.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`

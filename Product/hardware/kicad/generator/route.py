@@ -59,11 +59,10 @@ def main() -> None:
     action, path = sys.argv[1], sys.argv[2]
     board = pcbnew.LoadBoard(str(BOARD_FILE))
     if action == "export":
-        # Copper laid by construction (converter loop, neck-downs, long signals) is locked by its script; the
-        # USB pair is locked here. Earlier autorouter copper stays movable, so a further run can rip it up.
+        # Everything on the board before the autorouter runs is construction (jobs of repairs/, plane vias):
+        # it is locked, so the session keeps it.
         for track in board.GetTracks():
-            if track.GetNetname() in ("USB_DATA_PLUS", "USB_DATA_MINUS"):
-                track.SetLocked(True)
+            track.SetLocked(True)
         # The Specctra export turns every rule area into a full keep-out; rule areas that only keep parts
         # out (the cell swelling space on the bottom) must not stop tracks and vias.
         for zone in list(board.Zones()):
