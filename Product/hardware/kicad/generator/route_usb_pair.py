@@ -34,8 +34,8 @@ POSITIVE, NEGATIVE = "USB_DATA_PLUS", "USB_DATA_MINUS"
 # pin 4 east and turns north into it. Pin 5 (VBUS) between them keeps its east side free for its via.
 BAND_ENTRY = (12.95, 24.45)  # centre of the band where the fan-in from the U2 pins ends, (u, v)
 START = (12.95, 25.2)        # the band runs straight from BAND_ENTRY to START, then the router takes over
-END = (88.0, 26.9)         # the router ends here; the band runs straight on to BAND_EXIT
-BAND_EXIT = (89.3, 26.9)   # centre of the band where the 45-degree fan-out to the resistor pads begins
+END = (88.0, 26.7)         # the router ends here; the band runs straight on to BAND_EXIT
+BAND_EXIT = (89.3, 26.7)   # centre of the band where the 45-degree fan-out to the resistor pads begins
 JUNCTION_END_U = 11.6      # just past the module-side pins of U2: copper of the pair left of it belongs to the connector junction
 # Areas the band keeps clear, (u0, v0, u1, v1): the switching loops of the converter U5 with C5, C6, L1,
 # their ground vias and the VSYS via beyond C5, which the band must not split; and the strip above the

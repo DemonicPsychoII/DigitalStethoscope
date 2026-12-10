@@ -548,9 +548,11 @@ KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/43-converter-output.
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/44-dac-ground-and-reset.json   # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/45-charger-and-usb-junction.json  # new, replaces job 31
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/46-supply-pins.json            # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/47-ground-ties.json            # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/49-vsys-east.json              # new
 ```
 
-Result after a zone refill: KiCad DRC 0 errors, **326 unconnected**. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
+Result after a zone refill: KiCad DRC 0 errors, **316 unconnected**. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
 reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
 necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
 
@@ -601,6 +603,14 @@ The long signals are **not** on the board yet (11.4).
   tied into their exposed pads (no via in their paste); J2's SMD GND pins A1/B12 and A12/B1 tied to the
   shell pads.
 
+- `repairs/47-ground-ties.json`: ground pads with no via site of their own tied to a neighbour (JP3 pad 3
+  to U5 pin 3's via, R9 pad 2 to Q2 pad 2, C4 pad 2 to U4 pin 4, C16 pad 2 to a via at (47.7, 11.3)),
+  U6 pin 2 to a via under U6's body, R21 pad 2 to a via at (11.35, 12.8), D1 pad 4 (3V3) to a via at
+  (9.1, 16.9).
+- `repairs/49-vsys-east.json`: VSYS for U14 and C35: a via in the VSYS region at (32.8, 21.2), L1 0.5 mm
+  down the display's part-free strip at u 33.9, L6 0.5 mm east at v 8.5 below all L6 lanes of 7.1 to a
+  via at (49.5, 7.9), on to C35 and U14 pin 5. R45's VSYS pad is still open (between R66, R67, D7, R41).
+
 ### 11.3 Deviations from the plan and why
 
 - **USB pair crossed the converter.** `route_usb_pair.py` ignores existing tracks; on this placement
@@ -622,6 +632,11 @@ The long signals are **not** on the board yet (11.4).
   loop on In2 runs at v 26.95 and 26.6 (plan 7.2 allows it), so that C38's ground pad gets a via at
   (67.95, 25.93) between the loop and the USB pair; C38's ground pad had no connection in job 40. U15
   pins 15 and 16 are tied to job 40's ground track between them, which touched neither pin.
+- **Job 41:** the 1V8 via below C14/C16 moves from v 11.30 to 10.80 so that C16's ground pad gets a via.
+- **Job 40:** C41's and R71's ground leave by L1 to the microphone ring's ground (v 14.99, then up at
+  u 70.0) instead of a via at (66.05, 12.50), which sat in the middle of the In2 corridor south of the
+  microphone (no via site there keeps 5.3 mm from the sound hole and stays out of that corridor).
+- **USB band end** at v 26.7 instead of 26.9, so that R59's 3V3 pad gets a via between R59 and the pair.
 - **Job 31 replaced by job 45.** Its grid router laid VBAT on L3 at v 25.7 below U3 and under U3's
   exposed pad, taking the sites U3's pins need.
 - **U3 bottom-row escape uses the fine-pitch rule.** CHARGER_STATUS runs straight down from pin 3 at
