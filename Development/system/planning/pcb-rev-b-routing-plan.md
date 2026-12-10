@@ -530,8 +530,8 @@ v 7…14.5; L6 lanes pass between them (pads Ø1.0 on a 3 mm grid).
 
 ## 11. Execution state
 
-Paused on 2026-12-10 by the owner's request. The board file at this commit is a verified intermediate
-state; continue from it, not from the bare board.
+The board file at the head of the branch is a verified intermediate state; continue from it, not from
+the bare board. Every commit below has KiCad DRC 0 errors after a zone refill.
 
 ### 11.1 Laid and verified on the board
 
@@ -542,19 +542,19 @@ KP converter_copper.py
 KP neck_downs.py
 KP route_usb_pair.py                 # changed, see 11.3
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/42-fuel-gauge-escapes.json
-KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/40-microphone-island.json   # changed, see 11.3
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/40-microphone-island.json      # changed, see 11.3
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/41-expander-dac-escapes.json
-KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/43-converter-output.json    # new
-KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/44-dac-ground-and-reset.json # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/43-converter-output.json       # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/44-dac-ground-and-reset.json   # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/45-charger-and-usb-junction.json  # new, replaces job 31
 ```
 
-Result after a zone refill: KiCad DRC 0 errors (warnings only: silkscreen, 10 dangling tracks and
-22 dangling vias of the open escapes), **390 unconnected**. `plane_checks.py` 0 violations,
-`decoupling_checks.py` 0 violations. `board_checks.py` reports, besides the silkscreen findings, two
-angle findings on `converter_copper.py`'s 5 µm skewed necks at U5 pins 6 and 10, which `octilinear.py`
-straightens later.
+Result after a zone refill: KiCad DRC 0 errors, **353 unconnected** (GND 109, 3V3 37, VSYS 11 of them
+plane pads). `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
+reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
+necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
 
-Job 31 and the long signals are **not** on the board (11.4).
+The long signals are **not** on the board yet (11.4).
 
 ### 11.2 New jobs
 
@@ -567,58 +567,72 @@ Job 31 and the long signals are **not** on the board (11.4).
 - `repairs/44-dac-ground-and-reset.json` (block 6.5): the five exposed-pad GND vias of U7 in the gaps
   of its paste windows, the GND pins 1, 11, 16, 18, 20, 25, 29 tied into the pad on L1, DAC_RESET from
   pin 31 to a via at (44.55, 15.08) (the job-41 right headphone track blocks the plan's v 15.68 run).
+- `repairs/45-charger-and-usb-junction.json` (block 6.2, replaces job 31):
+  - USB junction: D+ B6 + A6 joined at u 8.367 east of the J2 pads, D− A7 + B7 at u 6.613 west of them,
+    0.2 mm; U2 pins 3 → 4 and 1 → 6 joined under the body at v 22.55 and 24.45 (the footprint has no
+    internal tie); U2 pin 2 to a GND via under the body at (10.4, 23.5); U2 pin 5 to a VBUS via at
+    (12.45, 23.5) in the mouth of the pair.
+  - CC1 from A5 west to a via at (6.0, 23.5) between RT2's bottom pads, L6 to a via at (8.6, 26.95),
+    L1 to R1 and U18. CC2 from B5 west to a via at (5.65, 20.95), L6 to a via at (8.49, 19.6), L1 to R2
+    and U19.
+  - VBUS: A4/B9 necks east at v 25.9, north at u 10.3 past R1 to D4, D4 to TP1 with a via at
+    (9.8, 31.3); A9/B4 neck to a via at (9.0, 21.45), L6 to a via on the upper track at (9.6, 25.9);
+    R49/R50 VBUS pads to a via between them at (12.8, 21.25); L6 0.5 mm joins these with U2 pin 5's via
+    and a via at (15.15, 29.35), from which a 0.92 mm neck feeds C1 pad 1 and C1 pad 1 feeds U3 pin 10's
+    neck (via → capacitor → pin).
+  - U3: VSYS neck pin 1 → C2 pad 1, C2 → VSYS via (13.8, 24.55) beyond C2; VBAT neck straight down to a
+    via at (16.1, 25.6), L3 0.5 mm to C3's via (21.85, 26.65) beyond C3, to D8 and TP3 (via (15.95,
+    31.45) and (12.15, 33.6)), and south at u 17.85 to C4's via (11.92, 15.6) and JP1's via (14.55, 11.6);
+    U4 pins 2/3 neck to C4. CHARGER_STATUS from pin 3 straight down at u 16.62 and east at v 24.95 to Q6
+    pad 2; CHARGE_ENABLE from pin 4 under pin 5 to a via at (18.25, 26.1); pin 5 into the exposed pad;
+    exposed pad to C2's GND pad at v 27.4 and two GND vias in the pad at (16.0, 27.6) and (17.0, 27.6).
+    Top row: pins 6, 7, 8 up and east in nested lanes at v 29.15, 29.45, 29.75 to vias at (18.15, 28.7),
+    (18.9, 29.15), (19.7, 29.75); pin 9 (CHARGER_FAULT) up to v 30.35, east over C3, down at u 22.45 to
+    Q6 pad 1. CHARGER_INPUT_LIMIT on L6 to a via left of R3 (14.3, 23.91); CHARGER_CURRENT_SET on L6 to a
+    via below R3/R4 at (15.75, 22.05) and up between R3 and R4 into R4 pad 1. GND vias for R3 pad 2
+    (14.3, 22.89) and R4 pad 2 (16.7, 21.95).
+  - VBAT_PROTECTED Q3 pad 2 → via (10.75, 15.93) → L3 → via (11.35, 13.6) → JP1 pad 1. CELL_POSITIVE J3
+    pin 1 → under R30 at v 14.2 → Q3 pad 3 → between Q3's pads at v 14.98 → TP4.
 
 ### 11.3 Deviations from the plan and why
 
 - **USB pair crossed the converter.** `route_usb_pair.py` ignores existing tracks; on this placement
-  its band ran at v 30.0…30.4 between U5 pin 10 and C5 and removed the VSYS track pin 10 → C5 and the
-  C5 ground track (the "4 crossing tracks of GND VSYS" line). The planner's 387-open state has this
-  defect. Fixed by a second `KEEP_OUT` box over the converter (u 27.9…34.3, v 24.9…31.9); the pair now
-  passes north of C5 (D+ 93.8 mm, D− 92.8 mm).
+  its band ran between U5 pin 10 and C5 and removed the VSYS track pin 10 → C5 and the C5 ground track.
+  The planner's 387-open state has this defect. Now a `KEEP_OUT` box over the converter.
+- **USB pair now leaves U2 straight and runs along the board edge above the charger.** The old 45-degree
+  fan-in closed U2 pin 5 (VBUS) in. The band now starts north of U2 at u 12.95 (D+ from pin 4 east at
+  v 22.55 and north at u 13.15, D− from pin 6 east at v 24.45 and north at u 12.75), a second `KEEP_OUT`
+  keeps it out of the strip above U3 and C3 (u 13.7…22.8, v 27.6…31.4), so it passes north of D8, TP2
+  and D6 and dips under TP7. A rectangular bump on D− at (12.75, 27.0) (`match_lengths`) matches the
+  lengths: D+ 95.3 mm, D− 95.3 mm.
 - **Job 40, TP10 branch moved from L3 to L1** (v 11.0 from the via at (64.30, 11.00) to TP10). On L3
-  that branch at v 10.06 plus the 1V8 run at u 63.9 left only v 7.1…9.8 for In2 traffic at u 58…64;
-  the long-signal router then filled the south corridor with the four DAC lines and the north
-  corridor (v 26.1…27.5 between the microphone loop and H2) with the three display lines, and
-  UART_RECEIVE, UART_TRANSMIT, BOOT, STATUS_RED, STATUS_GREEN and STATUS_BLUE found no path (run on
-  this board, 22 min). The plan's "16 lanes south" holds only at u 67, not at u 58…64.
-- **Job 31 not used as is.** Its grid router lays VBAT on L3 at v 25.7 directly below U3 and at
-  u 15.95 under U3's exposed pad: that takes the sites the plan gives U3 pins 3 and 4 (vias below the
-  pin row) and the exposed-pad vias. Its VSYS via at (15.15, 26.15) sits between pin 1 and C2.
-- **USB junction at J2/U2 not solvable with the current fan-in.** U2 pin 5 (VBUS) is closed in by
-  the 45-degree fan-in of D+ and D−; U2 pin 2 (GND) faces the J2 pads 0.65 mm away. Design found
-  (not yet laid): D+ pin 3 → pin 4 and D− pin 1 → pin 6 straight under U2's body (the footprint has
-  no internal tie, the net needs copper); U2 pin 2 to a GND via under the body at (10.4, 23.5); D+ from
-  pin 4 east at v 22.55 to u 13.2, then north; D− from pin 6 east at v 24.45 to u 12.8, then north
-  (band centre u 13.0, `BAND_ENTRY` (13.0, 24.45)); U2 pin 5 to a VBUS via at (12.45, 23.5) inside the
-  pair's mouth. J2 junction as on the tagged board: B6 + A6 joined at u 8.367 east of the pads, A7 + B7
-  at u 6.613 west of the pads, 0.2 mm. CC1 from A5 west to a via at (6.3, 25.1) under the receptacle,
-  L6 to a via at (8.6, 26.95) below R1. VBUS from the A4/B9 necks east at v 25.9 to u 10.3, north past
-  R1 to D4 pad 1; lower VBUS pins east at v 21.75 to R49 and R50, a via at (11.7, 21.75); L6 joins
-  these, U2 pin 5's via and a via at (15.15, 29.45) beside C1, from which C1 pad 1 feeds U3 pin 10's
-  neck. Every coordinate was checked against the board with the probe below, not yet laid.
+  it left only v 7.1…9.8 for In2 traffic at u 58…64, and the long-signal router then left UART_RECEIVE,
+  UART_TRANSMIT, BOOT and STATUS_RED/GREEN/BLUE without a path.
+- **Job 31 replaced by job 45.** Its grid router laid VBAT on L3 at v 25.7 below U3 and under U3's
+  exposed pad, taking the sites U3's pins need.
+- **U3 bottom-row escape uses the fine-pitch rule.** CHARGER_STATUS runs straight down from pin 3 at
+  u 16.62 between the VBAT via and CHARGE_ENABLE; its gap to the VBAT via is 0.145 mm and to
+  CHARGE_ENABLE 0.13 mm. The track reaches into U3's courtyard, so the project rule "Fine-pitch supply
+  pins" (0.1 mm) applies; outside that rule the Supply clearance would be 0.2 mm. With VSYS, VBAT,
+  CHARGER_STATUS and CHARGE_ENABLE on 0.4 mm pitch, VBAT's neck forcing its via within 0.95 mm of the
+  pin, there is no layout that keeps 0.2 mm there.
+- **U3 exposed-pad vias lie in the paste opening** (the footprint pastes the whole pad), as the plan
+  prescribes; they need plugged or tented vias at the fab.
 
 ### 11.4 Next step
 
-1. Change `route_usb_pair.py` for the junction above (`BAND_ENTRY`, `START` (13.0, 25.2), straight
-   fan-ins from U2 pins 4 and 6), rebuild the board in the order of 11.1, and verify DRC.
-2. Write the charger job (replacing job 31): the USB junction and VBUS/CC network of 11.3, U3 pin 3
-   via (16.5, 24.85), pin 4 via (17.25, 25.35), pin 5 into the exposed pad, the exposed pad to C2's GND
-   pad on L1 at v 27.4 and one or two vias in the pad (16.5…17.0, 27.6), VBAT from pin 2's via
-   (15.85, 25.6) on L3 to C3's via (19.6, 26.05) below the pin 3 and 4 vias, not under U3; VBAT to D8,
-   U4/C4 and JP1 and VBAT_PROTECTED to JP1 as job 31 did.
-3. Re-run the long signals with an In2 guard over the north corridor (u 60…76, v 19.7…37) in
+1. Long signals with an In2 guard over the corridor north of the microphone (u 60…76, v 19.7…37) in
    `long_signal_copper.py`, so that all 13 pass south of the microphone; then
-   `long_signal_return_vias.py` and the five missing return vias by job.
-4. Plane vias: a draft script (pin → capacitor → via, VSYS necks < 1 mm, 3V3 stubs ≤ 2 mm, the eight
-   octilinear directions, region test on L5) is at `C:/Users/nicop/pcbwork/round2/plane_vias_draft.py`
-   on the routing machine; it has not been run. Supply pins with a capacitor need their pin → capacitor
-   track by job first.
-5. Then section 7 lanes, Freerouting for the remainder (6.9), the finish and the checks.
+   `long_signal_return_vias.py` and the missing return vias by job.
+2. Supply pins with a capacitor: pin → capacitor tracks by job, then the plane vias. A draft script
+   is at `C:/Users/nicop/pcbwork/round2/plane_vias_draft.py` on the routing machine.
+3. Then section 7 lanes, Freerouting for the remainder (6.9), the finish and the checks.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
-`step.sh` (refill, DRC, summary), `render.py` (PNG of a board window per layer with pad nets and the
-ratsnest), `probe.py` (checks the copper of a job file or of single elements against the board and
-prints every clearance, rule-area and hole conflict with the gap found).
+`rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`
+(refill, DRC, summary), `render.py` (PNG of a board window per layer with pad nets and the ratsnest),
+`probe.py` (checks the copper of a job file or of single elements against the board and prints every
+clearance, rule-area and hole conflict with the gap found).
 
 The long-signal router (`long_signal_copper.py`) takes about 22 minutes on this board; run it in the
 background.
