@@ -547,10 +547,10 @@ KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/41-expander-dac-esca
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/43-converter-output.json       # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/44-dac-ground-and-reset.json   # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/45-charger-and-usb-junction.json  # new, replaces job 31
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/46-supply-pins.json            # new
 ```
 
-Result after a zone refill: KiCad DRC 0 errors, **353 unconnected** (GND 109, 3V3 37, VSYS 11 of them
-plane pads). `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
+Result after a zone refill: KiCad DRC 0 errors, **326 unconnected**. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
 reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
 necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
 
@@ -594,6 +594,13 @@ The long signals are **not** on the board yet (11.4).
   - VBAT_PROTECTED Q3 pad 2 → via (10.75, 15.93) → L3 → via (11.35, 13.6) → JP1 pad 1. CELL_POSITIVE J3
     pin 1 → under R30 at v 14.2 → Q3 pad 3 → between Q3's pads at v 14.98 → TP4.
 
+- `repairs/46-supply-pins.json`: supply pins to their capacitors on L1 (U1 pin 2 → C11, C12; U6 pins 1
+  and 3 → C9; U11 pin 5 → C42; U12 pin 5 under its body → C43; U17 pin 5 → C36 → VSYS via (38.75, 24.95)
+  beyond C36, L6 0.5 mm to a via in the VSYS region at (32.5, 24.95)); U1's nine ground-pad segments
+  joined through their centres with four vias at the gap crossings; U4 pins 1, 4, 6 and U16 pins 9, 18
+  tied into their exposed pads (no via in their paste); J2's SMD GND pins A1/B12 and A12/B1 tied to the
+  shell pads.
+
 ### 11.3 Deviations from the plan and why
 
 - **USB pair crossed the converter.** `route_usb_pair.py` ignores existing tracks; on this placement
@@ -608,6 +615,13 @@ The long signals are **not** on the board yet (11.4).
 - **Job 40, TP10 branch moved from L3 to L1** (v 11.0 from the via at (64.30, 11.00) to TP10). On L3
   it left only v 7.1…9.8 for In2 traffic at u 58…64, and the long-signal router then left UART_RECEIVE,
   UART_TRANSMIT, BOOT and STATUS_RED/GREEN/BLUE without a path.
+- **Job 40, more changes.** The 1V8 inner-layer run starts at a via (63.7, 13.65) beside U20 pin 5
+  instead of at C41's via (64.30, 11.00): the old start closed In2 at u 63.9…64.3 down to v 10.5, and
+  with H3's keep-out below that left a 4.6 mm gate that the four DAC lines filled; the second long-signal
+  run left eight long signals without a path. The via keeps 5.65 mm from the sound hole. The WS and DATA
+  loop on In2 runs at v 26.95 and 26.6 (plan 7.2 allows it), so that C38's ground pad gets a via at
+  (67.95, 25.93) between the loop and the USB pair; C38's ground pad had no connection in job 40. U15
+  pins 15 and 16 are tied to job 40's ground track between them, which touched neither pin.
 - **Job 31 replaced by job 45.** Its grid router laid VBAT on L3 at v 25.7 below U3 and under U3's
   exposed pad, taking the sites U3's pins need.
 - **U3 bottom-row escape uses the fine-pitch rule.** CHARGER_STATUS runs straight down from pin 3 at
