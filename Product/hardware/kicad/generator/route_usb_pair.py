@@ -36,8 +36,10 @@ END = (88.0, 26.9)         # the router ends here; the band runs straight on to 
 BAND_EXIT = (89.3, 26.9)   # centre of the band where the 45-degree fan-out to the resistor pads begins
 JUNCTION_END_U = 11.6      # just past the module-side pins of U2: copper of the pair left of it belongs to the connector junction
 # Areas the band keeps clear, (u0, v0, u1, v1): room for the via below the VBAT pin of the charger U3,
-# whose neighbours VSYS and CHARGE_LED_CATHODE leave its pin no other way out.
-KEEP_OUT = [(15.3, 25.5, 17.0, 26.3)]
+# whose neighbours VSYS and CHARGE_LED_CATHODE leave its pin no other way out; and the switching loops of
+# the converter U5 with C5, C6, L1, their ground vias and the VSYS via beyond C5, which the band must not
+# split.
+KEEP_OUT = [(15.3, 25.5, 17.0, 26.3), (27.9, 24.9, 34.3, 31.9)]
 SEARCH_AHEAD = 400         # raster cells the straightening looks past its last clear reach
 
 
