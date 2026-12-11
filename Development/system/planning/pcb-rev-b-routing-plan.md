@@ -731,8 +731,31 @@ tested the board edge against the outline's bounding box and put a via into the 
 mask opening, a via, under a part, over C6's reference) and the cell '+' (on a mask opening, under a part).
 No pin-1 mark fits at D1, U18, U19, U4 and U8. No angle finding.
 
-Next: place the three texts, then the check sequence (ERC, DRC with parity, `jlcpcb_parts.py`,
-simulations runner, `local_ci.py run static`).
+Check sequence on this state (commit 4e429ac2):
+
+| Check | Result |
+| --- | --- |
+| KiCad ERC | 0 violations |
+| KiCad DRC with schematic parity | 0 errors, 0 unconnected; 1 parity warning: RT2 "Exclude from bill of materials" differs between footprint and symbol, already on the bare board 831296f5 |
+| `plane_checks.py` | 0 violations |
+| `decoupling_checks.py` | 0 violations (worst U17.4 VSYS 2.48 mm of 2.5) |
+| `board_checks.py` | 7 findings, all on the three board texts above |
+| `jlcpcb_parts.py` | 63 LCSC numbers, 0 problems (the stock file is not committed) |
+| `check_interface.py features` | runs; all 221 parts at their 831296f5 positions (the check step needs the release STEP) |
+| `simulation/run_simulations.py` | 55 pass, 7 not run (TPS63802 vendor model absent), 7 information, 1 fail: the documented row "charge current ICHG against the input limit" (ICHG up to 485 mA against the 450 mA minimum input limit) |
+| `local_ci.py run static` | passed |
+
+Long signals: 1162 mm, 74 % on L3; 123 mm on L1 and 178 mm on L6, mostly the DAC lines east of u 77
+(DAC_BIT_CLOCK 29 mm, DAC_DATA 31 mm on L6) and DISPLAY_DATA (32 mm on L6).
+
+### 11.5 Run in progress: J4 escapes before Freerouting
+
+`repairs/53-display-connector-vias.json` lays DISPLAY_DATA and DISPLAY_CLOCK from J4 pins 3 and 4 east to
+vias at (31.25, 19.7) and (31.25, 18.2) and a ground via between them at (32.05, 18.95), 1.1 mm from both,
+before `plane_vias.py`; Freerouting run 11 (same settings) routes the rest. If it closes with clean checks,
+it replaces session and board (flow as in 11.1 with job 53 after job 52, then 11.4); otherwise
+4e429ac2 stays and job 53 is dropped. `silkscreen.py` now keeps the nearest ground via of every
+long-signal via out of the stitching vias that labels may replace.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`
