@@ -553,13 +553,16 @@ KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/49-vsys-east.json   
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/48-long-signal-lanes.json      # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/50-vsys-and-u14.json           # new
 KP plane_vias.py                                                                         # new
+KP route.py export board.dsn                                                             # all copper locked
+APPDATA=<copy of freerouting-home, max_passes 16> java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 16
+KP route.py import routing/board.ses                                                     # committed session of that run
 ```
 
-Result after a zone refill: KiCad DRC 0 errors, **205 unconnected**, all of them signal connections: every GND, 3V3 and VSYS pad reaches its plane. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
+Result after a zone refill: KiCad DRC 0 errors, **29 unconnected** (BOOT 4, MODULE_ENABLE 3, FILTER_RAW, DISPLAY_DATA_COMMAND, DISPLAY_DATA, DISPLAY_CLOCK, DISPLAY_BACKLIGHT, STATUS_BLUE, STATUS_GREEN, STATUS_RED, UART_RECEIVE, UART_TRANSMIT 2 each, POWER_KILL and MICROPHONE_WORD_SELECT 1 each). Every GND, 3V3 and VSYS pad reaches its plane. `plane_checks.py` and `decoupling_checks.py` 0 violations. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
 reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
 necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
 
-The long signals are on the board only as In2 lanes through the corridor south of the microphone (job 48); their ends are open (11.4).
+Freerouting (session `routing/board.ses`, 16 passes, 22 open by its own count) joined most of the rest; several long-signal lanes still have open ends (11.4).
 
 ### 11.2 New jobs
 
@@ -676,33 +679,14 @@ The long signals are on the board only as In2 lanes through the corridor south o
 
 ### 11.4 Next step
 
-The board at the head is the state of 11.1 (205 open signal connections, DRC 0 errors). Freerouting has
-not been applied yet.
+Freerouting needs `-Xmx14g`: with the default heap (a quarter of the 8 GB the JVM sees) it ran out of memory
+at pass 18 and wrote nothing. The run is deterministic on this DSN; 16 passes take about 35 min. The
+setting `save_intermediate_stages` writes nothing in CLI mode. `route.py import` now puts back every piece
+of copper that was on the board before the import (all of it is locked at export); with only the locked
+pieces it dropped the unlocked job copper and left 190 open.
 
-What the Freerouting runs on this board showed (DSN from `route.py export`, settings of
-`freerouting-home` with `max_passes` raised, optimiser off):
-- Freerouting starts with 139 unrouted items by its own count, runs a fan-out stage first (494 of 570 SMD
-  pins escaped, 177 vias added) and then reaches 83, 66, 53, 56, 50 unrouted after passes 1 to 5, 31 after
-  pass 9, 25 after pass 12, **22 after pass 16**, 29 after pass 17 (pass 17 took 443 s, earlier ones
-  75…160 s).
-- It reports 42 "pre-existing clearance violations" in the fixed copper: these are the project's custom
-  KiCad rules (fine-pitch 0.1 mm at U3/U4/U5/J2, U15 pads, the microphone hole) that the DSN does not
-  carry; KiCad DRC reports 0 errors there.
-- **At pass 18 the JVM ran out of heap** (default heap is a quarter of the 8 GB the JVM sees) and no
-  session was written. A second run with `-Xmx14g` reproduced passes 1 to 5 exactly (the run is
-  deterministic on this DSN) and was stopped at the 23:20 cut-off.
-
-Next:
-1. From `Product/hardware/kicad/generator`: `KP route.py export board.dsn`, then with a copy of
-   `freerouting-home` whose `max_passes` is 16:
-   `APPDATA=<copy> java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 16` in the
-   background (about 35 min); keep the session in the repository (e.g. `routing/board.ses`) so that the
-   README flow imports it instead of depending on a rerun.
-2. `KP route.py import board.ses`; refill; DRC (shorts, clearances), `plane_checks.py` (Supply widths and
-   necks of the new VBUS, CELL_POSITIVE copper), unconnected count.
-3. `long_signal_return_vias.py`, then the missing return vias by job; `octilinear.py`.
-4. The remaining connections by computed tracks (`repair_routes.py` jobs per net, layers F.Cu/B.Cu) or
-   reported with their blocking geometry; then finish, checks, README flow, Altium.
+Next: close the 29 open connections with computed tracks (`repair_routes.py` jobs, per net) or document
+them; `long_signal_return_vias.py` and the missing return vias by job; `octilinear.py`; finish and checks.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`

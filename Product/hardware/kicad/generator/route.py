@@ -18,11 +18,9 @@ HERE = pathlib.Path(__file__).resolve().parent
 BOARD_FILE = HERE.parent / "DigitalStethoscope.kicad_pcb"
 
 
-CONSTRUCTED_NETS = ("USB_DATA_PLUS", "USB_DATA_MINUS")
-
-
 def is_constructed(track) -> bool:
-    return track.IsLocked() or track.GetNetname() in CONSTRUCTED_NETS
+    """export locks all copper on the board, so everything on the board before the import is construction."""
+    return True
 
 
 def copper_record(track) -> tuple:
