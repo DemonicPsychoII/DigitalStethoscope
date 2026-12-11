@@ -708,17 +708,31 @@ kept 0.26 mm instead of 0.3 mm.
   plane via of U4's ground (11.23, 18.08) in the strip. With them, Freerouting and the grid router left
   RED and BLUE open in every run.
 
-### 11.4 Next step
+### 11.4 Finishing (after the closed state)
 
-Done in this state: all connections closed. Next, in this order: `long_signal_return_vias.py` (now also
-places a via up to 3 mm away where none fits within 1.2 mm and none lies within 3 mm) and the remaining
-return vias by job, `octilinear.py`, `finish.py`, `silkscreen.py`, then the check sequence (ERC, DRC
-with parity, `board_checks.py`, `plane_checks.py`, `decoupling_checks.py`, `jlcpcb_parts.py`, simulations
-runner, `local_ci.py run static`).
+On the closed board, in this order (README flow):
 
-Long signals that Freerouting routes on L1 or L6 instead of L3 (east of u 77 and elsewhere) are listed
-in the final report; the plan's L3 guard applied only to the long-signal router, which this flow does
-not use.
+```sh
+KP long_signal_return_vias.py   # 33 return vias; class clearances, 32 directions, 0.7…1.2 mm, then up to 3 mm
+KP octilinear.py                # 4 track pieces bent
+KP finish.py                    # GND pours L1/L6, 59 stitching vias, 28 dangling pieces removed, stack-up
+KP silkscreen.py
+```
+
+Result: KiCad DRC 0 errors, 0 unconnected, parity 0. Long-signal vias: 54; 32 have a ground via within
+1.2 mm, 20 within 1.2…3 mm, and two have none within 3 mm: DISPLAY_CLOCK (30.72, 17.72) and DISPLAY_DATA
+(31.56, 17.89), the vias beside J4 pins 4 and 3, where the In2 lanes of the long signals run at 0.3 mm
+pitch and leave no via site (J4's ground pin 2 has its plane via 3.5 mm away). `long_signal_return_vias.py`
+tested the board edge against the outline's bounding box and put a via into the edge notch at
+(1.09, 15.33); it now tests against the outline.
+
+`board_checks.py`: 7 findings, all on three board texts that `silkscreen.py` finds no free place for:
+'USB-C: charge, flash, debug' (on a via), the display pin row '1 VCC GND DIN CLK CS DC RST BL 8' (on a
+mask opening, a via, under a part, over C6's reference) and the cell '+' (on a mask opening, under a part).
+No pin-1 mark fits at D1, U18, U19, U4 and U8. No angle finding.
+
+Next: place the three texts, then the check sequence (ERC, DRC with parity, `jlcpcb_parts.py`,
+simulations runner, `local_ci.py run static`).
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`
