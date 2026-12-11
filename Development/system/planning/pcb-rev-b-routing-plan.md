@@ -553,12 +553,14 @@ KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/49-vsys-east.json   
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/48-long-signal-lanes.json      # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/50-vsys-and-u14.json           # new
 KP plane_vias.py                                                                         # new
-KP route.py export board.dsn                                                             # all copper locked
+KP route.py lock                                                                         # construction copper fixed
+KP route.py export board.dsn
 APPDATA=<copy of freerouting-home, max_passes 16> java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 16
 KP route.py import routing/board.ses                                                     # committed session of that run
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/51-open-signals.json          # new
 ```
 
-Result after a zone refill: KiCad DRC 0 errors, **29 unconnected** (BOOT 4, MODULE_ENABLE 3, FILTER_RAW, DISPLAY_DATA_COMMAND, DISPLAY_DATA, DISPLAY_CLOCK, DISPLAY_BACKLIGHT, STATUS_BLUE, STATUS_GREEN, STATUS_RED, UART_RECEIVE, UART_TRANSMIT 2 each, POWER_KILL and MICROPHONE_WORD_SELECT 1 each). Every GND, 3V3 and VSYS pad reaches its plane. `plane_checks.py` and `decoupling_checks.py` 0 violations. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
+Result after a zone refill: KiCad DRC 0 errors, **8 unconnected**: DISPLAY_DATA, DISPLAY_CLOCK, DISPLAY_DATA_COMMAND (J4 to R60, R61, U1 pin 21), STATUS_GREEN, STATUS_BLUE (R29, R30 to U1 pins 24, 22), UART_TRANSMIT (TP24 to U1 pin 37), BOOT (TP23 to the rest of BOOT), POWER_KILL (R48/U17 to TP38). Every GND, 3V3 and VSYS pad reaches its plane. `plane_checks.py` and `decoupling_checks.py` 0 violations. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
 reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
 necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
 
@@ -633,6 +635,12 @@ Freerouting (session `routing/board.ses`, 16 passes, 22 open by its own count) j
   capacitor, exposed pads and through-hole pads get none; no via in U14's window; VSYS and 3V3 vias only
   inside their L5 region with 0.5 mm margin. 113 vias on this board.
 
+- `repairs/51-open-signals.json` (grid router of `repair_routes.py`, after the Freerouting import): rips
+  the nine lower lanes of job 48 that Freerouting could not connect (their ends sat between neighbouring
+  lanes at 0.3 mm pitch, where neither router can enter) and routes those nets and MODULE_ENABLE,
+  FILTER_RAW, DISPLAY_BACKLIGHT, POWER_KILL, MICROPHONE_WORD_SELECT freely: STATUS_RED, UART_RECEIVE,
+  MODULE_ENABLE, FILTER_RAW, DISPLAY_BACKLIGHT, MICROPHONE_WORD_SELECT close; the eight above find no path.
+
 ### 11.3 Deviations from the plan and why
 
 - **USB pair crossed the converter.** `route_usb_pair.py` ignores existing tracks; on this placement
@@ -679,14 +687,16 @@ Freerouting (session `routing/board.ses`, 16 passes, 22 open by its own count) j
 
 ### 11.4 Next step
 
-Freerouting needs `-Xmx14g`: with the default heap (a quarter of the 8 GB the JVM sees) it ran out of memory
-at pass 18 and wrote nothing. The run is deterministic on this DSN; 16 passes take about 35 min. The
-setting `save_intermediate_stages` writes nothing in CLI mode. `route.py import` now puts back every piece
-of copper that was on the board before the import (all of it is locked at export); with only the locked
-pieces it dropped the unlocked job copper and left 190 open.
+Freerouting needs `-Xmx14g` (the default heap ran out at pass 18). The run is deterministic on this DSN; 16
+passes take about 35 min; `save_intermediate_stages` writes nothing in CLI mode. `route.py lock` now fixes
+the construction copper before the export; the import keeps locked copper and takes everything else from
+the session.
 
-Next: close the 29 open connections with computed tracks (`repair_routes.py` jobs, per net) or document
-them; `long_signal_return_vias.py` and the missing return vias by job; `octilinear.py`; finish and checks.
+Next: a second Freerouting round on the board of 11.1 (construction locked, session and job-51 copper
+unlocked, so the router may rip up its own earlier routes) for the eight open connections; then
+`long_signal_return_vias.py`, `octilinear.py`, finish and checks. In2 has seven free lanes through the
+corridor south of the microphone at u 63.7 (v 9.25…10.45 and 11.05, 11.35); the eight nets fail at the
+fan-in west of u 58 and at the module end.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`

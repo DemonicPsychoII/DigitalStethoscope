@@ -1,8 +1,13 @@
 """Routes DigitalStethoscope.kicad_pcb with Freerouting and refills the planes.
 
-    "<KiCad 9>/bin/python.exe" route.py export <file.dsn>
+    "<KiCad 9>/bin/python.exe" route.py lock
+    "<KiCad 9>/bin/python.exe" route.py export <file.dsn> [board.kicad_pcb]
     java -jar freerouting.jar -de <file.dsn> -do <file.ses> -mp 30
-    "<KiCad 9>/bin/python.exe" route.py import <file.ses>
+    "<KiCad 9>/bin/python.exe" route.py import <file.ses> [board.kicad_pcb]
+
+lock fixes all copper on the board as construction. The export writes locked copper as fixed and other
+copper as wires the router may rip up and route again; the import puts back the locked copper the session
+does not carry.
 """
 
 from __future__ import annotations
@@ -19,8 +24,7 @@ BOARD_FILE = HERE.parent / "DigitalStethoscope.kicad_pcb"
 
 
 def is_constructed(track) -> bool:
-    """export locks all copper on the board, so everything on the board before the import is construction."""
-    return True
+    return track.IsLocked()
 
 
 def copper_record(track) -> tuple:
@@ -54,13 +58,18 @@ def add_copper(board, record) -> None:
 
 
 def main() -> None:
-    action, path = sys.argv[1], sys.argv[2]
-    board = pcbnew.LoadBoard(str(BOARD_FILE))
-    if action == "export":
-        # Everything on the board before the autorouter runs is construction (jobs of repairs/, plane vias):
-        # it is locked, so the session keeps it.
+    action = sys.argv[1]
+    path = sys.argv[2] if len(sys.argv) > 2 else ""
+    board_file = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else BOARD_FILE
+    board = pcbnew.LoadBoard(str(board_file))
+    if action == "lock":
+        # Everything on the board before the autorouter runs is construction (jobs of repairs/, plane vias).
         for track in board.GetTracks():
             track.SetLocked(True)
+        pcbnew.SaveBoard(str(board_file), board)
+        print("locked", board_file)
+        return
+    if action == "export":
         # The Specctra export turns every rule area into a full keep-out; rule areas that only keep parts
         # out (the cell swelling space on the bottom) must not stop tracks and vias.
         for zone in list(board.Zones()):
@@ -92,8 +101,8 @@ def main() -> None:
         print(f"{len(restored)} constructed tracks and vias restored", flush=True)
     filler = pcbnew.ZONE_FILLER(board)
     filler.Fill(board.Zones())
-    pcbnew.SaveBoard(str(BOARD_FILE), board)
-    print("saved", BOARD_FILE)
+    pcbnew.SaveBoard(str(board_file), board)
+    print("saved", board_file)
 
 
 if __name__ == "__main__":
