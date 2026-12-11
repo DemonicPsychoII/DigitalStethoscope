@@ -325,7 +325,11 @@ def obstacle_maps(board, window, net_code, width, ripped_box=None, include_track
                 for index in range(len(LAYERS)):
                     if not own:
                         window.draw_disc(track_draws[index], x, y, hole + HOLE_CLEARANCE + width / 2 + MARGIN)
-                window.draw_disc(via_draw, x, y, hole + 0.25 + VIA_DRILL / 2 + MARGIN)
+                # drills keep 0.25 mm hole to hole; a via's copper keeps the hole clearance to an unplated hole
+                reach = 0.25 + VIA_DRILL / 2
+                if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
+                    reach = max(reach, HOLE_CLEARANCE + VIA_DIAMETER / 2)
+                window.draw_disc(via_draw, x, y, hole + reach + MARGIN)
     for track in board.GetTracks():
         if not track.GetBoundingBox().Intersects(area):
             continue

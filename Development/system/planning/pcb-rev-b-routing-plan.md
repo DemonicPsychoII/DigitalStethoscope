@@ -558,13 +558,14 @@ KP route.py export board.dsn                                                    
 APPDATA=<copy of freerouting-home> java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 16
 KP route.py import routing/board.ses                                                     # committed session of that run
 KP route_cleanup.py                                                                      # new: redundant router copper
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/51-open-after-freerouting.json   # new
 ```
 
-Result after a zone refill: KiCad DRC 0 errors, **0 unconnected**. `plane_checks.py` and `decoupling_checks.py` 0 violations; `board_checks.py` reports the silkscreen findings of a board on which `silkscreen.py` has not run and two angle findings on `converter_copper.py`'s 5 µm skewed necks. A full rebuild by this sequence gives the same board item for item. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
+Result after a zone refill: KiCad DRC 0 errors, **6 unconnected**: STATUS_RED_CATHODE (D1 pad 1 to R28), STATUS_BLUE_CATHODE (R30 to D1 pad 3), BUCK_ENABLE (TP30 to the rest), CHARGER_STATUS (the expander's via (52.9, 17.45) to the charger side and to TP34), USB_POWER_SENSE (the expander side to TP39). No via lies in a pad except the planned exposed-pad vias of U3 and U7. `plane_checks.py` and `decoupling_checks.py` 0 violations. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
 reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
 necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
 
-Freerouting (session `routing/board.ses`, 16 passes, the 14 crossing nets of `route.py PRIORITY_NETS` routed first) closes all remaining signal connections.
+Freerouting (session `routing/board.ses`, 16 passes, the crossing nets of `route.py PRIORITY_NETS` routed first, no vias in or touching pads) and the grid router (job 51) route the rest except six connections.
 
 ### 11.2 New jobs
 
@@ -631,6 +632,8 @@ Freerouting (session `routing/board.ses`, 16 passes, the 14 crossing nets of `ro
   inside their L5 region with 0.5 mm margin. 113 vias on this board.
 
 
+- `repairs/51-open-after-freerouting.json`: the grid router for the nets Freerouting left open.
+
 ### 11.3 Deviations from the plan and why
 
 - **USB pair crossed the converter.** `route_usb_pair.py` ignores existing tracks; on this placement
@@ -681,12 +684,17 @@ Freerouting (session `routing/board.ses`, 16 passes, the 14 crossing nets of `ro
 
 ### 11.4 Next step
 
-The board is closed. Freerouting needs `-Xmx14g`; with the Priority class it reaches 2 open items by its
-own count after 16 passes (8…45 s per pass), and KiCad counts 0 after the import. A rerun on a DSN whose
-items are written in another order may route differently; the committed session is the reference.
+Commit c09a211f is a closed board (0 open) whose Freerouting session put 76 vias into or onto the pads of
+resistors, capacitors, test points and module pins (Freerouting's `via_in_pad` default). That needs
+filled and capped vias at the fab and solder wicks into open ones, so this state replaces it: the
+settings in `freerouting-home` now forbid vias in and touching pads, `plane_vias.py` keeps every via ring
+0.05 mm off all pads of its net, and the grid router keeps the hole clearance to unplated holes.
 
-Next: `long_signal_return_vias.py` and missing return vias by job; `octilinear.py`; `finish.py`,
-`silkscreen.py`; the full check sequence; README flow.
+Freerouting runs on this board (`-Xmx14g`, deterministic for a given DSN): with via-in-pad 0 open by
+KiCad; without, 12 open (16 passes) or 9 open and an edge-clearance error (20 passes, more priority nets).
+
+Next: close the six open connections by computed tracks (jobs), then `long_signal_return_vias.py` and the
+missing return vias by job, `octilinear.py`, finish and checks.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`

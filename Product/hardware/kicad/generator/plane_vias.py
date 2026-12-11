@@ -40,6 +40,7 @@ GAPS = [0.05 * step for step in range(1, 21)]  # via edge to pad edge, 0.05 to 1
 DECOUPLING_REACH = 3.0  # a capacitor pad decouples the nearest supply pin of an IC on its net within this distance
 PLANE_REGION_MARGIN = 0.5  # via centre to the border of its L5 region
 NECK_LIMIT = 0.95  # VSYS stubs, from pad centre to via centre
+OWN_PAD_GAP = 0.05  # via ring to the edge of the pad it serves
 # Pads that get their plane connection from copper laid by a job of repairs/: exposed pads, IC ground pins tied
 # into an exposed pad, and pins whose via would sit in a fine-pitch fan-out.
 SKIPPED = set()
@@ -99,6 +100,11 @@ class Obstacles:
         self.outline = pcbnew.SHAPE_POLY_SET()
         board.GetBoardPolygonOutlines(self.outline)
         self.courtyards = repair_routes.fine_pitch_courtyards(board)
+
+    def net_pads(self, net, layer):
+        return [item for item, item_net, layers, _box in self.items
+                if item_net == net and isinstance(item, pcbnew.PAD) and layer in layers
+                and item.GetAttribute() == pcbnew.PAD_ATTRIB_SMD]
 
     def add(self, item, net, layers):
         self.items.append((item, net, layers, item.GetBoundingBox()))
@@ -317,6 +323,11 @@ def place(board, obstacles, pad):
                 if (x - centre[0]) * towards_pin[0] + (y - centre[1]) * towards_pin[1] > 0:
                     break
             if not plane_region_ok(net, x, y):
+                continue
+            # the via keeps its ring off every surface-mount pad of its net, so that no solder runs into it
+            point = pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y))
+            if any(other.GetEffectiveShape(layer).Collide(point, pcbnew.FromMM(VIA_DIAMETER / 2 + OWN_PAD_GAP))
+                   for other in obstacles.net_pads(net, layer)):
                 continue
             if not obstacles.via_free(net, x, y):
                 continue
