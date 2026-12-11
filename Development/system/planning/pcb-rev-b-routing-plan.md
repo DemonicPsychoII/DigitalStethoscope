@@ -530,8 +530,8 @@ v 7…14.5; L6 lanes pass between them (pads Ø1.0 on a 3 mm grid).
 
 ## 11. Execution state
 
-The board file at the head of the branch is a verified intermediate state; continue from it, not from
-the bare board. Every commit below has KiCad DRC 0 errors after a zone refill.
+The board file at the head of the branch is the routed, finished board (11.5); the flow of 11.1 and 11.4
+rebuilds it from the bare board of 831296f5. Every commit below has KiCad DRC 0 errors after a zone refill.
 
 ### 11.1 Laid and verified on the board
 
@@ -719,10 +719,11 @@ KP finish.py                    # GND pours L1/L6, 59 stitching vias, 28 danglin
 KP silkscreen.py
 ```
 
-Result: KiCad DRC 0 errors, 0 unconnected, parity 0. Long-signal vias: 54; 32 have a ground via within
-1.2 mm, 20 within 1.2…3 mm, and two have none within 3 mm: DISPLAY_CLOCK (30.72, 17.72) and DISPLAY_DATA
-(31.56, 17.89), the vias beside J4 pins 4 and 3, where the In2 lanes of the long signals run at 0.3 mm
-pitch and leave no via site (J4's ground pin 2 has its plane via 3.5 mm away). `long_signal_return_vias.py`
+Result: KiCad DRC 0 errors, 0 unconnected, parity 0. Long-signal vias: 54; with `finish.py`'s stitching
+vias 33 have a ground via within 1.2 mm, 19 within 1.2…3 mm, and two have none within 3 mm:
+DISPLAY_CLOCK (30.72, 17.72) and DISPLAY_DATA (31.56, 17.89), the vias beside J4 pins 4 and 3, where the
+In2 lanes pass at 0.17…0.5 mm spacing and leave no via site (J4's ground pin 2 has its plane via 3.4 mm
+away). `long_signal_return_vias.py`
 tested the board edge against the outline's bounding box and put a via into the edge notch at
 (1.09, 15.33); it now tests against the outline.
 
@@ -748,14 +749,45 @@ Check sequence on this state (commit 4e429ac2):
 Long signals: 1162 mm, 74 % on L3; 123 mm on L1 and 178 mm on L6, mostly the DAC lines east of u 77
 (DAC_BIT_CLOCK 29 mm, DAC_DATA 31 mm on L6) and DISPLAY_DATA (32 mm on L6).
 
-### 11.5 Run in progress: J4 escapes before Freerouting
+### 11.5 Final state and known deviations
 
-`repairs/53-display-connector-vias.json` lays DISPLAY_DATA and DISPLAY_CLOCK from J4 pins 3 and 4 east to
-vias at (31.25, 19.7) and (31.25, 18.2) and a ground via between them at (32.05, 18.95), 1.1 mm from both,
-before `plane_vias.py`; Freerouting run 11 (same settings) routes the rest. If it closes with clean checks,
-it replaces session and board (flow as in 11.1 with job 53 after job 52, then 11.4); otherwise
-4e429ac2 stays and job 53 is dropped. `silkscreen.py` now keeps the nearest ground via of every
-long-signal via out of the stitching vias that labels may replace.
+The board of commit 4e429ac2 is the routed board: **closed**, KiCad 0 of 460 connections open, DRC 0
+errors. `silkscreen.py` keeps the nearest ground via of every long-signal via out of the stitching vias
+that labels may replace; on this board it changes nothing (rebuilt from cde10527 through 11.4, the board
+equals 4e429ac2 item for item, 4006 items).
+
+Tried and not adopted: J4's DISPLAY_DATA and DISPLAY_CLOCK vias with a ground via between them laid
+before Freerouting (job 53, run 11, 2 h). It closed after a hand-laid fix of a 0.075 mm auto-neck of
+CHARGE_TEMPERATURE_OK at R42 and gave every long-signal via a ground via within 3 mm (J4's within
+1.2 mm), but routed STATUS_RED entirely on L1/L6 (85.7 mm), UART_RECEIVE with 34 mm on outer layers,
+and raised the long signals' outer-layer length from 301 to 326 mm. Job 53 is dropped.
+
+Known deviations of the routed board:
+- Two long-signal vias without a ground via within 3 mm: DISPLAY_CLOCK (30.72, 17.72) 3.48 mm and
+  DISPLAY_DATA (31.56, 17.89) 3.41 mm from J4's ground via (30.75, 21.2). About 15 In2 lanes pass J4 at
+  0.17…0.5 mm spacing (v 15.6…20.6); a via site needs one of them moved (DISPLAY_DATA's own lane east
+  of its via at v 17.89 frees v 17.27…18.35 for a ground via at about (32.8, 17.6)).
+- 19 long-signal vias with their nearest ground via 1.2…3 mm away, 33 within 1.2 mm (54 in total).
+- Long signals 1162 mm, 74 % on L3; 123 mm on L1 and 178 mm on L6 (L6 references the L5 power plane).
+  The DAC lines run on L6 east of job 48's lanes (u 77): DAC_BIT_CLOCK 29 mm, DAC_DATA 31 mm.
+- U3: CHARGER_STATUS keeps 0.145 mm to the VBAT via and 0.13 mm to CHARGE_ENABLE under the
+  fine-pitch rule (0.1 mm in U3's courtyard), see 11.3.
+- U3's two exposed-pad vias lie in the paste opening, and U7's five in the gaps of its paste windows
+  (plugged or tented vias at the fab).
+- Silkscreen, `board_checks.py` 7 findings on three board texts that find no free place:
+  'USB-C: charge, flash, debug' (bottom) needs a 27 mm band, the longest free one within 15 mm of J2 is
+  21 mm (14 mm away) and within 6 mm 15.8 mm (14 characters); the display pin row
+  '1 VCC GND DIN CLK CS DC RST BL 8' (top) needs 32 mm, the longest free band within 6 mm of J4 is 8 mm;
+  the cell '+' has no free place within 3 mm of J3 pin 1 on the bottom: J3's body covers its
+  surroundings, and east of the body the vias at (7.4, 15.85), (8.68, 14.4) and (9.1, 16.9) leave a
+  1.7 mm gap for the 1.5 × 1.7 mm text box; with a 3.5 mm reach the search puts it beside pin 2, the
+  wrong pin. Shorter wording or per-pin labels at J4 are the owner's decision. No pin-1 dot fits at
+  D1, U18, U19, U4, U8.
+- Power-class pieces of 0.15 mm longer than 1 mm in the planner's jobs 40/41 (U16 3V3, U15 3V3/GND/
+  1V8_MICROPHONE, U7 3V3, 1V8) and the USB pair at 0.2 mm (design notes) against 0.30 mm in the rule
+  table: rule-table questions, not DRC errors.
+- DRC parity warning on RT2 ("Exclude from bill of materials" differs between footprint and symbol),
+  present since 831296f5.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`

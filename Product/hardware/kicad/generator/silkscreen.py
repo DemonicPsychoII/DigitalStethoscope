@@ -153,13 +153,22 @@ class Silkscreen:
 
 
 def stitching_vias(board):
-    """GND vias that join only the pours to the In1 plane: no track ends at them."""
+    """GND vias that join only the pours to the In1 plane: no track ends at them, and none is the nearest
+    ground via of a long-signal via, which carries that signal's return current between the planes."""
     track_ends = set()
     for track in board.GetTracks():
         if track.Type() == pcbnew.PCB_TRACE_T:
             track_ends.update({(track.GetStart().x, track.GetStart().y), (track.GetEnd().x, track.GetEnd().y)})
-    return [item for item in board.GetTracks() if item.Type() == pcbnew.PCB_VIA_T and item.GetNetname() == "GND"
-            and (item.GetPosition().x, item.GetPosition().y) not in track_ends]
+    vias = [item for item in board.GetTracks() if item.Type() == pcbnew.PCB_VIA_T]
+    ground_vias = [via for via in vias if via.GetNetname() == "GND"]
+    return_vias = set()
+    for via in vias:
+        if via.GetNetname() in design.LONG_SIGNALS and ground_vias:
+            position = via.GetPosition()
+            nearest = min(ground_vias, key=lambda ground: (ground.GetPosition() - position).EuclideanNorm())
+            return_vias.add(nearest.m_Uuid.AsString())
+    return [via for via in ground_vias if (via.GetPosition().x, via.GetPosition().y) not in track_ends
+            and via.m_Uuid.AsString() not in return_vias]
 
 
 class FreeSpace:
