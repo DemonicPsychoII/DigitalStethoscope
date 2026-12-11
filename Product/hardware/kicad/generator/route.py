@@ -23,6 +23,27 @@ HERE = pathlib.Path(__file__).resolve().parent
 BOARD_FILE = HERE.parent / "DigitalStethoscope.kicad_pcb"
 
 
+# Nets that cross the narrow middle of the board between the rear, the centre and the module. Freerouting routes
+# the nets of this class first (settings in freerouting-home: router.autorouter.priority_net_classes); routed
+# after the local nets, these found no way through the corridors.
+PRIORITY_NETS = ("DISPLAY_DATA", "DISPLAY_CLOCK", "DISPLAY_DATA_COMMAND", "STATUS_RED", "STATUS_GREEN", "STATUS_BLUE",
+                 "UART_RECEIVE", "UART_TRANSMIT", "BOOT", "POWER_KILL", "MODULE_ENABLE", "FILTER_RAW",
+                 "DISPLAY_BACKLIGHT", "MICROPHONE_WORD_SELECT")
+
+
+def priority_class(text: str) -> str:
+    """Moves PRIORITY_NETS from the default net class of the DSN into a class Priority with the same rules."""
+    start = text.index("(class kicad_default ")
+    circuit = text.index("(circuit", start)
+    names = text[start + len("(class kicad_default "):circuit].split()
+    end = text.index("\n    )\n", circuit) + len("\n    )\n")
+    rules = text[circuit:end]
+    kept = [name for name in names if name not in PRIORITY_NETS]
+    moved = [name for name in PRIORITY_NETS if name in names]
+    return (text[:start] + "(class kicad_default " + " ".join(kept) + "\n      " + rules
+            + "    (class Priority " + " ".join(moved) + "\n      " + rules + text[end:])
+
+
 def is_constructed(track) -> bool:
     return track.IsLocked()
 
@@ -84,6 +105,7 @@ def main() -> None:
             text = re.sub(rf"(\(layer {re.escape(layer)}\s+\(type )signal\)", r"\1power)", text)
         # The In2 rule areas forbid tracks only: as wire keep-outs they leave vias through In2 free.
         text = re.sub(r"\(keepout (\"[^\"]*\") \(polygon In2\.Cu", r"(wire_keepout \1 (polygon In2.Cu", text)
+        text = priority_class(text)
         pathlib.Path(path).write_text(text, encoding="utf-8")
         print("exported", path, flush=True)
         # The board object lost zones through Remove(); its destructor crashes, so leave without it.

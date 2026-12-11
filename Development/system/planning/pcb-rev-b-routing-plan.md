@@ -554,17 +554,17 @@ KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/48-long-signal-lanes
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/50-vsys-and-u14.json           # new
 KP plane_vias.py                                                                         # new
 KP route.py lock                                                                         # construction copper fixed
-KP route.py export board.dsn
-APPDATA=<copy of freerouting-home, max_passes 16> java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 16
+KP route.py export board.dsn                                                             # with the Priority net class
+APPDATA=<copy of freerouting-home> java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 16
 KP route.py import routing/board.ses                                                     # committed session of that run
-KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/51-open-signals.json          # new
+KP route_cleanup.py                                                                      # new: redundant router copper
 ```
 
-Result after a zone refill: KiCad DRC 0 errors, **8 unconnected**: DISPLAY_DATA, DISPLAY_CLOCK, DISPLAY_DATA_COMMAND (J4 to R60, R61, U1 pin 21), STATUS_GREEN, STATUS_BLUE (R29, R30 to U1 pins 24, 22), UART_TRANSMIT (TP24 to U1 pin 37), BOOT (TP23 to the rest of BOOT), POWER_KILL (R48/U17 to TP38). Every GND, 3V3 and VSYS pad reaches its plane. `plane_checks.py` and `decoupling_checks.py` 0 violations. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
+Result after a zone refill: KiCad DRC 0 errors, **0 unconnected**. `plane_checks.py` and `decoupling_checks.py` 0 violations; `board_checks.py` reports the silkscreen findings of a board on which `silkscreen.py` has not run and two angle findings on `converter_copper.py`'s 5 µm skewed necks. A full rebuild by this sequence gives the same board item for item. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
 reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
 necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
 
-Freerouting (session `routing/board.ses`, 16 passes, 22 open by its own count) joined most of the rest; several long-signal lanes still have open ends (11.4).
+Freerouting (session `routing/board.ses`, 16 passes, the 14 crossing nets of `route.py PRIORITY_NETS` routed first) closes all remaining signal connections.
 
 ### 11.2 New jobs
 
@@ -619,14 +619,9 @@ Freerouting (session `routing/board.ses`, 16 passes, 22 open by its own count) j
   down the display's part-free strip at u 33.9, L6 0.5 mm east at v 8.5 below all L6 lanes of 7.1 to a
   via at (49.5, 7.9), on to C35 and U14 pin 5. R45's VSYS pad is still open (between R66, R67, D7, R41).
 
-- `repairs/48-long-signal-lanes.json`: the 13 long signals as In2 lanes through the corridor south of the
-  microphone, u 58.5 to 77.0 (DAC lines from their vias at u 48.45…50.5): DAC_MASTER_CLOCK v 13.1,
-  DAC_BIT_CLOCK 12.4, DAC_WORD_CLOCK 12.05, DAC_DATA 11.7, DISPLAY_DATA 11.35, DISPLAY_CLOCK 11.05,
-  DISPLAY_DATA_COMMAND 10.75, STATUS_BLUE 10.45, STATUS_GREEN 10.15, STATUS_RED 9.85, BOOT 9.55,
-  UART_RECEIVE 9.25, UART_TRANSMIT 8.95. The DAC group lies on top, so it leaves its vias without
-  crossing; the others pass below the DAC vias at the west end and reach the module's left column on L1
-  over the DAC lines at the east end. The narrowest point is u 63.7 (1V8 via at v 13.65) and H3's keep-out
-  (top v 8.5 at u 68.3).
+- `repairs/48-long-signal-lanes.json`: the four DAC lines as In2 lanes from their vias at u 48.45…50.5 to u 77.0
+  through the corridor south of the microphone (DAC_MASTER_CLOCK v 13.1, DAC_BIT_CLOCK 12.4, DAC_WORD_CLOCK
+  12.05, DAC_DATA 11.7). The narrowest point is u 63.7 (1V8 via at v 13.65) and H3's keep-out.
 - `repairs/50-vsys-and-u14.json`: VSYS for Q1, R10 (L6 under the display screw H7's clearance) and R45 (L3
   to the U14 VSYS via), R65 and R66 and U14 pad 3 to vias outside U14's window.
 - `plane_vias.py` (new generator script): one via per GND, 3V3 and VSYS pad island that does not reach its
@@ -635,11 +630,6 @@ Freerouting (session `routing/board.ses`, 16 passes, 22 open by its own count) j
   capacitor, exposed pads and through-hole pads get none; no via in U14's window; VSYS and 3V3 vias only
   inside their L5 region with 0.5 mm margin. 113 vias on this board.
 
-- `repairs/51-open-signals.json` (grid router of `repair_routes.py`, after the Freerouting import): rips
-  the nine lower lanes of job 48 that Freerouting could not connect (their ends sat between neighbouring
-  lanes at 0.3 mm pitch, where neither router can enter) and routes those nets and MODULE_ENABLE,
-  FILTER_RAW, DISPLAY_BACKLIGHT, POWER_KILL, MICROPHONE_WORD_SELECT freely: STATUS_RED, UART_RECEIVE,
-  MODULE_ENABLE, FILTER_RAW, DISPLAY_BACKLIGHT, MICROPHONE_WORD_SELECT close; the eight above find no path.
 
 ### 11.3 Deviations from the plan and why
 
@@ -669,6 +659,10 @@ Freerouting (session `routing/board.ses`, 16 passes, 22 open by its own count) j
 - **USB band end** at v 26.7 instead of 26.9, and two more `KEEP_OUT` boxes (below R59; over the UART/BOOT
   test points and R10): the band now runs along the north edge to u 59.6, between H9 and H2 down to
   v 26.55, and east; R59's 3V3 pad gets its via. D+ 95.3 mm, D− 95.3 mm.
+- **Long signals other than the DAC lines are routed by Freerouting**, not as In2 lanes. Lanes for all 13
+  at 0.3 mm pitch left the nine lower lanes without a way in: neither Freerouting nor the grid router can
+  enter a lane end between neighbours at that pitch. With the crossing nets in a Priority class routed
+  first, Freerouting closes the board; their layers are reported in 11.4.
 - **Long-signal router not used.** Three runs of `long_signal_copper.py` (22 min each) left 6 to 10 of the
   13 nets without a path: its greedy paths fill the corridor south of the microphone in arbitrary order.
   The lanes of job 48 replace it; `long_signal_return_vias.py` still applies after the ends are routed.
@@ -687,16 +681,12 @@ Freerouting (session `routing/board.ses`, 16 passes, 22 open by its own count) j
 
 ### 11.4 Next step
 
-Freerouting needs `-Xmx14g` (the default heap ran out at pass 18). The run is deterministic on this DSN; 16
-passes take about 35 min; `save_intermediate_stages` writes nothing in CLI mode. `route.py lock` now fixes
-the construction copper before the export; the import keeps locked copper and takes everything else from
-the session.
+The board is closed. Freerouting needs `-Xmx14g`; with the Priority class it reaches 2 open items by its
+own count after 16 passes (8…45 s per pass), and KiCad counts 0 after the import. A rerun on a DSN whose
+items are written in another order may route differently; the committed session is the reference.
 
-Next: a second Freerouting round on the board of 11.1 (construction locked, session and job-51 copper
-unlocked, so the router may rip up its own earlier routes) for the eight open connections; then
-`long_signal_return_vias.py`, `octilinear.py`, finish and checks. In2 has seven free lanes through the
-corridor south of the microphone at u 63.7 (v 9.25…10.45 and 11.05, 11.35); the eight nets fail at the
-fan-in west of u 58 and at the module end.
+Next: `long_signal_return_vias.py` and missing return vias by job; `octilinear.py`; `finish.py`,
+`silkscreen.py`; the full check sequence; README flow.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`
