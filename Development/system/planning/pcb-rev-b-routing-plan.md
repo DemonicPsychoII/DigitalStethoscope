@@ -552,20 +552,29 @@ KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/47-ground-ties.json 
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/49-vsys-east.json              # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/48-long-signal-lanes.json      # new
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/50-vsys-and-u14.json           # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/52-status-led-cathodes.json    # new
 KP plane_vias.py                                                                         # new
 KP route.py lock                                                                         # construction copper fixed
 KP route.py export board.dsn                                                             # with the Priority net class
-APPDATA=<copy of freerouting-home> java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 16
+APPDATA=<copy of freerouting-home> java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 30
 KP route.py import routing/board.ses                                                     # committed session of that run
 KP route_cleanup.py                                                                      # new: redundant router copper
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/51-open-after-freerouting.json   # new
 ```
 
-Result after a zone refill: KiCad DRC 0 errors, **6 unconnected**: STATUS_RED_CATHODE (D1 pad 1 to R28), STATUS_BLUE_CATHODE (R30 to D1 pad 3), BUCK_ENABLE (TP30 to the rest), CHARGER_STATUS (the expander's via (52.9, 17.45) to the charger side and to TP34), USB_POWER_SENSE (the expander side to TP39). No via lies in a pad except the planned exposed-pad vias of U3 and U7. `plane_checks.py` and `decoupling_checks.py` 0 violations. `plane_checks.py` 0 violations, `decoupling_checks.py` 0 violations. `board_checks.py`
-reports, besides the silkscreen findings, two angle findings on `converter_copper.py`'s 5 µm skewed
-necks at U5 pins 6 and 10, which `octilinear.py` straightens later.
+Result after a zone refill: **closed**. KiCad DRC 0 errors, 0 unconnected, schematic parity 0.
+No via lies in a pad except the planned exposed-pad vias of U3 (2) and U7 (5). `plane_checks.py` 0
+violations, `decoupling_checks.py` 0 violations. Track widths below the class width are the same as
+before Freerouting (construction necks and the planner's jobs 40/41); the session narrows none.
 
-Freerouting (session `routing/board.ses`, 16 passes, the crossing nets of `route.py PRIORITY_NETS` routed first, no vias in or touching pads) and the grid router (job 51) route the rest except six connections.
+Freerouting 2.6 (session `routing/board.ses`, `freerouting-home`: 30 passes, stagnation limit 8, the
+crossing nets of `route.py PRIORITY_NETS` routed first, no vias in or touching pads, optimiser off)
+ran 1 h 54 min on 16 cores and 14 GB heap. After stagnating at 3 unrouted it tries its fallback strategies
+(continue, direct-first, fanout-retry, short-escape, open-escape, no-fanout, continue-auto-neck) and
+keeps the best board: fanout-retry, 2 unrouted by its own count (GND U10.3–R71.2, which KiCad counts as
+connected through the plane, and CHARGER_STATUS Q6.2–U3.3). Job 51 closes CHARGER_STATUS and reroutes
+CHARGE_LED_CATHODE away from the corner of the edge notch at (1.3, 16.9), where the session's In2 track
+kept 0.26 mm instead of 0.3 mm.
 
 ### 11.2 New jobs
 
@@ -602,8 +611,9 @@ Freerouting (session `routing/board.ses`, 16 passes, the crossing nets of `route
     Q6 pad 1. CHARGER_INPUT_LIMIT on L6 to a via left of R3 (14.3, 23.91); CHARGER_CURRENT_SET on L6 to a
     via below R3/R4 at (15.75, 22.05) and up between R3 and R4 into R4 pad 1. GND vias for R3 pad 2
     (14.3, 22.89) and R4 pad 2 (16.7, 21.95).
-  - VBAT_PROTECTED Q3 pad 2 → via (10.75, 15.93) → L3 → via (11.35, 13.6) → JP1 pad 1. CELL_POSITIVE J3
-    pin 1 → under R30 at v 14.2 → Q3 pad 3 → between Q3's pads at v 14.98 → TP4.
+  - VBAT_PROTECTED from Q3 pad 2 west and down under Q3's body to a via (8.68, 14.4), L3 0.5 mm past
+    R21's ground via to a via (12.21, 10.35) below JP1 pad 1. CELL_POSITIVE J3 pin 1 → under R30 at
+    v 14.2 → Q3 pad 3; TP4 is left to Freerouting.
 
 - `repairs/46-supply-pins.json`: supply pins to their capacitors on L1 (U1 pin 2 → C11, C12; U6 pins 1
   and 3 → C9; U11 pin 5 → C42; U12 pin 5 under its body → C43; U17 pin 5 → C36 → VSYS via (38.75, 24.95)
@@ -629,10 +639,17 @@ Freerouting (session `routing/board.ses`, 16 passes, the crossing nets of `route
   plane, on one of the eight directions from the pad centre with a straight stub, as close as clearance
   allows; capacitor pads that decouple an IC pin get their via beyond the capacitor; supply pins with a
   capacitor, exposed pads and through-hole pads get none; no via in U14's window; VSYS and 3V3 vias only
-  inside their L5 region with 0.5 mm margin. 113 vias on this board.
-
-
-- `repairs/51-open-after-freerouting.json`: the grid router for the nets Freerouting left open.
+  inside their L5 region with 0.5 mm margin. 111 vias on this board.
+- `repairs/52-status-led-cathodes.json`: the three cathodes of the status LED D1, before Freerouting
+  (see 11.3). STATUS_RED_CATHODE from pad 1 down into the gap between D1's pad rows, west between R17's
+  pads to a via at (7.95, 18.0), L6 east under D1 and U4 and down to a via at (14.85, 14.8), L1 into R28
+  pad 2. STATUS_GREEN_CATHODE from pad 2 east and down the strip between D1 and U4 (u 11.27, then 11.355
+  past C4), to a via at (10.75, 15.3), L6 west at v 15.3 and up at u 6.0 to a via at (6.0, 17.3), L1 into
+  R29 pad 2. STATUS_BLUE_CATHODE from pad 3 straight down to a via at (10.83, 16.1), L3 west at v 15.85
+  to a via at (7.4, 15.85), L1 between R30 pad 1 and Q3 pad 3 into R30 pad 2. U4's ground via at
+  (13.8, 17.66) east of pin 4.
+- `repairs/51-open-after-freerouting.json`: the grid router for the nets Freerouting leaves open, and
+  CHARGE_LED_CATHODE rerouted at the edge notch (u 0…3, v 15…19).
 
 ### 11.3 Deviations from the plan and why
 
@@ -681,20 +698,27 @@ Freerouting (session `routing/board.ses`, 16 passes, the crossing nets of `route
   pin, there is no layout that keeps 0.2 mm there.
 - **U3 exposed-pad vias lie in the paste opening** (the footprint pastes the whole pad), as the plan
   prescribes; they need plugged or tented vias at the fab.
+- **Status LED D1: three cathodes laid before Freerouting (job 52), VBAT_PROTECTED's via moved and the
+  TP4 stub dropped from job 45.** D1's pads leave only these exits on L1: the gap between its pad rows
+  (one 0.15 mm track), the strip between pads 2/3 and U4 (one track; north closed by U19 pad 1, U4 pin 8
+  and the I2C_DATA via) and the space below pad 3 between Q3 pad 2 and C4 (1.31 mm wide: one via and one
+  track beside it with 0.2 mm to both Supply pads). Pad 1 can only use the row gap, so RED leaves west
+  through R17's pads; GREEN takes the strip, BLUE the space below pad 3. Job 45's VBAT_PROTECTED via at
+  (10.75, 15.93) and the CELL_POSITIVE stub Q3 pad 3 → TP4 at v 14.98 sat exactly there, and the
+  plane via of U4's ground (11.23, 18.08) in the strip. With them, Freerouting and the grid router left
+  RED and BLUE open in every run.
 
 ### 11.4 Next step
 
-Commit c09a211f is a closed board (0 open) whose Freerouting session put 76 vias into or onto the pads of
-resistors, capacitors, test points and module pins (Freerouting's `via_in_pad` default). That needs
-filled and capped vias at the fab and solder wicks into open ones, so this state replaces it: the
-settings in `freerouting-home` now forbid vias in and touching pads, `plane_vias.py` keeps every via ring
-0.05 mm off all pads of its net, and the grid router keeps the hole clearance to unplated holes.
+Done in this state: all connections closed. Next, in this order: `long_signal_return_vias.py` (now also
+places a via up to 3 mm away where none fits within 1.2 mm and none lies within 3 mm) and the remaining
+return vias by job, `octilinear.py`, `finish.py`, `silkscreen.py`, then the check sequence (ERC, DRC
+with parity, `board_checks.py`, `plane_checks.py`, `decoupling_checks.py`, `jlcpcb_parts.py`, simulations
+runner, `local_ci.py run static`).
 
-Freerouting runs on this board (`-Xmx14g`, deterministic for a given DSN): with via-in-pad 0 open by
-KiCad; without, 12 open (16 passes) or 9 open and an edge-clearance error (20 passes, more priority nets).
-
-Next: close the six open connections by computed tracks (jobs), then `long_signal_return_vias.py` and the
-missing return vias by job, `octilinear.py`, finish and checks.
+Long signals that Freerouting routes on L1 or L6 instead of L3 (east of u 77 and elsewhere) are listed
+in the final report; the plan's L3 guard applied only to the long-signal router, which this flow does
+not use.
 
 Helpers on the routing machine (not in the repository), `C:/Users/nicop/pcbwork/round2/`:
 `rebuild.sh` (rebuilds the board from 831296f5's bare board through a list of steps), `step.sh`

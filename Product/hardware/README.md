@@ -32,16 +32,20 @@ python schematic.py                                  # schematic sheets
 $KICAD/bin/kicad-cli.exe sch erc ../DigitalStethoscope.kicad_sch
 $KICAD/bin/python.exe converter_copper.py            # TPS63802 input, inductor and output copper on the top layer
 $KICAD/bin/python.exe neck_downs.py                  # 0.25 mm stubs from fine-pitch pads of the 0.5 mm supply nets
-$KICAD/bin/python.exe route_usb_pair.py              # coupled USB pair on the top layer
-$KICAD/bin/python.exe hard_net_copper.py repairs/31-hard-nets.json     # charger supply copper at U3
-$KICAD/bin/python.exe long_signal_copper.py          # the long signals on In2 (L3), then locked
+$KICAD/bin/python.exe route_usb_pair.py              # coupled, length-matched USB pair on the top layer
+for job in 42-fuel-gauge-escapes 40-microphone-island 41-expander-dac-escapes 43-converter-output \
+           44-dac-ground-and-reset 45-charger-and-usb-junction 46-supply-pins 47-ground-ties 49-vsys-east \
+           48-long-signal-lanes 50-vsys-and-u14 52-status-led-cathodes; do
+  $KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/$job.json   # planned copper, block by block
+done
+$KICAD/bin/python.exe plane_vias.py                  # a via into its plane for every GND, 3V3 and VSYS pad
+$KICAD/bin/python.exe route.py lock                  # fixes all copper laid so far
+$KICAD/bin/python.exe route.py export board.dsn      # Specctra export; In1, In3, In4 are planes, laid copper is fixed, crossing nets in class Priority
+rm -rf $TEMP/freerouting-home && cp -r freerouting-home $TEMP/ && APPDATA=$TEMP/freerouting-home java -Xmx14g -jar freerouting.jar -de board.dsn -do board.ses -mp 30   # settings below
+$KICAD/bin/python.exe route.py import routing/board.ses   # the committed session of that run; keeps the fixed copper
+$KICAD/bin/python.exe route_cleanup.py               # duplicate tracks and redundant narrow supply tracks of the session
+$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/51-open-after-freerouting.json   # nets the session leaves open
 $KICAD/bin/python.exe long_signal_return_vias.py     # a ground via beside every via of a long signal
-$KICAD/bin/python.exe hard_net_copper.py repairs/32-hard-signals.json  # 1.8 V supplies, cluster ground vias, dense-cluster signals
-$KICAD/bin/python.exe route.py export board.dsn      # Specctra export; In1, In3, In4 are planes, laid copper is fixed
-rm -rf $TEMP/freerouting-home && cp -r freerouting-home $TEMP/ && APPDATA=$TEMP/freerouting-home java -jar freerouting.jar -de board.dsn -do board.ses -mp 25   # settings below: optimiser off
-$KICAD/bin/python.exe route.py import board.ses     # session wires; puts back laid copper the session lacks
-$KICAD/bin/kicad-cli.exe pcb drc --format json -o drc.json ../DigitalStethoscope.kicad_pcb
-$KICAD/bin/python.exe complete_routes.py drc.json      # open connections on the bottom layer and In2
 $KICAD/bin/python.exe octilinear.py                  # bends every track piece onto 0, 45 or 90 degrees
 $KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper, stack-up
 $KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
@@ -60,9 +64,11 @@ python ../../altium/scripts/run_altium.py altium-data.txt verify,drc   # rule te
 ```
 
 Freerouting reads its settings from `%APPDATA%\freerouting\freerouting.json` and writes them back with its
-defaults; pointing `APPDATA` at a copy of `generator/freerouting-home` uses the project's settings, which switch
-the optimiser off, and leaves the committed file unchanged. Freerouting's
-optimiser has no time limit, and on this board it runs for hours without writing a session.
+defaults; pointing `APPDATA` at a copy of `generator/freerouting-home` uses the project's settings: optimiser off,
+the nets of the class `Priority` first, no via in or touching a pad. Freerouting's optimiser has no time limit,
+and on this board it runs for hours without writing a session. The router needs about 14 GB of Java heap on this
+board (`-Xmx14g`). For a given `board.dsn` its result is reproducible; `routing/board.ses` is the session the
+board is built from.
 
 `library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad
 output) and KiCad's library; the library is committed, so they run only when a part changes.

@@ -28,8 +28,7 @@ BOARD_FILE = HERE.parent / "DigitalStethoscope.kicad_pcb"
 # after the local nets, these found no way through the corridors.
 PRIORITY_NETS = ("DISPLAY_DATA", "DISPLAY_CLOCK", "DISPLAY_DATA_COMMAND", "STATUS_RED", "STATUS_GREEN", "STATUS_BLUE",
                  "UART_RECEIVE", "UART_TRANSMIT", "BOOT", "POWER_KILL", "MODULE_ENABLE", "FILTER_RAW",
-                 "DISPLAY_BACKLIGHT", "MICROPHONE_WORD_SELECT", "CHARGER_STATUS", "CHARGER_FAULT", "USB_POWER_SENSE",
-                 "BUCK_ENABLE", "STATUS_RED_CATHODE", "STATUS_GREEN_CATHODE", "STATUS_BLUE_CATHODE")
+                 "DISPLAY_BACKLIGHT", "MICROPHONE_WORD_SELECT")
 
 
 def priority_class(text: str) -> str:
