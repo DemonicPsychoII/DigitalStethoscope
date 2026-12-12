@@ -25,7 +25,8 @@ means Mouser's data through the Part-DB supplier search.
 | Temperature switch U14, SOT-563, bottom side | TI TMP390A2DRLR | 1 | 6 | [DigiKey 296-TMP390A2DRLRCT-ND](https://www.digikey.de/de/products/result?keywords=TMP390A2DRLR), [LCSC C5219772](https://www.lcsc.com/product-detail/C5219772.html) | DigiKey 0.692 € net each from 5, 7,590 in stock; LCSC US$0.42 | 2026-12-12, browser |
 | Timer U17 for the forced switch-off, SON-6: only when the board is ordered by the fallback of the order guide, step 0, which solders U17 by hand | TI TPS3420DDRYR | 1 (JLCPCB places it otherwise) | 6, conditional | [DigiKey 296-TPS3420DDRYRCT-ND](https://www.digikey.de/en/products/detail/texas-instruments/TPS3420DDRYR/4134658) | 1.50 € net each (1.091 € from 10), 2,644 in stock | 2026-12-12, browser |
 | Cell cutoff in RT2's lead: bimetal thermostat, TO-220-2 with copper bracket, normally closed, opens on rise at 40 ± 5 °C | Sensata Airpax 67L040 | 1 | 5 | [DigiKey 67L040](https://www.digikey.de/en/products/detail/sensata-airpax/67L040/5082088) | 9.662 € net each from 5, 48.31 € net for five (10.67 € for one) | 2026-12-12, browser |
-| Charge setting resistor R3, 18.0 kΩ 1 %, 0402: soldered by hand in bring-up item 3, when the board leaves the bench state | UNI-ROYAL 0402WGF1802TCE | 1 | the smallest pack, 100 | [LCSC C25762](https://www.lcsc.com/product-detail/Chip-Resistor-Surface-Mount_Uniroyal-Elec-0402WGF1802TCE_C25762.html) | US$0.0014 each from 100 | 2026-12-12, search listing |
+| Charge setting resistor R3, 18.0 kΩ 1 %, 0402: the charger's ILIM/VSET, soldered by hand in bring-up item 3, when the board leaves the bench state | UNI-ROYAL 0402WGF1802TCE | 1 | the smallest pack, 100 | [LCSC C25762](https://www.lcsc.com/product-detail/Chip-Resistor-Surface-Mount_Uniroyal-Elec-0402WGF1802TCE_C25762.html) | US$0.0014 each from 100 | 2026-12-12, search listing |
+| Fallback resistor for R8, 499 kΩ 1 %, 0402: fitted only on a board whose converter start-up peak at TP41 exceeds 3.6 V (bring-up item 11) | UNI-ROYAL 0402WGF4993TCE | 0 | the smallest pack, 100 | [LCSC C25793](https://www.lcsc.com/product-detail/C25793.html) | about US$0.0014 each from 100 | 2026-12-13, search listing; part number from the LCSC page |
 
 - RT2 sets the charger's temperature limits on its TS input. TDK's characteristic 8016 gives
   R(0 °C) / R25 = 3.265, R(50 °C) / R25 = 0.3603 and R(60 °C) / R25 = 0.2488 (TDK, *NTC thermistors for
@@ -46,8 +47,10 @@ means Mouser's data through the Part-DB supplier search.
   device has passed, if none of the five is left. The smaller Airpax 66L040 (8-DIP, 10.16 × 6.35 × 3.30)
   would fit on the cell's rear face, but DigiKey has none in stock and its marketplace sells it only from
   100 pieces (11.98 € each, 2026-12-12).
-- JLCPCB does not place R3, so every board arrives with charging disabled (board release README, Release
-  states); the board release orders it for the hand soldering.
+- JLCPCB does not place R3: the BOM lists it as hand-soldered and the placement file leaves it out, so every
+  board arrives with charging disabled (board release README, Release states).
+- The R8 fallback lowers the 3.3 V setpoint from 3.31 V to 3.24 V (board release README, Bring-up item 11). The
+  two 1 kΩ resistors R79 and R80 at the programming pads J5 are placed by JLCPCB and need no row here.
 - SW1 is not in JLCPCB's part library, and the capped variant TL1240RQ1JCLR has no stock; the
   assemblable TL1240GQ has a green LED.
 - U14 is the one surface-mount part on the bottom side and is soldered by hand, so that the order
@@ -156,6 +159,9 @@ means Mouser's data through the Part-DB supplier search.
 | Hair dryer: warms the cutoff alone in the part check, after wiring and in bring-up item 4, and the cover in the validation; a card as shield | – | – | at hand | – | – | – |
 | Ice water in a sealed bag: RT2's cold limit in bring-up item 4 | – | – | at hand | – | – | – |
 | Hot-air rework station, 150 to 500 °C, adjustable air flow: U17 soldered by hand on a board ordered by the order guide's step 0, route 2; RT2's hot limit in bring-up item 4 where the hair dryer does not bring the bead to 60 °C | ZHONGDI ZD-939L | – | 1, conditional; buy only if needed and none is at hand | [Reichelt STATION ZD-939L](https://www.reichelt.com/de/en/shop/product/digital_hot_air_smd_rework_station_320w_esd-161632) | 64.99 € gross | 2026-12-12, browser |
+| Oscilloscope, 100 MHz, 2 channels, with a short ground spring for the probe: the converter's start-up peak and ripple at TP41 (bring-up item 11) | UNI-T UTD2102CL+ | – | 1, needed; buy only if not at hand | [Reichelt UT UTD2102CL+](https://www.reichelt.de/de/de/shop/produkt/digital-speicher-oszilloskop_100_mhz_2_kanaele-389275) | 272.99 € gross | 2026-12-13, search listing |
+| Tag-Connect cable, no legs, to a 6-pin 0.1 in IDC socket: the programming pads J5 (bring-up item 13) | Tag-Connect TC2030-IDC-NL | – | 1, needed; buy only if not at hand | [Tag-Connect](https://www.tag-connect.com/product/tc2030-idc-nl) | 32.23 € | 2026-12-13, browser |
+| USB-UART adapter, FT232RL, 3.3 V logic, open cable ends: the UART check through J5 (bring-up item 13), TX, RX and GND only | Delock 83117 | – | 1, needed; buy only if not at hand | [Reichelt DELOCK 83117](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_konverter_seriell-ttl_6_offene_kabelenden_1_8m_3_3v_-120578) | 19.70 € gross | 2026-12-13, search listing |
 | HSS twist drill Ø1.0 mm, three: its shank is the depth pin for the standoff bores | HELLER 17790 | – | 1 pack | [Reichelt BOHRER S1,0MM](https://www.reichelt.com/de/en/hss-steel-drill-bit-din-338rn-1-0-mm-three-piece-set-bohrer-s1-0mm-p44061.html) | 1.85 € gross | 2026-12-12, browser |
 | USB 2.0 cable, USB-A to USB-C, 1 m | Delock 83600 | – | 1 | [Reichelt DELOCK 83600](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_kabel_c_stecker_auf_a_stecker_1_m-155778) | 4.49 € gross | 2026-12-01, browser |
 | USB 2.0 cable, USB-C to USB-C, 1 m: checks the CC pull-downs | StarTech USB2CC1M | – | 1 | [Reichelt ST USB2CC1M](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_kabel_usb-c_auf_usb-c_1_m-280354) | 16.00 € gross | 2026-12-01, browser |
@@ -170,6 +176,8 @@ means Mouser's data through the Part-DB supplier search.
   14.95 + 7.95 + 1.85), before the shipping of RS and Reichelt; the hot-air station adds 64.99 € only where
   it is needed and not at hand. The part check takes the class 1 fine-wire thermocouple; the UT320D's own
   probes serve RT2's hot limit and the cover's outside in the validation.
+- Bring-up items 11 and 13 need the oscilloscope, the Tag-Connect cable and the USB-UART adapter: 324.92 €
+  gross bought new (272.99 + 32.23 + 19.70), before shipping.
 - The hair dryer warms the battery cover in the validation from a distance at most 1 K per minute at the
   cell; the cover stays below 60 °C, under the 68 °C heat deflection temperature of PETG Basic (Bambu
   Lab, *PETG Basic Technical Data Sheet* V3.0, ISO 75 at 1.8 MPa,

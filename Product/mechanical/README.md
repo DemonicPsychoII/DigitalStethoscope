@@ -312,7 +312,8 @@ Charging follows the release state of each board and device (board release READM
 Every board arrives in the bench state: JLCPCB does not place R3, which sets the charger's 4.2 V and its
 input limit, and without it the charger does not charge. Before any cell is charged, the cutoff soldered
 into RT2's lead is shown to open on the unpowered board: warmed alone, it takes the reading from TP36 to
-GND from RT2's value to open, and cooled, back; a bridged cutoff fails here. Bring-up item 2 proves the
+GND from RT2's value to ten times that value or open, and cooled, back; a bridged cutoff fails here. That
+the closed contact conducts at the real sensor current is shown powered, by TP36 in bring-up item 4. Bring-up item 2 proves the
 bench state, item 3 solders R3 and enters attended charging, and item 4 checks the TS paths; items 3 and 4
 and the device validation charge in the attended exception, with a person at the bench and USB unplugged
 at once when a reading leaves its range. The validation of the board release README, on the closed device
@@ -497,10 +498,11 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    solder the wires and shrink each sleeve over its own joint, from the body to 2 past the joint. Before
    any cell is connected, show that the installed cutoff opens: unpowered, TP36 to GND reads RT2 through
    it, about 10 kΩ at 25 °C; warmed alone, RT2 and the board shielded with a card, the cutoff opens and
-   the reading goes open; cooled, it comes back. A cutoff that does not open is replaced. Flash the
+   the reading rises to ten times RT2's value or open; cooled, it comes back. A cutoff that does not open is replaced. Flash the
    firmware over USB-C and run the bring-up of the board release README on the open board, where BOOT,
-   RESET and the test points of both sides are still reachable: item 2 proves the bench state, item 3
-   solders R3 and enters attended charging, item 4 checks the TS paths. A jumper cut for a bring-up check
+   RESET and the test points of both sides are still reachable: the start-up peak of item 11 at the first
+   power, item 2 with the blank module and the proof of the bench state, item 3 solders R3 and enters
+   attended charging, item 4 checks the TS paths, item 13 the programming pads J5. A jumper cut for a bring-up check
    is bridged again before the board goes into the housing.
 2. Break off the two support tubes under the rear bosses of the bottom shell first: the H1 tube's
    Ø3.6 bore would stop the Ø5.0 head of the H1 screw. Then press the heat-set inserts: five
