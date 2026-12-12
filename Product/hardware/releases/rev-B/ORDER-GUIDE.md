@@ -1,52 +1,170 @@
 # Main board revision B: ordering at JLCPCB, step by step
 
-This guide follows JLCPCB's order form from the Gerber upload to the payment. Each step names the file of
-this folder to use and every option to set. The order options come from [README.md](README.md); where the
-form asks something the README did not decide, the decision and its reason are given here and in the
-README. Stock figures are from 2026-12-12 (JLCPCB parts API and LCSC product data).
+This guide leads from the preparation to the payment of JLCPCB's order form. Each step names the file of this
+folder to use and every option to set. The order options come from [README.md](README.md); where the form asks
+something the README did not decide, the decision and its reason are given here and in the README.
+
+## How to read this guide
+
+The statements of this guide are of three kinds:
+
+- **JLCPCB's public pages:** minimum quantities, the PCBA types and their limits, fees, process rails, and the
+  rules of pre-order, global sourcing and consignment. Each names its page with the URL; all were read on
+  2026-12-12. Prices can change.
+- **Stock and minimum purchase** of a part: JLCPCB's public parts data and LCSC's product data on 2026-12-12.
+  Check them again on the day of the order.
+- **The screens:** the order form, Parts Manager, and the BOM, matching and placement screens are described from
+  outside, from JLCPCB's public pages and the files of this folder, without a logged-in view. Names of options and
+  buttons, their order and their defaults may read differently. Where a label differs, select the option with the
+  value of the "Select" column; where that value is not offered, stop and ask JLCPCB support.
+
+Whatever the form shows, the four written confirmations under "Before the order" decide: no payment without a
+"yes" to all four.
 
 ## The smallest order
 
 **5 bare boards, 2 of them assembled.** JLCPCB assembles at least 2 boards ("The minimum order quantity is 2
-boards", JLCPCB, *PCB Prototype Assembly Service*, https://jlcpcb.com/solutions/pcb-prototype-assembly,
-accessed 2026-12-12; the same page and *PCB Assembly Capabilities*,
-https://jlcpcb.com/capabilities/pcb-assembly-capabilities, give the PCBA quantity as 2–80,000 for Standard
-PCBA). The bare boards are quoted from 5 pieces: JLCPCB prices every rigid board per 5 pieces and its quote
-starts at 5 (JLCPCB home page and quote form, https://jlcpcb.com, accessed 2026-12-12). One assembled board
-cannot be ordered. The second assembled board is a spare; the three bare boards remain for rework practice
-and measurements.
+boards", JLCPCB, *PCB Prototype Assembly Service*, https://jlcpcb.com/solutions/pcb-prototype-assembly; the same
+page and *PCB Assembly Capabilities*, https://jlcpcb.com/capabilities/pcb-assembly-capabilities, give the PCBA
+quantity as 2–80,000 for Standard PCBA). The bare boards are quoted from 5 pieces: JLCPCB prices every rigid
+board per 5 pieces and its quote starts at 5 (JLCPCB home page and quote form, https://jlcpcb.com). One assembled
+board cannot be ordered. The first device is built from one assembled board; the second is a spare, and the three
+bare boards remain for soldering practice and measurements.
+
+## Step 0: U17 first
+
+U17, TPS3420DDRYR (LCSC C1848416), is the forced switch-off: when Start/Stop is held for 10 to 15 s, it pulls the
+converter's enable low, so a hung firmware cannot keep the device on. It must be fitted. JLCPCB cannot place it
+from its stock: on 2026-12-12 JLCPCB held 5, LCSC 0, and JLCPCB's minimum purchase for C1848416 is 16 (parts data,
+`minPurchaseNum`), more than the stock. U17's route decides when the board order can be placed, so it comes first.
+
+### Route 1, recommended: U17 into your JLCPCB parts library before the board order
+
+Try 1a, then 1b, then 1c, and take U17 from one of them only: for the same part, global-sourced and consigned
+stock cannot be used together with pre-ordered and JLCPCB stock (JLCPCB, *Consignment Part Terms & Conditions*,
+https://jlcpcb.com/help/article/consignment-part-terms-conditions).
+
+**1a. Pre-order C1848416 from JLCPCB.** JLCPCB's parts pre-order buys a part into your library for your
+assemblies (JLCPCB, *What is JLCPCB Parts Pre-order Service?*,
+https://jlcpcb.com/help/article/what-is-jlcpcb-parts-pre-order-service). When the stock does not cover the
+quantity, the part's page offers "Request a Quote" under "Pre-order"; JLCPCB sends the quote within 2 to 3
+business days with price and lead time, and the quote can be paid only until it expires (JLCPCB, *How to Get a
+Free Parts Quote*, https://jlcpcb.com/help/article/how-to-request-a-quote). The pre-order page says in-stock
+Extended parts need no minimum quantity, but for C1848416 the parts data gives a pre-order minimum of 16
+(`preMinPurchaseNum`), so ask for 16. A pre-order cannot be cancelled once its quotation is finished, and the minimum and attrition
+quantities apply (JLCPCB, *Pre-Ordering Parts Terms & Conditions*,
+https://jlcpcb.com/help/article/pre-ordering-parts-terms-conditions). Whether the page of C1848416 shows the
+button can only be seen after login.
+
+- Cost: 16 × $0.7087 = $11.34 at LCSC's unit price (LCSC product data for C1848416, 2026-12-12); JLCPCB's quote
+  decides.
+- Waiting time: 2 to 3 business days for the quote, then the lead time it states.
+- The pre-ordered parts keep the number C1848416, so the BOM line matches them without a manual step.
+
+**1b. Global sourcing of TPS3420DDRYR.** If 1a is not offered or its quote is not acceptable: in Parts Manager,
+"Order Parts", "Global Sourcing Parts", search the manufacturer part number **TPS3420DDRYR** and order 10 pieces
+(2 placed, the rest covers attrition and stays in the library). The quote list shows the supplier's stock and lead
+time for the part (JLCPCB, *Global Sourcing Parts*, https://jlcpcb.com/features/global-sourcing-parts).
+
+- Cost: the parts at the quoted price, no shipping charge; import duty of 3 to 30 % and a handling fee for loose
+  parts may apply (*Global Sourcing Parts*).
+- Waiting time: the review takes 1 to 3 business days after payment, the purchase 9 to 15 business days (JLCPCB's
+  help article *How to use JLCPCB Global Sourcing Parts Service*,
+  https://support.jlcpcb.com/article/192-how-to-use-jlcpcb-global-sourcing-parts-service, gives 9 to 20): 10 to 23
+  business days, 2 to 5 weeks.
+- The parts are for assembly at JLCPCB only and are not shipped to you (help article above). A part that fails
+  the review is cancelled and refunded; then go on with 1c.
+
+**1c. Consign TPS3420DDRYR from DigiKey.** If neither 1a nor 1b offers the part:
+
+1. Open JLCPCB's consignment form for parts from outside mainland China; it shows the address of JLCPCB's
+   Hong Kong warehouse (JLCPCB, *How to Consign Parts to JLCPCB*,
+   https://jlcpcb.com/help/article/how-to-consign-parts-to-jlcpcb).
+2. Buy 10 TPS3420DDRYR, cut tape, at DigiKey for delivery to that address: 2,644 in stock on 2026-12-12,
+   €1.091 each from 10, so €10.91 (DigiKey,
+   https://www.digikey.de/en/products/detail/texas-instruments/TPS3420DDRYR/4134658). DigiKey's checkout shows
+   whether it delivers there and the shipping cost.
+3. Register the shipment in the form: carrier and tracking number, and for the part manufacturer Texas
+   Instruments, manufacturer part number TPS3420DDRYR, description, application, unit price from the DigiKey
+   invoice, country of origin, unit weight and HS code from the DigiKey invoice or product page.
+4. Fees (*How to Consign Parts to JLCPCB*): handling 2 % of the declared value, at least USD 10 per shipment, not
+   refundable; import duty at JLCPCB's rate; import VAT of 13 % as a deposit, refunded after the parts are used.
+   Loose parts cost USD 0.142 each as separate components (*Consignment Part Terms & Conditions*), $1.42 for 10.
+   Storage is free for 3 years.
+5. Waiting time: DigiKey's delivery to Hong Kong, the receipt at the warehouse, and JLCPCB's price review within
+   2 business days. JLCPCB's pages give no total.
+
+**When to order the board.** Each way ends in your parts library in Parts Manager. "Sourced parts must reach our
+warehouse and enter your library before the SMT order can pick them up" (*Global Sourcing Parts*). Place the board
+order only when the library lists U17 with at least 2 pieces available; while the parts are under review, being
+purchased or on their way, wait.
+
+**Matching rule.** Every BOM line is matched to the LCSC number the BOM names, with one exception: U17 is matched to
+the item of your library whose manufacturer part number is exactly **TPS3420DDRYR** (Texas Instruments). After 1a
+that item is C1848416 itself; after 1b or 1c it is matched by hand. Any other part number is refused, TPS3421 and
+TPS3422 included: they read a button as pressed only above 0.7 × VCC and give a fixed 400 ms pulse, and do not
+work in this circuit (Texas Instruments, *TPS342x Low-Power, Push-Button Controllers With Configurable Delay*,
+SBVS211B, April 2015, https://www.ti.com/lit/ds/symlink/tps3420.pdf).
+
+### Route 2, fallback: U17 not placed, soldered by hand
+
+Take it only when route 1 has not put U17 into the library by the time the board must be ordered.
+
+- **Order:** in Step 5, set U17 to "do not place"; C36 beside it is still placed. Buy 6 TPS3420DDRYR at DigiKey
+  for delivery to you (€1.50 each, €9.00; page above); the four spares cover parts lost in placing. U17's
+  Extended feeder fee of $1.53 drops out of the assembly price.
+- **How hard it is:** U17 is a SON-6 (DRY) of 1.45 × 1.00 mm with 0.5 mm pitch and no leads; its six pads, about
+  0.30 × 0.52 mm, lie under the body. An iron alone does not reach the joints; they need hot air, and after
+  soldering only their outer edges can be seen. It is work for someone who has reworked leadless parts of this
+  size with hot air. Practise first on the U17 lands of one of the three bare boards.
+- **Tools:** hot-air rework station with a small nozzle, fine tweezers, no-clean flux gel, solder paste or thin
+  solder wire, a stereo microscope or a loupe of 10× to 20×, a multimeter, and isopropyl alcohol with a brush.
+- **Method:**
+  1. Flux the six lands and tin each thinly with the iron, or apply a thin even layer of paste, so that all six
+     carry the same small amount of solder.
+  2. Flux again and place U17 with pin 1 at (40.48, 22.92) as in Step 6 and the assembly drawing; check its
+     position under the microscope.
+  3. Heat from above with hot air at low flow until the solder melts and the part pulls itself onto its lands;
+     stop as soon as it settles. Let it cool untouched.
+  4. Remove the flux with isopropyl alcohol and the brush, away from the microphone port of U10 (README "After
+     assembly").
+- **Inspection** at 10× to 20×: the part sits square on its lands with pin 1 in place; every pad shows solder at
+  its outer edge; no solder joins two pads or runs along the body; no solder balls. Joints under the body cannot
+  be seen; the electrical checks decide.
+- **Electrical check, unpowered:** against GND (TP29), VSYS (TP2), POWER_KILL (TP38) and the Start/Stop node
+  (TP42) must not read a short. A short at TP2 is a bridge between TS and PB2 (pins 5 and 6), at TP38 between RST
+  and GND (pins 1 and 2), at TP42 between PB1 and GND (pins 2 and 3).
+- **Electrical check, powered, before the housing is closed:** the forced switch-off, README "Bring-up", item 12.
+  It applies to every board, and here it proves the hand-soldered part.
+
+### Which route
+
+For an order placed once, route 1. JLCPCB then places U17 with the board's other leadless parts and checks the
+paste (Standard PCBA, Step 3), so the board's smallest joint does not depend on a first hand rework on one of only
+two assembled boards. Its cost is the waiting time before the board order; 1a is the cheapest and needs no manual
+match. Route 2 lets the board order go at once and suits someone practised with hot air on leadless parts.
 
 ## Before the order
 
-Do these first; the order waits for them.
+### Parts you buy yourself
 
-### 1. U17 from outside JLCPCB's stock
+JLCPCB does not place these parts, and they do not come with the boards: parts stored at JLCPCB are only for its
+assembly orders (*What is JLCPCB Parts Pre-order Service?*, above).
+Buy them from LCSC or a distributor that delivers to you; `Product/production/ordering-list.md` names the sources.
+The quantities are for this order: two assembled boards and spares.
 
-U17, TPS3420DDRYR (LCSC C1848416), is the forced switch-off and must be fitted. On 2026-12-12 JLCPCB held 5,
-LCSC 0, and JLCPCB's minimum purchase for this part is 16 (`minPurchaseNum` of the parts API), more than its
-stock: the BOM step cannot buy it from stock. Two ways:
+| Designator | Part | Quantity | Reason for the quantity |
+|---|---|---|---|
+| SW1 | E-Switch TL1240RQ | 3 | 2 boards, 1 spare |
+| J3 | JST B2B-PH-K-S(LF)(SN) | 4 | 2 boards, 2 spares; where a shop sells only larger packs, buy the pack |
+| RT2 | TDK B57861S0103F040 | 4 | 2 boards, 2 spares for a lead damaged while taping or soldering |
+| U14 | TI TMP390A2DRLR | 6 | 2 boards, 4 spares: a SOT-563 soldered by hand on the bottom side |
+| U17 | TI TPS3420DDRYR | 6, route 2 only | Step 0 |
 
-- **Consign it (preferred).** Buy 10 TPS3420DDRYR, cut tape (DigiKey: 2,644 in stock on 2026-12-12, 1.50 €
-  each, 1.091 € from 10, https://www.digikey.de/en/products/detail/texas-instruments/TPS3420DDRYR/4134658).
-  In JLCPCB's Parts Manager, register them as consigned parts for C1848416 and ship them to JLCPCB before the
-  order; 2 boards need 2, and the rest covers placement loss. Wait until JLCPCB shows them in your parts
-  library.
-- **Global sourcing.** If the BOM step offers C1848416 through JLCPCB's global sourcing, accept at least 4
-  pieces there.
+Add the display module, its wires, the display screws, the thermal gel for U14 and the cell plug, which README
+"Order options" and "After assembly" name.
 
-Do not accept a substitute: TPS3421 and TPS3422 have a 0.7 × VCC input threshold and a fixed 400 ms pulse
-and do not work in this circuit.
-
-### 2. Parts bought separately
-
-Order the parts of README "Parts JLCPCB does not place" and of "Before the order" (sources in
-`Product/production/ordering-list.md`): SW1 TL1240RQ, J3 B2B-PH-K-S(LF)(SN), RT2 TDK B57861S0103F040, U14
-TMP390A2DRLR, the display module and wire, the display screws and the thermal gel. J3, RT2 and U14 are LCSC
-parts (C131337, C209896, C5219772: 102,840, 10,607 and 33,591 at LCSC on 2026-12-12); order them in the
-same LCSC basket as any other LCSC part, or through JLCPCB's parts shop to your parts library, which ships
-them with the boards.
-
-### 3. Written confirmations from JLCPCB
+### Written confirmations from JLCPCB
 
 Ask JLCPCB support (chat or ticket, with the Gerber zip attached) before paying, with this text:
 
@@ -70,8 +188,9 @@ a short edge.
 ## Step 1: Upload the Gerber
 
 Upload **`DigitalStethoscope-revB-gerber.zip`** in the quote form ("Add Gerber file"). The form reads the
-board from it: it must show 6 layers and 114.3 × 36 mm. Use the zip as it is; do not upload the `gerber/`
-folder or the `altium-outputs/` files.
+board from it: it must show 6 layers and 114.3 × 36 mm, or 114.4 × 36.1 mm. Both are right: the outline is
+drawn with a 0.1 mm line centred on the 114.3 × 36.0 mm edge, and the Gerber job file gives its outer size. Use
+the zip as it is; do not upload the `gerber/` folder or the `altium-outputs/` files.
 
 ## Step 2: PCB options
 
@@ -115,12 +234,13 @@ Switch on **PCB Assembly** under the PCB options.
 | PCBA qty | 2 | the smallest order |
 | Tooling holes | Added by JLCPCB | README: on the rails |
 | Edge rails | added by JLCPCB, on the two long edges | Standard PCBA needs 70 × 70 mm and JLCPCB adds 5 mm rails on two sides of a smaller board (JLCPCB, *Common PCBA After-Sales Issues & FAQs*, https://jlcpcb.com/help/article/common-pcba-after-sales-issues-and-faq, accessed 2026-12-12); confirmation 4 above fixes the edges |
-| Confirm parts placement | Yes | README: the placement preview is checked (step 6) |
+| Confirm parts placement | Yes | README: the placement preview is checked (Step 6) |
 
 Fees for this order from JLCPCB's public price table (*PCB Prototype Assembly Service*, accessed 2026-12-12):
 Standard setup $25.56, stencil $8.21, $0.0016 per solder joint (2 boards × 524 joints ≈ $1.68), and $1.53 per
-extended part line for loading its feeder (33 lines ≈ $50.49). The parts themselves come on top, and the bare
-boards: $52.80 for 5 with ENIG in the quote of 2026-12-04 (README).
+extended part line for loading its feeder (33 lines ≈ $50.49; 32 lines, $48.96, when U17 takes route 2). The
+parts themselves come on top, U17 by its route (Step 0), and the bare boards: $52.80 for 5 with ENIG in the quote
+of 2026-12-04 (README).
 
 ## Step 4: BOM and placement files
 
@@ -146,14 +266,15 @@ C85364 U11/U12). Eight lines carry no LCSC number and are not placed:
 
 Set these eight to "do not place" where the screen asks. Check on the screen:
 
-- **U17 (C1848416)** shows the consigned parts or the global-sourcing quantity of step "Before the order";
-  it must not show "out of stock" or "not placed".
+- **U17 (C1848416)** follows its route of Step 0. Route 1: it shows U17 from your parts library, matched by the
+  rule of Step 0 to TPS3420DDRYR, and not "out of stock" or "not placed". Route 2: set U17 to "do not place" as
+  well.
 - The lines with little stock still have enough for 2 boards plus loss: RT1 C98099 (223), U7 C179677 (558),
   J1 C20182907 (839), U10 C20344623 (1,116), L1 C703140 (1,148), J2 C5184243 (1,335; minimum purchase 8),
-  SW2 C2799350 (1,612), U2 C2969755 (1,701). FB3/FB4 C76886 (6,478) has a minimum purchase of 1,962; the
-  parts cost about $12 and the rest stays in the parts library.
-- No line is matched to another part number than the BOM names; if the screen proposes a replacement, refuse
-  it.
+  SW2 C2799350 (1,612), U2 C2969755 (1,701). FB3/FB4 C76886 (6,478) has a minimum purchase of 1,962; at
+  $0.0046 each the parts cost about $9, and the rest stays in the parts library.
+- Every other line keeps the LCSC number the BOM names (Step 0, "Matching rule"); if the screen proposes a
+  replacement, refuse it.
 
 The stock of every line on 2026-12-12 is listed under "Stock on 2026-12-12" below.
 
@@ -195,14 +316,23 @@ position of this table.
 
 ## Step 7: Order remark and payment
 
-Paste into the order remark:
+Paste into the order remark the text for U17's route.
 
-> 6-layer PCBA, top side only. Please keep the 5 mm process rails on the two long edges only (confirmed by
-> support on [date]). Parts SW1, J3, RT2, U14 and C29–C32 are deliberately not placed. U17 (C1848416) comes
-> from my consigned parts. Please do not change lands, paste apertures or the via process (Epoxy Filled &
-> Capped) without asking.
+Route 1:
 
-Then pay. Keep the confirmations of step "Before the order" with the order.
+> 6-layer PCBA, top side only. Please keep the 5 mm process rails on the two long edges only, as confirmed by
+> your support in writing before this order. Parts SW1, J3, RT2, U14 and C29–C32 are deliberately not placed.
+> U17 is TPS3420DDRYR from my parts library; please do not substitute it. Please do not change lands, paste
+> apertures or the via process (Epoxy Filled & Capped) without asking.
+
+Route 2:
+
+> 6-layer PCBA, top side only. Please keep the 5 mm process rails on the two long edges only, as confirmed by
+> your support in writing before this order. Parts SW1, J3, RT2, U14, U17 and C29–C32 are deliberately not
+> placed. Please do not change lands, paste apertures or the via process (Epoxy Filled & Capped) without
+> asking.
+
+Then pay. Keep the written confirmations of "Before the order" with the order.
 
 ## After the order: questions from JLCPCB's engineers
 
@@ -214,9 +344,9 @@ JLCPCB's engineers check the files and may hold the order with a question. Answe
 | Vias in or beside the pads of U3 and U7 | Keep them; Epoxy Filled & Capped as ordered. |
 | The 0.6 mm hole at U10 is non-plated inside a copper ring / no paste over it | Correct: non-plated, ring and paste arcs as drawn. |
 | The board is smaller than 70 × 70 mm, rails are needed | Yes, 5 mm rails on the two long edges only. |
-| Parts not placed (SW1, J3, RT2, U14, C29–C32) | Correct; they stay unplaced. |
-| U17 shortage, substitute proposed | No substitute; use the consigned TPS3420DDRYR. |
-| Polarity or rotation of a part | Compare with step 6 and the assembly drawing; give the pin-1 position. |
+| Parts not placed (SW1, J3, RT2, U14, C29–C32; U17 on route 2) | Correct; they stay unplaced. |
+| U17 shortage, substitute proposed | No substitute. Route 1: use TPS3420DDRYR from my parts library. Route 2: U17 is not placed. |
+| Polarity or rotation of a part | Compare with Step 6 and the assembly drawing; give the pin-1 position. |
 | Silkscreen over pads or too small | Clip it where needed; the silkscreen has no function. |
 | Copper close to the board edge | 0.3 mm copper to edge is intended. |
 | Impedance or stack-up | No requirement; JLCPCB's default 6-layer stack-up. |
@@ -227,22 +357,24 @@ it before the build continues.
 
 ## What arrives and the first checks
 
-The order delivers the two assembled boards on their rails; the three boards that are not assembled come with them as bare boards (check in the cart that the order reads 5 PCBs, 2 assembled). Before any hand
-soldering:
+The order delivers the two assembled boards on their rails; the three boards that are not assembled come with
+them as bare boards (check in the cart that the order reads 5 PCBs, 2 assembled). Before any hand soldering:
 
 1. Count the boards and compare each assembled board with the assembly drawing: every part of the CPL
-   placed, no part on C29–C32, SW1, J3, RT2 or U14.
-2. Look at U3, U15, U16, U17 and U10 under magnification for bridges and lifted pins; the microphone port
-   hole must be free of solder and flux.
+   placed, no part on C29–C32, SW1, J3, RT2 or U14, and none on U17 on route 2.
+2. Look at U3, U15, U16, U10 and, on route 1, U17 under magnification for bridges and lifted pins; the
+   microphone port hole must be free of solder and flux.
 3. Measure with the board unpowered: VBUS (TP1), VSYS (TP2), VBAT (TP3) and 3V3 (TP5) against GND (TP29)
    must not read a short.
-4. First power from USB only, without the cell: README "Bring-up", step 2 (VBUS, VSYS, 3V3).
+4. First power from USB only, without the cell: README "Bring-up", item 2 (VBUS, VSYS, 3V3).
 
-Then follow README "After assembly" for the hand-soldered parts and README "Bring-up" for the board.
+On route 2, solder U17 now (Step 0). Then follow README "After assembly" for the hand-soldered parts and README
+"Bring-up" for the board, including the forced switch-off, item 12.
 
 ## Stock on 2026-12-12
 
-JLCPCB parts API and LCSC product data, 2026-12-12. "Need" is for 2 boards.
+Stock of the 62 lines JLCPCB places, from JLCPCB's parts data and LCSC's product data on 2026-12-12. "Need" is
+for 2 boards.
 
 | LCSC | Part | Designators | Need | Library | JLCPCB | LCSC |
 |---|---|---|---|---|---|---|
@@ -258,9 +390,7 @@ JLCPCB parts API and LCSC product data, 2026-12-12. "Need" is for 2 boards.
 | C25130 | 0402WGF6800TCE | R4 | 2 | Extended (preferred) | 723,463 | 519,200 |
 | C25741 | 0402WGF1003TCE | R5, R11, R12, R19, R45, R49, R65, R66, R67 | 18 | Basic | 14,366,269 | 6,504,400 |
 | C98099 | NCP15XV103J03RC | RT1 | 2 | Extended | 223 | 200 |
-| C209896 | B57861S0103F040 | RT2 (by hand) | 2 | Extended | 10,607 | 10,607 |
 | C17168 | 0402WGF0000TCE | R17, R40, R63, R64, R71 | 10 | Basic | 14,886,227 | 6,828,700 |
-| C5219772 | TMP390A2DRLR | U14 (by hand) | 2 | Extended | 33,591 | 33,591 |
 | C270633 | 0402WGF1871TCE | R41 | 2 | Extended | 42,404 | 42,200 |
 | C26989 | 0402WGF9092TCE | R42 | 2 | Extended | 371,319 | 361,100 |
 | C1525 | CL05B104KO5NNNC | C4, C12, C14, C16, C18, C20, C22, C27, C35–C39, C42, C43 | 30 | Basic | 35,973,724 | 5,484,000 |
@@ -270,7 +400,6 @@ JLCPCB parts API and LCSC product data, 2026-12-12. "Need" is for 2 boards.
 | C25744 | 0402WGF1002TCE | 20 resistors (BOM) | 40 | Basic | 34,472,586 | 12,499,100 |
 | C25756 | 0402WGF1502TCE | R38, R51 | 4 | Basic | 1,527,308 | 735,100 |
 | C125113 | LTST-S270KGKT | D2 | 2 | Extended | 44,430 | 44,420 |
-| C131337 | B2B-PH-K-S(LF)(SN) | J3 (by hand) | 2 | Extended | 216,799 | 102,840 |
 | C15127 | AO3401A | Q1, Q3 | 4 | Basic | 1,085,221 | 584,290 |
 | C20526 | MMBT3904 | Q7 | 2 | Basic | 3,500,690 | 3,030,200 |
 | C25900 | 0402WGF4701TCE | R75 | 2 | Basic | 11,877,773 | 3,830,600 |
@@ -310,7 +439,6 @@ JLCPCB parts API and LCSC product data, 2026-12-12. "Need" is for 2 boards.
 | C2799350 | JS203011SCQN | SW2 | 2 | Extended | 1,612 | 1,156 |
 | C85364 | SRV05-4-P-T7 | U11, U12 | 4 | Extended (preferred) | 71,476 | 58,290 |
 | C116648 | EC05E1220401 | E1, E2 | 4 | Extended | 7,468 | 7,468 |
-| C15195 | CL05B103KB5NNNC | C29–C32 (not placed) | 0 | Basic | 5,227,033 | 513,600 |
 | C182336 | TCA6416ARTWR | U16 | 2 | Extended | 24,607 | 24,607 |
 
 ---

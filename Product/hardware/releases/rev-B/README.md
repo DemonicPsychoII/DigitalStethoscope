@@ -48,14 +48,18 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 
 ## Parts JLCPCB does not place
 
-| Designator | Part | Supply | Assembly |
+These parts are bought separately and soldered by hand. Quantities are for one order of two assembled boards
+with spares; `Product/production/ordering-list.md` names the sources.
+
+| Designator | Part | Quantity | Assembly |
 |---|---|---|---|
-| SW1 | E-Switch TL1240RQ illuminated tact switch (not in the JLCPCB library) | Mouser 612-TL1240RQ | solder by hand after assembly; the anode pad is marked "+" |
-| C29 to C32 | 10 nF footprints at the encoders | none | do not place; the BOM lists them as DO NOT PLACE |
-| J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | LCSC C131337 with the LCSC parts (102,840 at LCSC and 216,799 at JLCPCB on 2026-12-12) | solder by hand after assembly from the top side |
-| RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life) | TDK: LCSC C209896 with the LCSC parts, or DigiKey/Mouser; Murata: remaining distributor stock. A part with B25/50 3380 K (Murata NXFT15XH103) does not fit | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
-| U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side (LCSC C5219772) | order five and spares with the LCSC parts | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
-| J4 | Wire pads of the display cable | cable of the Waveshare 1.28inch LCD Module | solder the eight wires by hand (below) |
+| SW1 | E-Switch TL1240RQ illuminated tact switch (not in the JLCPCB library) | 3 | solder by hand after assembly; the anode pad is marked "+" |
+| C29 to C32 | 10 nF footprints at the encoders | 0 | do not place; the BOM lists them as DO NOT PLACE |
+| J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | 4 | solder by hand after assembly from the top side |
+| RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life); a part with B25/50 3380 K (Murata NXFT15XH103) does not fit | 4 | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
+| U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side | 6 | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
+| U17 | TI TPS3420DDRYR push-button timer, SON-6, top side; only when it is not placed by JLCPCB ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 0, route 2) | 6 | hot air and flux under a microscope, as in the guide; then the forced switch-off, Bring-up item 12 |
+| J4 | Wire pads of the display cable | eight single wires per board (below) | solder the eight wires by hand (below) |
 
 JP1, JP2, JP3 and JP4 are bridged solder jumpers and take no part; JP4 stays bridged 1-2, which
 connects RT2 on the cell to the charger's TS input. In the JLCPCB BOM step the lines without
@@ -63,23 +67,19 @@ an LCSC part show no part; set them to "do not place".
 
 ## Before the order
 
-- U17, TPS3420DDRYR (LCSC C1848416): on 2026-12-12 JLCPCB held five, LCSC none, and JLCPCB's minimum purchase
-  for this part is 16 (JLCPCB parts API, `minPurchaseNum`), more than its stock, so JLCPCB cannot supply it from
-  stock. Buy it elsewhere (DigiKey: 2,644 in stock on 2026-12-12, 1.50 € each, 1.091 € from 10) and consign at
-  least four (two boards and two spares) to JLCPCB, or let JLCPCB's global sourcing buy it in the BOM step.
-  U17 is the forced switch-off and must be fitted ([ORDER-GUIDE.md](ORDER-GUIDE.md), step 6).
+- U17, TPS3420DDRYR (LCSC C1848416), is the forced switch-off and must be fitted. On 2026-12-12 JLCPCB held five
+  and its minimum purchase for this part is 16 (JLCPCB parts API, `minPurchaseNum`), so JLCPCB cannot place it
+  from its stock. Put it into the JLCPCB parts library before the board order, or leave it unplaced and solder it
+  by hand ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 0). In the BOM step U17 is matched only to the manufacturer
+  part number TPS3420DDRYR.
 - Encoders E1 and E2 (LCSC C116648, Extended, 7,468 in stock on 2026-12-12) and RT1 (C98099, 223 in stock):
   confirm the allocation.
 - Confirm with JLCPCB in writing: the 0.20 mm lands of U3 (BQ25185) and U15 (SN74AXC4T774) below the
   published 0.25 mm minimum, the U10 paste apertures as drawn (four arcs around the sound hole, 0.12 mm
   stencil), and Epoxy Filled & Capped vias in the exposed pads.
-- Order the parts of the table above (`Product/production/ordering-list.md` has the sources), the display
-  screws (Misumi CBSTSE2-6: M2 × 6, head Ø4.0 × 0.5 mm, length +0/−0.4 mm; or NBK SETS-M2-6 from a lot whose
-  screws measure at most 6.0 mm under the head) and a thermal gel for U14: Parker Chomerics THERM-A-GAP GEL 35VT,
-  10 cc syringe 65-00-GEL35VT-0010, pre-cured, 3.5 W/(m·K), 8 kV/mm (Parker Chomerics, *THERM-A-GAP GEL 35VT*,
-  data sheet CHODS1061, November 2026,
-  https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf,
-  accessed 2026-12-12).
+- Order the parts of the table above, the display screws (Misumi CBSTSE2-6: M2 × 6, head Ø4.0 × 0.5 mm, length
+  +0/−0.4 mm; or NBK SETS-M2-6 from a lot whose screws measure at most 6.0 mm under the head) and the thermal gel
+  for U14 (below); `Product/production/ordering-list.md` names the sources.
 - Check the placement preview as listed under "Confirm parts placement".
 
 ## After assembly
@@ -100,7 +100,11 @@ an LCSC part show no part; set them to "do not place".
   pad 7 to pin 2 (RST), pad 8 to pin 1 (BL) (Waveshare, *1.28inch LCD Module* schematic,
   https://files.waveshare.com/upload/b/b4/1.28inch_LCD_Module_SchDoc.pdf, accessed 2026-12-03). Relieve the
   joints: fix the wires to the board beside the pads with a strip of the polyimide tape (CELLCON PA-N163).
-- Dispense a blob of the thermal gel, Ø4.5 × 2.6 mm (about 30 mm³), onto U14 on the bottom side. Between U14
+- Dispense a blob of thermal gel, Parker Chomerics THERM-A-GAP GEL 35VT (10 cc syringe 65-00-GEL35VT-0010,
+  fully cured, 3.5 W/(m·K), 8 kV/mm; Parker Chomerics, *THERM-A-GAP GEL 35VT*, data sheet CHODS1061, November
+  2026,
+  https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf,
+  accessed 2026-12-12), Ø4.5 × 2.6 mm (about 30 mm³), onto U14 on the bottom side. Between U14
   and the cell lie 0.40 to 2.20 mm over the cell's thickness and the housing tolerances; the blob is taller than
   the widest gap, so the cell meets it, and the gel flows aside as the gap closes, so that U14 follows the
   cell's face without loading it.
@@ -108,7 +112,10 @@ an LCSC part show no part; set them to "do not place".
   bottom side under the housing's wire channel; keep JP4 bridged 1-2. The TDK bead is Ø2.41 × 6.5 mm (the
   Murata bead Ø1.2 mm); tape it flat in the same place. Shorten the 6 mm bare ends of the AWG 30 leads to
   about 3 mm, the length of the wire pads. Solder each lead with the iron at most 360 °C for at most 2 s, at
-  least 6 mm from the bead (TDK, *B57861S* data sheet, March 2013, mounting instructions 1.1, p. 8).
+  least 6 mm from the bead (TDK Electronics, *NTC thermistors for temperature measurement, miniature sensors with
+  bendable wires, series B57861S*, data sheet, March 2013, mounting instructions 1.1, p. 8,
+  https://datasheet.lcsc.com/datasheet/pdf/019cc693d8ab4bd6c74585e1a0610348.pdf?productCode=C209896, accessed
+  2026-12-12).
 - Trip test of the charge temperature switch, every board: with USB connected and the cell charging (green
   charge light on), connect TP35 (SETA of U14) to TP2 (VSYS) with a test lead. U14 trips when SETA lies above
   0.8 × its supply, which is VSYS at 4.41 to 4.59 V (TI TMP390, SBOS904A, §7.3.2; TI BQ25185, SLUSF65B,
@@ -154,9 +161,14 @@ Each check names the board state; a board that fails one is set aside.
    and check the 20 Hz end of the acoustic assembly in the housing. In the chosen mode, check the data line
    SD at TP45 while U10 releases it: R25 pulls it low slowly, so the translator must not read an edge there.
 10. Off-state current: with the device off and no USB, the cell current through cut JP1 and the voltage at
-    TP5 (3V3, it must stay at 0 V); R5 now pulls STAT1 up from VSYS.
+    TP5 (3V3, it must stay at 0 V); R5 pulls STAT1 up from VSYS.
 11. Converter ripple at TP41 (3V3_CONVERTER) at the highest load: C7 joins the output through 12 mm of
     bottom-layer track, so C6 alone sits at the pin.
+12. Forced switch-off, every board, before the housing is closed: on the cell or a 3.7 V supply at J3, USB
+    unplugged, hold Start/Stop and keep it held. 3V3 (TP5) comes up at once; 10 to 15 s later U17 pulls
+    POWER_KILL (TP38) to about 0 V and 3V3 falls to 0 V (TI TPS3420, SBVS211B, §6.6, §7.4). After release the
+    board stays off. 3V3 still present after 16 s means U17 does not act; 3V3 that does not come up or falls at
+    once means POWER_KILL is held low. A board that shows either is not closed into a housing.
 
 ---
 
