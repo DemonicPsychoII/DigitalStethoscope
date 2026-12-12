@@ -3615,7 +3615,7 @@
 				)
 			)
 		)
-		(property "Value" "M2 countersunk"
+		(property "Value" "M2 low head"
 			(at 0 3.15 0)
 			(layer "F.Fab")
 			(uuid "db480c25-da8a-4604-b5dc-2eca8df05069")
@@ -11912,7 +11912,7 @@
 				)
 			)
 		)
-		(property "Value" "M2 countersunk"
+		(property "Value" "M2 low head"
 			(at 0 3.15 0)
 			(layer "F.Fab")
 			(uuid "a364f7c2-a010-4415-8499-a7feb4c6f180")
@@ -24259,7 +24259,7 @@
 				)
 			)
 		)
-		(property "Value" "M2 countersunk"
+		(property "Value" "M2 low head"
 			(at 0 3.15 0)
 			(layer "F.Fab")
 			(uuid "e0159359-62a1-4c76-a0bf-4df55613bc09")
@@ -34027,7 +34027,7 @@
 				)
 			)
 		)
-		(property "Value" "M2 countersunk"
+		(property "Value" "M2 low head"
 			(at 0 3.15 0)
 			(layer "F.Fab")
 			(uuid "7ae8847b-fa17-4eb2-bb17-3905cac374ab")

@@ -143,7 +143,7 @@ and the round-2 parts 2026-12-03), except the encoders, listed above. All of the
 | SJ-3524-SMT-TR | C20182907 | extended | 1,103 | SMT |
 | EC05E1220401 (×2) | C116648 | extended | 0 | consigned or hand-soldered |
 | JS203011SCQN | C2799350 | extended | 1,704 | SMT |
-| TMP390A2DRLR | C5219772 | extended | 33,850 | SMT |
+| TMP390A2DRLR | C5219772 | extended | 33,850 | hand, bottom side (U14) |
 
 LCSC shows stock 0 for USB4105-GF-A, while JLCPCB's own stock of 2,095 covers the PCBA order.
 
@@ -153,7 +153,7 @@ not checked here:
 | Item | MPN | Per device | Use |
 |---|---|---|---|
 | JST PH header, 2 positions, vertical, through hole | B2B-PH-K-S(LF)(SN) | 1 | cell connector J3, body on the bottom side |
-| Murata leaded NTC, 10 kΩ, B25/50 3380 K, 50 mm leads | NXFT15XH103FA2B050 | 1 | cell temperature sensor RT2, taped to the cell |
+| Murata leaded NTC, 10 kΩ, B25/50 3380 K, 50 mm leads | NXFT15XH103FEAB050 | 1 | cell temperature sensor RT2, taped to the cell |
 | Waveshare 1.28inch LCD Module with its PH2.0 8-pin cable | 1.28inch LCD Module | 1 | display; cable wires soldered to J5 |
 
 ---

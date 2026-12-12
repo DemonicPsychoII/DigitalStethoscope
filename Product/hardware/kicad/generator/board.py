@@ -254,8 +254,8 @@ def keepouts(board):
         rule_area(board, f"display part-free {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)],
                   [pcbnew.F_Cu], tracks=False, vias=False, footprints=True, pour=False)
     for index, centre in enumerate(design.DISPLAY_FOOT_PADS, start=1):
-        # The display screws touch the module's standoffs: no copper on any layer within the countersink
-        # and 0.3 mm around it, more than the 0.2 mm JLCPCB keeps for countersink machining.
+        # The display screws touch the module's standoffs: no copper on any layer within the screw head's
+        # reach.
         keepout = design.DISPLAY_SCREW_COPPER_KEEPOUT / 2
         rule_area(board, f"display screw {index}", circle_points(centre, keepout / math.cos(math.pi / 48)),
                   all_copper, footprints=False)
@@ -455,8 +455,8 @@ def main():
     for reference, (u, v) in design.MOUNTING_HOLES.items():
         board_only(board, reference, "MountingHole_2.7", u, v, "M2.5")
     for index, (u, v) in enumerate(design.DISPLAY_FOOT_PADS, start=6):
-        # Display screws, ISO 7046-1 M2 countersunk from the bottom; the countersink is a drill note.
-        board_only(board, f"H{index}", "MountingHole_2.2", u, v, "M2 countersunk")
+        # Display screws, M2 ultra-low-head from the bottom, in plain holes.
+        board_only(board, f"H{index}", "MountingHole_2.2", u, v, "M2 low head")
     for reference, (u, v) in design.FIDUCIALS.items():
         board_only(board, reference, "Fiducial_1.0", u, v, "Fiducial")
     keepouts(board)

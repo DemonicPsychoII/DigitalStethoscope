@@ -521,9 +521,8 @@ LONG_SIGNALS = ("DAC_MASTER_CLOCK", "DAC_BIT_CLOCK", "DAC_WORD_CLOCK", "DAC_DATA
 # headphone outputs (u0, v0, u1, v1).
 INNER_SIGNAL_KEEPOUTS = [(28.5, 26.5, 34.6, 30.2), (64.5, 16.3, 69.0, 19.7), (44.5, 14.0, 47.0, 20.0)]
 DISPLAY_FOOT_PAD_DIAMETER = 5.0  # part-free circles on the top side under the display spacers
-DISPLAY_SCREW_HOLE = 2.2  # NPTH, 90 degree countersink to 4.3 on the bottom for ISO 7046-1 M2 screws
-DISPLAY_COUNTERSINK = 4.3
-DISPLAY_SCREW_COPPER_KEEPOUT = 4.9  # countersink and 0.3 mm on every layer; the screws touch the module standoffs
+DISPLAY_SCREW_HOLE = 2.2  # plain NPTH for M2 ultra-low-head screws from the bottom
+DISPLAY_SCREW_COPPER_KEEPOUT = 4.9  # on every layer; the screws touch the module standoffs
 CELL_BAY_SENSOR_WINDOW = (49.9, 4.9, 53.1, 8.1)  # (u0, v0, u1, v1) under the cell where U14 sits on the bottom
 VSYS_PLANE = [(14.5, 20.5), (33.4, 20.5), (33.4, 37.0), (14.5, 37.0)]  # In2 region of VSYS; 3V3 fills the rest
 WHEEL_KEEPOUT_RADIUS = 9.5

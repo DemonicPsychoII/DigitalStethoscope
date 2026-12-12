@@ -20,10 +20,13 @@
    the pour index as its priority, a new region or fill a zone that takes priority over the pours; both
    connect pads and vias of their net solidly, as the PcbDoc's polygon connect rule does. Arcs of a polygon outline come back
    as straight pieces within CHORD_ERROR, and the holes of a region are left out and counted. The plane
-   zones on In1, In3 and In4 stay as they are. The zones are refilled and the board is saved. --board works
+   zones on In1, In3 and In4 stay as they are. The zones are refilled. --board works
    on another board file.
-4. Checks: kicad-cli pcb drc with schematic parity and board_checks.py run on the board before and after the
-   import; the findings that the import adds are printed. The exit code is 1 if it adds any.
+4. Checks: the changed board is saved into a staging folder beside copies of the project, schematic and rule
+   files; kicad-cli pcb drc with schematic parity and board_checks.py run on the board before the import and on
+   the staged board. Only if the import adds no open connection, no DRC finding and no board-check finding
+   does the staged board replace the board file; otherwise the board file stays as it is. The findings
+   that the import adds are printed, and the exit code is 1 if it adds any.
 """
 
 from __future__ import annotations
@@ -417,18 +420,25 @@ def new_track(board, anchors: Anchors, layer: int, start, end, width: int):
     return item
 
 
-def save_board(board, added_nets: list[tuple[str, str]], work: pathlib.Path, board_file: pathlib.Path) -> None:
-    """Saves the board into the work folder, confirms there the net of every added item and only then copies
-    it over the board file. Saving runs KiCad's connectivity, which gives a track that touches copper of
-    another net that net; such a short would otherwise vanish without a DRC finding."""
-    saved = work / board_file.name
-    pcbnew.SaveBoard(str(saved), board)
-    nets = {item.m_Uuid.AsString(): item.GetNetname() for item in pcbnew.LoadBoard(str(saved)).GetTracks()}
+def stage_board(board, added_nets: list[tuple[str, str]], work: pathlib.Path, board_file: pathlib.Path) -> pathlib.Path:
+    """Saves the board into a staging folder that holds the project, schematic and rule files beside it, so that
+    the checks run there with schematic parity, and confirms the net of every added item. Saving runs KiCad's
+    connectivity, which gives a track that touches copper of another net that net; such a short would
+    otherwise vanish without a DRC finding. The board file itself stays as it is."""
+    stage = work / "stage"
+    stage.mkdir()
+    for sibling in board_file.parent.iterdir():
+        if sibling.is_file() and sibling.suffix in (".kicad_pro", ".kicad_dru", ".kicad_sch", ".kicad_sym") \
+                or sibling.name in ("fp-lib-table", "sym-lib-table"):
+            shutil.copyfile(sibling, stage / sibling.name)
+    staged = stage / board_file.name
+    pcbnew.SaveBoard(str(staged), board)
+    nets = {item.m_Uuid.AsString(): item.GetNetname() for item in pcbnew.LoadBoard(str(staged)).GetTracks()}
     changed = [(uuid, net, nets.get(uuid)) for uuid, net in added_nets if nets.get(uuid) != net]
     if changed:
         raise SystemExit("added copper touches copper of another net; KiCad changed its net (uuid, net in the "
                          f"PcbDoc, net after saving): {changed}. The board file is unchanged.")
-    shutil.copyfile(saved, board_file)
+    return staged
 
 
 def design_rule_check(board_file: pathlib.Path, work: pathlib.Path, name: str) -> tuple[collections.Counter, int]:
@@ -488,13 +498,15 @@ def main() -> int:
           f"{len(removed_zones)} removed, from {copper}")
     for item in missing:
         board.Remove(item)
-    if added or missing or added_zones or removed_zones:
+    changed = bool(added or missing or added_zones or removed_zones)
+    if changed:
         pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-        save_board(board, [(item.m_Uuid.AsString(), item.GetNetname()) for item in added], work, board_file)
-        print("saved", board_file)
+        checked_file = stage_board(board, [(item.m_Uuid.AsString(), item.GetNetname()) for item in added], work, board_file)
+    else:
+        checked_file = board_file
 
-    after_drc, after_open = design_rule_check(board_file, work, "drc-after")
-    after_checks = collections.Counter(board_checks.board_violations(pcbnew.LoadBoard(str(board_file))))
+    after_drc, after_open = design_rule_check(checked_file, work, "drc-after")
+    after_checks = collections.Counter(board_checks.board_violations(pcbnew.LoadBoard(str(checked_file))))
     new_drc = after_drc - before_drc
     new_checks = after_checks - before_checks
     print(f"open connections: {before_open} before, {after_open} after")
@@ -506,7 +518,13 @@ def main() -> int:
           f"{sum(new_checks.values())} new")
     for violation in sorted(new_checks):
         print("  new board check:", violation)
-    return 1 if new_drc or new_checks else 0
+    failed = bool(new_drc or new_checks or after_open > before_open)
+    if changed and failed:
+        print(f"the import adds open connections or findings; {board_file} is unchanged, the checked board is {checked_file}")
+    elif changed:
+        shutil.copyfile(checked_file, board_file)
+        print("saved", board_file)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
