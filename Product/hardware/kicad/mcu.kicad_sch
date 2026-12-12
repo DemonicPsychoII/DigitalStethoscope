@@ -5921,7 +5921,7 @@
 	)
 	(symbol
 		(lib_id "DigitalStethoscope:Conn_02x03")
-		(at 346.71 33.02 0)
+		(at 353.06 33.02 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom no)
@@ -5929,7 +5929,7 @@
 		(dnp no)
 		(uuid "6d56a4b7-64b3-585c-b18c-389e0ceada16")
 		(property "Reference" "J5"
-			(at 346.71 25.98 0)
+			(at 353.06 25.98 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5937,7 +5937,7 @@
 			)
 		)
 		(property "Value" "TC2030-IDC-NL"
-			(at 346.71 27.78 0)
+			(at 353.06 27.78 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5945,7 +5945,7 @@
 			)
 		)
 		(property "Footprint" "DigitalStethoscope:TC2030-IDC-NL"
-			(at 346.71 33.02 0)
+			(at 353.06 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5954,7 +5954,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 346.71 33.02 0)
+			(at 353.06 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5963,7 +5963,7 @@
 			)
 		)
 		(property "Description" "Tag-Connect TC2030-IDC-NL programming and console pads"
-			(at 346.71 33.02 0)
+			(at 353.06 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5972,7 +5972,7 @@
 			)
 		)
 		(property "LCSC" ""
-			(at 346.71 33.02 0)
+			(at 353.06 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5981,7 +5981,7 @@
 			)
 		)
 		(property "MPN" ""
-			(at 346.71 33.02 0)
+			(at 353.06 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5990,7 +5990,7 @@
 			)
 		)
 		(property "Manufacturer" ""
-			(at 346.71 33.02 0)
+			(at 353.06 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5999,7 +5999,7 @@
 			)
 		)
 		(property "Assembly" "none"
-			(at 346.71 33.02 0)
+			(at 353.06 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6036,8 +6036,8 @@
 	)
 	(wire
 		(pts
-			(xy 341.63 30.48)
-			(xy 339.09 30.48)
+			(xy 347.98 30.48)
+			(xy 345.44 30.48)
 		)
 		(stroke
 			(width 0)
@@ -6047,7 +6047,7 @@
 	)
 	(global_label "3V3"
 		(shape passive)
-		(at 339.09 30.48 180)
+		(at 345.44 30.48 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6057,7 +6057,7 @@
 		)
 		(uuid "4722827c-6c88-5ccf-bb70-ddede5869c35")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 339.09 30.48 0)
+			(at 345.44 30.48 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6068,8 +6068,8 @@
 	)
 	(wire
 		(pts
-			(xy 341.63 33.02)
-			(xy 339.09 33.02)
+			(xy 347.98 33.02)
+			(xy 345.44 33.02)
 		)
 		(stroke
 			(width 0)
@@ -6079,7 +6079,7 @@
 	)
 	(global_label "GND"
 		(shape passive)
-		(at 339.09 33.02 180)
+		(at 345.44 33.02 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6089,7 +6089,7 @@
 		)
 		(uuid "f82fbf5e-dd8c-5fe7-8a71-cc7bffe985c3")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 339.09 33.02 0)
+			(at 345.44 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6100,8 +6100,8 @@
 	)
 	(wire
 		(pts
-			(xy 341.63 35.56)
-			(xy 339.09 35.56)
+			(xy 347.98 35.56)
+			(xy 345.44 35.56)
 		)
 		(stroke
 			(width 0)
@@ -6109,9 +6109,9 @@
 		)
 		(uuid "e2fd417d-c13d-5ebc-ab6b-dad20330ddb3")
 	)
-	(global_label "UART_TRANSMIT"
+	(global_label "DEBUG_UART_TRANSMIT"
 		(shape passive)
-		(at 339.09 35.56 180)
+		(at 345.44 35.56 180)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6121,7 +6121,7 @@
 		)
 		(uuid "e415884f-2bda-5459-b324-f622f4780997")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 339.09 35.56 0)
+			(at 345.44 35.56 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6132,8 +6132,8 @@
 	)
 	(wire
 		(pts
-			(xy 354.33 30.48)
-			(xy 356.87 30.48)
+			(xy 360.68 30.48)
+			(xy 363.22 30.48)
 		)
 		(stroke
 			(width 0)
@@ -6143,7 +6143,7 @@
 	)
 	(global_label "MODULE_ENABLE"
 		(shape passive)
-		(at 356.87 30.48 0)
+		(at 363.22 30.48 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6153,7 +6153,7 @@
 		)
 		(uuid "364d37e1-91a2-5f96-bc46-b52d4a405744")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 356.87 30.48 0)
+			(at 363.22 30.48 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6164,8 +6164,8 @@
 	)
 	(wire
 		(pts
-			(xy 354.33 33.02)
-			(xy 356.87 33.02)
+			(xy 360.68 33.02)
+			(xy 363.22 33.02)
 		)
 		(stroke
 			(width 0)
@@ -6175,7 +6175,7 @@
 	)
 	(global_label "BOOT"
 		(shape passive)
-		(at 356.87 33.02 0)
+		(at 363.22 33.02 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6185,7 +6185,7 @@
 		)
 		(uuid "af0352d5-3d39-5a0f-a611-51025d52304e")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 356.87 33.02 0)
+			(at 363.22 33.02 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -6196,8 +6196,8 @@
 	)
 	(wire
 		(pts
-			(xy 354.33 35.56)
-			(xy 356.87 35.56)
+			(xy 360.68 35.56)
+			(xy 363.22 35.56)
 		)
 		(stroke
 			(width 0)
@@ -6205,9 +6205,9 @@
 		)
 		(uuid "6c17cefd-774c-5c84-8d73-861c19583cde")
 	)
-	(global_label "UART_RECEIVE"
+	(global_label "DEBUG_UART_RECEIVE"
 		(shape passive)
-		(at 356.87 35.56 0)
+		(at 363.22 35.56 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -6217,7 +6217,345 @@
 		)
 		(uuid "abcea12c-8019-530f-b1eb-82f0ad0aec5c")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 356.87 35.56 0)
+			(at 363.22 35.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 20.32 142.24 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "3f2c4ecd-6795-5b26-bcf0-eb3689815483")
+		(property "Reference" "R79"
+			(at 22.86 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 22.86 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 20.32 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 20.32 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Limits the current between J5 and GPIO44 while either side is unpowered"
+			(at 20.32 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C11702"
+			(at 20.32 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF1001TCE"
+			(at 20.32 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 20.32 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 20.32 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "70979e88-3d86-58ba-a142-104a4d333c28")
+		)
+		(pin "2"
+			(uuid "0d629bfa-baf7-5bcb-802b-f779fecb505f")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/9f60116c-9cfd-5e13-85e3-1f0e09ca53cd"
+					(reference "R79")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 20.32 138.43)
+			(xy 20.32 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "177f3e3f-fafa-5380-b4ff-d3823dda9011")
+	)
+	(global_label "DEBUG_UART_RECEIVE"
+		(shape passive)
+		(at 20.32 135.89 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "f9dc9656-7d86-58d6-82f7-d86c1f119f3f")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 20.32 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 20.32 146.05)
+			(xy 20.32 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bfff38e4-970b-5b03-a009-9e63554ca585")
+	)
+	(global_label "UART_RECEIVE"
+		(shape passive)
+		(at 20.32 148.59 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7a39895c-63b2-5847-9c90-21c294181522")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 20.32 148.59 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(symbol
+		(lib_id "DigitalStethoscope:R")
+		(at 25.4 142.24 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "af894be4-5602-5663-b2b2-782da35f4355")
+		(property "Reference" "R80"
+			(at 27.94 140.97 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 27.94 143.51 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "DigitalStethoscope:R_0402"
+			(at 25.4 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Datasheet" ""
+			(at 25.4 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Description" "Limits the current between GPIO43 and J5 while either side is unpowered"
+			(at 25.4 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "LCSC" "C11702"
+			(at 25.4 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "MPN" "0402WGF1001TCE"
+			(at 25.4 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 25.4 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(property "Assembly" "smt"
+			(at 25.4 142.24 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "5d2e41ca-c8ee-5da6-bedd-656f464a3276")
+		)
+		(pin "2"
+			(uuid "f5db9db1-c8f5-51d4-a751-082793059c94")
+		)
+		(instances
+			(project "DigitalStethoscope"
+				(path "/19740c61-54f0-57e8-8483-62f35dc83370/9f60116c-9cfd-5e13-85e3-1f0e09ca53cd"
+					(reference "R80")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 25.4 138.43)
+			(xy 25.4 135.89)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "38ff7a61-d3b2-5f10-b490-fb31efa9904a")
+	)
+	(global_label "DEBUG_UART_TRANSMIT"
+		(shape passive)
+		(at 25.4 135.89 90)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "17374f8e-7579-54e5-8ea6-1afaedb57279")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 25.4 135.89 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 25.4 146.05)
+			(xy 25.4 148.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6dd5a94d-4e07-53f0-8492-8f03e5b2b22d")
+	)
+	(global_label "UART_TRANSMIT"
+		(shape passive)
+		(at 25.4 148.59 270)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "33375b85-f778-571a-8b57-e8eed4bd7197")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 25.4 148.59 0)
 			(effects
 				(font
 					(size 1.27 1.27)

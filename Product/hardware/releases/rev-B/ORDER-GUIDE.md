@@ -172,6 +172,7 @@ The quantities are for this order: two assembled boards and spares.
 | Cell cutoff in RT2's lead | Sensata Airpax 67L040 (second source Airpax 66L040) | 5 | the part check accepts readings of 35.0 to 39.5 °C opening and 26 °C or above reset, about four parts in ten; five give one accepted part for the first device with a probability of about 0.9 (€48.31 at DigiKey's price for 5, €9.662 each, 2026-12-12); the second board is built after the first device has passed, so its part is bought then if none of the five is left (README, "Charge cut-off at the cell") |
 | R3 | 18.0 kΩ 1 % 0402, UNI-ROYAL 0402WGF1802TCE (LCSC C25762) | the shop's smallest pack | JLCPCB does not place R3, so the boards arrive with charging disabled; it is soldered by hand at Bring-up item 3 (README, "Release states") |
 | U17 | TI TPS3420DDRYR | 6, route 2 only | Step 0 |
+| R8 fallback | 499 kΩ 1 % 0402, UNI-ROYAL 0402WGF4993TCE (LCSC C25793) | the shop's smallest pack | replaces R8 (511 kΩ) only on a board whose converter start-up peak exceeds 3.6 V (README, Bring-up item 11) |
 
 Add the display module, its wires, the display screws, the thermal gel for U14 and the cell plug, which README
 "Order options" and "After assembly" name.
@@ -188,7 +189,11 @@ Ask JLCPCB support (chat or ticket, with the Gerber zip attached) before paying,
 > 2. U10 (TDK T5848 microphone) has a 0.60 mm non-plated hole under its sound port, a copper ring around it
 >    and four arc-shaped paste openings on that ring in the top paste layer. Will you cut the stencil apertures
 >    exactly as in the paste Gerber, without adding paste over the hole, with a 0.12 mm stencil?
-> 3. The vias in the exposed pads of U3 and U7 (0.30 mm hole) are filled with epoxy and capped (plated over),
+> 3. Nine vias (0.30 mm hole, 0.6 mm pad) lie in or overlap SMD pads of their own net, at (u, v) in mm from the
+>    lower left corner of the outline: five in the exposed pad of U7 at (46.575, 16.93), (48.05, 15.455),
+>    (48.05, 16.93), (48.05, 18.405) and (49.525, 16.93); two in the exposed pad of U3 at (16.0, 27.6) and
+>    (17.0, 27.6); and two on the edges of pins 2 and 3 of Q7 at (37.289, 9.673) and (37.554, 11.588). Another 56
+>    vias end within 0.05 mm of a pad of their own net. They are to be filled with epoxy and capped (plated over),
 >    so that no solder flows into them. Is that what "Epoxy Filled & Capped" gives for every via of the board?
 > 4. Your Standard PCBA needs at least 70 × 70 mm, and the board is 114.3 × 36.0 mm. Please send the dimensioned
 >    production panel you will use for it, as a single board with process rails on the two long edges only,
@@ -235,7 +240,7 @@ the zip as it is; do not upload the `gerber/` folder or the `altium-outputs/` fi
 | Inner copper weight | 0.5 oz | README |
 | Specify stackup / impedance control | No requirement (JLCPCB's default 6-layer stack-up) | README: no line needs a controlled impedance; a named stack-up costs $100.27 |
 | Via covering | Epoxy Filled & Capped | README: required for the vias in the exposed pads of U3 and U7 |
-| Min via hole size / diameter | 0.3 mm hole (the option with 0.3 mm) | README: all 557 vias have a 0.30 mm hole and a 0.6 mm pad |
+| Min via hole size / diameter | 0.3 mm hole (the option with 0.3 mm) | README: all 558 vias have a 0.30 mm hole and a 0.6 mm pad |
 | Board outline tolerance | ±0.2 mm (regular) | README |
 | Confirm production file | Yes | not set by the README before; JLCPCB shows its production data for approval before building, so a single order cannot go wrong unseen |
 | Mark on PCB | Remove Mark | README: the board has no field for an order number |
@@ -260,26 +265,24 @@ Switch on **PCB Assembly** under the PCB options.
 | Confirm parts placement | Yes | README: the placement preview is checked (Step 6) |
 
 Fees for this order from JLCPCB's public price table (*PCB Prototype Assembly Service*, accessed 2026-12-12):
-Standard setup $25.56, stencil $8.21, $0.0016 per solder joint (2 boards × 522 joints ≈ $1.67; 516 on route 2), and $1.53 per
-extended part line for loading its feeder (32 lines ≈ $48.96 with R3 not placed; 31 lines, $47.43, when U17 takes
-route 2). The
+Standard setup $25.56, stencil $8.21, $0.0016 per solder joint (2 boards × 526 joints ≈ $1.68; 520 on route 2), and $1.53 per
+extended part line for loading its feeder (32 lines ≈ $48.96; 31 lines, $47.43, when U17 takes route 2). The
 parts themselves come on top, U17 by its route (Step 0), and the bare boards: $52.80 for 5 with ENIG in the quote
 of 2026-12-04 (README).
 
 ## Step 4: BOM and placement files
 
 - BOM: **`DigitalStethoscope-revB-BOM-JLCPCB.csv`** (70 lines).
-- Placement (CPL): **`DigitalStethoscope-revB-CPL-JLCPCB.csv`** (156 parts, top side; JLCPCB places 155 of them with R3 not placed, coordinates from the
+- Placement (CPL): **`DigitalStethoscope-revB-CPL-JLCPCB.csv`** (157 parts, top side, R3 not among them; coordinates from the
   lower left corner of the outline, rotations in JLCPCB's own convention).
 
 Do not use the Altium BOM or pick-and-place; the two CSV files are the order set.
 
 ## Step 5: Parts matching
 
-The BOM carries **62 lines with LCSC numbers**: 29 Basic and 33 Extended parts, 5 of the Extended ones in JLCPCB's
-preferred list (C25762 R3, C25130 R4, C37704 D3/D5–D8, C25118 R76/R77, C85364 U11/U12). R3 is set to "do not place",
-so that every board arrives with charging disabled (README, "Release states"); the matching screen then shows
-**61 matched lines**, 29 Basic and 32 Extended. Eight lines carry no LCSC number and are not placed either:
+The BOM carries **61 lines with LCSC numbers**: 29 Basic and 32 Extended parts, 4 of the Extended ones in JLCPCB's
+preferred list (C25130 R4, C37704 D3/D5–D8, C25118 R76/R77, C85364 U11/U12); the matching screen shows
+**61 matched lines**. Nine lines carry no LCSC number and are not placed:
 
 | Line | Why | Later |
 |---|---|---|
@@ -288,15 +291,18 @@ so that every board arrives with charging disabled (README, "Release states"); t
 | RT2 B57861S0103F040 | leaded NTC on the cell | soldered by hand to its wire pads |
 | U14 TMP390A2DRLR | the only bottom-side SMT part | soldered by hand on the bottom side |
 | C29, C30, C31, C32 | footprints only ("DO NOT PLACE") | stay empty |
+| R3 0402WGF1802TCE | every board arrives with charging disabled (README, "Release states") | soldered by hand at Bring-up item 3 |
 
-Set these eight and R3 to "do not place" where the screen asks. Check on the screen:
+Set these nine to "do not place" where the screen asks. Check on the screen:
+
+- **R3** shows as not placed.
 
 - **U17 (C1848416)** follows its route of Step 0. Route 1: it shows U17 from your parts library, matched by the
   rule of Step 0 to TPS3420DDRYR, and not "out of stock" or "not placed". Route 2: set U17 to "do not place" as
   well; the screen then shows 60 matched lines, 31 of them Extended, and ten lines not placed.
 - The lines with little stock still have enough for 2 boards plus loss: RT1 C98099 (223), U7 C179677 (558),
-  J1 C20182907 (839), U10 C20344623 (1,116), L1 C703140 (1,148), J2 C5184243 (1,335; minimum purchase 8),
-  SW2 C2799350 (1,612), U2 C2969755 (1,701). FB3/FB4 C76886 (6,478) has a minimum purchase of 1,962; at
+  J1 C20182907 (834), U10 C20344623 (1,106), L1 C703140 (1,148), J2 C5184243 (1,327; minimum purchase 8),
+  SW2 C2799350 (1,612), U2 C2969755 (1,631). FB3/FB4 C76886 (6,378) has a minimum purchase of 1,962; at
   $0.0046 each the parts cost about $9, and the rest stays in the parts library.
 - Every other line keeps the LCSC number the BOM names (Step 0, "Matching rule"); if the screen proposes a
   replacement, refuse it.
@@ -366,7 +372,7 @@ JLCPCB's engineers check the files and may hold the order with a question. Answe
 | Question | Answer |
 |---|---|
 | Pads of U3 or U15 are narrower than 0.25 mm / spacing below the standard | Build as designed; confirmed by support before the order (quote the reply). |
-| Vias in or beside the pads of U3 and U7 | Keep them; Epoxy Filled & Capped as ordered. |
+| Vias in or beside pads (U3, U7, Q7 and the others of confirmation 3) | Keep them; Epoxy Filled & Capped as ordered. |
 | The 0.6 mm hole at U10 is non-plated inside a copper ring / no paste over it | Correct: non-plated, ring and paste arcs as drawn. |
 | The board is smaller than 70 × 70 mm, rails are needed | Yes, on the two long edges only, as in the confirmed panel drawing. |
 | Parts not placed (SW1, J3, RT2, U14, R3, C29–C32; U17 on route 2) | Correct; they stay unplaced. |
@@ -401,71 +407,71 @@ forced switch-off of item 12.
 
 ## Stock on 2026-12-12
 
-Stock of the 62 lines with LCSC numbers; JLCPCB places 61 of them, R3 not, from JLCPCB's parts data and LCSC's product data on 2026-12-12. "Need" is
+Stock of the 61 lines with LCSC numbers, which JLCPCB places, and of R3, which is bought separately, from JLCPCB's parts data and LCSC's product data on 2026-12-12. "Need" is
 for 2 boards.
 
 | LCSC | Part | Designators | Need | Library | JLCPCB | LCSC |
 |---|---|---|---|---|---|---|
-| C5184243 | USB4105-GF-A-120 | J2 | 2 | Extended | 1,335 | 532 |
-| C25905 | 0402WGF5101TCE | R1, R2 | 4 | Basic | 9,970,146 | 6,869,400 |
-| C48260 | TPD1E10B06DPYR | U8, U9, U13, U18, U19 | 10 | Extended | 15,733 | 15,760 |
-| C2969755 | USBLC6-2SC6Y | U2 | 2 | Extended | 1,701 | 1,700 |
-| C123790 | SMF6.0A | D4 | 2 | Extended | 65,450 | 65,440 |
-| C19725033 | BQ25185DLHR | U3 | 2 | Extended | 5,591 | 5,367 |
-| C52923 | CL05A105KA5NQNC | C1, C9, C10, C13, C28, C41 | 12 | Basic | 12,324,082 | 3,730,200 |
-| C15850 | CL21A106KAYNNNE | C2, C3 | 4 | Basic | 8,974,952 | 1,805,680 |
-| C25762 | 0402WGF1802TCE | R3 (not placed) | 0 | Extended (preferred) | 435,216 | 259,000 |
-| C25130 | 0402WGF6800TCE | R4 | 2 | Extended (preferred) | 723,463 | 519,200 |
-| C25741 | 0402WGF1003TCE | R5, R11, R12, R19, R45, R49, R65, R66, R67 | 18 | Basic | 14,366,269 | 6,504,400 |
+| C5184243 | USB4105-GF-A-120 | J2 | 2 | Extended | 1,327 | 532 |
+| C25905 | 0402WGF5101TCE | R1, R2 | 4 | Basic | 9,966,816 | 6,869,400 |
+| C48260 | TPD1E10B06DPYR | U8, U9, U13, U18, U19 | 10 | Extended | 15,614 | 15,760 |
+| C2969755 | USBLC6-2SC6Y | U2 | 2 | Extended | 1,631 | 1,700 |
+| C123790 | SMF6.0A | D4 | 2 | Extended | 65,445 | 65,440 |
+| C19725033 | BQ25185DLHR | U3 | 2 | Extended | 5,574 | 5,367 |
+| C52923 | CL05A105KA5NQNC | C1, C9, C10, C13, C28, C41 | 12 | Basic | 12,313,870 | 3,730,200 |
+| C15850 | CL21A106KAYNNNE | C2, C3 | 4 | Basic | 8,969,586 | 1,805,680 |
+| C25762 | 0402WGF1802TCE | R3 (bought separately) | 0 | Extended (preferred) | 435,166 | 259,000 |
+| C25130 | 0402WGF6800TCE | R4 | 2 | Extended (preferred) | 723,303 | 519,200 |
+| C25741 | 0402WGF1003TCE | R5, R11, R12, R19, R45, R49, R65, R66, R67 | 18 | Basic | 14,352,979 | 6,504,400 |
 | C98099 | NCP15XV103J03RC | RT1 | 2 | Extended | 223 | 200 |
-| C17168 | 0402WGF0000TCE | R17, R40, R63, R64, R71 | 10 | Basic | 14,886,227 | 6,828,700 |
-| C270633 | 0402WGF1871TCE | R41 | 2 | Extended | 42,404 | 42,200 |
+| C17168 | 0402WGF0000TCE | R17, R40, R63, R64, R71 | 10 | Basic | 14,883,699 | 6,828,700 |
+| C270633 | 0402WGF1871TCE | R41 | 2 | Extended | 42,364 | 42,200 |
 | C26989 | 0402WGF9092TCE | R42 | 2 | Extended | 371,319 | 361,100 |
-| C1525 | CL05B104KO5NNNC | C4, C12, C14, C16, C18, C20, C22, C27, C35–C39, C42, C43 | 30 | Basic | 35,973,724 | 5,484,000 |
-| C25764 | 0402WGF2003TCE | R43, R44 | 4 | Basic | 2,675,251 | 1,787,200 |
-| C20917 | AO3400A | Q2, Q4, Q6 | 6 | Basic | 1,418,435 | 851,995 |
-| C11702 | 0402WGF1001TCE | R6, R48, R78 | 6 | Basic | 23,854,954 | 11,708,800 |
-| C25744 | 0402WGF1002TCE | 20 resistors (BOM) | 40 | Basic | 34,472,586 | 12,499,100 |
-| C25756 | 0402WGF1502TCE | R38, R51 | 4 | Basic | 1,527,308 | 735,100 |
+| C1525 | CL05B104KO5NNNC | C4, C12, C14, C16, C18, C20, C22, C27, C35–C39, C42, C43 | 30 | Basic | 35,944,034 | 5,484,000 |
+| C25764 | 0402WGF2003TCE | R43, R44 | 4 | Basic | 2,674,695 | 1,787,200 |
+| C20917 | AO3400A | Q2, Q4, Q6 | 6 | Basic | 1,417,491 | 851,995 |
+| C11702 | 0402WGF1001TCE | R6, R48, R78, R79, R80 | 10 | Basic | 23,848,583 | 11,708,800 |
+| C25744 | 0402WGF1002TCE | 20 resistors (BOM) | 40 | Basic | 34,457,517 | 12,499,100 |
+| C25756 | 0402WGF1502TCE | R38, R51 | 4 | Basic | 1,526,430 | 735,100 |
 | C125113 | LTST-S270KGKT | D2 | 2 | Extended | 44,430 | 44,420 |
-| C15127 | AO3401A | Q1, Q3 | 4 | Basic | 1,085,221 | 584,290 |
-| C20526 | MMBT3904 | Q7 | 2 | Basic | 3,500,690 | 3,030,200 |
-| C25900 | 0402WGF4701TCE | R75 | 2 | Basic | 11,877,773 | 3,830,600 |
-| C25792 | 0402WGF4702TCE | R73 | 2 | Basic | 4,330,272 | 2,345,600 |
-| C25794 | 0402WGF5102TCE | R74 | 2 | Basic | 1,343,728 | 666,800 |
-| C37704 | BAT54C,215 | D3, D5, D6, D7, D8 | 10 | Extended (preferred) | 387,481 | 344,700 |
-| C2682616 | MAX17048G+T10 | U4 | 2 | Extended | 43,000 | 43,525 |
-| C2845237 | TPS63802DLAR | U5 | 2 | Extended | 28,178 | 28,288 |
-| C59461 | CL10A226MQ8NRNC | C5, C6, C7, C11 | 8 | Basic | 3,927,814 | 977,100 |
+| C15127 | AO3401A | Q1, Q3 | 4 | Basic | 1,084,494 | 584,290 |
+| C20526 | MMBT3904 | Q7 | 2 | Basic | 3,500,351 | 3,030,200 |
+| C25900 | 0402WGF4701TCE | R75 | 2 | Basic | 11,871,292 | 3,830,600 |
+| C25792 | 0402WGF4702TCE | R73 | 2 | Basic | 4,329,839 | 2,345,600 |
+| C25794 | 0402WGF5102TCE | R74 | 2 | Basic | 1,343,283 | 666,800 |
+| C37704 | BAT54C,215 | D3, D5, D6, D7, D8 | 10 | Extended (preferred) | 387,390 | 344,700 |
+| C2682616 | MAX17048G+T10 | U4 | 2 | Extended | 42,965 | 43,525 |
+| C2845237 | TPS63802DLAR | U5 | 2 | Extended | 28,250 | 28,288 |
+| C59461 | CL10A226MQ8NRNC | C5, C6, C7, C11 | 8 | Basic | 3,912,760 | 977,100 |
 | C703140 | DFE252012F-R47M=P2 | L1 | 2 | Extended | 1,148 | 1,145 |
-| C64042 | 0402WGF5113TCE | R8 | 2 | Extended | 171,838 | 156,000 |
-| C4147 | 0402WGF9102TCE | R9 | 2 | Extended | 264,074 | 230,300 |
+| C64042 | 0402WGF5113TCE | R8 | 2 | Extended | 171,858 | 156,000 |
+| C4147 | 0402WGF9102TCE | R9 | 2 | Extended | 263,974 | 230,300 |
 | C1848416 | TPS3420DDRYR | U17 | 2 | Extended | 5 (minimum purchase 16) | 0 |
-| C25076 | 0402WGF1000TCE | R29, R30, R39 | 6 | Basic | 7,314,713 | 2,481,500 |
-| C45783 | CL21A226MAQNNNE | C8 | 2 | Basic | 4,208,038 | 466,220 |
-| C14709 | BLM18PG121SN1D | FB1, FB2 | 4 | Basic | 3,188,628 | 2,599,050 |
-| C2877863 | TLV75518PDBVR | U6 | 2 | Extended | 13,856 | 13,815 |
-| C2913202 | ESP32-S3-WROOM-1-N16R8 | U1 | 2 | Extended | 31,967 | 26,665 |
-| C32346 | Q13FC13500004 | Y1 | 2 | Basic | 569,672 | 429,600 |
-| C1549 | 0402CG180J500NT | C33, C34 | 4 | Basic | 615,132 | 52,200 |
-| C318884 | TS-1187A-B-A-B | S3, S4 | 4 | Basic | 383,006 | 101,820 |
-| C25092 | 0402WGF220JTCE | R15, R16 | 4 | Basic | 8,355,157 | 3,992,400 |
-| C25105 | 0402WGF330JTCE | R60, R61, R68, R69, R70, R72 | 12 | Basic | 4,933,053 | 1,967,200 |
+| C25076 | 0402WGF1000TCE | R29, R30, R39 | 6 | Basic | 7,312,607 | 2,481,500 |
+| C45783 | CL21A226MAQNNNE | C8 | 2 | Basic | 4,205,249 | 466,220 |
+| C14709 | BLM18PG121SN1D | FB1, FB2 | 4 | Basic | 3,188,882 | 2,599,050 |
+| C2877863 | TLV75518PDBVR | U6 | 2 | Extended | 13,824 | 13,815 |
+| C2913202 | ESP32-S3-WROOM-1-N16R8 | U1 | 2 | Extended | 31,896 | 26,665 |
+| C32346 | Q13FC13500004 | Y1 | 2 | Basic | 569,323 | 429,600 |
+| C1549 | 0402CG180J500NT | C33, C34 | 4 | Basic | 614,153 | 52,200 |
+| C318884 | TS-1187A-B-A-B | S3, S4 | 4 | Basic | 381,831 | 101,820 |
+| C25092 | 0402WGF220JTCE | R15, R16 | 4 | Basic | 8,352,313 | 3,992,400 |
+| C25105 | 0402WGF330JTCE | R60, R61, R68, R69, R70, R72 | 12 | Basic | 4,930,553 | 1,967,200 |
 | C179677 | TLV320DAC3100IRHBR | U7 | 2 | Extended | 558 | 558 |
-| C19702 | CL10A106KP8NNNC | C15, C17, C19, C21, C40 | 10 | Basic | 10,282,358 | 1,159,480 |
-| C412252 | GRM31CR60J227ME11L | C23, C24, C25, C26 | 8 | Extended | 19,349 | 16,550 |
-| C76886 | BLM15AX601SN1D | FB3, FB4 | 4 | Extended (minimum purchase 1,962) | 6,478 | 6,400 |
-| C25890 | 0402WGF3301TCE | R20 | 2 | Basic | 1,449,376 | 524,800 |
-| C20182907 | SJ-3524-SMT-TR | J1 | 2 | Extended | 839 | 696 |
-| C25879 | 0402WGF2201TCE | R23, R24 | 4 | Basic | 3,032,591 | 1,284,000 |
-| C20344623 | MMICT5848-00-012 | U10 | 2 | Extended | 1,116 | 791 |
-| C963430 | TPS7A2018PDBVR | U20 | 2 | Extended | 34,642 | 34,640 |
-| C1849454 | SN74AXC4T774RSVR | U15 | 2 | Extended | 15,775 | 15,773 |
-| C25118 | 0402WGF470JTCE | R76, R77 | 4 | Extended (preferred) | 947,425 | 428,300 |
-| C25104 | 0402WGF3300TCE | R26, R28 | 4 | Basic | 2,425,322 | 1,503,200 |
-| C458749 | LTST-C19HE1WT | D1 | 2 | Extended | 50,979 | 50,970 |
+| C19702 | CL10A106KP8NNNC | C15, C17, C19, C21, C40 | 10 | Basic | 10,269,110 | 1,159,480 |
+| C412252 | GRM31CR60J227ME11L | C23, C24, C25, C26 | 8 | Extended | 19,211 | 16,550 |
+| C76886 | BLM15AX601SN1D | FB3, FB4 | 4 | Extended (minimum purchase 1,962) | 6,378 | 6,400 |
+| C25890 | 0402WGF3301TCE | R20 | 2 | Basic | 1,447,960 | 524,800 |
+| C20182907 | SJ-3524-SMT-TR | J1 | 2 | Extended | 834 | 696 |
+| C25879 | 0402WGF2201TCE | R23, R24 | 4 | Basic | 3,029,854 | 1,284,000 |
+| C20344623 | MMICT5848-00-012 | U10 | 2 | Extended | 1,106 | 791 |
+| C963430 | TPS7A2018PDBVR | U20 | 2 | Extended | 34,622 | 34,640 |
+| C1849454 | SN74AXC4T774RSVR | U15 | 2 | Extended | 15,717 | 15,773 |
+| C25118 | 0402WGF470JTCE | R76, R77 | 4 | Extended (preferred) | 946,723 | 428,300 |
+| C25104 | 0402WGF3300TCE | R26, R28 | 4 | Basic | 2,423,046 | 1,503,200 |
+| C458749 | LTST-C19HE1WT | D1 | 2 | Extended | 50,973 | 50,970 |
 | C2799350 | JS203011SCQN | SW2 | 2 | Extended | 1,612 | 1,156 |
-| C85364 | SRV05-4-P-T7 | U11, U12 | 4 | Extended (preferred) | 71,476 | 58,290 |
+| C85364 | SRV05-4-P-T7 | U11, U12 | 4 | Extended (preferred) | 71,391 | 58,290 |
 | C116648 | EC05E1220401 | E1, E2 | 4 | Extended | 7,468 | 7,468 |
 | C182336 | TCA6416ARTWR | U16 | 2 | Extended | 24,607 | 24,607 |
 

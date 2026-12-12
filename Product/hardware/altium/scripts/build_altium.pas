@@ -619,6 +619,18 @@ Begin
           Rule := PCBServer.PCBRuleFactory(eRule_HoleToHoleClearance);
           Rule.Gap := NmToCoord(Values.Values['gap']);
         End
+        Else If Kind = 'POLYGONCONNECT' Then
+        Begin
+          Rule := PCBServer.PCBRuleFactory(eRule_PolygonConnectStyle);
+          Try
+            Rule.ConnectStyle := eReliefConnectToPlane;
+            Rule.ReliefConductorWidth := NmToCoord(Values.Values['width']);
+            Rule.ReliefAirGap := NmToCoord(Values.Values['gap']);
+            Rule.ReliefEntries := StrToInt(Values.Values['entries']);
+          Except
+            L('polygon connect relief ' + F(2) + ': ' + ExceptionMessage);
+          End;
+        End
         Else If Kind = 'OUTLINE' Then
         Begin
           { The gap goes in through the rule's parameters; Altium's descriptor of this rule shows 0 mil regardless. }
@@ -1183,6 +1195,14 @@ Begin
       Else If Kind = 'POLY' Then
       Begin
         If Not MakePolygon(Board, 1) Then PolygonsOk := False;
+      End
+      Else If Kind = 'NREGION' Then
+      Begin
+        { A solid copper region of a net, such as a teardrop: layer, net, point count, points. }
+        Obj := MakeRegion(3, Ox, Oy);
+        Obj.Layer := LayerOf(F(1));
+        Obj.Net := FindNet(Board, F(2));
+        Board.AddPCBObject(Obj);
       End;
     Except
       L('board line ' + IntToStr(I) + ' ' + Kind + ': ' + ExceptionMessage);

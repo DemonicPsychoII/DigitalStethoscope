@@ -28,11 +28,12 @@ SHEET_FILES = {name: f"{name}.kicad_sch" for name in design.SHEETS}
 
 
 def point(u: float, v: float) -> pcbnew.VECTOR2I:
-    return pcbnew.VECTOR2I(pcbnew.FromMM(ORIGIN_X + u), pcbnew.FromMM(ORIGIN_Y - v))
+    return pcbnew.VECTOR2I(millimetres(ORIGIN_X + u), millimetres(ORIGIN_Y - v))
 
 
 def millimetres(value: float) -> int:
-    return pcbnew.FromMM(value)
+    """Nanometres, rounded: pcbnew.FromMM cuts off the fraction, which puts 77.9835 mm at 77983499 nm."""
+    return int(round(value * 1_000_000))
 
 
 def add_line(board, start, end, layer=pcbnew.Edge_Cuts, width=0.1):
@@ -118,39 +119,44 @@ def apply_assembly(footprint, item):
 
 def place_parts(board):
     for item in design.PARTS:
-        footprint = load_footprint(item.footprint)
-        footprint.SetReference(item.reference)
-        footprint.SetValue(item.value)
-        u, v, rotation = (tuple(item.place) + (0.0,))[:3]
-        footprint.SetPosition(point(u, v))
-        footprint.SetOrientationDegrees(rotation)
-        board.Add(footprint)
-        if item.bottom:
-            footprint.Flip(footprint.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
-            courtyard = footprint.GetCourtyard(pcbnew.B_CrtYd).BBox()
-            centre = courtyard.GetCenter()
-            target = point(u, v)
-            footprint.Move(pcbnew.VECTOR2I(target.x - centre.x, target.y - centre.y))
-        sheet_uuid = identifiers.sheet(item.sheet)
-        footprint.SetPath(pcbnew.KIID_PATH(f"/{sheet_uuid}/{identifiers.symbol(item.reference)}"))
-        footprint.SetSheetname(item.sheet)
-        footprint.SetSheetfile(SHEET_FILES[item.sheet])
-        set_field(footprint, "LCSC", item.lcsc)
-        set_field(footprint, "MPN", item.manufacturer_part)
-        set_field(footprint, "Manufacturer", item.manufacturer)
-        apply_assembly(footprint, item)
-        for pad in footprint.Pads():
-            number = pad.GetNumber()
-            if number == "":
-                continue
-            if number not in item.pins:
-                raise SystemExit(f"{item.reference}: pad {number} has no entry in design.py")
-            net = item.pins[number]
-            if net:
-                pad.SetNet(net_item(board, net))
-        reference = footprint.Reference()
-        reference.SetTextSize(pcbnew.VECTOR2I(millimetres(0.8), millimetres(0.8)))
-        reference.SetTextThickness(millimetres(0.12))
+        place_part(board, item)
+
+
+def place_part(board, item):
+    """Loads, places and connects the footprint of one part of design.py."""
+    footprint = load_footprint(item.footprint)
+    footprint.SetReference(item.reference)
+    footprint.SetValue(item.value)
+    u, v, rotation = (tuple(item.place) + (0.0,))[:3]
+    footprint.SetPosition(point(u, v))
+    footprint.SetOrientationDegrees(rotation)
+    board.Add(footprint)
+    if item.bottom:
+        footprint.Flip(footprint.GetPosition(), pcbnew.FLIP_DIRECTION_TOP_BOTTOM)
+        courtyard = footprint.GetCourtyard(pcbnew.B_CrtYd).BBox()
+        centre = courtyard.GetCenter()
+        target = point(u, v)
+        footprint.Move(pcbnew.VECTOR2I(target.x - centre.x, target.y - centre.y))
+    sheet_uuid = identifiers.sheet(item.sheet)
+    footprint.SetPath(pcbnew.KIID_PATH(f"/{sheet_uuid}/{identifiers.symbol(item.reference)}"))
+    footprint.SetSheetname(item.sheet)
+    footprint.SetSheetfile(SHEET_FILES[item.sheet])
+    set_field(footprint, "LCSC", item.lcsc)
+    set_field(footprint, "MPN", item.manufacturer_part)
+    set_field(footprint, "Manufacturer", item.manufacturer)
+    apply_assembly(footprint, item)
+    for pad in footprint.Pads():
+        number = pad.GetNumber()
+        if number == "":
+            continue
+        if number not in item.pins:
+            raise SystemExit(f"{item.reference}: pad {number} has no entry in design.py")
+        net = item.pins[number]
+        if net:
+            pad.SetNet(net_item(board, net))
+    reference = footprint.Reference()
+    reference.SetTextSize(pcbnew.VECTOR2I(millimetres(0.8), millimetres(0.8)))
+    reference.SetTextThickness(millimetres(0.12))
 
 
 def board_only(board, reference, footprint_name, u, v, value):

@@ -5,7 +5,7 @@ Product\hardware\releases\rev-B\altium-outputs\Assembly\Pick Place\Pick Place fo
 File Design Information:
 
 Date:       12.12.26
-Time:       11:06
+Time:       23:19
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
@@ -118,6 +118,7 @@ Center-X(mil) Center-Y(mil) Comment                    Description Designator Fo
 700.787       921.260       100k                       ""          R5         R_0402                TopLayer    90       
 4173.228      157.480       TC2030-IDC-NL              ""          J5         TC2030-IDC-NL         TopLayer    0        
 2066.535      232.284       100k                       ""          R66        R_0402                TopLayer    0        
+4223.228      275.591       1k                         ""          R79        R_0402                TopLayer    90       
 188.976       677.165       1k                         ""          R6         R_0402                TopLayer    270      
 1771.653      413.386       BUCK_ENABLE                ""          TP30       TestPoint_D1.0        TopLayer    0        
 2165.354      244.095       100k                       ""          R45        R_0402                TopLayer    0        
@@ -173,6 +174,7 @@ Center-X(mil) Center-Y(mil) Comment                    Description Designator Fo
 841.339       344.094       "220uF 6.3V"               ""          C23        C_1206                TopLayer    270      
 1891.732      666.535       TLV320DAC3100IRHBR         ""          U7         TLV320DAC3100_VQFN-32 TopLayer    0        
 4066.929      1188.976      "32.768kHz 12.5pF"         ""          Y1         FC-135_3215           TopLayer    0        
+4275.591      275.591       1k                         ""          R80        R_0402                TopLayer    90       
 1811.024      295.276       GND                        ""          TP8        TestPoint_D1.0        TopLayer    0        
 409.449       1299.213      VBUS                       ""          TP1        TestPoint_D1.0        TopLayer    0        
 2057.087      1229.921      UART_RECEIVE               ""          TP25       TestPoint_D1.0        TopLayer    0        

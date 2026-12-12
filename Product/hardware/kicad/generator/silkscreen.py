@@ -5,18 +5,22 @@ Run with KiCad's Python after finish.py:  "<KiCad 9>/bin/python.exe" silkscreen.
 - Footprint silkscreen that touches a solder-mask opening or lies within 0.3 mm of the board edge
   moves to the fabrication layer, where it still shows in the assembly drawings.
 - Each reference designator takes the first free place around its part (above, below, left, right,
-  then turned), 1.0 mm high; where no place is free it is hidden on the silkscreen. The assembly
-  drawings of release.py print every designator. Test points come first, then the large parts, then
-  the small passives. Function labels and test-point names may take the place of ground stitching
-  vias, which are then deleted.
+  then turned), 1.0 mm high with a 0.17 mm stroke; where no place is free it is hidden on the
+  silkscreen. The assembly drawings and the test-point map of release.py print every designator.
+  Test points carry their number alone ("36" for TP36) as a board text. Order: the parts of
+  design.SILKSCREEN_REQUIRED, the one with the fewest free places first; then the other test points;
+  then the other jumpers, connectors, ICs, transistors and diodes, which like the required parts may
+  also stand up to REQUIRED_REACH from their part; then the large parts; then the small passives.
+  Function labels, test-point numbers and these required designators may stand over vias that the
+  solder mask covers on that side, where no other place is free. The silkscreen removes no via.
 - A filled dot marks pin 1 of every diode, transistor and IC.
 - Board texts: the labels of design.SILKSCREEN_LABELS (name and revision, serial-number field,
   function labels), the pin-1 mark of J5 and the short pad labels of design.PIN_LABELS, each level
   with its pad. Other board texts are deleted. The "+" of the cell connector J3 is drawn as two
   strokes at CELL_MARK; its label goes to the fabrication layer.
 - Texts read from the bottom edge (0 degrees) or from the right edge (90 degrees), the two reading
-  directions IPC-7351B allows for reference designators, and keep clear of solder-mask openings, vias,
-  the board edge and the bodies of the parts. board_checks.py verifies this.
+  directions IPC-7351B allows for reference designators, and keep clear of solder-mask openings, vias
+  without solder mask, the board edge and the bodies of the parts. board_checks.py verifies this.
 """
 
 from __future__ import annotations
@@ -36,7 +40,7 @@ import design  # noqa: E402
 import sexp  # noqa: E402
 
 TEXT_HEIGHT = 1.0  # JLCPCB minimum legend text height
-TEXT_THICKNESS = 0.15
+TEXT_THICKNESS = 0.17  # JLCPCB minimum line width 0.15 mm; its preferred width-to-height ratio of 1:6
 SILK_TO_MASK = 0.2  # JLCPCB 0.15 mm, plus room for the Altium stroke font, which reaches below its anchor
 SILK_TO_SILK = 0.1
 SILK_TO_EDGE = 0.3
@@ -47,7 +51,9 @@ RASTER = 0.05  # cell size of the free-space search
 SEARCH_STEP = 0.1  # spacing of the text positions the search tries
 PLACEMENT_MARGIN = 0.05  # KiCad computes text boxes slightly differently after the board is saved and loaded
 REFERENCE_REACH = 1.5  # largest gap between a designator and its part body
-TEST_POINT_REACH = 2.5  # test-point names may also take the place of ground stitching vias
+TEST_POINT_REACH = 2.5  # largest gap between a test-point number and its pad
+REQUIRED_REACH = 3.0  # a designator that must stand on the silkscreen may stand this far from its part
+REQUIRED_PREFIXES = ("TP", "JP", "J", "U", "Q", "D", "SW", "RT")
 MARK_REACH = 3.0
 LABEL_REACH = 6.0
 LABEL_FALLBACK_REACH = 15.0  # a label of a part that finds no place within LABEL_REACH
@@ -93,10 +99,10 @@ class Silkscreen:
                         mask_layer = pcbnew.F_Mask if silk == pcbnew.F_SilkS else pcbnew.B_Mask
                         expansion = max(MASK_EXPANSION, mm(pad.GetSolderMaskExpansion(mask_layer)))
                         self.mask[silk].append(grow(box_mm(pad.GetBoundingBox()), expansion + SILK_TO_MASK))
-        self.vias = [grow(box_mm(item.GetBoundingBox()), SILK_TO_VIA) for item in board.GetTracks()
-                     if item.Type() == pcbnew.PCB_VIA_T]
-        self.stitching = stitching_vias(board)
-        self.removed_vias = []
+        vias = [item for item in board.GetTracks() if item.Type() == pcbnew.PCB_VIA_T]
+        self.vias = [grow(box_mm(via.GetBoundingBox()), SILK_TO_VIA) for via in vias]
+        self.open_vias = {silk: [grow(box_mm(via.GetBoundingBox()), SILK_TO_VIA) for via in vias if not via.IsTented(mask)]
+                          for silk, mask in ((pcbnew.F_SilkS, pcbnew.F_Mask), (pcbnew.B_SilkS, pcbnew.B_Mask))}
         self.update_bodies()
         self.placed = {pcbnew.F_SilkS: [], pcbnew.B_SilkS: []}
         self.spaces = {}
@@ -127,6 +133,10 @@ class Silkscreen:
     def touches_via(self, box):
         return any(overlaps(box, other) for other in self.vias)
 
+    def touches_open_via(self, layer, box):
+        """True if the box overlaps a via that the solder mask leaves open on this side."""
+        return any(overlaps(box, other) for other in self.open_vias[layer])
+
     def under_part(self, layer, box, owner=None):
         """True if the box overlaps the body of a part on this side other than the owner."""
         return any(overlaps(box, body) for reference, body in self.bodies[layer] if reference != owner)
@@ -135,64 +145,29 @@ class Silkscreen:
         return (self.touches_mask(layer, box) or self.near_edge(box) or self.touches_via(box)
                 or self.under_part(layer, box, owner))
 
-    def free_over_stitching(self, layer, box, owner=None):
-        """free(), but ground stitching vias under the box may give way (remove_stitching)."""
-        stitching = {grow(box_mm(via.GetBoundingBox()), SILK_TO_VIA) for via in self.stitching}
-        vias = [via for via in self.vias if via not in stitching]
-        blocked = (self.touches_mask(layer, box) or self.near_edge(box) or any(overlaps(box, via) for via in vias)
-                   or self.under_part(layer, box, owner))
-        return not blocked and not any(overlaps(grow(box, SILK_TO_SILK), other) for other in self.placed[layer])
-
     def free(self, layer, box, owner=None):
         return (not self.blocked(layer, box, owner)
                 and not any(overlaps(grow(box, SILK_TO_SILK), other) for other in self.placed[layer]))
 
     def claim(self, layer, box):
         self.placed[layer].append(box)
-        for (space_layer, _with_stitching), space in self.spaces.items():
+        for (space_layer, _over_vias), space in self.spaces.items():
             if space_layer == layer:
                 space.take(grow(box, SILK_TO_SILK))
 
-    def space(self, layer, with_stitching=True):
-        if (layer, with_stitching) not in self.spaces:
-            self.spaces[layer, with_stitching] = FreeSpace(self, layer, with_stitching)
-        return self.spaces[layer, with_stitching]
-
-    def remove_stitching(self, box):
-        """Marks the ground stitching vias under a box for deletion, so a function label can take their
-        place; delete_blocks() deletes them from the saved file."""
-        for via in [via for via in self.stitching if overlaps(box, grow(box_mm(via.GetBoundingBox()), SILK_TO_VIA))]:
-            self.stitching.remove(via)
-            self.vias.remove(grow(box_mm(via.GetBoundingBox()), SILK_TO_VIA))
-            self.removed_vias.append(via.m_Uuid.AsString())
-            self.spaces = {}
-
-
-def stitching_vias(board):
-    """GND vias that join only the pours to the In1 plane: no track ends at them, and none is the nearest
-    ground via of a long-signal via, which carries that signal's return current between the planes."""
-    track_ends = set()
-    for track in board.GetTracks():
-        if track.Type() == pcbnew.PCB_TRACE_T:
-            track_ends.update({(track.GetStart().x, track.GetStart().y), (track.GetEnd().x, track.GetEnd().y)})
-    vias = [item for item in board.GetTracks() if item.Type() == pcbnew.PCB_VIA_T]
-    ground_vias = [via for via in vias if via.GetNetname() == "GND"]
-    return_vias = set()
-    for via in vias:
-        if via.GetNetname() in design.LONG_SIGNALS and ground_vias:
-            position = via.GetPosition()
-            nearest = min(ground_vias, key=lambda ground: (ground.GetPosition() - position).EuclideanNorm())
-            return_vias.add(nearest.m_Uuid.AsString())
-    return [via for via in ground_vias if (via.GetPosition().x, via.GetPosition().y) not in track_ends
-            and via.m_Uuid.AsString() not in return_vias]
+    def space(self, layer, over_vias=False):
+        if (layer, over_vias) not in self.spaces:
+            self.spaces[layer, over_vias] = FreeSpace(self, layer, over_vias)
+        return self.spaces[layer, over_vias]
 
 
 class FreeSpace:
     """Raster of one silkscreen side in which a cell is taken where no text may reach: solder-mask openings,
-    vias, part bodies, the edge zone and the texts placed so far. A summed-area table answers for many
-    text positions at once whether a box covers only free cells."""
+    vias (with over_vias only those the solder mask leaves open), part bodies, the edge zone and the texts
+    placed so far. A summed-area table answers for many text positions at once whether a box covers only
+    free cells."""
 
-    def __init__(self, silk, layer, with_stitching=True):
+    def __init__(self, silk, layer, over_vias=False):
         outline = silk.outline.BBox()
         self.x0, self.y0 = mm(outline.GetLeft()) - 1, mm(outline.GetTop()) - 1
         self.nx = int(math.ceil((mm(outline.GetRight()) + 1 - self.x0) / RASTER))
@@ -206,8 +181,7 @@ class FreeSpace:
             draw.polygon([((mm(chain.CPoint(k).x) - self.x0) / RASTER, (mm(chain.CPoint(k).y) - self.y0) / RASTER)
                           for k in range(chain.PointCount())], fill=1)
         self.taken = ~np.array(image, dtype=bool)
-        stitching = set() if with_stitching else {box_mm(via.GetBoundingBox()) for via in silk.stitching}
-        vias = [box for box in silk.vias if grow(box, -SILK_TO_VIA) not in stitching]
+        vias = silk.open_vias[layer] if over_vias else silk.vias
         for box in silk.mask[layer] + vias + [body for _reference, body in silk.bodies[layer]]:
             self.mark(box)
         for box in silk.placed[layer]:
@@ -249,14 +223,14 @@ def gap(x0, y0, x1, y1, target):
     return np.hypot(dx, dy)
 
 
-def place_text(silk, item, layer, target, reach, angles=READING_ANGLES, over_stitching=False):
-    """Moves a text, in one of the reading directions, to the free place nearest to the target box within
-    reach, and claims it; True if one was found. Otherwise the text keeps its place and angle. The place
-    counts the gap to the target and, less, the offset from the target's centre. With over_stitching the
-    text may take the place of ground stitching vias, which are then deleted."""
-    space = silk.space(layer, not over_stitching)
-    best = None
-    original_angle, original_position = item.GetTextAngleDegrees(), item.GetPosition()
+def find_place(silk, item, layer, target, reach, angles=READING_ANGLES, over_vias=False):
+    """The free place nearest to the target box within reach for a text in one of the reading directions,
+    as (score, angle, x, y), or None, and the number of free places. The score counts the gap to the
+    target and, less, the offset from the target's centre. With over_vias the text may stand over vias
+    that the solder mask covers on its side. The text keeps its place and angle."""
+    space = silk.space(layer, over_vias)
+    best, count = None, 0
+    original_angle = item.GetTextAngleDegrees()
     centre = ((target[0] + target[2]) / 2, (target[1] + target[3]) / 2)
     for angle in angles:
         item.SetTextAngleDegrees(angle)
@@ -269,23 +243,27 @@ def place_text(silk, item, layer, target, reach, angles=READING_ANGLES, over_sti
         x0, y0 = (array.ravel() for array in np.meshgrid(xs, ys))
         x1, y1 = x0 + width, y0 + height
         margin = PLACEMENT_MARGIN
-        free = space.free(x0 - margin, y0 - margin, x1 + margin, y1 + margin)
+        free = space.free(x0 - margin, y0 - margin, x1 + margin, y1 + margin) & (gap(x0, y0, x1, y1, target) <= reach)
+        count += int(np.count_nonzero(free))
         distance = gap(x0, y0, x1, y1, target)
         off_centre = np.hypot((x0 + x1) / 2 - centre[0], (y0 + y1) / 2 - centre[1])
-        score = np.where(free & (distance <= reach), distance + 0.2 * off_centre, np.inf)
+        score = np.where(free, distance + 0.2 * off_centre, np.inf)
         index = int(np.argmin(score))
         if np.isfinite(score[index]) and (best is None or score[index] < best[0] - 1e-9):
             best = (float(score[index]), angle, float(x0[index] - offset[0]), float(y0[index] - offset[1]))
-        item.SetPosition(position)
+    item.SetTextAngleDegrees(original_angle)
+    return best, count
+
+
+def place_text(silk, item, layer, target, reach, angles=READING_ANGLES, over_vias=False):
+    """Moves a text to the place find_place() finds and claims it; True if one was found. Otherwise the
+    text keeps its place and angle."""
+    best, _count = find_place(silk, item, layer, target, reach, angles, over_vias)
     if best is None:
-        item.SetTextAngleDegrees(original_angle)
-        item.SetPosition(original_position)
         return False
     _score, angle, x, y = best
     item.SetTextAngleDegrees(angle)
     item.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
-    if over_stitching:
-        silk.remove_stitching(text_box(item))
     silk.claim(layer, text_box(item))
     return True
 
@@ -312,14 +290,18 @@ def reading_angle(text):
 
 
 def text_box(text):
-    """Box of a text that also holds the same text in Altium's stroke font, whose characters each take
-    one text height along the line and whose strokes reach 0.19 of the height beyond the glyph cell."""
-    left, top, right, bottom = box_mm(text.GetBoundingBox())
+    """Box of the strokes of a text in KiCad, which its DRC and the Gerber files draw, joined with the box
+    of the same text in Altium's stroke font, whose characters each take one text height along the line
+    and whose strokes reach 0.19 of the height beyond the glyph cell. altium_export.text_anchor centres
+    the Altium text on the centre of KiCad's text box, which also leaves room for descenders and line
+    spacing that a designator does not use."""
+    left, top, right, bottom = box_mm(text.GetEffectiveTextShape().BBox())
     height = mm(text.GetTextSize().y)
     length = (len(text.GetText()) + 0.04) * height
     across = 1.38 * height
     half_x, half_y = (length / 2, across / 2) if int(round(text.GetTextAngleDegrees())) % 180 == 0 else (across / 2, length / 2)
-    centre_x, centre_y = (left + right) / 2, (top + bottom) / 2
+    kicad_box = box_mm(text.GetBoundingBox())
+    centre_x, centre_y = (kicad_box[0] + kicad_box[2]) / 2, (kicad_box[1] + kicad_box[3]) / 2
     return min(left, centre_x - half_x), min(top, centre_y - half_y), max(right, centre_x + half_x), max(bottom, centre_y + half_y)
 
 
@@ -347,22 +329,56 @@ def footprint_graphics(silk, footprint):
     return moved
 
 
-def place_reference(silk, footprint):
-    text = footprint.Reference()
+def required(reference):
+    return reference in design.SILKSCREEN_REQUIRED or reference.rstrip("0123456789") in REQUIRED_PREFIXES
+
+
+def designator(board, footprint):
+    """The text that names a part on the silkscreen, sized and on the part's side: a new board text with
+    the number alone for a test point ("36" for TP36), whose reference stays hidden; otherwise the
+    reference."""
     layer = pcbnew.B_SilkS if footprint.IsFlipped() else pcbnew.F_SilkS
-    text.SetLayer(layer)
-    text.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(TEXT_HEIGHT), pcbnew.FromMM(TEXT_HEIGHT)))
+    reference = footprint.GetReference()
+    if reference.startswith("TP"):
+        footprint.Reference().SetVisible(False)
+        text = board_builder.silkscreen_text(board, reference[2:], 0.0, 0.0, TEXT_HEIGHT, layer=layer)
+        text.SetPosition(footprint.GetPosition())
+    else:
+        text = footprint.Reference()
+        text.SetLayer(layer)
+        text.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(TEXT_HEIGHT), pcbnew.FromMM(TEXT_HEIGHT)))
+        text.SetKeepUpright(True)
     text.SetTextThickness(pcbnew.FromMM(TEXT_THICKNESS))
-    text.SetKeepUpright(True)
+    return text, layer
+
+
+def designator_levels(reference):
+    """(reach, over_vias) in the order a designator tries them; the last is the widest."""
+    if reference.startswith("TP"):
+        return ((REFERENCE_REACH, False), (REFERENCE_REACH, True), (TEST_POINT_REACH, False), (TEST_POINT_REACH, True))
+    if required(reference):
+        return ((REFERENCE_REACH, False), (REFERENCE_REACH, True), (REQUIRED_REACH, False), (REQUIRED_REACH, True))
+    return ((REFERENCE_REACH, False),)
+
+
+def place_designator(silk, footprint, text, layer):
+    """Places the designator at its first level with a free place; True if it found one. A designator
+    without a place is hidden, a test-point number moves to the fabrication layer."""
     body = body_box(footprint)
-    placed = place_text(silk, text, layer, body, REFERENCE_REACH)
-    if not placed and footprint.GetReference().startswith("TP"):
-        placed = place_text(silk, text, layer, body, TEST_POINT_REACH, over_stitching=True)
-    if placed:
-        text.SetVisible(True)
-        return True
-    text.SetVisible(False)
-    return False
+    placed = any(place_text(silk, text, layer, body, reach, over_vias=over_vias)
+                 for reach, over_vias in designator_levels(footprint.GetReference()))
+    if footprint.GetReference().startswith("TP"):
+        if not placed:
+            text.SetLayer(pcbnew.B_Fab if footprint.IsFlipped() else pcbnew.F_Fab)
+    else:
+        text.SetVisible(placed)
+    return placed
+
+
+def free_places(silk, footprint, text, layer):
+    """Number of free places of a designator at its widest level."""
+    reach, over_vias = designator_levels(footprint.GetReference())[-1]
+    return find_place(silk, text, layer, body_box(footprint), reach, over_vias=over_vias)[1]
 
 
 LAYER_NAMES = {pcbnew.F_SilkS: "F.SilkS", pcbnew.B_SilkS: "B.SilkS"}
@@ -377,11 +393,22 @@ def label_layers():
     return {(text, label_layer(side)) for text, _u, _v, _size, _bold, _near, side in design.SILKSCREEN_LABELS}
 
 
-def is_kept_text(text, layer_name):
+PIN_ONE_MARK_REACH = 5.0  # the pin-1 mark "1" of J5 stands within this distance of J5; a test point's "1" does not
+
+
+def near_programming_pads(position):
+    if position is None:
+        return True
+    u, v = next(item.place[:2] for item in design.PARTS if item.reference == "J5")
+    return math.hypot(position[0] - (board_builder.ORIGIN_X + u), position[1] - (board_builder.ORIGIN_Y - v)) <= PIN_ONE_MARK_REACH
+
+
+def is_kept_text(text, layer_name, position=None):
     """A board text that stays: a label on its side, a Tag-Connect pin legend, the pin-1 mark of J5 or
-    the cell connector's "+"."""
+    the cell connector's "+". Test-point numbers are laid out afresh on every run."""
     return (any(text == label and layer_name == LAYER_NAMES[layer] for label, layer in label_layers()) or text in PIN_LEGENDS
-            or text == "1" and layer_name == "F.SilkS" or text in (CELL_LABEL, "+") and layer_name == "B.SilkS")
+            or text == "1" and layer_name == "F.SilkS" and near_programming_pads(position)
+            or text in (CELL_LABEL, "+") and layer_name == "B.SilkS")
 
 
 def delete_blocks(board_file, kind, delete):
@@ -418,12 +445,18 @@ def delete_blocks(board_file, kind, delete):
 
 def delete_stale_texts(board_file):
     """Deletes every board text that is_kept_text() does not keep, before pcbnew loads the board."""
-    return delete_blocks(board_file, "gr_text", lambda block: not is_kept_text(block[1], sexp.find(block, "layer")[1]))
+    def position(block):
+        at = sexp.find(block, "at")
+        return (float(at[1]), float(at[2])) if at else None
+
+    return delete_blocks(board_file, "gr_text",
+                         lambda block: not is_kept_text(block[1], sexp.find(block, "layer")[1], position(block)))
 
 
 def board_texts(silk, board):
     """Puts the labels of design.SILKSCREEN_LABELS at their anchors, adds the pin-1 mark of J5 and
-    moves each text to the nearest free place. delete_stale_texts() has removed every other text."""
+    moves each text to the nearest free place, after the pad labels have taken theirs. delete_stale_texts()
+    has removed every other text. Returns the texts that find no place."""
     labels = {(text, label_layer(side)): (u, v, size, bold, near) for text, u, v, size, bold, near, side in design.SILKSCREEN_LABELS}
     programming = board.FindFootprintByReference("J5")
     cell = board.FindFootprintByReference("J3")
@@ -456,11 +489,14 @@ def board_texts(silk, board):
             pad = next(pad for pad in programming.Pads() if pad.GetNumber() == "1")
             drawing.SetTextAngleDegrees(0)
             drawing.SetPosition(pad.GetPosition() - pcbnew.VECTOR2I(pcbnew.FromMM(1.2), 0))
-    unplaced = []
     on_silkscreen = [drawing for drawing in board.GetDrawings() if drawing.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS)]
+    cell_strokes = {stroke.m_Uuid.AsString() for stroke in cell_mark_strokes(board)}
     for drawing in on_silkscreen:
-        if drawing.GetClass() != "PCB_TEXT":
+        if drawing.GetClass() != "PCB_TEXT" and drawing.m_Uuid.AsString() not in cell_strokes:
             silk.claim(drawing.GetLayer(), box_mm(drawing.GetBoundingBox()))
+    # The pad labels, which must stand level with their pad, take their places before the labels that
+    # may stand anywhere within their reach.
+    unplaced = pad_labels(silk, board)
     order = list(labels)
     def key(drawing):
         return drawing.GetText(), drawing.GetLayer()
@@ -483,9 +519,9 @@ def board_texts(silk, board):
             if not place_text(silk, drawing, layer, target, MARK_REACH):
                 unplaced.append(drawing.GetText())
         elif not (place_text(silk, drawing, layer, target, LABEL_REACH)
-                  or place_text(silk, drawing, layer, target, LABEL_REACH, over_stitching=True)
+                  or place_text(silk, drawing, layer, target, LABEL_REACH, over_vias=True)
                   or place_text(silk, drawing, layer, target, LABEL_FALLBACK_REACH if near else BOARD_LABEL_REACH,
-                                over_stitching=True)):
+                                over_vias=True)):
             unplaced.append(drawing.GetText())
     if cell is not None and not cell_mark(silk, board):
         unplaced.append("+")
@@ -531,7 +567,7 @@ def cell_mark(silk, board):
 
 def place_level(silk, item, layer, pad_box):
     """Moves a text, read from the bottom edge, level with a pad to the nearest free place on either side
-    within PIN_LABEL_REACH and claims it; ground stitching vias may give way. True if one was found."""
+    within PIN_LABEL_REACH and claims it; it may stand over vias the solder mask covers. True if one was found."""
     item.SetTextAngleDegrees(0)
     position = item.GetPosition()
     box = text_box(item)
@@ -545,15 +581,13 @@ def place_level(silk, item, layer, pad_box):
     tops = np.concatenate([level + shift_grid, level + shift_grid])
     scores = np.concatenate([step_grid, step_grid]) + 3 * np.abs(np.concatenate([shift_grid, shift_grid]))
     order = np.argsort(scores, kind="stable")
-    for with_stitching in (True, False):
-        space = silk.space(layer, with_stitching)
+    for over_vias in (False, True):
+        space = silk.space(layer, over_vias)
         margin = PLACEMENT_MARGIN
         free = space.free(lefts - margin, tops - margin, lefts + width + margin, tops + height + margin)
         for index in order:
             if free[index]:
                 item.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(float(lefts[index] - offset[0])), pcbnew.FromMM(float(tops[index] - offset[1]))))
-                if not with_stitching:
-                    silk.remove_stitching(text_box(item))
                 silk.claim(layer, text_box(item))
                 return True
     return False
@@ -575,7 +609,7 @@ def pad_labels(silk, board):
     return missing
 
 
-PIN_ONE_RADIUS = 0.1  # filled dot, 0.35 mm across with the 0.15 mm line
+PIN_ONE_RADIUS = 0.1  # filled dot, 0.37 mm across with the 0.17 mm line
 
 
 def is_pin_one_dot(item):
@@ -638,34 +672,39 @@ def main():
     moved = sum(footprint_graphics(silk, footprint) for footprint in board.GetFootprints())
     silk.update_bodies()
     unplaced = board_texts(silk, board)
-    unplaced += pad_labels(silk, board)
     unmarked = pin_one_marks(silk, board)
     if unmarked:
         print("no free place for a pin-1 mark at " + " ".join(sorted(unmarked)))
     def priority(footprint):
         body = box_mm(footprint.GetBoundingBox(False, False))
         width = max(body[2] - body[0], body[3] - body[1])
-        rank = 0 if footprint.GetReference().startswith("TP") else 1 if width >= 3.0 else 2
+        reference = footprint.GetReference()
+        rank = 0 if reference.startswith("TP") else 1 if required(reference) else 2 if width >= 3.0 else 3
         return rank, -width
 
-    footprints = sorted(board.GetFootprints(), key=priority)
-    hidden = []
-    for footprint in footprints:
+    footprints = []
+    for footprint in board.GetFootprints():
         reference = footprint.GetReference()
         if reference.startswith(("H", "FID")) and reference[-1].isdigit() and footprint.GetAttributes() & pcbnew.FP_BOARD_ONLY:
             footprint.Reference().SetVisible(False)
-            continue
-        if not place_reference(silk, footprint):
-            hidden.append(reference)
+        else:
+            footprints.append(footprint)
+    texts = {footprint.GetReference(): designator(board, footprint) for footprint in footprints}
+    hidden = []
+    # The required designators go first, the one with the fewest free places each time, so that one with
+    # a single free place is not crowded out by a neighbour that has others.
+    pending = [footprint for footprint in footprints if footprint.GetReference() in design.SILKSCREEN_REQUIRED]
+    while pending:
+        footprint = min(pending, key=lambda item: free_places(silk, item, *texts[item.GetReference()]))
+        pending.remove(footprint)
+        if not place_designator(silk, footprint, *texts[footprint.GetReference()]):
+            hidden.append(footprint.GetReference())
+    for footprint in sorted(footprints, key=priority):
+        if footprint.GetReference() not in design.SILKSCREEN_REQUIRED and not place_designator(
+                silk, footprint, *texts[footprint.GetReference()]):
+            hidden.append(footprint.GetReference())
     pcbnew.SaveBoard(str(board_builder.BOARD_FILE), board)
-    del board
-    removed = set(silk.removed_vias)
-    if removed:
-        delete_blocks(board_builder.BOARD_FILE, "via", lambda block: sexp.find(block, "uuid")[1] in removed)
-        board = pcbnew.LoadBoard(str(board_builder.BOARD_FILE))
-        pcbnew.ZONE_FILLER(board).Fill(board.Zones())
-        pcbnew.SaveBoard(str(board_builder.BOARD_FILE), board)
-    print(f"{deleted} stale board texts deleted; {len(removed)} ground stitching vias gave way to function labels")
+    print(f"{deleted} stale board texts deleted")
     print(f"{moved} footprint silkscreen items moved to the fabrication layer; "
           f"{len(hidden)} references hidden on the silkscreen: {' '.join(sorted(hidden))}")
     if unplaced:

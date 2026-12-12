@@ -470,6 +470,19 @@ def export_rules(board, writer):
     rule("OUTLINE", "BoardOutlineClearance", "OnSignal", gap=settings.m_CopperEdgeClearance)
     rule("SHORTCIRCUIT", "ShortCircuit")
     rule("UNROUTEDNET", "UnRoutedNet")
+    # Pads that join their pour through thermal-relief spokes; every other pad joins it solidly, as the
+    # default polygon connect rule of the build does.
+    reliefs = {}
+    for footprint in board.GetFootprints():
+        for pad in footprint.Pads():
+            if pad.GetLocalZoneConnection() == pcbnew.ZONE_CONNECTION_THERMAL:
+                key = (pad.GetLocalThermalSpokeWidthOverride(), pad.GetThermalGap(), pad.GetNetname())
+                reliefs.setdefault(key, []).append(footprint.GetReference())
+    for index, ((spoke, gap, net), references) in enumerate(sorted(reliefs.items())):
+        references.sort(key=lambda reference: (reference.rstrip("0123456789"), int(reference.lstrip("ABCDEFGHIJKLMNOPQRSTUVWXYZ"))))
+        components = " Or ".join(f"InComponent('{reference}')" for reference in references)
+        rule("POLYGONCONNECT", f"ThermalRelief{index + 1}", f"IsPad And InNet('{net}') And ({components})", "All",
+             width=spoke, gap=gap, entries=4)
 
 
 def export_board(writer):
@@ -555,6 +568,9 @@ def export_board(writer):
             for layer in names:
                 writer.add("KEEPOUT", name, layer, int(zone.GetDoNotAllowTracks()), int(zone.GetDoNotAllowVias()),
                            int(zone.GetDoNotAllowCopperPour()), int(zone.GetDoNotAllowFootprints()), len(points), *flat)
+        elif zone.IsTeardropArea():
+            # A teardrop's outline is its copper (teardrops.py), so it goes over as a solid region of its net.
+            writer.add("NREGION", LAYERS[zone.GetLayer()], zone.GetNetname(), len(points), *flat)
         elif zone.GetLayer() in PLANE_LAYERS:
             if zone.GetNetname() != nets_of_planes[zone.GetLayer()]:
                 writer.add("SPLIT", LAYERS[zone.GetLayer()], zone.GetNetname(), len(points), *flat)

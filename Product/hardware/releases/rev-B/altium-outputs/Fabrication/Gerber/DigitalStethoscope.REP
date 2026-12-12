@@ -58,12 +58,12 @@ Generating : L6 B.Cu signals
 
 
 Used DCodes :
-    D12
+    D11
     D13
-    D21
+    D23
     D87
+    D89
     D90
-    D91
     D92
     D93
     D94
@@ -90,10 +90,10 @@ Generating : Bottom Pad Master
 
 
 Used DCodes :
-    D21
+    D23
     D87
+    D89
     D90
-    D91
     D92
     D93
     D94
@@ -119,10 +119,10 @@ Generating : L3 In2.Cu signals
 
 
 Used DCodes :
-    D12
+    D11
     D13
-    D93
-    D101
+    D94
+    D102
     D103
     D104
     D108
@@ -206,8 +206,8 @@ Used DCodes :
     D86
     D87
     D88
+    D89
     D90
-    D91
     D92
     D93
     D94
@@ -324,7 +324,6 @@ Used DCodes :
     D12
     D13
     D14
-    D15
     D103
     D106
     D127
@@ -384,7 +383,7 @@ Generating : L1 F.Cu signals
 
 
 Used DCodes :
-    D12
+    D11
     D13
     D17
     D18
@@ -454,8 +453,8 @@ Used DCodes :
     D86
     D87
     D88
+    D89
     D90
-    D91
     D92
     D93
     D94
@@ -586,22 +585,22 @@ Generating : Bottom Solder
 
 
 Used DCodes :
-    D21
+    D23
     D87
     D89
     D90
-    D91
     D92
     D93
     D94
     D95
-    D96
-    D97
-    D98
-    D99
-    D100
     D101
     D102
+    D108
+    D109
+    D110
+    D111
+    D112
+    D113
     D126
 *************************************************************
 
@@ -617,7 +616,7 @@ Generating : Bottom Paste
 
 
 Used DCodes :
-    D21
+    D23
 *************************************************************
 
 *************************************************************

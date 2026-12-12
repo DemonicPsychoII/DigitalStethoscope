@@ -12,6 +12,7 @@ step of JLCPCB's order form.
 | `DigitalStethoscope-revB-CPL-JLCPCB.csv` | Placement in JLCPCB format: Designator, Mid X, Mid Y, Layer, Rotation |
 | `DigitalStethoscope-revB-schematic.pdf` | Schematic |
 | `DigitalStethoscope-revB-assembly-top.pdf`, `-assembly-bottom.pdf` | Assembly drawings with every designator at its part, top and bottom (bottom mirrored) |
+| `DigitalStethoscope-revB-test-points-top.pdf`, `-test-points-bottom.pdf` | Test-point map: outline and part outlines with only the test points named, each by its number n for TPn as on the silkscreen, top and bottom (bottom mirrored) |
 | `DigitalStethoscope-revB-board.step.zip` | Board with all parts as STEP, in PCB coordinates (u, v, board bottom at z 0), zipped |
 | `altium-outputs/` | Gerber of the six copper layers, NC drill, ODB++, BOM and pick-and-place from the Altium project's output job; the files above are the order set |
 
@@ -27,7 +28,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Dimensions | 114.3 × 36.0 mm (taken from the outline) |
 | Thickness | 1.6 mm; JLCPCB holds ±10 % for boards of 1.0 mm and thicker (JLCPCB, *PCB capabilities*, https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-03), which the housing's 1.6 ± 0.16 mm assumption covers |
 | Impedance control / stack-up | Specify Stackup: "No requirement", JLCPCB's default 6-layer build (3313 prepreg 0.0994 mm, 0.55 mm cores, 2116 prepreg 0.1164 mm; JLCPCB, *Controlled Impedance PCB Parameters and Stackup*, https://jlcpcb.com/impedance, accessed 2026-12-04). Naming a stack-up adds a stack-up fee of $100.27; no line on the board needs a controlled impedance |
-| Via covering | Epoxy Filled & Capped, JLCPCB's default process for boards of six or more layers, for via diameters of 0.15 to 0.55 mm (*PCB capabilities*, accessed 2026-12-12). Required: the vias in the exposed pads of U3 (charger) and U7 (DAC) lie in or beside the paste, and only filled and capped vias keep the solder under these pads; do not select tented or plugged. All 557 vias have a 0.30 mm hole and a 0.6 mm pad; the plated holes of J2, SW1 and J3 (0.7 to 1.0 mm) are component holes and stay open |
+| Via covering | Epoxy Filled & Capped, JLCPCB's default process for boards of six or more layers, for via diameters of 0.15 to 0.55 mm (*PCB capabilities*, accessed 2026-12-12). Required: the vias in the exposed pads of U3 (charger) and U7 (DAC) lie in or beside the paste, and only filled and capped vias keep the solder under these pads; do not select tented or plugged. All 558 vias have a 0.30 mm hole and a 0.6 mm pad; the plated holes of J2, SW1 and J3 (0.7 to 1.0 mm) are component holes and stay open |
 | Surface finish | ENIG (flat pads for the 0.4 mm pitch parts and the microphone land); boards of six or more layers do not take HASL at JLCPCB (*PCB capabilities*, accessed 2026-12-04) |
 | Outer and inner copper | 1 oz / 0.5 oz |
 | Minimum hole | 0.3 mm |
@@ -58,15 +59,15 @@ with spares; `Product/production/ordering-list.md` names the sources.
 | J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | 4 | solder by hand after assembly from the top side |
 | RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life); a part with B25/50 3380 K (Murata NXFT15XH103) does not fit | 4 | solder its leads to the bottom-side wire pads on the open board, before bring-up; its bead stays loose until it is taped to the rear face of the cell when the cell goes in |
 | Cell cutoff (in RT2's lead) | Sensata Airpax 67L040 thermostat, TO-220-2 with metal bracket, SPST normally closed, opens at 40 ± 5 °C, gold-plated contacts; second source Airpax 66L040 (8-DIP, the same setting), which needs its own place in the housing | 5 (2 boards; the part check accepts about four in ten, so five give one accepted part with a probability of about 0.9, for the first device; more follow for the second board when needed) | part check, then in series with RT2's lead on the open board; taped to the cell's underside at its rear end, in the cutoff cup of the battery cover, when the cell goes in (below) |
-| R3 | 18.0 kΩ 1 % 0402 resistor, UNI-ROYAL 0402WGF1802TCE (LCSC C25762), not placed by JLCPCB | the shop's smallest pack | soldered by hand at the change from the bench state to attended charging (Release states, Bring-up item 3); it sets the charger's 4.2 V and 500 mA input limit |
+| R3 | 18.0 kΩ 1 % 0402 resistor, UNI-ROYAL 0402WGF1802TCE (LCSC C25762); the BOM lists it as hand-soldered and the placement file leaves it out | the shop's smallest pack | soldered by hand at the change from the bench state to attended charging (Release states, Bring-up item 3); it sets the charger's 4.2 V and 500 mA input limit |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side | 6 | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | U17 | TI TPS3420DDRYR push-button timer, SON-6, top side; only when it is not placed by JLCPCB ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 0, route 2) | 6 | hot air and flux under a microscope, as in the guide; then the forced switch-off, Bring-up item 12 |
 | J4 | Wire pads of the display harness | 8 wires per display | eight 30 AWG silicone wires, Ø0.8, cut to the mechanics length table and soldered by hand (below) |
 
 JP1, JP2, JP3 and JP4 are bridged solder jumpers and take no part; JP4 stays bridged 1-2, which
 connects RT2 on the cell to the charger's TS input. In the JLCPCB BOM step the lines without
-an LCSC part show no part; set them to "do not place", and R3 as well, so that every board arrives with charging
-disabled (Release states).
+an LCSC part show no part, R3 among them; set them to "do not place" and check that R3 shows as not placed, so that
+every board arrives with charging disabled (Release states).
 
 ## Before the order
 
@@ -166,7 +167,7 @@ only with the proof of its row, and falls back to the bench state when a later c
 
 | State | Permits | Hardware | Proof of entry |
 |---|---|---|---|
-| Bench | power, firmware, every check without charging, and use from the cell or from USB without charging | R3 not placed: the order leaves it out ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 5), or a board that came with R3 has it removed before any cell is connected. With ILIM/VSET open, or above 180 kΩ such as 220 kΩ, the charger disables charging, regulates SYS and limits the input current to 500 mA; it reads the pin when USB is connected and when CE enables charging (SLUSF65B, §6.3.6 and Table 6-1) | Bring-up item 2: with a cell of 3.6 to 4.0 V connected through a multimeter in the cell lead and USB plugged in afresh, no current flows into the cell; at a high system load the cell may supply current, which reads negative. STAT1 and STAT2 both read high |
+| Bench | power, firmware, every check without charging, and use from the cell or from USB without charging | R3 not placed: the BOM and the placement file leave it out and the parts-matching screen shows it as not placed ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 5), or a board that came with R3 has it removed before any cell is connected. With ILIM/VSET open, or above 180 kΩ such as 220 kΩ, the charger disables charging, regulates SYS and limits the input current to 500 mA; it reads the pin when USB is connected and when CE enables charging (SLUSF65B, §6.3.6 and Table 6-1) | Bring-up item 2: with a cell of 3.6 to 4.0 V connected through a multimeter in the cell lead and USB plugged in afresh, no current flows into the cell; at a high system load the cell may supply current, which reads negative. STAT1 and STAT2 both read high |
 | Attended charging | charging at a room temperature of 20 to 25 °C, off the patient, with a person present; the device is not in use while it charges | R3 18.0 kΩ 1 % (0402WGF1802TCE) soldered by hand; in place it reads 17.8 to 18.2 kΩ before USB is connected (4.2 V, 500 mA input limit, SLUSF65B, Table 6-1) | Bring-up items 3 and 4 on this board, with the measured cell current and the evidence of which path acted: TP36 above 1.06 V and CE low for the cutoff and RT2, CE high with TP36 unchanged for U14 |
 | Released for charging | charging without a person present, and charging while the device is in use | as attended charging | the device validation ("Charge cut-off at the cell", Verification 3) passed on this device, with its cell and its cutoff mount; repeated after a cell change or after the cutoff's tape has been lifted or renewed, and the device is in attended charging until then |
 | Use on a patient with USB connected | in addition, use on a patient while USB-C is connected | as released for charging | in addition, the dielectric-strength and leakage tests of the assembled device with the intended supply (mechanics README, Patient protection) |
@@ -290,7 +291,7 @@ below its reset, 26 °C or above for an accepted part, so that charging resumes 
      class 2 or better, read every 30 s: on the cell's underside under the middle of the battery cover, on the
      underside beside the cutoff next to its cup, and on the board's bottom side beside U14, outside the gauge
      FIX2 and the gel. All wires leave under the edges of the battery cover.
-   - Load: the device runs as in use during both runs, with the display on and its firmware working, the cell at
+   - Load: the device runs as in use during runs A and B, with the display on and its firmware working, the cell at
      3.6 to 3.9 V at the start and charging with at least 100 mA into the cell.
    - Abort: when the hottest cell thermocouple reads 41.0 °C before charging has stopped, switch the heat off and
      unplug USB; the device has failed. 41.0 °C is 45 °C less 2.5 K for the thermocouple, 0.5 K for a reading
@@ -306,6 +307,13 @@ below its reset, 26 °C or above for an accepted part, so that charging resumes 
    - Run B, heat from above: let the device return to room temperature, then warm the top shell over the board with
      the hot-air tool, the battery cover in room air. Charging must stop before the abort, by U14 (TS unchanged,
      CE high where observed) or by the cutoff (TS high); the same heat-soak and restart criteria apply.
+   - Run C, heat in use: in a room at 20 to 25 °C, with the instruments above, the device closed, the display
+     on and its firmware running as in use, the cell at 3.6 V or less at the start, USB plugged in: record the
+     three thermocouples, the cell current and the room temperature every minute until the charge ends (the
+     charge light goes off). The abort of run A applies. Pass: the charge ends by the charger's termination,
+     not by the cutoff, RT2 or U14, and the hottest cell thermocouple stays at or below 35.0 °C, the lowest
+     reading at which an accepted cutoff may open, so that charging in use does not pause. The record gives the
+     rise of the cell and of the board above the room during a full charge in use.
    - Restoring the device: unsolder the TS wire, take the adapter lead out and plug the cell into J3, take the
      thermocouples off without lifting the cutoff's tape, then close the device. Before the cover closes, RT2's
      wire pad 1 reads about 10 kΩ to GND at room temperature, and with USB connected the device charges.
@@ -313,7 +321,9 @@ below its reset, 26 °C or above for an accepted part, so that charging resumes 
 **If the validation fails**, the device stays in attended charging. In run A, a difference above 3.0 K between the
 middle and the cutoff means the cutoff sits too far from the hottest point: it already lies on the heated face, at
 the rear end of the cover; move it nearer the middle of the cover, for which the housing's cup moves, and repeat
-the validation. A failure of run B leaves heat from above without a limit in time; the device then is not released.
+the validation. A failure of run B leaves heat from above without a limit in time; the device then is not released. A failure of
+run C means that the device's own heat in use stops a charge at room temperature; it is then released for charging
+only while it is not in use.
 
 ## Conditions of use
 
@@ -342,7 +352,13 @@ items 3 and 10, JP2 in item 7) is bridged again with solder before the board goe
    0.40 V at 10.0 kΩ. The charger restarts charging across its thresholds, hysteresis and TS current only while TS
    reads 3.975 to 19.7 kΩ (0.145 V at 36.5 µA to 0.7775 V at 39.5 µA, SLUSF65B, §5.5), which RT2 covers from about
    10 °C to about 47 °C. A 10 kΩ resistor across RT2's wire pads serves only for power checks without a cell.
-2. USB only, no cell: VBUS (TP1) 4.75 to 5.5 V; VSYS (TP2) about 4.5 V; 3V3 (TP5) 3.2 to 3.4 V; STAT2 (TP34) at
+2. The module arrives without firmware. On USB the board stays on, because VBUS holds the converter's enable
+   through D6, and the module's USB Serial/JTAG controller enumerates on the host, through which the first image
+   is flashed (Espressif, *ESP32-S3 Series Datasheet*, v2.2, 2026-03-05, §4.2.1.8,
+   https://www.espressif.com/sites/default/files/documentation/esp32-s3_datasheet_en.pdf, accessed 2026-12-01).
+   On the cell alone, USB unplugged, a press of Start/Stop brings 3V3 (TP5) up only while it is held, because
+   no firmware sets POWER_HOLD (GPIO46, TP32): 3V3 falls when Start/Stop is released, and after 10 to 15 s held,
+   U17 switches it off (item 12). USB only, no cell: VBUS (TP1) 4.75 to 5.5 V; VSYS (TP2) about 4.5 V; 3V3 (TP5) 3.2 to 3.4 V; STAT2 (TP34) at
    most 5.0 V in its high state, measured with the source used for the lot; without a cell STAT2 may toggle. Then the
    proof of the bench state: USB unplugged, connect a cell of 3.6 to 4.0 V through a multimeter in the cell lead (a
    short adapter lead from a JST PHR-2 plug to a spare J3 header, or through cut JP1), and plug USB in afresh: no
@@ -385,14 +401,35 @@ items 3 and 10, JP2 in item 7) is bridged again with solder before the board goe
    with the chestpiece adapter fitted: the acoustic check of the 20 Hz end, with the stimulus and pass criterion
    that the firmware image for revision B defines.
 10. Off-state current: with the device off and no USB, the cell current through cut JP1 and the voltage at
-    TP5 (3V3, it must stay at 0 V); R5 pulls STAT1 up from VSYS.
-11. Converter ripple at TP41 (3V3_CONVERTER) at the highest load: C7 joins the output through 12 mm of
-    bottom-layer track, so C6 alone sits at the pin.
+    TP5 (3V3, it must stay at 0 V). R5 (100 kΩ) pulls STAT1 up from VSYS into P03 of the unpowered expander U16:
+    TP33 (STAT1) within 0.1 V of the cell voltage shows that no current flows into U16; a lower reading V shows
+    (cell voltage − V) / 100 kΩ flowing into U16, at most (4.2 V − 0.6 V) / 100 kΩ = 36 µA. Record it with the
+    off-state current.
+11. Converter output at TP41 (3V3_CONVERTER) against TP29 (GND), with an oscilloscope of at least 100 MHz and a
+    short ground spring:
+    - Start-up peak, on the cell or a supply at J3 at 4.2 V with USB unplugged, triggered by a press of
+      Start/Stop, and on USB without a cell, triggered by plugging USB in: the peak stays at or below 3.6 V, the
+      module's maximum supply (Espressif, *ESP32-S3-WROOM-1 & WROOM-1U Datasheet*, v1.8, 2026-03-02, VDD33 3.0 to
+      3.6 V, https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf,
+      accessed 2026-12-01). The simulation with TI's converter model gives at most 3.46 V at the nominal setpoint
+      and 3.55 V at the highest (design notes, 3.3 V rail).
+    - Fallback for a board above 3.6 V, before it is powered again: R8 511 kΩ is replaced by 499 kΩ, UNI-ROYAL
+      0402WGF4993TCE (LCSC C25793, Extended, 232,239 in stock at JLCPCB on 2026-12-12). With VFB 0.5 V ± 1 % and
+      R9 = 91 kΩ, both resistors ± 1 %, the setpoint becomes 3.24 V (3.16 to 3.33 V) instead of 3.31 V (3.22 to
+      3.40 V), which lowers the peak by about 0.07 V; the simulated load step dips 0.08 V below the setpoint (design
+      notes, 3.3 V rail), so the rail stays at 3.08 V or more, above the module's 3.0 V. Measure the peak again; a
+      board that still exceeds 3.6 V is not used.
+    - Ripple at the highest load: C7 joins the output through 12 mm of bottom-layer track, so C6 alone sits at the
+      pin.
 12. Forced switch-off, every board, before the housing is closed: on the cell or a 3.7 V supply at J3, USB
     unplugged, hold Start/Stop and keep it held. 3V3 (TP5) comes up at once; 10 to 15 s later U17 pulls
     POWER_KILL (TP38) to about 0 V and 3V3 falls to 0 V (TI TPS3420, SBVS211B, §6.6, §7.4). After release the
     board stays off. 3V3 still present after 16 s means U17 does not act; 3V3 that does not come up or falls at
     once means POWER_KILL is held low. A board that shows either is not closed into a housing.
+13. Programming pads J5, with a Tag-Connect TC2030-IDC-NL cable and a 3.3 V USB-UART adapter: pin 1 carries the
+    board's 3V3, so the adapter does not feed it. TX and RX pass the 1 kΩ resistors R80 and R79 on their way to the
+    module. With the board on USB, the ROM's boot messages appear at 115200 baud after a press of RESET (S4); with
+    BOOT (S3) held during RESET, an image flashed through J5 at 921600 baud verifies.
 
 ---
 

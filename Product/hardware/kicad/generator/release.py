@@ -1,8 +1,8 @@
 """Writes the JLCPCB release files of the board into Product/hardware/releases/rev-<revision>.
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" release.py
-Uses kicad-cli for Gerber, drill, ODB++, STEP and PDF, and pcbnew for the BOM, the placement file and
-the assembly drawings. It writes nothing while board_checks.py reports a violation. The BOM takes the
+Uses kicad-cli for Gerber, drill, ODB++, STEP and PDF, and pcbnew for the BOM, the placement file, the
+assembly drawings and the test-point map. It writes nothing while board_checks.py reports a violation. The BOM takes the
 JLCPCB library type from ../jlcpcb-parts.json (jlcpcb_parts.py). At the end the script reads the Gerber files back and prints the outline size and
 whether every copper layer and every drill hit lies inside the outline.
 """
@@ -105,21 +105,24 @@ def bom_and_placement(folder: pathlib.Path):
     return groups, hand
 
 
-def assembly_drawings(folder: pathlib.Path):
-    """Top and bottom assembly drawings: outline, fabrication layer and every designator at the
-    centre of its part, including the ones the silkscreen leaves out."""
-    work = pathlib.Path(tempfile.mkdtemp(prefix="assembly-"))
-    board_file = work / "assembly.kicad_pcb"
-    shutil.copy(PROJECT / "DigitalStethoscope.kicad_pro", work / "assembly.kicad_pro")
+def drawings(folder: pathlib.Path, kind: str, label, note: str = ""):
+    """Top and bottom drawings <name>-<kind>-top.pdf and -bottom.pdf: outline, fabrication layer and, at the
+    centre of each part, the text label(reference) gives, including parts the silkscreen leaves unnamed; a
+    part whose label is None stays unnamed. A note stands under the outline."""
+    work = pathlib.Path(tempfile.mkdtemp(prefix=f"{kind}-"))
+    board_file = work / f"{kind}.kicad_pcb"
+    shutil.copy(PROJECT / "DigitalStethoscope.kicad_pro", work / f"{kind}.kicad_pro")
     board = pcbnew.LoadBoard(str(BOARD))
     for footprint in board.GetFootprints():
         for item in footprint.GraphicalItems():
             if item.GetClass() == "PCB_TEXT" and item.GetLayer() in (pcbnew.F_Fab, pcbnew.B_Fab):
                 item.SetText("")
         text = footprint.Reference()
-        if footprint.GetAttributes() & pcbnew.FP_BOARD_ONLY:
+        shown = label(footprint.GetReference())
+        if footprint.GetAttributes() & pcbnew.FP_BOARD_ONLY or shown is None:
             text.SetVisible(False)
             continue
+        text.SetText(shown)
         body = footprint.GetBoundingBox(False, False)
         size = max(0.4, min(0.8, pcbnew.ToMM(min(body.GetWidth(), body.GetHeight())) * 0.45))
         text.SetLayer(pcbnew.B_Fab if footprint.IsFlipped() else pcbnew.F_Fab)
@@ -130,6 +133,15 @@ def assembly_drawings(folder: pathlib.Path):
         text.SetPosition(body.GetCenter())
     # The page is cut to the board, 10 mm around it, so the drawing fills the view.
     outline = board.GetBoardEdgesBoundingBox()
+    for layer in (pcbnew.F_Fab, pcbnew.B_Fab) if note else ():
+        text = pcbnew.PCB_TEXT(board)
+        text.SetText(note)
+        text.SetLayer(layer)
+        text.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.5), pcbnew.FromMM(1.5)))
+        text.SetTextThickness(pcbnew.FromMM(0.2))
+        text.SetMirrored(layer == pcbnew.B_Fab)
+        text.SetPosition(pcbnew.VECTOR2I(outline.GetCenter().x, outline.GetBottom() + pcbnew.FromMM(5)))
+        board.Add(text)
     shift = pcbnew.VECTOR2I(pcbnew.FromMM(10) - outline.GetLeft(), pcbnew.FromMM(10) - outline.GetTop())
     for item in list(board.GetFootprints()) + list(board.GetDrawings()) + list(board.GetTracks()) + list(board.Zones()):
         item.Move(shift)
@@ -139,9 +151,9 @@ def assembly_drawings(folder: pathlib.Path):
     board_file.write_text(text, encoding="utf-8")
     common = ["--exclude-value", "--sketch-pads-on-fab-layers", "--black-and-white", "--mode-single"]
     cli("pcb", "export", "pdf", "--layers", "F.Fab,Edge.Cuts", *common,
-        "-o", str(folder / f"{NAME}-assembly-top.pdf"), str(board_file))
+        "-o", str(folder / f"{NAME}-{kind}-top.pdf"), str(board_file))
     cli("pcb", "export", "pdf", "--layers", "B.Fab,Edge.Cuts", "--mirror", *common,
-        "-o", str(folder / f"{NAME}-assembly-bottom.pdf"), str(board_file))
+        "-o", str(folder / f"{NAME}-{kind}-bottom.pdf"), str(board_file))
     shutil.rmtree(work, ignore_errors=True)
 
 
@@ -185,7 +197,8 @@ def main():
         raise SystemExit("board checks failed:\n" + "\n".join(violations))
     if RELEASE.exists():
         for path in RELEASE.iterdir():
-            if path.name in ("README.md", "altium-outputs"):
+            # The documents and the Altium output job's folder are not written here.
+            if path.suffix == ".md" or path.name == "altium-outputs":
                 continue
             shutil.rmtree(path) if path.is_dir() else path.unlink()
     gerber = RELEASE / "gerber"
@@ -206,7 +219,11 @@ def main():
         archive.write(step, step.name)
     shutil.rmtree(step.parent, ignore_errors=True)
     cli("sch", "export", "pdf", "-o", str(RELEASE / f"{NAME}-schematic.pdf"), str(SCHEMATIC))
-    assembly_drawings(RELEASE)
+    drawings(RELEASE, "assembly", lambda reference: reference)
+    # The test-point map names only the test points, by their number as on the silkscreen, which fits
+    # between test points 2.25 mm apart, where "TP36" would not.
+    drawings(RELEASE, "test-points", lambda reference: reference[2:] if reference.startswith("TP") else None,
+             "Test points: n is TPn")
     groups, hand = bom_and_placement(RELEASE)
     print(f"{len(groups)} BOM lines, {len(hand)} hand-soldered, consigned or not placed parts")
     check_gerbers(gerber)

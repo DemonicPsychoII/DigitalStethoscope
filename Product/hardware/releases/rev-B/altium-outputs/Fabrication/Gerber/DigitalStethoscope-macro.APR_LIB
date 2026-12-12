@@ -115,8 +115,8 @@ G04:AMPARAMS|DCode=86|XSize=1.3mm|YSize=0.9mm|CornerRadius=0.135mm|HoleSize=0mm|
 1,1,0.27000,-0.51500,0.31500*
 1,1,0.27000,0.51500,0.31500*
 %
-G04:AMPARAMS|DCode=101|XSize=1.2mm|YSize=1.75mm|CornerRadius=0.252mm|HoleSize=0mm|Usage=FLASHONLY|Rotation=270.000|XOffset=0mm|YOffset=0mm|HoleType=Round|Shape=RoundedRectangle|*
-%AMROUNDEDRECTD101*
+G04:AMPARAMS|DCode=102|XSize=1.2mm|YSize=1.75mm|CornerRadius=0.252mm|HoleSize=0mm|Usage=FLASHONLY|Rotation=270.000|XOffset=0mm|YOffset=0mm|HoleType=Round|Shape=RoundedRectangle|*
+%AMROUNDEDRECTD102*
 21,1,1.20000,1.24600,0,0,270.0*
 21,1,0.69600,1.75000,0,0,270.0*
 1,1,0.50400,-0.62300,-0.34800*

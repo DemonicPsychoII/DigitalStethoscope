@@ -49,8 +49,13 @@ $KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/5
 $KICAD/bin/python.exe long_signal_return_vias.py     # a ground via beside every via of a long signal
 $KICAD/bin/python.exe octilinear.py                  # bends every track piece onto 0, 45 or 90 degrees
 $KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper, stack-up
+$KICAD/bin/python.exe debug_uart_resistors.py        # R79 and R80 in the UART lines of J5, assembly class of every part
+$KICAD/bin/python.exe straight_pad_entries.py        # straight entries into J4 pads 1, 3, 4 and RT2 pad 1
+$KICAD/bin/python.exe thermal_relief.py              # relief spokes on the ground pads of design.THERMAL_RELIEF
+$KICAD/bin/python.exe teardrops.py                   # teardrops at the wire, header, switch and test-point pads
 $KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
-$KICAD/bin/python.exe board_checks.py                # track angles, silkscreen direction and clearances
+$KICAD/bin/python.exe board_checks.py                # track angles, silkscreen, antenna area, planes, decoupling
+python pinout_checks.py                              # pin functions of every polarised part against its data sheet
 $KICAD/bin/kicad-cli.exe pcb drc --schematic-parity ../DigitalStethoscope.kicad_pcb
 python jlcpcb_parts.py                               # LCSC numbers against the JLCPCB library
 uv run --python 3.12 --with build123d python slide_switch_model.py   # SW2 3D model from the C&K catalogue
@@ -89,8 +94,11 @@ $KICAD/bin/python.exe altium_copper_import.py      # Altium must be closed; read
 ```
 
 `board_checks.py` fails on any track piece that is not at a multiple of 45 degrees, on silkscreen text
-that does not read from the bottom or the right edge, and on silkscreen text that overlaps another text,
-a solder-mask opening, a via, a part body or the edge zone; `release.py` runs it first.
+that does not read from the bottom or the right edge, on silkscreen text that overlaps another text,
+a solder-mask opening, a via without solder mask, a part body or the edge zone, on a part of
+`design.SILKSCREEN_REQUIRED` without its designator, and on copper in the antenna area of the module;
+`release.py` runs it first. `pinout_checks.py` compares the pin functions of every polarised part, as its data
+sheet names them, with its symbol, its footprint pads and the nets of `design.py`.
 `check_interface.py` compares the board STEP with the positions, heights and keep-outs of the
 housing interface. When a part changes its footprint or position in `design.py`,
 `replace_parts.py <reference> …` updates the routed board (`--refresh` after a library footprint changed) and

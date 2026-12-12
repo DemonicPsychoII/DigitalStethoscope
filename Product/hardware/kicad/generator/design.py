@@ -129,7 +129,8 @@ part("U3", "BQ25185", "BQ25185_WSON-10", "BQ25185DLHR",
 passive("C1", C_1U_25V, "VBUS", GND, "power", (14.25, 29.09, 90))
 passive("C2", C_10U_25V, "VSYS", GND, "power", (14.25, 26.29, 90))
 passive("C3", C_10U_25V, "VBAT", GND, "power", (20.6, 27.6, 90))
-passive("R3", R_18K, "CHARGER_INPUT_LIMIT", GND, "power", (15.0, 23.4, -90))
+passive("R3", R_18K, "CHARGER_INPUT_LIMIT", GND, "power", (15.0, 23.4, -90), assembly=HAND,
+        description="ILIM/VSET: 500 mA and 4.2 V when fitted; left open, the charger disables charging")
 passive("R4", R_680, "CHARGER_CURRENT_SET", GND, "power", (16.4, 23.4, -90))
 passive("R5", R_100K, "CHARGER_FAULT", "VSYS", "power", (17.8, 23.4, 90),
         description="Pull-up of STAT1 from VSYS, so that Q6 and the charge light work without 3V3")
@@ -308,9 +309,13 @@ passive("R19", R_100K, "DAC_RESET", GND, "mcu", (92.0, 11.0, 0))
 passive("R72", R_33, "DAC_MASTER_CLOCK_MCU", "DAC_MASTER_CLOCK", "mcu", (99.9, 28.31, 0),
         description="Series termination of MCLK at the module; rework point for its edge rate")
 part("J5", "Conn_02x03", "TC2030-IDC-NL", "TC2030-IDC-NL",
-     {"1": "3V3", "2": "MODULE_ENABLE", "3": GND, "4": "BOOT", "5": "UART_TRANSMIT", "6": "UART_RECEIVE"},
+     {"1": "3V3", "2": "MODULE_ENABLE", "3": GND, "4": "BOOT", "5": "DEBUG_UART_TRANSMIT", "6": "DEBUG_UART_RECEIVE"},
      "mcu", assembly=NONE, place=(106.0, 4.0, 0),
      description="Tag-Connect TC2030-IDC-NL programming and console pads")
+passive("R79", R_1K, "DEBUG_UART_RECEIVE", "UART_RECEIVE", "mcu", (107.27, 7.0, 90),
+        description="Limits the current between J5 and GPIO44 while either side is unpowered")
+passive("R80", R_1K, "DEBUG_UART_TRANSMIT", "UART_TRANSMIT", "mcu", (108.6, 7.0, 90),
+        description="Limits the current between GPIO43 and J5 while either side is unpowered")
 
 # ---------------------------------------------------------------- audio
 part("U7", "TLV320DAC3100", "TLV320DAC3100_VQFN-32", "TLV320DAC3100IRHBR",
@@ -549,6 +554,22 @@ SILKSCREEN_LABELS = [
 ]
 # Short labels level with the pads of a part, per reference and pad number: the display cable's wire pads.
 PIN_LABELS = {"J4": {"1": "VCC", "2": "GND", "3": "DIN", "4": "CLK", "5": "CS", "6": "DC", "7": "RST", "8": "BL"}}
+
+# 0402 parts whose ground pad lies in the top GND pour while the other pad sits on a 0.15 to 0.25 mm track:
+# their ground pad joins the pour through thermal-relief spokes (thermal_relief.py), so that both pads
+# reach the solder's melting point together in reflow. Supply decoupling and bulk capacitors, the ESD
+# diodes, the board thermistor RT1 and parts that are not placed keep the solid connection.
+THERMAL_RELIEF = ("R1", "R2", "R3", "R4", "R9", "R11", "R12", "R17", "R19", "R20", "R21", "R25", "R41", "R42",
+                  "R44", "R51", "R65", "R71", "R73", "C13", "C33", "C34")
+THERMAL_SPOKE_WIDTH = 0.2  # at least the 0.15 mm signal track on the part's other pad, at the zones' 0.2 mm minimum width
+THERMAL_GAP = 0.25
+
+# Parts whose designator must stand on the silkscreen: every part that the hand work after assembly and the
+# bring-up in the release README name. board_checks.py fails if one of them has no visible designator.
+SILKSCREEN_REQUIRED = ("C3", "C6", "C7", "J1", "J2", "J3", "J4", "J5", "JP1", "JP2", "JP3", "JP4", "Q3", "Q4",
+                       "R3", "R5", "R8", "R9", "R25", "R40", "R45", "R79", "R80", "RT2", "SW1", "U10", "U14", "U15",
+                       "U17", "TP1", "TP2", "TP5", "TP15", "TP33", "TP34", "TP35", "TP36", "TP37", "TP38", "TP41",
+                       "TP43", "TP44", "TP45")
 SERIAL_NUMBER_BOX = (48.8, 1.0, 58.0, 2.0)  # (u0, v0, u1, v1) of the field the serial number is written into
 
 SHEETS = {
