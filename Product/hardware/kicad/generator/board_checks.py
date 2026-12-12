@@ -180,8 +180,32 @@ def display_zone_violations(board):
     return violations
 
 
+HOLE_TO_HOLE = 0.25  # JLCPCB's minimum spacing between drilled holes
+
+
+def hole_spacing_violations(board):
+    """Every drilled hole keeps HOLE_TO_HOLE to every other, also within one net: KiCad's DRC leaves out a via
+    hole inside a pad hole of its own net."""
+    holes = [(f"{footprint.GetReference()} pad {pad.GetNumber()}", pad.GetEffectiveHoleShape(), pad.GetPosition())
+             for footprint in board.GetFootprints() for pad in footprint.Pads() if pad.HasHole()]
+    holes += [(f"via {item.GetNetname()}", item.GetEffectiveHoleShape(), item.GetPosition())
+              for item in board.GetTracks() if isinstance(item, pcbnew.PCB_VIA)]
+    reach = pcbnew.FromMM(5)
+    violations = []
+    for index, (name, shape, position) in enumerate(holes):
+        for other_name, other_shape, other_position in holes[index + 1:]:
+            if abs(position.x - other_position.x) > reach or abs(position.y - other_position.y) > reach:
+                continue
+            if shape.Collide(other_shape, pcbnew.FromMM(HOLE_TO_HOLE)):
+                violations.append(f"holes of {name} at u {pcbnew.ToMM(position.x) - board_builder.ORIGIN_X:.3f} "
+                                  f"v {board_builder.ORIGIN_Y - pcbnew.ToMM(position.y):.3f} and {other_name} closer than "
+                                  f"{HOLE_TO_HOLE} mm")
+    return violations
+
+
 def board_violations(board, report=False):
     violations = track_angle_violations(board) + silkscreen_violations(board) + hole_insulation_violations(board, report=report)
+    violations += hole_spacing_violations(board)
     violations += plane_checks.plane_violations(board, report=report)
     violations += decoupling_checks.decoupling_violations(board, report=report)
     violations += display_zone_violations(board)

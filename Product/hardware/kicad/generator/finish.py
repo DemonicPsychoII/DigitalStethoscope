@@ -25,6 +25,7 @@ BOARD_FILE = board_builder.BOARD_FILE
 STITCH_PITCH = 2.5
 STITCH_INSET = 0.9
 PAD_GAP = 0.05  # a stitching via keeps off every surface-mount pad, its own net's too, so no solder wicks into it
+HOLE_TO_HOLE = 0.25  # JLCPCB's minimum spacing between drilled holes, also to holes of its own net
 
 
 def smd_pad_shapes(board):
@@ -37,6 +38,17 @@ def touches_pad(pads, x, y):
     circle = pcbnew.SHAPE_CIRCLE(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)),
                                  pcbnew.FromMM(repair_routes.VIA_DIAMETER / 2 + PAD_GAP))
     return any(pad.GetEffectiveShape(layer).Collide(circle, 0) for pad, layer in pads)
+
+
+def drilled_holes(board):
+    return [pad.GetEffectiveHoleShape() for footprint in board.GetFootprints() for pad in footprint.Pads() if pad.HasHole()]
+
+
+def touches_hole(holes, x, y):
+    """True where the drill of a via at (x, y) in board millimetres would come within HOLE_TO_HOLE of a pad's hole."""
+    circle = pcbnew.SHAPE_CIRCLE(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)),
+                                 pcbnew.FromMM(repair_routes.VIA_DRILL / 2))
+    return any(hole.Collide(circle, pcbnew.FromMM(HOLE_TO_HOLE)) for hole in holes)
 
 
 def outline_points(board):
@@ -74,6 +86,7 @@ def stitch_islands(board):
 
     gnd = board.FindNet("GND").GetNetCode()
     pads = smd_pad_shapes(board)
+    holes = drilled_holes(board)
     anchors = [item.GetPosition() for item in board.GetTracks() if repair_routes.is_via(item) and item.GetNetCode() == gnd]
     anchors += [pad.GetPosition() for footprint in board.GetFootprints() for pad in footprint.Pads()
                 if pad.GetNetCode() == gnd and pad.HasHole()]
@@ -109,7 +122,7 @@ def stitch_islands(board):
                     if not core.Contains(point):
                         continue
                     distance = math.hypot(x - pcbnew.ToMM(centre.x), y - pcbnew.ToMM(centre.y))
-                    if (best is None or distance < best[0]) and not touches_pad(pads, x, y):
+                    if (best is None or distance < best[0]) and not touches_pad(pads, x, y) and not touches_hole(holes, x, y):
                         best = (distance, x, y)
                 if best is None:
                     continue
@@ -384,8 +397,9 @@ def main():
                 angle = 2 * math.pi * index / count
                 sites.append((pcbnew.ToMM(centre.x) + radius * math.cos(angle), pcbnew.ToMM(centre.y) + radius * math.sin(angle)))
     pads = smd_pad_shapes(board)
+    holes = drilled_holes(board)
     for x, y in sites:
-        if complete_routes.via_blocked({"via": grid}, gnd, x, y) or touches_pad(pads, x, y):
+        if complete_routes.via_blocked({"via": grid}, gnd, x, y) or touches_pad(pads, x, y) or touches_hole(holes, x, y):
             continue
         if any(math.hypot(x - ax, y - ay) < distance for ax, ay, distance in avoid):
             continue
