@@ -154,13 +154,14 @@ CAP_DIAMETER = 10.0
 CAP_FLANGE_DIAMETER = 13.0
 CAP_TOP_Z = contract.BODY_HEIGHT + 0.6
 CAP_FLANGE_EDGE_Z = 23.2
-CAP_FLANGE_CONE_HEIGHT = 1.8  # 40° from the axis, so the cone prints face down without support
+CAP_FLANGE_CONE_HEIGHT = 1.5  # 45° from the axis: the cone meets the Ø10.6 opening 0.6 below the top wall, and prints face down without support
 CAP_SEAT_Z = contract.PCB_TOP_Z + contract.START_STOP_PLUNGER_HEIGHT  # plunger top; the flange underside rests at the same height
 # x × y of the TL1240RQ plunger: 4.50 across its two prongs; in y the snap hooks at the prong tops
 # reach the 6.0 body width in the side view of the E-Switch drawing, where they carry no dimension.
 CAP_PLUNGER = (4.5, 6.0)
 CAP_SOCKET_DEPTH = 1.4  # leaves 1.0 to the switch body, more than the 0.45 maximum travel
 CAP_SOCKET_WALL = 1.2
+CAP_SOCKET_PLAY = 0.2  # per side around the plunger, so that the cap centres in its opening
 CAP_TOP_CHAMFER = 0.5
 CAP_DISH = (7.0, 0.3)  # diameter and depth of the tactile dish on the cap
 
@@ -798,12 +799,12 @@ def button_cap() -> Part:
     cap = chamfer(cap.edges().filter_by(GeomType.CIRCLE).filter_by_position(Axis.Z, CAP_TOP_Z - 0.01, CAP_TOP_Z + 0.01), CAP_TOP_CHAMFER)
     cap += cone_z(axis_x, 0, CAP_FLANGE_DIAMETER, CAP_DIAMETER, CAP_FLANGE_EDGE_Z, CAP_FLANGE_EDGE_Z + CAP_FLANGE_CONE_HEIGHT)
     cap += cylinder_z(axis_x, 0, CAP_FLANGE_DIAMETER, CAP_SEAT_Z, CAP_FLANGE_EDGE_Z)
-    socket_half_x = plunger_x / 2 + HOLE_ALLOWANCE + CAP_SOCKET_WALL
-    socket_half_y = plunger_y / 2 + HOLE_ALLOWANCE + CAP_SOCKET_WALL
+    socket_half_x = plunger_x / 2 + CAP_SOCKET_PLAY + CAP_SOCKET_WALL
+    socket_half_y = plunger_y / 2 + CAP_SOCKET_PLAY + CAP_SOCKET_WALL
     cap += box(axis_x - socket_half_x, axis_x + socket_half_x, -socket_half_y, socket_half_y, CAP_SEAT_Z - CAP_SOCKET_DEPTH, CAP_SEAT_Z + 0.1)
     cap -= box(
-        axis_x - plunger_x / 2 - HOLE_ALLOWANCE, axis_x + plunger_x / 2 + HOLE_ALLOWANCE,
-        -plunger_y / 2 - HOLE_ALLOWANCE, plunger_y / 2 + HOLE_ALLOWANCE,
+        axis_x - plunger_x / 2 - CAP_SOCKET_PLAY, axis_x + plunger_x / 2 + CAP_SOCKET_PLAY,
+        -plunger_y / 2 - CAP_SOCKET_PLAY, plunger_y / 2 + CAP_SOCKET_PLAY,
         CAP_SEAT_Z - CAP_SOCKET_DEPTH - 1, CAP_SEAT_Z,
     )
     dish_diameter, dish_depth = CAP_DISH
@@ -1109,7 +1110,8 @@ def display_spacers() -> Part:
         "Display spacers, two",
         contract.display_front_spacers(),
         material="PETG",
-        print_note="standing",
+        print_rotation=(180.0, 0.0, 0.0),
+        print_note="top face on the plate, relieved foot up",
         tags={"display"},
     )
 

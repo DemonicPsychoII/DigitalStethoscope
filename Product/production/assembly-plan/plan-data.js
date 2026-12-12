@@ -24,7 +24,12 @@ const BOM = {
   encoder: { name: "Rotary encoder 12 detents, vertical (E1, E2)", mpn: "Alps Alpine EC05E1220401", link: `${ORDERING_LIST}#pcb-parts-jlcpcb-cannot-place` },
   insertM25: { name: "Heat-set insert M2.5 × 5.7", mpn: "ruthex RX-M2.5x5.7", link: `${ORDERING_LIST}#mechanical-hardware` },
   insertM2: { name: "Heat-set insert M2 × 4", mpn: "ruthex RX-M2x4", link: `${ORDERING_LIST}#mechanical-hardware` },
-  screwM25x16: { name: "Pan head screw M2.5 × 16, cross recess H, A2", mpn: "ISO 7045 M2.5×16 A2", link: `${ORDERING_LIST}#mechanical-hardware` },
+  screwM25x16: { name: "Pan head screw M2.5 × 16, cross recess H, A2 (H1)", mpn: "ISO 7045 M2.5×16 A2", link: `${ORDERING_LIST}#mechanical-hardware` },
+  screwM25x16Pa66: { name: "Pan head screw M2.5 × 16, cross recess, polyamide 66 (H2 to H5)", mpn: "DIN 7985 / ISO 7045 M2.5×16 PA66", link: `${ORDERING_LIST}#mechanical-hardware` },
+  displayScrew: { name: "Display screw M2 × 6, ultra-low head Ø4.0 × 0.5, length 5.6–6.0 under the head", mpn: "Misumi CBSTSE2-6 (or NBK SETS-M2-6, lot ≤ 6.0)", link: `${ORDERING_LIST}#mechanical-hardware` },
+  displayModule: { name: "Display, 1.28 inch round LCD module, its PH2.0 connector removed", mpn: "Waveshare 1.28inch LCD Module (SKU 19192)", link: `${ORDERING_LIST}#mechanical-hardware` },
+  displayWire: { name: "Display harness wire, 30 AWG silicone Ø0.81, eight pieces of 23.0 ± 0.3 mm", mpn: "Cooner Wire AS155-30", link: `${ORDERING_LIST}#mechanical-hardware` },
+  thermalGel: { name: "Thermal gel, pre-cured, a Ø4.5 × 2.6 blob (about 30 mm³) on U14", mpn: "Parker Chomerics THERM-A-GAP GEL 35VT, 10 cc (65-00-GEL35VT-0010)", link: `${ORDERING_LIST}#mechanical-hardware` },
   screwM25x6: { name: "Pan head screw M2.5 × 6, cross recess H, A2", mpn: "ISO 7045 M2.5×6 A2", link: `${ORDERING_LIST}#mechanical-hardware` },
   screwM2x6: { name: "Pan head screw M2 × 6, cross recess H, A2", mpn: "ISO 7045 M2×6 A2", link: `${ORDERING_LIST}#mechanical-hardware` },
   lightPipeStatus: { name: "Light pipe Ø2.8 × 9.53, press fit (LP1, status)", mpn: "Bivar PLP2-375", link: `${ORDERING_LIST}#mechanical-hardware` },
@@ -51,6 +56,8 @@ const BOM = {
   printedCap: { name: "Start/Stop cap CAP1 (printed, plate 3)", mpn: "CAP1 rev. A", link: MECHANICS_README, printed: true },
   printedPad: { name: "Chestpiece support pad PAD1 (printed, plate 4)", mpn: "PAD1 rev. A", link: MECHANICS_README, printed: true },
   printedNest: { name: "Assembly nest FIX1 (printed fixture, plate 5)", mpn: "FIX1 rev. A", link: MECHANICS_README, printed: true },
+  printedDisplayGuide: { name: "Display harness guide DSPG with the rear spacers (printed, plate 2)", mpn: "DSPG rev. B", link: MECHANICS_README, printed: true },
+  printedDisplaySpacers: { name: "Display spacers DSPF, two (printed, plate 2)", mpn: "DSPF rev. B", link: MECHANICS_README, printed: true },
 };
 
 const HAND_SOLDERED = ["SW1", "SW1-LEADS", "E1", "E2"];
@@ -260,14 +267,20 @@ const STEPS = [
   {
     id: "M6", kind: "assembly", interface: "6", sweep: 5, sequence: 4, title: "Lay the PCB in, face down",
     show: ["placed"], orientation: "upside",
-    parts: ["Tested board, face down"],
-    tools: [],
+    parts: [
+      "Tested board with the display mounted: eight 23 mm AS155-30 wires soldered to the module's former connector pins and taped",
+      "DSPG and DSPF on the board over H6–H9, the module on them, four M2 × 6 ultra-low-head screws from the board bottom until the heads sit",
+      "Wires over the DSPG cross bar, gathered behind the module board, soldered to J4 pad k ↔ module pin 9 − k and taped",
+      "Then the board face down",
+    ],
+    tools: ["Torx T4 or hex 1.3 driver for the display screws, light: stop when the head sits on the board", "Fine soldering tip"],
     cues: [{ part: "J1-NOSE", text: "jack nose → rear notch" }, { part: "E1", text: "turn W1 until the hex enters" }, { part: "E2", text: "turn W2 until the hex enters" }, { part: "SW2-ACT", text: "actuator → knob socket (M)" }],
     checks: [
       "The PCB lies flat on the five top bosses and does not rock.",
       "Each wheel turns its encoder with detents; the knob still moves R · M · B; the cap clicks SW1.",
+      "The display shows the test pattern before the board goes in; no wire crosses a spacer or the board edge.",
     ],
-    bom: [],
+    bom: [["displayModule", 1], ["displayWire", 8], ["displayScrew", 4], ["printedDisplayGuide", 1], ["printedDisplaySpacers", 1], ["polyimideTape", 1]],
   },
   {
     id: "M7", kind: "assembly", interface: "7", sweep: 6, sequence: 5, title: "Lay the bottom shell on",
@@ -292,7 +305,7 @@ const STEPS = [
       "Tighten crosswise: H2, H5, H3, H4, then H1.",
       "Function check over USB-C with the housing closed: status light through LP1, cap clicks SW1, wheels step the volume, knob reads R · M · B.",
     ],
-    bom: [["screwM25x16", 5]],
+    bom: [["screwM25x16", 1], ["screwM25x16Pa66", 4]],
   },
   {
     id: "M9", kind: "assembly", interface: "9", sweep: 8, sequence: 7, title: "Press the charge light pipe into the rear wall",
@@ -351,14 +364,14 @@ const STEPS = [
   {
     id: "M15", kind: "assembly", interface: "13", sweep: 13, sequence: 12, title: "Plug in the cell and lay it into the bay",
     show: ["placed"], orientation: "upside",
-    parts: ["BT1 with its PHR-2 plug", "Polyimide tape strip under the cell as pull tab"],
+    parts: ["Gel blob Ø4.5 × 2.6 on U14 (THERM-A-GAP GEL 35VT)", "BT1 with its PHR-2 plug", "Polyimide tape strip under the cell as pull tab"],
     tools: [],
     cues: [{ part: "J3-PLUG", text: "plug into J3: red → pin 1 (+)", kind: "warn" }, { at: [6, 2, 4], text: "leads fold here, to the rear" }, { part: "BT1", text: "pull tab under the cell" }],
     checks: [
       "The plug seats fully in J3; the leads fold in the rear zone and do not cross the cell.",
       "Function check on the cell, cover still off: power on, battery level plausible, charge LED with USB.",
     ],
-    bom: [["polyimideTape", 1]],
+    bom: [["thermalGel", 1], ["polyimideTape", 1]],
   },
   {
     id: "M16", kind: "assembly", interface: "14", sweep: 14, sequence: 13, title: "Hook the battery cover in and swing it shut",

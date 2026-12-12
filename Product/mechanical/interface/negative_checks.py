@@ -8,9 +8,13 @@ A case passes when at least one of those checks fails. Exit code 1 if a check mi
 
 from __future__ import annotations
 
+import shutil
 import sys
+import tempfile
+import zipfile
 from collections.abc import Callable
 from contextlib import contextmanager
+from pathlib import Path
 
 import check_envelope as checks
 import envelope_model as model
@@ -97,6 +101,59 @@ def usb_shell_against_the_rear_wall() -> list[checks.Result]:
     return checks.check_clearances(by_reference(parts), pairs)
 
 
+MECHANICAL = Path(__file__).resolve().parents[1]
+
+
+def fit_check_module():
+    sys.path.insert(0, str(MECHANICAL / "cad"))
+    import fit_check
+
+    return fit_check
+
+
+def nested_solids_in_the_clearance() -> list[checks.Result]:
+    fit_check = fit_check_module()
+    from build123d import Box, Compound
+
+    outer = Compound([Box(8, 8, 8)])
+    inner = Compound([Box(1, 1, 1)])
+    value = fit_check.clearance(outer, inner)
+    return [(value > 0, "clearance between a 1 mm cube inside an 8 mm cube", f"{value:.2f} mm")]
+
+
+def board_release_without_inner_copper() -> list[checks.Result]:
+    fit_check = fit_check_module()
+    release = MECHANICAL.parent / "hardware" / "releases" / "rev-B" / "gerber"
+    folder = Path(tempfile.mkdtemp(prefix="gerber-outer-only-"))
+    try:
+        for layer in ("F_Cu", "B_Cu"):
+            for source in release.glob(f"*-{layer}.*"):
+                shutil.copy(source, folder / source.name)
+        try:
+            radii = fit_check.released_copper_radii(folder)
+        except (FileNotFoundError, ValueError) as error:
+            return [(False, "copper of a release with only the outer layers", str(error))]
+        return [(True, "copper of a release with only the outer layers", f"accepted: {radii}")]
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def board_archive_with_a_climbing_member() -> list[checks.Result]:
+    fit_check = fit_check_module()
+    folder = Path(tempfile.mkdtemp(prefix="board-archive-"))
+    try:
+        archive_path = folder / "board.step.zip"
+        with zipfile.ZipFile(archive_path, "w") as archive:
+            archive.writestr("../outside-board.step", "ISO-10303-21;\nEND-ISO-10303-21;\n")
+        try:
+            extracted = fit_check.board_step(archive_path)
+        except ValueError as error:
+            return [(False, "board archive whose STEP member climbs out of the folder", str(error))]
+        return [(True, "board archive whose STEP member climbs out of the folder", f"opened {extracted}")]
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("J3 at y +1.0…+8.95 under the USB-C stake pads", j3_under_usb_stakes),
     ("U14 reaching out of its zone over the cell bay", u14_outside_its_zone),
@@ -106,6 +163,9 @@ CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("INS-AD1 and SCR-AD1 named in the assembly order but not modelled", adapter_fasteners_not_modelled),
     ("adapter insert at z 2…6 above the bottom wall, M2 × 6", adapter_insert_above_the_bottom_wall),
     ("USB-C shell front at x 1.60", usb_shell_against_the_rear_wall),
+    ("a solid nested inside another, measured by the display clearance", nested_solids_in_the_clearance),
+    ("a board release with only the outer copper layers", board_release_without_inner_copper),
+    ("a board archive whose STEP member is named ../outside-board.step", board_archive_with_a_climbing_member),
 ]
 
 

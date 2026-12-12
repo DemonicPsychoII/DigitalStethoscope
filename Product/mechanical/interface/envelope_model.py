@@ -60,6 +60,7 @@ PCB_X_MIN = 1.7
 PCB_X_MAX = 116.0
 PCB_Y_HALF = 18.0
 PCB_THICKNESS = 1.6
+PCB_COPPER_LAYERS = 6
 PCB_THICKNESS_TOLERANCE = 0.16  # JLCPCB, ±10 % for boards 1.0 thick or more
 PCB_BOTTOM_Z = 14.0
 PCB_TOP_Z = PCB_BOTTOM_Z + PCB_THICKNESS
@@ -111,11 +112,14 @@ PRINTED_HEIGHT_TOLERANCE = 0.15  # on every printed height that sets the PCB bot
 # TDK B57861S0103F040: bead Ø2.41 × 6.5, AWG 30 leads 50 mm. The bead lies upright on the rear face at
 # x 10.0, its leads leaving upwards, under polyimide tape (0.1 with its adhesive).
 CELL_NTC = (7.4, 10.0, 3.0, 8.0, 3.0, 10.0)  # x, y, z ranges
-# U14 on the PCB bottom over the cell, and the gap pad between it and the cell: two layers of the
-# 1.0 thick Bergquist GAP PAD TGP 1000VOUS, 4 × 4, pressed onto U14.
+# U14 on the PCB bottom over the cell, coupled to the cell by a blob of Parker Chomerics THERM-A-GAP
+# GEL 35VT, a pre-cured, non-curing silicone gel: dispensed onto U14 taller than the widest gap, it
+# flows aside as the gap closes instead of pushing on the pouch.
 U14_CENTRE = (53.2, -11.5)
-U14_GAP_PAD = (4.0, 4.0, 2.0)  # x, y, thickness
-U14_GAP_PAD_MODULUS = 55.0  # kPa, Young's modulus of TGP 1000VOUS (ASTM D575)
+U14_GAP_FILLER = (4.5, 2.6)  # blob diameter and height as dispensed on U14
+# The Jauch drawing gives only a maximum thickness for a new cell; the design takes 0.2 less as the
+# thinnest new cell.
+CELL_THICKNESS_DELIVERED_MINIMUM = CELL_THICKNESS_DELIVERED - 0.2
 NTC_WIRE_CHANNEL = (2.5, 10.0, 3.0, 8.0)  # x range, y range; from the cover up to the PCB bottom
 CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
 CELL_TO_BAY_PARTS_WORST_MINIMUM = 0.4  # cell after cycling to U14 under the PCB, the same
@@ -182,37 +186,53 @@ DISPLAY_STACK_TOLERANCE = 0.36
 # the module stack, plus 0.05, so that the glass never reaches the wall.
 DISPLAY_FRONT_GAP = 2 * 0.15 + DISPLAY_STACK_TOLERANCE + 0.05
 DISPLAY_FRONT_Z = INNER_Z_MAX - DISPLAY_FRONT_GAP
-# Display screws: M2 x 6 with an ultra-low head under a plain hole, NBK SETS-M2-6 (head Ø4.0, 0.5 ± 0.1
-# high) or Misumi CBSTSE2-6 (head Ø4.0, 0.5 high, length +0/−0.4). The length under the head spans 5.6
-# to 6.24 over both: Misumi's tolerance and js15 of ISO 4759-1, for NBK, which states none.
+# Display screws: M2 x 6 with an ultra-low head under a plain hole, Misumi CBSTSE2-6 (head Ø4.0, 0.5
+# high, length +0/−0.4) or NBK SETS-M2-6 (head Ø4.0, 0.5 ± 0.1 high, no length tolerance stated; a lot
+# whose screws measure at most 6.0 under the head).
 DISPLAY_SCREW = (2.0, 6.0, 4.0, 0.6)  # diameter, length under the head, head diameter, head height at most
-DISPLAY_SCREW_LENGTH_RANGE = (5.6, 6.24)
+DISPLAY_SCREW_LENGTH_RANGE = (5.6, 6.0)
 DISPLAY_SCREW_HOLE = 2.2  # through the PCB, without plating
-DISPLAY_STANDOFF_BORE = 2.5  # depth of the Ø1.7 standoff bores in Waveshare's model, blind at the module board
-DISPLAY_ENGAGEMENT_MINIMUM = 1.0  # 2.5 thread pitches of M2; the four screws carry only the module
+DISPLAY_SCREW_HOLE_TOLERANCE = 0.13  # JLCPCB drill tolerance upwards
+DISPLAY_SCREW_PITCH = 0.4
+# Usable thread depth of the module standoffs: Waveshare's model has blind Ø1.7 bores 2.5 deep, without
+# thread, and Waveshare states no depth; the design takes 2.4, the bore less the standoff tolerance.
+# The spacer height follows the depth measured on the module (README, Display).
+DISPLAY_STANDOFF_THREAD = 2.4
+DISPLAY_SCREW_TIP_CLEARANCE = 0.2  # from the screw tip to the end of the usable thread
+DISPLAY_SCREW_FULL_THREAD = 0.6  # 1.5 pitches engaged beyond the screw's one-pitch lead-in
 DISPLAY_SPACER = (4.6, 2.2)  # outer and inner diameter of the printed spacers between the PCB and the standoffs
+# The rear spacer at −y is a half ring over its whole height, open towards S4 (−x); the front spacers
+# are half rings from the PCB up to the height of the guide cross bar on the side towards the board
+# centre line, whole above it.
+# Shift of a spacer against the PCB: the screw in its PCB hole, drill tolerance included, the spacer
+# bore on the screw, and the print tolerance of the spacer outline.
+DISPLAY_SPACER_SHIFT = (DISPLAY_SCREW_HOLE + DISPLAY_SCREW_HOLE_TOLERANCE - DISPLAY_SCREW[0]) / 2 + (DISPLAY_SPACER[1] + 0.15 - DISPLAY_SCREW[0]) / 2 + 0.15
 # Cover lens flush with the top face: glass bonded into a pocket with a ring of transfer adhesive.
 LENS = (35.8, 0.7, 0.06)  # diameter, glass thickness, adhesive thickness
 LENS_POCKET = (LENS[0] + 0.2, LENS[1] + LENS[2])  # diameter, depth
-# Display connection J4: eight SMD pads at DISPLAY_PAD_PITCH in a row along y on the PCB top, just
-# behind the rear edge of the module board, so they stay reachable with the module screwed on. The
-# harness of eight single wires, DISPLAY_HARNESS_LENGTH between its joints, is soldered to the former
-# connector pads on the module back and to J4. It runs along the module back, held there by the cross
-# bar of the printed guide DSPG, turns down through DISPLAY_HARNESS_DROP, which stays free of parts,
-# and turns again onto the J4 pads, each turn 90° at DISPLAY_WIRE[1].
-DISPLAY_CONNECTOR = (30.8, 32.2, -6.0, 6.0, 1.5)  # pad zone: x range, y range, height of the joints with the wire ends
-DISPLAY_PAD_PITCH = 1.5
+# Display connection J4: eight wire pads at 1.5 pitch in a row along y on the PCB top, just behind the
+# rear edge of the module board, so they stay reachable with the module screwed on. Eight single wires,
+# each DISPLAY_HARNESS_LENGTH between its joints, connect them to the former connector pads on the
+# module back. They run along the module back, held there by the cross bar of the printed guide DSPG,
+# turn down through DISPLAY_HARNESS_DROP, which stays free of parts, and turn again onto the pads.
+DISPLAY_CONNECTOR = (30.8, 32.1, -6.25, 5.15, 1.5)  # pads: x range, y range, height of the solder joints with the wire ends
+DISPLAY_PAD_X = 31.45
+DISPLAY_PAD_Y = (4.70, -5.80)  # pad 1 and pad 8; the pads lie at 1.5 pitch between them
 DISPLAY_PAD_COUNT = 8
-DISPLAY_MODULE_PAD_PITCH = 2.0  # pads of the removed PH2.0 connector on the module back
-DISPLAY_MODULE_PADS_X = 43.5  # pad row of the removed connector, at the centre of its body in the vendor model
+# Pins of the removed PH2.0 connector on the module back, at 2.0 pitch: pin 1 (BL) at +y, pin 8 (VCC)
+# at −y, with the display face up and its tab towards +x. J4 pad k connects to module pin 9 − k, so
+# the harness reverses its order: the wires run as a flat band along the module back, gather into a
+# bundle behind the module board and fan out onto the J4 pads.
+DISPLAY_MODULE_PINS_X = 43.5  # pad row of the removed connector, at the centre of its body in the vendor model
+DISPLAY_MODULE_PIN_Y = (7.0, -7.0)  # pin 1 and pin 8
 DISPLAY_HARNESS = (DISPLAY_CENTRE[0] - DISPLAY_BOARD[0] / 2, 45.0, -10.0, 10.0)  # x and y range along the module back
-DISPLAY_HARNESS_DROP = (DISPLAY_CONNECTOR[1], DISPLAY_CONNECTOR[1] + 4.0, -6.0, 6.0)  # x and y range of the turn down to J4
+DISPLAY_HARNESS_DROP = (DISPLAY_CONNECTOR[1], DISPLAY_CONNECTOR[1] + 4.1, -7.0, 6.0)  # x and y range of the bundle and the fan to J4
 # Cooner Wire AS155-30: 30 AWG, 41 x 46 AWG silver-plated copper, silicone, outer diameter 0.81. The
-# maker publishes no bend radius; each wire turns twice through 90° at 2.0, about 2.5 times its
-# diameter, once at assembly.
-DISPLAY_WIRE = (0.81, 2.0)  # outer diameter, bend radius on the centre line
-DISPLAY_HARNESS_LENGTH = (16.0, 0.3)  # between the joints, cut tolerance
-DISPLAY_GUIDE_BAR_X = (40.5, 42.0)  # cross bar of the guide between the rear spacers, under the harness
+# maker publishes no bend radius; the route bends each wire at 1.8 or more on its centre line, about
+# 2.2 times its diameter, once at assembly.
+DISPLAY_WIRE = (0.81, 1.8)  # outer diameter, smallest bend radius on the centre line
+DISPLAY_HARNESS_LENGTH = (23.0, 0.3)  # every wire between its joints, cut tolerance
+DISPLAY_GUIDE_BAR_X = (42.0, 43.5)  # cross bar of the guide between the rear spacers, under the harness
 DISPLAY_GUIDE_DEPTH = 1.2  # of the cross bar, below the standoff ends
 DISPLAY_UNDER_HEIGHT = 4.5  # PCB top-side parts under the module board stay this low
 DISPLAY_POST_PAD_DIAMETER = 5.0  # pads free of parts on the PCB top under the spacers
@@ -893,7 +913,9 @@ def component_parts() -> list[Part]:
             "S4",
             "RESET TS-1187A-B-A-B",
             "component",
-            box(36.6 - 2.55, 36.6 + 2.55, -13.2 - 2.55, -13.2 + 2.55, top, top + 1.5),
+            box(36.6 - 2.6, 36.6 + 2.6, -13.2 - 2.6, -13.2 + 2.6, top, top + 0.9)
+            + box(36.6 - 1.85, 36.6 + 1.85, -13.2 - 1.85, -13.2 + 1.85, top, top + 1.38)
+            + cylinder_z(36.6, -13.2, 2.0, top, top + 1.5),
             side="top",
             source="LCSC C318884",
             metal=True,
@@ -1081,16 +1103,21 @@ def display_guide() -> Solid:
     half = DISPLAY_SPACER[0] / 2
     guide = box(bar_x_min, bar_x_max, low_y, high_y, post_bottom - DISPLAY_GUIDE_DEPTH, post_bottom)
     for post_y in (low_y, high_y):
-        guide += box(bar_x_min, rear_x, post_y - half, post_y + half, post_bottom - DISPLAY_GUIDE_DEPTH, post_bottom)
         guide += cylinder_z(rear_x, post_y, DISPLAY_SPACER[0], PCB_TOP_Z, post_bottom)
         guide -= cylinder_z(rear_x, post_y, DISPLAY_SPACER[1], PCB_TOP_Z - 1, post_bottom + 1)
+    guide -= box(rear_x - 5, rear_x, low_y - 5, low_y + 5, PCB_TOP_Z - 1, post_bottom + 1)  # open towards S4
     return guide
 
 
 def display_front_spacers() -> Solid:
     spacers = None
+    _, _, post_bottom = display_heights()
+    relief_top = post_bottom - DISPLAY_GUIDE_DEPTH
     for post_x, post_y in sorted(display_post_centres())[2:]:
         spacer = display_spacer(post_x, post_y)
+        inward = box(post_x - 5, post_x + 5, post_y - 5, post_y, PCB_TOP_Z - 1, relief_top) if post_y > 0 \
+            else box(post_x - 5, post_x + 5, post_y, post_y + 5, PCB_TOP_Z - 1, relief_top)
+        spacer -= inward
         spacers = spacer if spacers is None else spacers + spacer
     return spacers
 
@@ -1116,7 +1143,8 @@ def display_harness() -> Solid:
     _, board_bottom, post_bottom = display_heights()
     along = box(*DISPLAY_HARNESS, post_bottom, board_bottom)
     drop = box(*DISPLAY_HARNESS_DROP, PCB_TOP_Z, board_bottom)
-    return along + drop
+    fan = box(DISPLAY_CONNECTOR[0], DISPLAY_HARNESS_DROP[1], DISPLAY_HARNESS_DROP[2], DISPLAY_HARNESS_DROP[3], PCB_TOP_Z + DISPLAY_CONNECTOR[4], board_bottom)
+    return along + drop + fan
 
 
 def cell_connector() -> Solid:

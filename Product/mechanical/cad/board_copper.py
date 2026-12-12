@@ -15,8 +15,9 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-# KiCad layer names of the outer copper layers; the inner ones are In1_Cu, In2_Cu and on.
-OUTER_COPPER_LAYERS = ("F_Cu", "B_Cu")
+def copper_layer_names(layer_count: int) -> list[str]:
+    """KiCad names of the copper layers of a board with ``layer_count`` layers, top to bottom."""
+    return ["F_Cu"] + [f"In{index}_Cu" for index in range(1, layer_count - 1)] + ["B_Cu"]
 ARC_SEGMENTS = 32
 
 
@@ -79,14 +80,22 @@ def layer_copper(path: Path, window):
     return copper
 
 
-def copper_distances(gerber_folder: Path, points: dict[str, tuple[float, float]], reach: float = 6.0) -> dict[str, dict[str, float]]:
-    """Distance from each point (u, v in PCB coordinates) to the nearest copper of each layer."""
-    files = {layer: next(iter(sorted(gerber_folder.glob(f"*-{layer}.*"))), None) for layer in OUTER_COPPER_LAYERS}
-    missing = [layer for layer, path in files.items() if path is None]
-    if missing:
-        raise FileNotFoundError(f"no Gerber file for {', '.join(missing)} in {gerber_folder}")
-    for path in sorted(gerber_folder.glob("*-In*_Cu.*")):
-        files[path.stem.rsplit("-", 1)[-1]] = path
+def copper_distances(gerber_folder: Path, points: dict[str, tuple[float, float]], layer_count: int, reach: float = 6.0) -> dict[str, dict[str, float]]:
+    """Distance from each point (u, v in PCB coordinates) to the nearest copper of each layer.
+
+    The folder must hold exactly one Gerber file for each copper layer of a ``layer_count`` board and
+    no other copper layer; anything else raises, so that a missing layer cannot pass unseen.
+    """
+    expected = copper_layer_names(layer_count)
+    found: dict[str, list[Path]] = {}
+    for path in sorted(gerber_folder.glob("*_Cu.*")):
+        found.setdefault(path.stem.rsplit("-", 1)[-1], []).append(path)
+    missing = [layer for layer in expected if layer not in found]
+    extra = [layer for layer in found if layer not in expected]
+    doubled = [layer for layer, paths in found.items() if len(paths) > 1]
+    if missing or extra or doubled:
+        raise ValueError(f"copper layers in {gerber_folder}: missing {missing or 'none'}, unexpected {extra or 'none'}, more than one file {doubled or 'none'}")
+    files = {layer: found[layer][0] for layer in expected}
     window = unary_union([Point(u, v).buffer(reach) for u, v in points.values()])
     result: dict[str, dict[str, float]] = {name: {} for name in points}
     for layer, path in files.items():
