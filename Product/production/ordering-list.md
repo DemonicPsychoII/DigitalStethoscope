@@ -65,7 +65,7 @@ means Mouser's data through the Part-DB supplier search.
 | Jauch Li-ion polymer pack, 3.7 V, 1900 mAh, protection circuit with a second protection IC (MATD 246520 Rev 1.1), 2 wires 70 mm | LP103450JH+PCM+PTC+2 WIRES 70MM (Jauch 246520) | 1 | 1 | [Endrich](https://www.endrich.com/en/product-categories/accus-batteries/lithium-ion-cells/lithium-polymer-batteries/lp103450jh) | no price shown; inquiry or sample request | 2026-12-01, browser |
 | JST PH receptacle housing, 2 positions, mates with J3 | JST PHR-2 | 1 | 2 | [Reichelt JST PH2P BU](https://www.reichelt.de/de/de/shop/produkt/jst_-_buchsengehaeuse_1x2-polig_-_ph-185041), [Mouser 306-PHR-2](https://www.mouser.de/en/ProductDetail/JST-Commercial/PHR-2?qs=uQD7XCvsSCPbuNAeCaXSCg%3D%3D) | Reichelt 0.06 € gross; Mouser 0.089 € | 2026-12-12, browser (Reichelt); 2026-12-01, Part-DB API (Mouser) |
 | JST PH crimp contact, AWG 30–24 | JST SPH-002T-P0.5S | 2 | 4 | [Reichelt JST PH CKS](https://www.reichelt.de/de/de/shop/produkt/jst_-_crimpkontakt_buchse_-_ph-185072), [Mouser 306-SPH-002T-P0.5S](https://www.mouser.de/en/ProductDetail/JST-Commercial/SPH-002T-P0.5S?qs=QpmGXVUTftFJKuym4Sxf3w%3D%3D) | Reichelt 0.05 € gross; Mouser 0.098 € | 2026-12-12, browser (Reichelt); 2026-12-01, Part-DB API (Mouser) |
-| Thermal gel, pre-cured, 3.5 W/(m·K), 10 cc Luer-lock syringe: the U14 dose | Parker Chomerics THERM-A-GAP GEL 35VT, 65-00-GEL35VT-0010 | 0.06 to 0.22 cc | 1 syringe | [DigiKey 1944-65-00-GEL35VT-0010-ND](https://www.digikey.de/de/products/detail/parker-chomerics/65-00-GEL35VT-0010/22535470) | 30.74 € net, 64 in stock | 2026-12-12, browser |
+| Thermal gel, "fully cured", "no secondary curing required", 3.5 W/(m·K), 10 cc Luer-lock syringe: the U14 dose | Parker Chomerics THERM-A-GAP GEL 35VT, 65-00-GEL35VT-0010 | 0.06 to 0.22 cc | 1 syringe | [DigiKey 1944-65-00-GEL35VT-0010-ND](https://www.digikey.de/de/products/detail/parker-chomerics/65-00-GEL35VT-0010/22535470) | 30.74 € net, 64 in stock | 2026-12-12, browser |
 | Dispensing tip 14 GA, 12.7 mm, Luer lock, for the gel syringe | Nordson EFD 7018043 | 1 | 2 | [Weidinger WL11680](https://www.weidinger.eu/en/wl11680) | 1.32 € net each | 2026-12-12, browser |
 
 - Endrich in Nagold is the German distributor of the Jauch pack. Name the datasheet revision in
@@ -128,22 +128,31 @@ means Mouser's data through the Part-DB supplier search.
 | Digital caliper, 150 mm, outside, inside and depth, reading to within 0.03: pad row, standoff bores, screws, frame, cell | Toolland 3472B | – | 1, only if none is at hand | [Reichelt VEL 3472B](https://www.reichelt.de/de/de/shop/produkt/messschieber_analog_digital_150_mm_edelstahl-295641) | 33.69 € gross | 2026-12-01, browser |
 | Precision screwdriver Torx T4 (TX 4 × 40 mm): display screws | Wera 2067 Kraftform Micro TX 4, 05118180001 | – | 1 | [Amazon.de](https://www.amazon.de/dp/B003ES5M4E) | 12.61 € gross | 2026-12-12, browser |
 | Needle file, flat blunt, 160 mm, cut 2: shortening a display screw | Glardon Vallorbe 244200.3 | – | 1 | [feines-werkzeug.de](https://www.feines-werkzeug.de/nadelfeile-flachstumpf/244200.3) | 8.31 € gross | 2026-12-12, browser |
-| Two-channel thermometer, type K (two probes included): cell and board temperature in the validation | UNI-T UT320D | – | 1, needed; buy only if none is at hand | [Reichelt UT 320D](https://www.reichelt.com/de/de/shop/produkt/digital-thermometer_-40_bis_260_c_2_kanal-228124) | 19.99 € gross | 2026-12-12, browser |
+| Two-channel thermometer, type K (two probes included): cell and board temperature in the validation | UNI-T UT320D | – | 1, needed; buy only if none is at hand | [Reichelt UT 320D](https://www.reichelt.com/de/de/shop/produkt/digital-thermometer_-40_bis_260_c_2_kanal-228124) | 19.99 € gross | 2026-12-12, browser; its sockets taking the miniature type K plug is inferred from a UNI-T accessory listing, not stated by Reichelt or UNI-T |
 | Fine-wire thermocouple, type K, Ø0.076 mm wire, welded exposed tip, PFA, 1 m: taped to the cell and to the board in the validation | RS PRO, RS 397-1589 | – | 2, needed; buy only if none is at hand | [RS 397-1589](https://de.rs-online.com/web/p/thermoelemente/3971589) | 26.28 € net (31.27 € gross) each | 2026-12-12, search listing (page blocked) |
 | Miniature type K plug for the fine-wire thermocouple | RS PRO, RS 455-9764 | – | 2, with the thermocouples | [RS 455-9764](https://de.rs-online.com/web/p/sensor-zubehor/4559764) | 4.72 € net each | 2026-12-12, search listing (page blocked) |
-| Heat mat 7 W with plug-in thermostat (setting −55 to 110 °C): holds a closed box at 35 °C for the validation | Adelid terrarium heat mat with thermostat, EAN 5900378993889 | – | 1, needed; buy only if a 35 °C enclosure is not at hand | [Kaufland 500298784](https://www.kaufland.de/product/500298784/) | from 18.77 € | 2025-11-30 price of a search listing (page blocked) |
-| Hot-air rework station, 150 to 500 °C, adjustable air flow up to 22 l/min: low-flow warming in the validation and the TS-limit check of the board release | ZHONGDI ZD-939L | – | 1, needed; buy only if none is at hand | [Reichelt STATION ZD-939L](https://www.reichelt.com/de/en/shop/product/digital_hot_air_smd_rework_station_320w_esd-161632) | 64.99 € gross | 2026-12-12, browser |
+| Plug-in thermostat with probe, heating differential from 0.3 °C, setting −50 to 99 °C: holds the box at 35 °C | Inkbird ITC-308 | – | 1, needed; buy only if none is at hand | [eBay.de, Inkbird shop](https://www.ebay.de/p/27030427521) | 32.99 € gross, free shipping | 2026-12-12, search listing (page blocked) |
+| Heat mat 28 W, 53 × 28 cm, under the device in the box | Terra Exotica Heizmatte Standard, TE1001151 | – | 1, needed; buy only if a 20 to 30 W mat is not at hand | [terrarientechnik.de](https://www.terrarientechnik.de/) | 25.90 € gross | 2026-12-12, search listing; Terra Exotica's own shop lists it as no longer available, so any 20 to 30 W heat mat serves |
+| Box, about 30 × 20 × 15 cm inside, polystyrene or cardboard with a lid, a slot for the USB cable and the thermocouple wires | – | – | at hand | – | – | – |
+| Hair dryer with a low heat setting: warms the battery cover in the validation and RT2 in bring-up item 4 | – | – | at hand | – | – | – |
 | HSS twist drill Ø1.0 mm, three: its shank is the depth pin for the standoff bores | HELLER 17790 | – | 1 pack | [Reichelt BOHRER S1,0MM](https://www.reichelt.com/de/en/hss-steel-drill-bit-din-338rn-1-0-mm-three-piece-set-bohrer-s1-0mm-p44061.html) | 1.85 € gross | 2026-12-12, browser |
 | USB 2.0 cable, USB-A to USB-C, 1 m | Delock 83600 | – | 1 | [Reichelt DELOCK 83600](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_kabel_c_stecker_auf_a_stecker_1_m-155778) | 4.49 € gross | 2026-12-01, browser |
 | USB 2.0 cable, USB-C to USB-C, 1 m: checks the CC pull-downs | StarTech USB2CC1M | – | 1 | [Reichelt ST USB2CC1M](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_kabel_usb-c_auf_usb-c_1_m-280354) | 16.00 € gross | 2026-12-01, browser |
 | Closed headphones, 32 Ω, 3.5 mm plug | Sennheiser HD 200 PRO (507182) | – | 1 | [Thomann 467697](https://www.thomann.de/de/sennheiser_hd_200_pro.htm) | 65 € gross | 2026-12-01, browser |
 
 - The validation of the charge cut-off (board release README, "Charge cut-off at the cell") needs the
-  two-channel thermometer, the two fine-wire thermocouples with their plugs, a closed box held at 35 °C
-  and the hot-air station; it runs on one device of a build. Bought new, these and the drill come to
-  about 179 € gross before shipping (19.99 + 2 × 31.27 + 2 × 5.62 + 18.77 + 64.99 + 1.85), 114 € when
-  a hot-air station is at hand; Reichelt, RS and Kaufland each charge their own shipping. The two
-  probes of the UT320D are not fine-wire; the board README asks for wires of 0.1 mm or thinner.
+  two-channel thermometer, the two fine-wire thermocouples with their plugs, a box held at 35 °C by the
+  thermostat and the heat mat, and a hair dryer; it runs on one device of a build. The device lies on two
+  wooden strips above the mat, the thermostat's probe beside it. Bought new, the items above and the drill
+  come to 154.51 € gross (19.99 + 2 × 31.27 + 2 × 5.62 + 32.99 + 25.90 + 1.85, the RS plugs 4.72 € net
+  each), before the shipping of RS, Reichelt and the mat's shop. The UT320D's own probes are not
+  fine-wire; the board README asks for wires of 0.1 mm or thinner. A 7 W terrarium mat (36 °C, 40 °C
+  with insulation, by its own listing) does not hold the box at 35 °C with margin.
+- The hair dryer warms the battery cover from 30 cm or more on its lowest heat; the cover stays below
+  60 °C, under the 68 °C heat deflection temperature of PETG Basic (Bambu Lab, *PETG Basic Technical Data
+  Sheet* V3.0, ISO 75 at 1.8 MPa,
+  https://store.bblcdn.com/s1/default/cb94589bf7994fdcbfa833badefae9cd/Bambu_PETG_Basic_Technical_Data_Sheet.pdf,
+  accessed 2026-12-12).
 - A JST PH crimp tool for 28–30 AWG, such as the JST WC-240
   ([RS 688-0877](https://uk.rs-online.com/web/p/crimp-tools/6880877)), crimps the cell plug; its price
   was not read.

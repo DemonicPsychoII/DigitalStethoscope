@@ -182,7 +182,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | U1 | ESP32-S3-WROOM-1-N16R8 | top | 96.5…122.0 | 0 | 15.6…18.85 | 25.5 × 18.0 × 3.25 | antenna end +x; antenna area x 116.0…122.0 beyond the PCB edge | 107.55, 18.0 | [1] |
 | J3 | Cell connector JST B2B-PH-K-S, through hole, hand-soldered | **bottom** | body 4.3…8.8; pins at 6.0 | body −6.88…−0.98; pins at −4.93 and −2.93 | 6.0…14.0 mated; pins with solder to 17.4 | body 5.9 × 4.5 × 6.0, pin row 1.7 from one face; 0.5 square pins 3.4 below the seating plane; 8.0 mated height with PHR-2 | plug enters from below | pins 4.3, 13.07 and 4.3, 15.07 | [14] |
 | U14 | Overheat switch TMP390 | **bottom** | 53.2 in the zone 20.0…55.0 | −11.5 in the zone −15.0…+15.0 | 13.3…14.0 | SOT-563 | towards the cell | u 51.5, v 6.5; zone u 18.3…53.3, v 3.0…33.0 | [der] |
-| GEL-U14 | Thermal gel on U14, Parker Chomerics THERM-A-GAP GEL 35VT, pre-cured, non-curing: a dome inside the Ø8.0 window of the gauge FIX2, drawn off flat 4.3 above the PCB bottom | **bottom** | on U14 at 53.2 | on U14 at −11.5 | 9.7…14.0 as dispensed | about 60 to 220 mm³ | reaches cells of 9.0 to 10.0 at the widest printed heights; squeezed by the cell after cycling it flows aside over the PCB bottom, Ø16.1 at the most | — | [38] |
+| GEL-U14 | Thermal gel on U14, Parker Chomerics THERM-A-GAP GEL 35VT, "fully cured", "no secondary curing required": a dome inside the Ø8.0 window of the gauge FIX2, drawn off flat 4.3 above the PCB bottom | **bottom** | on U14 at 53.2 | on U14 at −11.5 | 9.7…14.0 as dispensed | about 60 to 220 mm³ | reaches cells of 9.0 to 10.0 at the widest printed heights; squeezed by the cell after cycling it flows aside over the PCB bottom, Ø16.1 at the most | — | [38] |
 | DSP1 | Display Waveshare 1.28inch LCD Module (SKU 19192), its PH2.0 connector removed | — | centre 51.0; board 32.25…72.7 | 0; board ±18.75, tab ±8.5 | 18.19…24.29 | board Ø37.5 × 1.6 with a tab to +21.7; glass Ø35.5 × 2.0; four M2 standoffs 3.5 × 2.5 at ±9.3, ±13.35 | screwed to the PCB on four spacers, display face up and 0.71 below the top wall, tab towards +x; nothing of the housing touches it | — | [31] |
 | DSPF | Display spacers, PETG, two | — | 60.3 | ±13.35 | 15.6…18.19 | Ø4.6, bore Ø2.2; half rings from the PCB up to z 16.99 on the side towards y 0 | between the PCB and the front standoffs, on the screws | — | [der] |
 | DSPS1…4 | Display screws M2 × 6, ultra-low head, Misumi CBSTSE2-6 (length +0/−0.4), Torx T4 | through the PCB from the bottom | 41.7, 60.3 | ±13.35 | 13.4…20.0 | head Ø4.0 × 0.5 (at most 0.6) on the PCB bottom; length under the head 5.6 to 6.0 | through plain Ø2.2 holes and the spacer frame into the standoffs; each screw goes in as it is, filed shorter or replaced by a longer one of the lot after measuring the standoff bore, the PCB, the frame column and the screw (section 12, display screws), so that its tip stays 0.2 or more short of the bore bottom and it goes in 1.0 or more | — | [37] |
@@ -245,7 +245,7 @@ the cell bay has 1.4 between the cell after cycling and the PCB bottom, 1.1 at t
 printed heights.
 
 **Thermal gel on U14.** Parker Chomerics THERM-A-GAP GEL 35VT [38] couples U14 to the face of the
-cell. The gel is pre-cured and does not cure further; it is tacky, insulating (8 kV/mm, 10¹³ Ω·cm),
+cell. The gel is "fully cured" and needs "no secondary curing" [38]; it is tacky, insulating (8 kV/mm, 10¹³ Ω·cm),
 conducts 3.5 W/(m·K), resists slump in vertical application and is reworkable [38]. A printed gauge,
 FIX2, sets the dose: it lies on the PCB bottom around U14, located on the two display screw heads at
 y −13.35, and its top face stands 4.3 above the PCB bottom around a Ø8.0 window. Gel dispensed onto
@@ -394,7 +394,7 @@ least 3 thick serves when no nest is at hand.
 
 | Step | Parts | Path (housing coordinates) |
 |---|---|---|
-| 0 | PCB with its parts, before the housing: SW1, J3, U14, the J2 stakes and RT2 soldered by hand (RT2's bead stays loose); firmware flashed over USB-C and the bring-up of the board release README passed on the open board, where BOOT, RESET and the top-side test points are reachable (its item 1 with RT2 fitted, the U14 trip test and the forced switch-off on every board) | — |
+| 0 | PCB with its parts, before the housing: SW1, J3, U14, the J2 stakes and RT2 soldered by hand (RT2's bead stays loose); firmware flashed over USB-C and the bring-up of the board release README passed on the open board, where BOOT, RESET and the top-side test points are reachable (its item 1 with RT2 fitted, which holds from a room temperature of about 10 °C up, the U14 trip test and the forced switch-off on every board); a jumper cut for a check (JP1, JP2) bridged again with solder | — |
 | 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±10.5 | — |
 | 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up; the support ring broken out of the lens pocket, a ring of 3M 467MP laid on the pocket floor around the window and the lens LENS1 pressed onto it | along −z |
 | 3 | Top shell laid face down into the assembly nest | — |
@@ -477,7 +477,11 @@ them.
 charging through the charger's TS input only at 50.8 to 58.8 °C, and U14 reads at most about half of the
 cell's temperature through the gel. On one device of a build, the board release README ("Charge cut-off
 at the cell") gives the procedure and the criteria: a control run without gel after step 12 and before
-the gel is dosed, and the validation after the final closing. Until one device has passed, no device
+the gel is dosed, and the validation after the final closing. On that device two fine-wire
+thermocouples stay in from the control run to the end of the validation, the one exception to a free
+PCB bottom over the cell bay: one on the PCB bottom at x 53.2, y −2.0, outside the gauge FIX2 and the
+largest gel spread, one on the cell's top face at x 43.2, y −8.0, their wires led along the PCB and the
+cell face, beside the cell and out under the cover's edges at y ±19. Until one device has passed, no device
 charges unattended.
 
 **Condition of use.** Do not charge in direct sun or on a warm surface (board release README, Conditions
@@ -550,7 +554,7 @@ positions are given in sections 3, 4 and 6.
 35. IPC, *IPC-A-610E, Acceptability of Electronic Assemblies*, 2010, section 7.3.3, Table 7-3 (protrusion in supported holes: lead end discernible in the solder; at most 2.5 for class 2) and its Note 2 (connector leads exempt from the maximum). Redline copy: https://datasheet.datasheetarchive.com/originals/crawler/acdi.com/4fa15157e5b81fef1873e725a900d3e8.pdf, accessed 2026-12-03.
 36. JLCPCB, *PCB capabilities* (non-plated holes, hole tolerance +0.13/−0.08). https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-12.
 37. NBK, *SETS-M2* product data (M2, head Ø4 −0.4/0, head height 0.5 ± 0.1, lengths 4 to 12). https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/ornament/SETS/SETS-M2/; MISUMI, *CBSTSE2-6* product data (head Ø4.0 × 0.5, Torx No. 4, length +0/−0.4, EN 1.4301), catalogue p. 2-196. https://de.misumi-ec.com/vona2/detail/110300244240/?HissuCode=CBSTSE2-6; both accessed 2026-12-12. ISO 4759-1:2000, *Tolerances for fasteners — Part 1: Bolts, screws, studs and nuts — Product grades A, B and C*, length tolerance js15 for grade A.
-38. Parker Chomerics, *THERM-A-GAP GEL 35VT*, data sheet CHODS1061, November 2026 (pre-cured, one component; 3.5 W/(m·K); dielectric strength 8 kV/mm; volume resistivity 10¹³ Ω·cm; −55 to 200 °C; TML 0.09 %, CVCM 0.01 % to ASTM E595; resistant to slump in vertical application; reworkable; very low compression forces; bond lines typically up to 4 mm). https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf, accessed 2026-12-12.
+38. Parker Chomerics, *THERM-A-GAP GEL 35VT*, data sheet CHODS1061, November 2026 ("fully cured", "no secondary curing required", one component; 3.5 W/(m·K); dielectric strength 8 kV/mm; volume resistivity 10¹³ Ω·cm; −55 to 200 °C; TML 0.09 %, CVCM 0.01 % to ASTM E595; resistant to slump in vertical application; reworkable; very low compression forces; bond lines typically up to 4 mm). https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf, accessed 2026-12-12.
 39. Master Watch Parts, *Uhrenglas Mineralglas flach 1 mm, Ø31–50 mm*, product data (variant Ø36.00, tolerance ± 0.1 mm, thickness 1 mm). https://master-watch-parts.com/produkt/mineralglas-fuer-armbanduhren-1mm/, accessed 2026-12-12.
 
 ---

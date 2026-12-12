@@ -15,7 +15,7 @@ const SOURCES = {
   iso7045: { label: "ISO 7045:2011, pan head screws with type H cross recess (M2.5: recess no. 1, M2: recess no. 0)", url: "https://www.iso.org/standard/50254.html" },
   misumi: { label: "MISUMI CBSTSE2-6: M2 × 6, head Ø4.0 × 0.5, hexalobular socket No. 4 (Torx T4), length +0/−0.4", url: "https://de.misumi-ec.com/vona2/detail/110300244240/?HissuCode=CBSTSE2-6" },
   tdkNtc: { label: "TDK B57861S data sheet, January 2018, mounting instructions p. 7: iron at most 360 °C for at most 2 s, at least 6 mm from the thermistor", url: "https://www.tdk-electronics.tdk.com/inf/50/db/ntc/NTC_Mini_sensors_S861.pdf" },
-  gel: { label: "Parker Chomerics THERM-A-GAP GEL 35VT, data sheet CHODS1061, November 2026: pre-cured, reworkable, slump resistant, very low compression forces", url: "https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf" },
+  gel: { label: "Parker Chomerics THERM-A-GAP GEL 35VT, data sheet CHODS1061, November 2026: \"fully cured\", \"no secondary curing required\", reworkable, slump resistant, very low compression forces", url: "https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf" },
   batteryRegulation: { label: "Regulation (EU) 2023/1542, Article 11: removability and replaceability of portable batteries", url: "https://eur-lex.europa.eu/eli/reg/2023/1542/oj" },
 };
 
@@ -43,7 +43,7 @@ const BOM = {
   depthPin: { name: "HSS twist drill Ø1.0, its shank as depth pin for the standoff bores", mpn: "HELLER 17790 (pack of 3)", link: `${ORDERING_LIST}#tools-and-test-equipment` },
   thermocouple: { name: "Fine-wire thermocouple type K, Ø0.076 wire, with a miniature plug (validation; buy only if none is at hand)", mpn: "RS PRO 397-1589 + 455-9764", link: `${ORDERING_LIST}#tools-and-test-equipment` },
   thermometer: { name: "Two-channel type K thermometer (validation; buy only if none is at hand)", mpn: "UNI-T UT320D", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  enclosureHeater: { name: "Heat mat with thermostat for a closed box at 35 °C (validation; buy only if none is at hand)", mpn: "Adelid 7 W with thermostat", link: `${ORDERING_LIST}#tools-and-test-equipment` },
+  enclosureHeater: { name: "Thermostat and a 20–30 W heat mat for a box at 35 °C (validation; buy only if not at hand)", mpn: "Inkbird ITC-308 + Terra Exotica 28 W", link: `${ORDERING_LIST}#tools-and-test-equipment` },
   gelTip: { name: "Dispensing tip 14 GA, Luer lock, for the gel syringe", mpn: "Nordson EFD 7018043", link: `${ORDERING_LIST}#power` },
   lightPipeStatus: { name: "Light pipe Ø2.8 × 9.53, press fit (LP1, status)", mpn: "Bivar PLP2-375", link: `${ORDERING_LIST}#mechanical-hardware` },
   lightPipeCharge: { name: "Light pipe Ø2.8 × 2.5, press fit (LP2, charge)", mpn: "Bivar PLP2-100-D", link: `${ORDERING_LIST}#mechanical-hardware` },
@@ -133,7 +133,7 @@ const STEPS = [
       "U14 TI TMP390A2DRLR, SOT-563, bottom side: pin 1 (SETA) beside the silkscreen dot at u 52.25, v 7.0",
       "The four J2 shell stakes, from the bottom side, before a plug goes in for the first time",
       "U17 TI TPS3420DDRYR, top side, only on a board ordered without it (order guide, Step 0, route 2): hot air and flux under a microscope",
-      "RT2 TDK B57861S0103F040 on the open board, before bring-up: bare lead ends shortened to about 3 mm, soldered to its two bottom-side wire pads; the bead stays loose until it is taped to the cell (M15). With RT2 fitted the charger sees its TS input in range, so no substitute resistor is needed",
+      "RT2 TDK B57861S0103F040 on the open board, before bring-up: bare lead ends shortened to about 3 mm, soldered to its two bottom-side wire pads; the bead stays loose until it is taped to the cell (M15). With RT2 fitted the charger sees its TS input in range from a room temperature of about 10 °C up (board README, Bring-up item 1), so no substitute resistor is needed; in a colder room, warm the board to room temperature first",
     ],
     tools: [
       "Temperature-controlled soldering iron, fine and chisel tips; lead-free solder wire; no-clean flux",
@@ -187,14 +187,14 @@ const STEPS = [
     show: ["board", "SW1", "SW1-LEADS", "J3", "U14"], orientation: "upright",
     highlight: ["J2", "S3", "S4", "D1", "D2"],
     parts: ["Board with SW1, J3, U14, the J2 stakes and RT2 soldered; cell with its plug for the battery checks"],
-    tools: ["USB-A to USB-C cable", "PC with the firmware image and its flashing tool", "Headphones on J1", "Multimeter; test lead with two micro hooks", "Type K thermometer and hot-air source for item 4, on one board"],
+    tools: ["USB-A to USB-C cable", "PC with the firmware image and its flashing tool", "Headphones on J1", "Multimeter; test lead with two micro hooks", "Type K thermometer and the hair dryer on its lowest heat for item 4, on one board"],
     cues: [{ part: "J2", text: "USB-C: flash here" }, { part: "S3", text: "BOOT (fallback)" }, { part: "S4", text: "RESET" }, { part: "D1", text: "status LED" }, { part: "D2", text: "charge LED" }],
     checks: [
-      "The bring-up of the board release README, in its order, while the top-side test points are reachable: item 1 (TP36 to GND 0.145 to 0.78 V with USB connected, RT2 fitted), items 2 and 3 (supply voltages; charge current and charge light; the U14 trip test, TP35 to TP2, every board), item 4 on one board (RT2 warmed with the bead loose), items 5 to 8 and 10 to 11, the TP45 part of item 9, and item 12, the forced switch-off, every board. The validation of item 3 and the acoustic part of item 9 need the closed housing (V1, M14).",
+      "The bring-up of the board release README, in its order, while the top-side test points are reachable: item 1 (TP36 to GND 0.145 to 0.78 V with USB connected, RT2 fitted; RT2 reads in range from a room temperature of about 10 °C up), items 2 and 3 (supply voltages; charge current and charge light; the U14 trip test, TP35 to TP2, every board), item 4 on one board (RT2 warmed with the bead loose), items 5 to 8 and 10 to 11, the TP45 part of item 9, and item 12, the forced switch-off, every board. The validation of item 3 and the acoustic part of item 9 need the closed housing (V1, M14).",
       "Plug or swap the cell only with USB unplugged.",
       "Flash over USB-C; fallback while the board is bare: hold BOOT (S3), tap RESET (S4). Status LED, SW1, E1, E2 and SW2 read; tapping near the acoustic hole is heard in the headphones.",
       "J2 by hand: twenty plug cycles and a sideways push in each direction; J2 does not move and its joints do not crack.",
-      "A board that fails an item is set aside. Unplug the cell again; record the firmware version and the board serial.",
+      "A jumper cut for a check (JP1 in items 3 and 10, JP2 in item 7) is bridged again with solder before the board goes on (board README, Bring-up). A board that fails an item is set aside. Unplug the cell again; record the firmware version and the board serial.",
     ],
     bom: [],
   },
@@ -206,7 +206,7 @@ const STEPS = [
     tools: ["Caliper reading to within 0.03", "Fine flat needle file; an M2 nut", "Precision Torx T4 driver"],
     cues: [{ part: "DSPF", text: "measure each column height s" }],
     checks: [
-      "Test fit, before the frame goes on the board: four screws through the frame's columns turn by hand into the module's standoffs and the frame lies on all four without force. A frame that binds is reprinted; it is not forced.",
+      "Test fit, before the frame goes on the board: four screws through the frame's columns into the module's standoffs, each turned only two or three turns, until its thread engages, never to its head: without the board under the frame a screw would go about 1.6 deeper than in the assembly and could bottom in its bore. The frame lies on all four columns without force; a frame that binds is reprinted, not forced.",
       "For each post: t = PCB thickness beside the hole; s = frame column height; L = screw length under the head; i = L − t − s, with b from A1.",
       "1.12 ≤ i ≤ b − 0.32: the screw goes in as it is. i > b − 0.32: file it to t + s + b − 0.42 and measure it 0.1 shorter at most: screw the nut on past the cut, file the tip flat, chamfer 0.3 × 45°, unscrew the nut over the new end. i < 1.12: take a longer screw of the eight; if none gives 1.12, order a further pack of screws and measure again. A screw is never used outside the rule.",
       "Each screw lies next to its post, labelled H6 to H9.",
@@ -222,14 +222,14 @@ const STEPS = [
       "Eight 30 AWG silicone wires, each cut to the length of the table row nearest the pad row of A1 (mechanics README, Display), ± 0.3, ends stripped 1.0 and tinned",
     ],
     tools: [
-      "Hot-air station or two irons to lift the connector; solder wick for the pads",
+      "Two irons, or a hot-air station where one is at hand, to lift the connector; solder wick for the pads",
       "Caliper for the pad row on the bare pads",
       "Wire stripper for 30 AWG, flush cutters, ruler",
       "Polyimide tape",
     ],
     cues: [{ part: "HRN1", text: "pad k wire → module pin 9 − k", kind: "warn" }],
     checks: [
-      "On the bare pads, measure the pad row again; when it differs by more than 0.2 from A1, cut by the new value.",
+      "On the bare pads, measure the pad row again. Within 0.2 of A1, cut by A1; differing by more, cut by the new value. A new value outside 45.5 to 49.5, or one differing from A1 by more than 0.5, is measured a third time from the other standoff; when it stays there, the module is not wired: the table does not cover it, and a replacement module is ordered.",
       "The eight module pads are flat and free of bridges after the connector is off.",
       "Each wire carries its J4 pad number on a tape flag; the wire for J4 pad k sits on module pin 9 − k: pad 1 to pin 8 (VCC), pad 8 to pin 1 (BL).",
       "The band lies flat on the module back, taped, the free ends towards the module's rear edge.",
@@ -251,7 +251,7 @@ const STEPS = [
     ],
     cues: [{ part: "DSPF", text: "frame: one part, four columns" }, { part: "J4", text: "J4 pad 1 at +y (VCC)" }],
     checks: [
-      "A screw that stops before its head sits is backed out at once, not forced: the pin measures the drilled depth, not where the thread ends. Measure that screw's bore again and file the screw by the rule of P6.",
+      "A screw that stops before its head sits is backed out at once, not forced: the pin measures the drilled depth, not where the thread ends. Measure that bore again through the board: the Ø1.0 pin through the board hole and the frame column to the bottom of the bore; the depth is the pin length below the board bottom less t and s of that post. File the screw by the rule of P6 with that depth.",
       "The frame stands on the board on all four columns; the module sits on all four columns.",
       "The heads lie flat on the board bottom and do not turn further with fingertip force.",
       "With USB connected, the display shows its test pattern; no wire lies across a column or the board edge.",
@@ -431,13 +431,20 @@ const STEPS = [
     bom: [["chestpiece", 1]],
   },
   {
-    id: "V0", kind: "assembly", interface: "13", title: "Validation device only: control run without gel",
+    id: "V0", kind: "assembly", interface: "13", title: "Validation device only: thermocouples on, control run without gel",
     show: ["placed"], orientation: "upside",
-    parts: ["On the one device that is validated: the cell plugged in and laid into the bay with RT2 taped to it, no gel on U14, the fine-wire thermocouples fitted, the cover closed"],
-    tools: ["Two fine-wire type K thermocouples and a two-channel reading", "Enclosure held at 35 °C", "Hot-air source at low flow"],
+    parts: [
+      "On the one device that is validated, cover off and the bay empty: the board thermocouple taped flat to the PCB bottom at x 53.2, y −2.0, 9.5 from U14, outside the gauge FIX2 (y −17.45…−5.6) and the largest gel spread (y −3.45 at the most); its junction under a strip of polyimide tape, its wire along the PCB bottom to y +17, down beside the cell (0.5 between the cell and the bay wall) and out under the cover's edge at y +19",
+      "RT2 taped to the cell's rear face, the cell thermocouple taped to the cell's top face at x 43.2, y −8.0, 10.6 from U14, outside the gel and clear of the display screw head at x 41.7, y −13.35, its wire along the cell face at x 46 to the cell's −y edge and out under the cover's edge at y −19; where a wire passes under the cover's edge, the cover may sit up to the wire's thickness proud",
+      "The cell plugged in and laid into the bay, no gel on U14, the cover closed and screwed, both wires out",
+    ],
+    tools: ["Two fine-wire type K thermocouples and the two-channel thermometer", "Box held at 35 °C, with an opening for the USB cable and the two thermocouple wires", "Household hair dryer, lowest heat", "Multimeter"],
     cues: [{ part: "U14", text: "no gel for the control run", kind: "warn" }],
     checks: [
-      "Control run as in the board release README, \"Charge cut-off at the cell\", Validation item 5: charging goes on up to 45 °C at the cell. Then cover and cell out again for M15.",
+      "Cell at 3.6 to 3.9 V at the start of the run (board README, Validation item 2): cover off, cell unplugged with USB unplugged, the multimeter's probe tips in the two contact openings of the PHR-2 plug; above 3.9 V, run the device on the cell (display on, no USB) and measure again after each hour; below 3.6 V, charge it with USB and measure again.",
+      "At the soak, both thermocouples read within 1.0 °C of each other; a larger difference means a junction that does not touch its face or a thermocouple to be exchanged before the run.",
+      "Control run as in the board release README, \"Charge cut-off at the cell\", Validation items 2, 3 and 5: charging goes on up to 45 °C at the cell. Warm with the hair dryer on its lowest heat from 30 cm or more, moving it over the battery cover: read the cell thermocouple every minute and move the dryer further away when it rose by more than 1 K; the cover's outside stays below 60 °C, under PETG Basic's 68 °C heat deflection temperature: check it between readings with one of the UT320D's own probes held on the cover in place of the board channel.",
+      "Then the cover off and the cell out with its thermocouple and RT2 still taped to it; the board thermocouple stays on the PCB for M15 to V1.",
     ],
     bom: [["thermocouple", 2], ["thermometer", 1], ["enclosureHeater", 1]],
   },
@@ -447,10 +454,10 @@ const STEPS = [
     parts: [
       "Gauge FIX2 on the PCB bottom in the open bay, its holes over the two display screw heads at y −13.35",
       "THERM-A-GAP GEL 35VT onto U14 inside the gauge window, clear of its wall, until the dome stands above the gauge; a straight edge drawn along the gauge top; the gauge lifted straight off",
-      "RT2 taped upright to the rear face of the cell beside its leads, leads up",
+      "RT2 taped upright to the rear face of the cell beside its leads, leads up (on the validation device it is taped already, V0)",
       "BT1 plugged into J3 and laid into the bay on the polyimide pull tab",
     ],
-    tools: ["Caliper", "Gel syringe with the 14 GA tip [gel]", "Steel rule as straight edge", "Polyimide tape"],
+    tools: ["Gel syringe with the 14 GA tip [gel]", "Steel rule as straight edge", "Polyimide tape"],
     cues: [{ part: "U14", text: "gel dome inside the gauge window", kind: "warn" }, { part: "J3-PLUG", text: "plug into J3: red → pin 1 (+)", kind: "warn" }, { part: "BT1", text: "pull tab under the cell" }],
     checks: [
       "The dome does not touch the window wall; its flat top stands level with the gauge top.",
@@ -494,11 +501,14 @@ const STEPS = [
   {
     id: "V1", kind: "assembly", interface: "13", title: "Validation of the charge cut-off with the cell warmer than the board (one device)",
     show: ["placed"], orientation: "upside",
-    parts: ["The closed device of V0, now with the gel dosed and the imprint checked"],
-    tools: ["Two fine-wire type K thermocouples and a two-channel reading", "Enclosure held at 35 °C", "Hot-air source at low flow"],
+    parts: ["The device of V0 after M15 to M18: the gel dosed and its imprint checked, the board thermocouple still on the PCB, the cell thermocouple still on the cell, both wires out under the cover's edges, the cover closed and screwed"],
+    tools: ["Two fine-wire type K thermocouples and the two-channel thermometer", "Box held at 35 °C", "Household hair dryer, lowest heat", "Multimeter"],
     cues: [{ part: "U14", text: "U14 is the only limit below 45 °C", kind: "warn" }],
     checks: [
-      "Validation items 1 to 4 of the board release README, \"Charge cut-off at the cell\": charging stops before the cell reads 45 °C. RT2 on the cell stops charging only at 50.8 to 58.8 °C; U14 reads at most about half of the cell's temperature, so a correctly built device can fail. If it fails, the README's measures apply in its order.",
+      "Cell at 3.6 to 3.9 V at the start of the run (board README, Validation item 2): cover off, cell unplugged with USB unplugged, the multimeter's probe tips in the two contact openings of the PHR-2 plug; above 3.9 V, run the device on the cell (display on, no USB) and measure again after each hour; below 3.6 V, charge it with USB and measure again.",
+      "At the soak, both thermocouples read within 1.0 °C of each other.",
+      "Validation items 2 to 4 of the board release README, \"Charge cut-off at the cell\", warmed as in V0: charging stops before the cell reads 45 °C. RT2 on the cell stops charging only at 50.8 to 58.8 °C; U14 reads at most about half of the cell's temperature, so a correctly built device can fail. If it fails, the README's measures apply in its order.",
+      "Afterwards the thermocouples come off: cover off, cell out, the tape and the board thermocouple off the PCB bottom without touching the gel, the cell back in the same place, cover on.",
       "Until one device of the build has passed, no device charges unattended.",
     ],
     bom: [],
@@ -544,7 +554,7 @@ const PRECHECK = {
   ],
   issues: [
     { id: "C2", severity: "open", title: "The charge cut-off can fail its validation on a correctly built device", evidence: "RT2 on the cell stops charging only at 50.8 to 58.8 °C; U14 is the only limit below 45 °C and reads at most about half of the cell's temperature through the gel (board release README, Charge cut-off at the cell).", fix: "V0 and V1 run the validation on one device; until it passed, no device charges unattended. If it fails, the README's measures apply in its order. Condition of use: do not charge in direct sun or on a warm surface." },
-    { id: "C1", severity: "open", title: "A new cell needs a new gel dose", evidence: "THERM-A-GAP GEL 35VT is non-curing and parts between the cell and U14 when the cell comes out; a new cell meets a dose shaped by the old one.", fix: "The cell change includes the gel step with the gauge FIX2 and the trial closing. Whether the spare-cell service part carries the gauge and a gel portion is a decision for the product." },
+    { id: "C1", severity: "open", title: "A new cell needs a new gel dose", evidence: "THERM-A-GAP GEL 35VT needs no secondary curing, stays a gel and parts between the cell and U14 when the cell comes out; a new cell meets a dose shaped by the old one.", fix: "The cell change includes the gel step with the gauge FIX2 and the trial closing. Whether the spare-cell service part carries the gauge and a gel portion is a decision for the product." },
   ],
 };
 

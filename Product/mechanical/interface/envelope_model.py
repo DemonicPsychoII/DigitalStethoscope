@@ -113,7 +113,7 @@ PRINTED_HEIGHT_TOLERANCE = 0.15  # on every printed height that sets the PCB bot
 # x 10.0, its leads leaving upwards, under polyimide tape (0.1 with its adhesive).
 CELL_NTC = (7.4, 10.0, 3.0, 8.0, 3.0, 10.0)  # x, y, z ranges
 # U14 on the PCB bottom over the cell, coupled to the cell by Parker Chomerics THERM-A-GAP GEL 35VT,
-# a pre-cured, non-curing silicone gel. A printed gauge, FIX2, sets the dose: it lies on the PCB bottom
+# a silicone gel that its data sheet calls "fully cured", with "no secondary curing required". A printed gauge, FIX2, sets the dose: it lies on the PCB bottom
 # around U14, registered on two display screw heads, and its top face stands U14_GEL_DOSE[1] above
 # the PCB bottom. Gel dispensed onto U14 inside its Ø U14_GEL_DOSE[0] window, clear of the window wall,
 # and drawn off flat along the gauge top forms a dome that reaches the thinnest accepted cell at the

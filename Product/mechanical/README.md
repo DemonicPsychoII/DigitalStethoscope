@@ -260,7 +260,7 @@ sits on the PCB bottom over the cell at x 53.2, y −11.5, inside a zone the int
 (x 20…55, y ±15, at most 0.7 below the PCB); soldered to the board, it reads at most about half of the
 cell's temperature through the gel. The board release README ("Charge cut-off at the cell") derives
 this and gives the validation, its criteria and the measures if it fails. Parker Chomerics THERM-A-GAP GEL 35VT [11] joins U14 to the face of the
-cell. The gel is pre-cured and does not cure further; it is tacky, insulating (8 kV/mm), conducts
+cell. Its data sheet calls the gel "fully cured", with "no secondary curing required"; it is tacky, insulating (8 kV/mm), conducts
 3.5 W/(m·K), resists slump in vertical application and is reworkable. The printed gauge FIX2 sets
 its dose: it lies on the PCB bottom in the open cell bay, its holes over the two display screw heads
 at y −13.35, and its top face stands 4.3 above the PCB bottom around a Ø8.0 window over U14. Gel
@@ -419,7 +419,9 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    stays unchanged and goes back for replacement.
 1. Solder SW1, J3, U14, the J2 stakes and RT2 by hand (RT2's bead stays loose), flash the firmware
    over USB-C and run the bring-up of the board release README on the open board, where BOOT, RESET
-   and the top-side test points are still reachable.
+   and the top-side test points are still reachable. With RT2 fitted, the charger's TS input is in
+   range from a room temperature of about 10 °C up; a jumper cut for a bring-up check is bridged again
+   before the board goes into the housing.
 2. Break off the two support tubes under the rear bosses of the bottom shell first: the H1 tube's
    Ø3.6 bore would stop the Ø5.0 head of the H1 screw. Then press the heat-set inserts: five
    RX-M2.5x5.7 into the top-shell bosses; into the loose bottom shell one RX-M2.5x5.7 into the
@@ -457,13 +459,16 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     M2 × 6.
 11. Bond the support pad under the front end with Loctite 406; press the chestpiece stem into the
     adapter with the diaphragm down.
-12. On the one device that is validated, first the control run without gel of the board release
-    README, with the cell in and the cover closed; then cover and cell out again. Lay the gel gauge FIX2 on the PCB bottom in the open bay, its holes over the two display screw
-    heads at y −13.35; dispense THERM-A-GAP GEL 35VT onto U14 inside the window, clear of its wall,
-    until the dome stands above the gauge, draw a straight edge along the gauge top and lift the gauge
-    straight off. Tape the leaded NTC, soldered to its two pads on the PCB bottom, upright to the rear
-    face of the cell beside its leads with polyimide tape, leads up; plug the cell and lay it into the
-    bay with its leads to the rear, on the polyimide pull tab.
+12. Tape the leaded NTC, soldered to its two pads on the PCB bottom, upright to the rear face of the
+    cell beside its leads with polyimide tape, leads up. On the one device that is validated, first
+    fit the two thermocouples (assembly plan, V0: one on the PCB bottom at x 53.2, y −2.0, one on the
+    cell's top face at x 43.2, y −8.0, both wires out under the cover's edges), lay the cell in, close
+    the cover and make the control run without gel of the board release README; then cover and cell out
+    again, the NTC and the cell thermocouple staying on the cell and the board thermocouple on the PCB.
+    Lay the gel gauge FIX2 on the PCB bottom in the open bay, its holes over the two display screw heads
+    at y −13.35; dispense THERM-A-GAP GEL 35VT onto U14 inside the window, clear of its wall, until the
+    dome stands above the gauge, draw a straight edge along the gauge top and lift the gauge straight
+    off. Plug the cell and lay it into the bay with its leads to the rear, on the polyimide pull tab.
 13. Trial closing: hook the cover in at the front, swing it up and fasten the screw; then take the
     cover and the cell out again. The gel shows a flat imprint of the cell, Ø3.0 or more, over U14;
     with less, add gel with the gauge and repeat. Put the same cell back in the same place, hook the
