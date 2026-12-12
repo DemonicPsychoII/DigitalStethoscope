@@ -29,11 +29,11 @@
         0.0,
         0.0
       ],
-      "print_note": "outer top face on the plate; the dish, the cap hole and the slots print as first layers",
-      "designed_supports": 0,
+      "print_note": "outer top face on the plate; the dish, the cap hole and the slots print as first layers; a designed ring in the lens pocket carries its floor and breaks out after printing",
+      "designed_supports": 1,
       "print_size": [
         125.0,
-        48.2,
+        50.2,
         15.0
       ]
     },
@@ -55,8 +55,8 @@
       "designed_supports": 2,
       "print_size": [
         125.0,
-        48.2,
-        18.2
+        50.2,
+        17.69
       ]
     },
     {
@@ -122,7 +122,7 @@
       "print_size": [
         13.0,
         13.0,
-        6.2
+        6.24
       ]
     },
     {
@@ -157,16 +157,60 @@
       "stl": "stl/PAD1_chestpiece-support-pad.stl",
       "3mf": "3mf/PAD1_chestpiece-support-pad.3mf",
       "print_rotation_degrees": [
-        0.0,
+        180.0,
         0.0,
         0.0
       ],
-      "print_note": "flat on the plate; bonded to the housing underside",
+      "print_note": "bonded face on the plate; the ring around the bell rim prints on top",
       "designed_supports": 0,
       "print_size": [
-        39.0,
-        39.0,
-        1.0
+        39.9,
+        37.8,
+        1.8
+      ]
+    },
+    {
+      "reference": "DSPG",
+      "name": "Display harness guide with the two rear spacers",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/DSPG_display-harness-guide.step",
+      "copies": 1,
+      "stl": "stl/DSPG_display-harness-guide.stl",
+      "3mf": "3mf/DSPG_display-harness-guide.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "spacer tops and cross bar on the plate, spacers up",
+      "designed_supports": 0,
+      "print_size": [
+        4.6,
+        31.3,
+        2.59
+      ]
+    },
+    {
+      "reference": "DSPF",
+      "name": "Display spacers, two",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/DSPF_display-spacers.step",
+      "copies": 1,
+      "stl": "stl/DSPF_display-spacers.stl",
+      "3mf": "3mf/DSPF_display-spacers.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "top face on the plate, relieved foot up",
+      "designed_supports": 0,
+      "print_size": [
+        4.6,
+        31.3,
+        2.59
       ]
     },
     {
@@ -187,7 +231,7 @@
       "designed_supports": 0,
       "print_size": [
         28.15,
-        25.0,
+        26.0,
         17.0
       ]
     },
@@ -220,6 +264,72 @@
         49.8,
         8.5
       ]
+    },
+    {
+      "reference": "TST1",
+      "name": "Rear plug fit test section",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/TST1_plug-fit-test-section.step",
+      "copies": 1,
+      "stl": "stl/TST1_plug-fit-test-section.stl",
+      "3mf": "3mf/TST1_plug-fit-test-section.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "base plate on the plate, as the top shell; a plug seats fully when its front reaches the stand-in stop",
+      "designed_supports": 0,
+      "print_size": [
+        17.5,
+        30.0,
+        11.5
+      ]
+    },
+    {
+      "reference": "TST2",
+      "name": "Thumb dish bridge test section",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/TST2_thumb-dish-test-section.step",
+      "copies": 1,
+      "stl": "stl/TST2_thumb-dish-test-section.stl",
+      "3mf": "3mf/TST2_thumb-dish-test-section.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "as the part it is cut from",
+      "designed_supports": 0,
+      "print_size": [
+        26.0,
+        26.0,
+        2.01
+      ]
+    },
+    {
+      "reference": "TST3",
+      "name": "Label recess bridge test section",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/TST3_label-recess-test-section.step",
+      "copies": 1,
+      "stl": "stl/TST3_label-recess-test-section.stl",
+      "3mf": "3mf/TST3_label-recess-test-section.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "as the part it is cut from",
+      "designed_supports": 0,
+      "print_size": [
+        45.0,
+        28.0,
+        1.6
+      ]
     }
   ],
   "plates": [
@@ -243,7 +353,9 @@
       "parts": [
         "W1 × 2",
         "KNOB1 × 1",
-        "AD1 × 1"
+        "AD1 × 1",
+        "DSPG × 1",
+        "DSPF × 1"
       ],
       "model": "plates/plate-2-small-parts.3mf"
     },
@@ -276,6 +388,18 @@
         "FIX1 × 1"
       ],
       "model": "plates/plate-5-assembly-nest.3mf"
+    },
+    {
+      "name": "plate-6-test-sections",
+      "material": "PETG",
+      "filament_profile": "Bambu PETG Basic @BBL X1C",
+      "process_profile": "0.20mm Strength @BBL X1C",
+      "parts": [
+        "TST1 × 1",
+        "TST2 × 1",
+        "TST3 × 1"
+      ],
+      "model": "plates/plate-6-test-sections.3mf"
     }
   ]
 }
