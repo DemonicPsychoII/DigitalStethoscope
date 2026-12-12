@@ -52,7 +52,7 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | through hole | J2 shell stakes end inside a 1.44 to 1.76 board | 1.05 to 1.35 mm long |
 | pass | clearance | shell split with the thinnest board and both bosses 0.15 short | split open 0.04 mm, shell overlap 0.000 mm³ |
 | pass | clearance | shell split with the thickest board and both bosses 0.15 long | split open 0.96 mm, shell overlap 0.000 mm³ |
-| pass | clearance | 163 parts on the PCB against both shells, board ±0.16 and bosses ±0.15, high and low | no overlap |
+| pass | clearance | 165 parts on the PCB against both shells, board ±0.16 and bosses ±0.15, high and low | no overlap |
 | pass | clearance | support pad and its half ring on the flat underside, inside the R3 edge | 0.000 mm³ outside |
 | pass | cell temperature | leaded NTC on the rear face of the cell | free |
 | pass | cell temperature | its wire channel, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |

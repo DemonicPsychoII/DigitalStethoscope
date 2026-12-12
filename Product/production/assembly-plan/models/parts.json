@@ -1,6 +1,6 @@
 {
- "cad_head": "4fc690713f7deb71a016a0f1c0f89965c422910b",
- "board_head": "0fd979cd76eaa2a047bf25069c205ca7fc881a06",
+ "cad_head": "9bd7caa0d999ac2c3347aafed6ed7f1048d90122",
+ "board_head": "53ef11888cc4311f9f66ea6665359484fcfe1d8c",
  "board_step": "DigitalStethoscope-revB-board.step.zip",
  "units": "mm, housing coordinates: x to the front, y to the left, z up",
  "base": [
@@ -120,6 +120,7 @@
     "R63",
     "C39",
     "C1",
+    "R80",
     "Y1",
     "U7",
     "C23",
@@ -159,6 +160,7 @@
     "R36",
     "R45",
     "R6",
+    "R79",
     "R66",
     "R5",
     "R29",
@@ -2064,6 +2066,25 @@
    "triangles": 380
   },
   {
+   "reference": "R80",
+   "name": "1k, R_0402",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     110.05,
+     -11.5,
+     15.56
+    ],
+    [
+     110.55,
+     -10.5,
+     15.91
+    ]
+   ],
+   "triangles": 340
+  },
+  {
    "reference": "Y1",
    "name": "32.768kHz 12.5pF, FC-135_3215",
    "group": "pcb",
@@ -2255,7 +2276,7 @@
   },
   {
    "reference": "R3",
-   "name": "18k, R_0402",
+   "name": "HAND SOLDER - not placed by JLCPCB: 0402WGF1802TCE, R_0402",
    "group": "pcb",
    "designators": [],
    "bounds": [
@@ -2856,6 +2877,25 @@
     [
      6.75,
      -0.3,
+     15.91
+    ]
+   ],
+   "triangles": 340
+  },
+  {
+   "reference": "R79",
+   "name": "1k, R_0402",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     108.72,
+     -11.5,
+     15.56
+    ],
+    [
+     109.22,
+     -10.5,
      15.91
     ]
    ],
