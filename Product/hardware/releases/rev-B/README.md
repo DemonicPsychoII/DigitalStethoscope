@@ -56,7 +56,7 @@ with spares; `Product/production/ordering-list.md` names the sources.
 | SW1 | E-Switch TL1240RQ illuminated tact switch (not in the JLCPCB library) | 3 | solder by hand after assembly; the anode pad is marked "+" |
 | C29 to C32 | 10 nF footprints at the encoders | 0 | do not place; the BOM lists them as DO NOT PLACE |
 | J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | 4 | solder by hand after assembly from the top side |
-| RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life); a part with B25/50 3380 K (Murata NXFT15XH103) does not fit | 4 | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
+| RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life); a part with B25/50 3380 K (Murata NXFT15XH103) does not fit | 4 | solder its leads to the bottom-side wire pads on the open board, before bring-up; its bead stays loose until it is taped to the rear face of the cell when the cell goes in |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side | 6 | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | U17 | TI TPS3420DDRYR push-button timer, SON-6, top side; only when it is not placed by JLCPCB ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 0, route 2) | 6 | hot air and flux under a microscope, as in the guide; then the forced switch-off, Bring-up item 12 |
 | J4 | Wire pads of the display harness | 8 wires per display | eight 30 AWG silicone wires, Ø0.8, cut to the mechanics length table and soldered by hand (below) |
@@ -84,13 +84,39 @@ an LCSC part show no part; set them to "do not place".
 
 ## After assembly
 
+Hand work in this order: the parts on the open board, the cell plug, the checks of the open board, the
+display, then the housing with the gel and the cell.
+
 - Do not wash the board near the microphone port and do not use blow-off or ultrasonic cleaning;
   water must not reach the port of U10 (TDK DS-000479 Rev 1.1, §10.3).
-- Cut the leads of SW1 after hand soldering to ≤ 1.5 mm.
 - Solder J3 from the top side; its pins end on the top side, its body and the plug sit below the
   board.
 - Solder the four shell stakes of J2 (USB4105) from the bottom side before a plug is inserted for the
   first time; a top-side SMT order leaves them unsoldered, and the plug forces then load the signal pads.
+- Solder RT2's leads to the wire pads on the bottom side, under the housing's wire channel, on the open
+  board before bring-up, and keep JP4 bridged 1-2; the bead stays loose and is taped to the rear face of the
+  cell beside its leads when the cell goes in. Before the bottom shell goes on, RT2 is led out through its
+  cell-bay opening (mechanics README, Assembly). The TDK bead is Ø2.41 × 6.5 mm (the
+  Murata bead Ø1.2 mm); tape it upright against the rear face, leads up. Shorten the 6 mm bare ends of the AWG 30 leads to
+  about 3 mm, the length of the wire pads. Solder each lead with the iron at most 360 °C for at most 2 s, at
+  least 6 mm from the bead (TDK Electronics, *NTC thermistors for temperature measurement, Miniature sensors
+  with bendable wires, Series B57861S*, data sheet, January 2018, mounting instructions, p. 7,
+  https://www.tdk-electronics.tdk.com/inf/50/db/ntc/NTC_Mini_sensors_S861.pdf, accessed 2026-12-12).
+- Cut the leads of SW1 after hand soldering to ≤ 1.5 mm.
+- Crimp the cell plug (JST PHR-2 with two SPH-002T-P0.5S) so that the red wire lands on pin 1,
+  marked "+" on the bottom silkscreen next to J3. Measure the polarity at the plug before the first
+  insertion.
+- Plug in or swap the cell only with USB unplugged. With USB connected the charger holds 4.2 V on the
+  board's cell capacitor C3; a pack plugged in reversed then discharges it through Q3 with more current
+  than Q3 is rated for.
+- Trip test of the charge temperature switch, every board, on the open board (Bring-up, item 3): with USB connected and the cell charging (green
+  charge light on), connect TP35 (SETA of U14) to TP2 (VSYS) with a test lead. U14 trips when SETA lies above
+  0.8 × its supply, which is VSYS at 4.41 to 4.59 V (TI TMP390, SBOS904A, §7.3.2; TI BQ25185, SLUSF65B,
+  §5.5); 3.3 V from TP5 lies below that and does not trip it. Charging must stop: the charge light goes off
+  and TP34 goes high. Remove the lead and charging resumes. A board that keeps charging has U14, Q4 or R45
+  faulty and must not charge a cell.
+- Check the USB-C receptacle J2 by hand: twenty plug cycles and a sideways push on the inserted plug in
+  each direction; J2 must not move on the board and its shell joints must not crack.
 - Mount the display on the board before the housing, as the mechanics README (Display) and the
   electromechanical interface (section 12, step 6) describe: unsolder the module's PH2.0 connector;
   measure the position of its pad row and cut the eight 30 AWG silicone wires to the lengths of the table for
@@ -105,36 +131,16 @@ an LCSC part show no part; set them to "do not place".
   https://files.waveshare.com/upload/b/b4/1.28inch_LCD_Module_SchDoc.pdf, accessed 2026-12-03). Relieve the
   joints: fix the wires to the board beside the pads with a strip of the polyimide tape (CELLCON PA-N163).
 - Couple U14 to the cell with thermal gel, Parker Chomerics THERM-A-GAP GEL 35VT (10 cc syringe
-  65-00-GEL35VT-0010, fully cured, 3.5 W/(m·K), 8 kV/mm; Parker Chomerics, *THERM-A-GAP GEL 35VT*, data sheet
-  CHODS1061, November 2026,
+  65-00-GEL35VT-0010, "fully cured", "no secondary curing required", 3.5 W/(m·K), 8 kV/mm; Parker Chomerics,
+  *THERM-A-GAP GEL 35VT*, data sheet CHODS1061, November 2026, p. 1 and p. 2,
   https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf,
   accessed 2026-12-12), when the housing is closed, as the mechanics README (Cell temperature) and the
-  electromechanical interface (section 12, U14 gel) describe: measure the cell (9.0 to 10.0 mm), dose the gel
+  electromechanical interface (section 12, U14 gel) describe: measure the cell on arrival, before its leads are cut (9.0 to 10.0 mm; a cell outside this
+  range goes back to the seller), dose the gel
   onto U14 with the printed gauge FIX2, close the device once as a trial and check the cell's flat imprint on
   the gel over U14 (Ø3.0 mm or more) before the final closing. A new cell needs a new dose.
-- Tape RT2 to the rear face of the cell beside its leads and solder its leads to the wire pads on the
-  bottom side under the housing's wire channel; keep JP4 bridged 1-2. The TDK bead is Ø2.41 × 6.5 mm (the
-  Murata bead Ø1.2 mm); tape it flat in the same place. Shorten the 6 mm bare ends of the AWG 30 leads to
-  about 3 mm, the length of the wire pads. Solder each lead with the iron at most 360 °C for at most 2 s, at
-  least 6 mm from the bead (TDK Electronics, *NTC thermistors for temperature measurement, Miniature sensors
-  with bendable wires, Series B57861S*, data sheet, January 2018, mounting instructions, p. 7,
-  https://www.tdk-electronics.tdk.com/inf/50/db/ntc/NTC_Mini_sensors_S861.pdf, accessed 2026-12-12).
-- Trip test of the charge temperature switch, every board: with USB connected and the cell charging (green
-  charge light on), connect TP35 (SETA of U14) to TP2 (VSYS) with a test lead. U14 trips when SETA lies above
-  0.8 × its supply, which is VSYS at 4.41 to 4.59 V (TI TMP390, SBOS904A, §7.3.2; TI BQ25185, SLUSF65B,
-  §5.5); 3.3 V from TP5 lies below that and does not trip it. Charging must stop: the charge light goes off
-  and TP34 goes high. Remove the lead and charging resumes. A board that keeps charging has U14, Q4 or R45
-  faulty and must not charge a cell.
 - Validation of the cut-off with the cell warmer than the board, on one device in its housing: "Charge
   cut-off at the cell" below.
-- Check the USB-C receptacle J2 by hand: twenty plug cycles and a sideways push on the inserted plug in
-  each direction; J2 must not move on the board and its shell joints must not crack.
-- Crimp the cell plug (JST PHR-2 with two SPH-002T-P0.5S) so that the red wire lands on pin 1,
-  marked "+" on the bottom silkscreen next to J3. Measure the polarity at the plug before the first
-  insertion.
-- Plug in or swap the cell only with USB unplugged. With USB connected the charger holds 4.2 V on the
-  board's cell capacitor C3; a pack plugged in reversed then discharges it through Q3 with more current
-  than Q3 is rated for.
 
 ## Charge cut-off at the cell
 
@@ -208,10 +214,13 @@ board temperature of 35 °C. A pass does not cover a cooler board, where the rem
 correctly built device can fail with the thickest gel joint and a U14 near the top of its tolerance (table
 above).
 
-1. Fit fine-wire type K thermocouples (wires 0.1 mm or thinner): one taped to the cell's face 10 mm from U14 and
-   one to the board's bottom side beside the gel. Lead both wires out under the edge of the battery cover.
-2. Keep the device in an enclosure at 35 °C until the cell thermocouple reads 35 ± 0.5 °C, with USB connected
-   and the cell charging (charge light on).
+1. Fit fine-wire type K thermocouples (wires 0.1 mm or thinner) before the control run (item 5): one taped to
+   the cell's face 10 mm from U14 and one to the board's bottom side beside U14, outside the gauge FIX2 and the
+   gel. Lead both wires out under the edge of the battery cover and leave them in place through the gel dosing
+   and the closing.
+2. Start with the cell at 3.6 to 3.9 V, so that charging runs through the whole test. Keep the device in an
+   enclosure at 35 °C until the cell thermocouple reads 35 ± 0.5 °C, with USB connected and the cell charging
+   (charge light on).
 3. Warm the battery cover from outside with a hot-air tool at low flow, the cell thermocouple rising by at most
    1 K per minute, while the enclosure stays at 35 °C.
 4. Charging must stop (charge light off) before the cell thermocouple reads 45 °C. Record both readings when it
@@ -245,19 +254,21 @@ above).
 
 ## Bring-up
 
-Each check names the board state; a board that fails one is set aside.
+Each check names the board state; a board that fails one is set aside. A jumper cut for a check (JP1 in
+items 3 and 10, JP2 in item 7) is bridged again with solder before the board goes into the housing.
 
-1. Before the first power: the polarity of the cell plug, RT2 to the TS input (TP36 to GND about 10 kΩ at
-   25 °C), JP4 bridged 1-2. The charger charges only while the TS input reads 3.97 to 19.7 kΩ to GND, the range
-   inside both thresholds and their hysteresis over the TS current (SLUSF65B, §5.5). On the open board, before
-   RT2 is fitted, solder a 10 kΩ resistor across the RT2 wire pads, or fit RT2 itself, which reads inside the
-   range from about 10 °C up. With USB connected, TP36 then reads 0.145 to 0.78 V to GND (10 kΩ: 0.37 to
-   0.40 V). Remove the resistor before RT2 is soldered.
+1. Before the first power: the polarity of the cell plug, RT2 soldered to its wire pads with its bead loose
+   (TP36 to GND about 10 kΩ at 25 °C), JP4 bridged 1-2. The charger charges only while the TS input reads 3.97
+   to 19.7 kΩ to GND, the range inside both thresholds and their hysteresis over the TS current (SLUSF65B,
+   §5.5); RT2 reads inside it from about 10 °C up. With USB connected, TP36 reads 0.145 to 0.78 V to GND. A
+   board brought up without RT2 takes a 10 kΩ resistor across the RT2 wire pads instead (TP36 0.37 to
+   0.40 V), removed before RT2 is soldered.
 2. USB only, no cell: VBUS (TP1) 4.75 to 5.5 V; VSYS (TP2) about 4.5 V; 3V3 (TP5) 3.2 to 3.4 V;
    STAT2 (TP34) at most 5.0 V when high, measured with the source used for the lot.
 3. Charge: with a cell at 3.6 to 4.0 V, the charge current through cut JP1 or a current probe in the cell
    lead, and the charge light. Then the U14 trip test and, on one board, the validation with the cell warmer
-   than the board (above). Observe CE at TP37 in both.
+   than the board (above). Observe CE at TP37 in the trip test. In the validation the housing is closed and
+   TP37 is covered; the charge light shows the stop.
 4. TS limits on one board: warm RT2 with a hot-air tool at low flow beside a thermocouple; charging stops
    between 51 and 59 °C (TP34 high) and resumes below 54 °C. A short across RT2 stops charging.
 5. Input current before the module configures USB: measure the VBUS current with the device off and on;
@@ -268,9 +279,11 @@ Each check names the board state; a board that fails one is set aside.
 7. Expander: with 3V3 removed (JP2 cut on one board only) and USB present, CHARGER_FAULT (TP33) and the
    charge light still follow the charger; the expander inputs must not hold them.
 8. Status light: green and blue at full duty from 3.3 V; a dim channel is a high forward-voltage bin.
-9. Microphone: capture audio in standard I2S at a T5848 clock rate (for example 32 kHz × 64 = 2.048 MHz)
-   and check the 20 Hz end of the acoustic assembly in the housing. In the chosen mode, check the data line
-   SD at TP45 while U10 releases it: R25 pulls it low slowly, so the translator must not read an edge there.
+9. Microphone, in two parts: on the open board, the data line SD at TP45 (below); in the housing with the
+   chestpiece adapter fitted, capture audio in standard I2S at a T5848 clock rate (for example
+   32 kHz × 64 = 2.048 MHz) and check the 20 Hz end of the acoustic assembly. In the chosen mode, check the
+   data line SD at TP45 while U10 releases it: R25 pulls it low slowly, so the translator must not read an
+   edge there.
 10. Off-state current: with the device off and no USB, the cell current through cut JP1 and the voltage at
     TP5 (3V3, it must stay at 0 V); R5 pulls STAT1 up from VSYS.
 11. Converter ripple at TP41 (3V3_CONVERTER) at the highest load: C7 joins the output through 12 mm of
