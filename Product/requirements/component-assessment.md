@@ -58,7 +58,7 @@ Not chosen: MCP73831/TP4056 (in Part-DB), because they have no power path. The I
 
 **Recommendation:** BQ25185. It is the smallest and cheapest true power-path charger, its SYS rail of ≤4.5 V suits the buck-boost below, and it has the lowest battery drain when off. Set ILIM to 500 mA so a plain USB-C port without PD is not overloaded (USB-C current advertisement not checked here). Its STAT1/2 pins drive the charge LED.
 
-**Charge temperature window.** The cell takes charge only between 0 °C and 45 °C [33]. The BQ25185's fixed TS thresholds give about 1.7 °C to 59.5 °C with the 10 kΩ, B 3435 K NTC it is set up for [6, §5.5, §6.3.9]; no resistor network around one NTC holds both limits inside 0 to 45 °C over the thresholds' tolerances. A leaded NTC on the cell (Murata NXFT15XH103FA2B050, 10 kΩ, B25/50 3380 K, R25 and B ±1 %; not stocked by LCSC) with a 2.55 kΩ series resistor keeps the cold limit (0.39 °C to 6.04 °C with Murata's resistance table [35]; UNI-ROYAL 0402WGF2551TCE, LCSC C95596); the same NTC type on the board (NCP15XH103F03RC) is the alternative, and a TMP390A2DRLR temperature switch (±1.5 °C from 0 °C to 70 °C, resistor-set trip, 0.5 µA, SOT-563; LCSC C5219772) disables charging through CE above 38 °C [34]. Factory-set switches with a push-pull output and a trip at or below 45 °C (MCP9502, TC6502) have no JLCPCB stock [30].
+**Charge temperature window.** The cell takes charge only between 0 °C and 45 °C [33]. The BQ25185's fixed TS thresholds give about 1.7 °C to 59.5 °C with the 10 kΩ, B 3435 K NTC it is set up for [6, §5.5, §6.3.9]; no resistor network around one NTC holds both limits inside 0 to 45 °C over the thresholds' tolerances. A 10 kΩ NTC with a steeper curve keeps the cold limit above 0 °C and gives a second hot limit below 60 °C: with B25/50 = 3936 K (Murata NXFT15XV103, TDK B57861S0103 with characteristic 8016; R25 and B ±1 %) connected to TS directly, TS stops charging between 2.0 and 6.4 °C and between 50.8 and 58.8 °C [35]. The NTC is a leaded part taped to the cell; the board NTC NCP15XV103J03RC (B25/50 3900 K) is the alternative, and a TMP390A2DRLR temperature switch (±1.5 °C from 0 °C to 70 °C, resistor-set trip, 0.5 µA, SOT-563; LCSC C5219772) disables charging through CE above 38 °C [34]. Factory-set switches with a push-pull output and a trip at or below 45 °C (MCP9502, TC6502) have no JLCPCB stock [30].
 
 ## 4. Fuel gauge (I2C)
 
@@ -163,10 +163,11 @@ stock of the recommended parts (799 at LCSC); order it with the first PCB batch.
 | **TPS7A2018PDBVR** (LCSC C963430) | 1.8 V low-noise LDO, ±1.5 % or ±30 mV output tolerance, PSRR 95 dB at 100 Hz and 1 kHz (20 mA), 7 µVrms noise; SOT-23-5 with IN 1, GND 2, EN 3, NC 4, OUT 5, the pinout of the TLV75518 [37] | 34049 |
 | **SN74AXC4T774RSVR** (LCSC C1849454) | Four-bit dual-supply translator, 0.65–3.6 V on each side, one direction pin per bit; both ports high-impedance when either supply is below 100 mV; tpd ≤ 7 ns A→B and ≤ 6 ns B→A at VCCA 1.8 V, VCCB 3.3 V [38] | 4736 |
 | **TCA6416ARTWR** (LCSC C182336) | 16-bit I2C I/O expander, 1.65–5.5 V, inputs tolerate 5.5 V above VCC, address 0x20 with ADDR low [39] | 28131 |
-| **TPS3420DDRYR** (LCSC C1848416) | Two-input push-button timer, open-drain RST low while both inputs stay low longer than tTIMER: 12.5 s (10–15 s) with TS on VCC; 350 nA standby at 3.3 V; VCC 1.6–6.5 V [40] | 9 |
+| **TPS3420DDRYR** (LCSC C1848416) | Two-input push-button timer, open-drain RST low while both inputs stay low longer than tTIMER: 12.5 s (10–15 s) with TS on VCC; 350 nA standby at 3.3 V; VCC 1.6–6.5 V [40] | 5 |
 
-The TPS3420 stock covers two boards with seven spare parts; the order needs JLCPCB's
-confirmation that the parts are allocated.
+JLCPCB holds five TPS3420DDRYR and LCSC none [36]: one part for each of five boards, without the
+attrition spares that JLCPCB adds to a placement. The order needs JLCPCB's allocation of five parts
+and their spares, or the part consigned.
 
 ## Sources (accessed 2026-11-30)
 
@@ -205,8 +206,8 @@ confirmation that the parts are allocated.
 32. Alps Alpine, "EC05E1220401, 5mm Size Hollow Shaft Type EC05E Series", product page, https://tech.alpsalpine.com/e/products/detail/EC05E1220401/, accessed 2026-11-30.
 33. Jauch Quartz, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520 Rev 1.1, August 2024 (charging temperature 0 °C to +45 °C). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-12-03.
 34. Texas Instruments, *TMP390 Ultra-Small, Dual-Channel (Hot and Cold Trip), 0.5-µA, Resistor-Programmable Temperature Switch*, SBOS904A, revised August 2020. https://www.ti.com/lit/ds/symlink/tmp390.pdf, accessed 2026-12-03.
-35. Murata Manufacturing, *NTC Thermistors*, Cat. No. R44E-15, resistance-temperature table of the NCP□□XH103 parts. https://datasheet.octopart.com/NCP15XH103F03RC-Murata-datasheet-20747757.pdf, accessed 2026-12-03.
-36. JLCPCB, *SMT parts library* search API (`selectSmtComponentList`), stock of C20344623, C963430, C1849454, C182336, C1848416 and C95596. https://jlcpcb.com/parts, accessed 2026-12-03.
+35. Murata Manufacturing, *NTC Thermistors*, Cat. No. R44C-6, 2015-04-30, resistance-temperature tables of NXFT15XV103 and NCP□□XV103. https://datasheet.lcsc.com/datasheet/pdf/b9c7b6519a004e1695126648bb954e45.pdf?productCode=C98099, accessed 2026-12-12.
+36. JLCPCB, *SMT parts library* search API (`selectSmtComponentList`), stock of C20344623, C963430, C1849454, C182336, C1848416 and C209896; LCSC product data of C1848416. https://jlcpcb.com/parts, accessed 2026-12-12.
 37. Texas Instruments, *TPS7A20 300mA, Ultra-Low-Noise, Low-IQ, High PSRR LDO*, SBVS338H, revised July 2024. https://www.ti.com/lit/ds/symlink/tps7a20.pdf, accessed 2026-12-03.
 38. Texas Instruments, *SN74AXC4T774 4-Bit Dual-Supply Bus Transceiver with Independent Direction Control, Configurable Voltage Translation, and Tri-State Outputs*, SCES898C, revised May 2022. https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf, accessed 2026-12-03.
 39. Texas Instruments, *TCA6416A Low-Voltage 16-Bit I2C and SMBus I/O Expander With Voltage Translation, Interrupt Output, Reset Input, and Configuration Registers*, SCPS194F, revised January 2023. https://www.ti.com/lit/ds/symlink/tca6416a.pdf, accessed 2026-12-03.

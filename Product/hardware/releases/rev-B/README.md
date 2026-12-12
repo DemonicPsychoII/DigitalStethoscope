@@ -46,7 +46,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | SW1 | E-Switch TL1240RQ illuminated tact switch (not in the JLCPCB library) | Mouser 612-TL1240RQ | solder by hand after assembly; the anode pad is marked "+" |
 | C29 to C32 | 10 nF footprints at the encoders | none | do not place; the BOM lists them as DO NOT PLACE |
 | J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | JST distributors (no LCSC stock of this part number) | solder by hand after assembly from the top side |
-| RT2 | Murata NXFT15XV103FEAB050 leaded NTC, 10 kΩ ±1 %, B25/50 3936 K ±1 %, 50 mm | Murata distributors (no LCSC stock); the XH part with B 3380 K does not fit | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
+| RT2 | leaded NTC, 10 kΩ ±1 %, B ±1 %, B25/50 3936 K curve, 50 mm: TDK B57861S0103F040, or Murata NXFT15XV103FEAB050 (the BOM's part number; Murata ended its production) | TDK: LCSC C209896 with the LCSC parts, or DigiKey/Mouser; Murata: remaining distributor stock. A part with B25/50 3380 K (Murata NXFT15XH103) does not fit | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side (LCSC C5219772) | order five and spares with the LCSC parts | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | J4 | Wire pads of the display cable | cable of the Waveshare 1.28inch LCD Module | solder the eight wires by hand (below) |
 
@@ -64,8 +64,8 @@ an LCSC part show no part; set them to "do not place".
 - Confirm with JLCPCB in writing: the 0.20 mm lands of U3 (BQ25185) and U15 (SN74AXC4T774) below the
   published 0.25 mm minimum, the U10 paste apertures as drawn (four arcs around the sound hole, 0.12 mm
   stencil), and Epoxy Filled & Capped vias in the exposed pads.
-- Order the parts of the table above, the display screws (M2 × 6 ultra-low-head, 0.5 mm head) and a thermal
-  gap pad: Bergquist GAP PAD TGP 1000VOUS (Henkel), 1.0 mm (0.040 in), Shore 00 5, 1.0 W/(m·K), 6 kV
+- Order the parts of the table above (`Product/production/ordering-list.md` has the sources), the display
+  screws (NBK SETS-M2-6, M2 × 6, 0.5 mm head) and a thermal gap pad: Bergquist GAP PAD TGP 1000VOUS (Henkel), 1.0 mm (0.040 in), Shore 00 5, 1.0 W/(m·K), 6 kV
   dielectric breakdown (Henkel, *Technical Data Sheet BERGQUIST GAP PAD TGP 1000VOUS*, July 2020,
   https://www.mouser.com/datasheet/2/48/TGP_1000VOUS_EN-1534519.pdf, accessed 2026-12-12).
 - Check the placement preview as listed under "Confirm parts placement".
@@ -79,18 +79,19 @@ an LCSC part show no part; set them to "do not place".
   board.
 - Solder the four shell stakes of J2 (USB4105) from the bottom side before a plug is inserted for the
   first time; a top-side SMT order leaves them unsoldered, and the plug forces then load the signal pads.
-- Solder the display harness (3M 3365/08 ribbon, 28 AWG) to the J4 pads with the board face up beside
+- Solder the display harness (eight single wires Cooner AS155-30, 30 AWG silicone) to the J4 pads with the board face up beside
   the top shell; the iron reaches the pads from the +u side, where the harness rise keeps 4.6 mm free.
   Connect by the module's former connector pins, not by wire colour: J4 pad 1 to module J1 pin 8 (VCC),
   pad 2 to pin 7 (GND), pad 3 to pin 6 (DIN), pad 4 to pin 5 (CLK), pad 5 to pin 4 (CS), pad 6 to pin 3
   (DC), pad 7 to pin 2 (RST), pad 8 to pin 1 (BL) (Waveshare, *1.28inch LCD Module* schematic,
   https://files.waveshare.com/upload/b/b4/1.28inch_LCD_Module_SchDoc.pdf, accessed 2026-12-03).
-  Relieve the joints: fix the ribbon to the board beside the pads with a drop of neutral-cure silicone or a
-  strip of polyimide tape, so that bending the harness does not pull on the pads.
+  Relieve the joints: fix the wires to the board beside the pads with a strip of the polyimide tape
+  (CELLCON PA-N163), so that bending the harness does not pull on the pads.
 - Cut a 4 × 4 mm piece of the gap pad and press it onto U14 on the bottom side; the cell presses it against
   U14 across the 0.70 to 1.0 mm between them, so that U14 follows the cell's face.
 - Tape RT2 to the rear face of the cell beside its leads and solder its leads to the wire pads on the
-  bottom side under the housing's wire channel; keep JP4 bridged 1-2.
+  bottom side under the housing's wire channel; keep JP4 bridged 1-2. The TDK bead is Ø2.41 × 6.5 mm, the
+  Murata bead Ø1.2 mm; tape it flat in the same place.
 - Trip test of the charge temperature switch, every board: with USB connected and the cell charging (green
   charge light on), connect TP35 (SETA of U14) to TP2 (VSYS) with a test lead. U14 trips when SETA lies above
   0.8 × its supply, which is VSYS at 4.41 to 4.59 V (TI TMP390, SBOS904A, §7.3.2; TI BQ25185, SLUSF65B,

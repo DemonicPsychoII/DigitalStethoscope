@@ -326,7 +326,7 @@ def mic_footprint() -> str:
 
 
 def display_wire_pads_footprint() -> str:
-    """Eight 1.3 x 0.9 mm wire pads at 1.5 mm pitch in one row for the 28 AWG display harness. Surface
+    """Eight 1.3 x 0.9 mm wire pads at 1.5 mm pitch in one row for the 30 AWG display harness. Surface
     pads keep the cell bay below free of leads. The 3D body stands for the soldered wire ends."""
     lines = [
         '(footprint "Display_WirePads" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
