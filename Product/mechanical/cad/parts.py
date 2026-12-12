@@ -151,15 +151,23 @@ WHEEL_GUARD_TIP_HEIGHT = 1.2  # vertical face at the tip of the lower guard rib
 
 # Start/Stop cap on the TL1240RQ plunger
 CAP_DIAMETER = 10.0
+CAP_OPENING_DIAMETER = 10.6 + HOLE_ALLOWANCE
 CAP_FLANGE_DIAMETER = 13.0
-CAP_TOP_Z = contract.BODY_HEIGHT + 0.6
-CAP_FLANGE_EDGE_Z = 23.2
-CAP_FLANGE_CONE_HEIGHT = 1.5  # 45° from the axis: the cone meets the Ø10.6 opening 0.6 below the top wall, and prints face down without support
-CAP_SEAT_Z = contract.PCB_TOP_Z + contract.START_STOP_PLUNGER_HEIGHT  # plunger top; the flange underside rests at the same height
+# The cap stands 1.0 proud, so that at the lowest plunger, the highest top boss and the shortest cap
+# its touch face still reaches the top face at the end of the full travel.
+CAP_PROUD = contract.START_STOP_CAP_PROUD
+CAP_TOP_Z = contract.BODY_HEIGHT + CAP_PROUD
+# The flange has a flat top under the top wall, so that a sideways offset of the cap does not close
+# the gap above it; the gap takes the tallest plunger, the lowest top boss and the cap height
+# tolerance with 0.1 to spare. Below the flange a 45° cone joins the socket walls, so that the cap
+# prints standing on its socket without support.
+CAP_FLANGE_TOP_GAP = contract.START_STOP_CAP_FLANGE_GAP
+CAP_FLANGE_TOP_Z = contract.INNER_Z_MAX - CAP_FLANGE_TOP_GAP
+CAP_SEAT_Z = contract.PCB_TOP_Z + contract.START_STOP_PLUNGER_HEIGHT  # plunger top
 # x × y of the TL1240RQ plunger: 4.50 across its two prongs; in y the snap hooks at the prong tops
 # reach the 6.0 body width in the side view of the E-Switch drawing, where they carry no dimension.
 CAP_PLUNGER = (4.5, 6.0)
-CAP_SOCKET_DEPTH = 1.4  # leaves 1.0 to the switch body, more than the 0.45 maximum travel
+CAP_SOCKET_DEPTH = 1.1  # the socket walls stay above the switch body at the lowest plunger and the full travel
 CAP_SOCKET_WALL = 1.2
 CAP_SOCKET_PLAY = 0.2  # per side around the plunger, so that the cap centres in its opening
 CAP_TOP_CHAMFER = 0.5
@@ -195,7 +203,7 @@ PAD_SCREW_ACCESS_DIAMETER = 6.6
 PAD_RING_HEIGHT = 0.8
 PAD_RING_OUTER_DIAMETER = 42.0  # 0.5 from the adapter flange
 PAD_RING_CLEARANCE = 0.2
-CHESTPIECE_BELL_HEIGHT = 5.0  # bell face to the head body in the chestpiece model, provisional
+CHESTPIECE_BELL_HEIGHT = 5.0  # bell face to the head body in the chestpiece model, estimated
 
 # Assembly nest: the top shell lies in it face down, so that the bench does not press the cap and
 # the knob onto their switches while the shell screws are driven.
@@ -347,7 +355,7 @@ def top_shell_openings() -> list[Solid]:
         contract.usb_recess(),
         contract.jack_counterbore(),
         cylinder_x(-3.0, charge_pipe_axis_z, LIGHT_PIPE_HOLE + HOLE_ALLOWANCE, rear_outer, rear_inner),
-        cylinder_z(contract.START_STOP_X, 0.0, 10.6, top_inner, top_outer),
+        cylinder_z(contract.START_STOP_X, 0.0, CAP_OPENING_DIAMETER, top_inner, top_outer),
         cylinder_z(*contract.DISPLAY_CENTRE, contract.DISPLAY_WINDOW_DIAMETER, top_inner, top_outer),
         cylinder_z(*contract.DISPLAY_CENTRE, contract.LENS_POCKET[0], contract.BODY_HEIGHT - contract.LENS_POCKET[1], top_outer),
         cylinder_z(contract.STATUS_LIGHT_X, 0.0, LIGHT_PIPE_HOLE + HOLE_ALLOWANCE, LIGHT_SHROUD[2] - 1, top_outer),
@@ -379,7 +387,7 @@ def opening_chamfers() -> list[Solid]:
     counterbore_diameter, _ = contract.JACK_COUNTERBORE
     slot_x, slot_y = contract.FILTER_SLOT
     tools = [
-        cone_z(contract.START_STOP_X, 0, 10.6 + 2 * c + 0.04, 10.6 - 0.04, top - c - 0.02, top + 0.02),
+        cone_z(contract.START_STOP_X, 0, CAP_OPENING_DIAMETER + 2 * c + 0.04, CAP_OPENING_DIAMETER - 0.04, top - c - 0.02, top + 0.02),
         extrude(
             Plane.XY.offset(top + 0.02) * Pos(contract.FILTER_SWITCH_X, 0) * Rectangle(slot_x + 2 * c + 0.04, slot_y + 2 * c + 0.04),
             amount=c + 0.04, dir=(0, 0, -1), taper=45,
@@ -795,13 +803,16 @@ def volume_wheel(side: int) -> Part:
 def button_cap() -> Part:
     axis_x = contract.START_STOP_X
     plunger_x, plunger_y = CAP_PLUNGER
-    cap = cylinder_z(axis_x, 0, CAP_DIAMETER, CAP_FLANGE_EDGE_Z, CAP_TOP_Z)
-    cap = chamfer(cap.edges().filter_by(GeomType.CIRCLE).filter_by_position(Axis.Z, CAP_TOP_Z - 0.01, CAP_TOP_Z + 0.01), CAP_TOP_CHAMFER)
-    cap += cone_z(axis_x, 0, CAP_FLANGE_DIAMETER, CAP_DIAMETER, CAP_FLANGE_EDGE_Z, CAP_FLANGE_EDGE_Z + CAP_FLANGE_CONE_HEIGHT)
-    cap += cylinder_z(axis_x, 0, CAP_FLANGE_DIAMETER, CAP_SEAT_Z, CAP_FLANGE_EDGE_Z)
     socket_half_x = plunger_x / 2 + CAP_SOCKET_PLAY + CAP_SOCKET_WALL
     socket_half_y = plunger_y / 2 + CAP_SOCKET_PLAY + CAP_SOCKET_WALL
-    cap += box(axis_x - socket_half_x, axis_x + socket_half_x, -socket_half_y, socket_half_y, CAP_SEAT_Z - CAP_SOCKET_DEPTH, CAP_SEAT_Z + 0.1)
+    socket_bottom = CAP_SEAT_Z - CAP_SOCKET_DEPTH
+    cone_bottom_diameter = 2 * socket_half_y
+    cone_top = socket_bottom + (CAP_FLANGE_DIAMETER - cone_bottom_diameter) / 2
+    cap = cylinder_z(axis_x, 0, CAP_DIAMETER, CAP_FLANGE_TOP_Z - 0.01, CAP_TOP_Z)
+    cap = chamfer(cap.edges().filter_by(GeomType.CIRCLE).filter_by_position(Axis.Z, CAP_TOP_Z - 0.01, CAP_TOP_Z + 0.01), CAP_TOP_CHAMFER)
+    cap += cylinder_z(axis_x, 0, CAP_FLANGE_DIAMETER, cone_top, CAP_FLANGE_TOP_Z)
+    cap += cone_z(axis_x, 0, cone_bottom_diameter, CAP_FLANGE_DIAMETER, socket_bottom, cone_top + 0.01)
+    cap += box(axis_x - socket_half_x, axis_x + socket_half_x, -socket_half_y, socket_half_y, socket_bottom, CAP_SEAT_Z + 0.1)
     cap -= box(
         axis_x - plunger_x / 2 - CAP_SOCKET_PLAY, axis_x + plunger_x / 2 + CAP_SOCKET_PLAY,
         -plunger_y / 2 - CAP_SOCKET_PLAY, plunger_y / 2 + CAP_SOCKET_PLAY,
@@ -814,8 +825,8 @@ def button_cap() -> Part:
         "Start/Stop button cap",
         cap,
         material="PETG translucent",
-        print_rotation=(180.0, 0.0, 0.0),
-        print_note="touch face on the plate; the conical flange prints as a 40° overhang",
+        print_rotation=(0.0, 0.0, 0.0),
+        print_note="standing on its socket walls, touch face up; the cone under the flange prints at 45°",
         tags={"SW1"},
     )
 
@@ -910,6 +921,7 @@ def assembly_nest() -> Part:
     pocket_top = top + NEST_POCKET_DEPTH
     nest -= cylinder_z(contract.START_STOP_X, 0, CAP_DIAMETER + 2 * NEST_POCKET_MARGIN, top - 1, pocket_top)
     nest -= cylinder_z(contract.STATUS_LIGHT_X, 0, 3.3 + 2 * NEST_POCKET_MARGIN, top - 1, pocket_top)
+    nest -= cylinder_z(*contract.DISPLAY_CENTRE, contract.LENS[0] + 2 * NEST_POCKET_MARGIN, top - 1, pocket_top)  # the lens stands proud
     stem_x, stem_y = KNOB_STEM
     half_x = contract.FILTER_SWITCH_TRAVEL + stem_x / 2 + NEST_POCKET_MARGIN
     half_y = stem_y / 2 + NEST_POCKET_MARGIN
@@ -924,8 +936,35 @@ def assembly_nest() -> Part:
     )
 
 
+GEL_GAUGE_RANGE = (38.0, contract.CELL_POCKET[1] - 0.3, contract.CELL_POCKET[2] + 0.3, -5.6)  # x and y range: around U14 and the two −y display screw heads
+GEL_GAUGE_HEAD_HOLE = contract.DISPLAY_SCREW[2] + 0.4
+
+
+def gel_gauge() -> Part:
+    """Gauge for the U14 gel dose: a plate lying on the PCB bottom in the open cell bay, on the two −y
+    display screw heads, with a window around U14 and its top face at the dose height."""
+    diameter, height = contract.U14_GEL_DOSE
+    x_min, x_max, y_min, y_max = GEL_GAUGE_RANGE
+    bottom = contract.PCB_BOTTOM_Z
+    gauge = box(x_min, x_max, y_min, y_max, bottom - height, bottom)
+    gauge -= cylinder_z(*contract.U14_CENTRE, diameter, bottom - height - 1, bottom + 1)
+    for post_x, post_y in contract.display_post_centres():
+        if post_y < 0:
+            gauge -= cylinder_z(post_x, post_y, GEL_GAUGE_HEAD_HOLE, bottom - height - 1, bottom + 1)
+            if post_x + GEL_GAUGE_HEAD_HOLE / 2 + 1.2 > x_max:  # the hole would leave a sliver at the edge: open it into a slot
+                gauge -= box(post_x, x_max + 1, post_y - GEL_GAUGE_HEAD_HOLE / 2, post_y + GEL_GAUGE_HEAD_HOLE / 2, bottom - height - 1, bottom + 1)
+    return Part(
+        "FIX2",
+        "U14 gel gauge",
+        gauge,
+        material="PETG",
+        print_rotation=(0.0, 0.0, 0.0),
+        print_note="flat on the plate",
+    )
+
+
 def fixture_parts() -> list[Part]:
-    return [assembly_nest()]
+    return [assembly_nest(), gel_gauge()]
 
 
 # Test sections: small prints of the housing details that a print must confirm before the shells.
@@ -1090,34 +1129,21 @@ def gasket(parameters: dict[str, float] | None = None) -> Part:
     )
 
 
-def display_guide() -> Part:
-    """The two rear display spacers joined by the cross bar that holds the harness against the module back."""
-    return Part(
-        "DSPG",
-        "Display harness guide with the two rear spacers",
-        contract.display_guide(),
-        material="PETG",
-        print_rotation=(180.0, 0.0, 0.0),
-        print_note="spacer tops and cross bar on the plate, spacers up",
-        tags={"display"},
-    )
-
-
-def display_spacers() -> Part:
-    """The two front display spacers."""
+def display_frame() -> Part:
+    """The display spacer frame: the four spacer columns joined by bars."""
     return Part(
         "DSPF",
-        "Display spacers, two",
-        contract.display_front_spacers(),
+        "Display spacer frame",
+        contract.display_frame(),
         material="PETG",
         print_rotation=(180.0, 0.0, 0.0),
-        print_note="top face on the plate, relieved foot up",
+        print_note="column tops and bars on the plate, columns up",
         tags={"display"},
     )
 
 
 def housing_parts() -> list[Part]:
-    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_guide(), display_spacers()]
+    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_frame()]
 
 
 def adapter_parts(parameters: dict[str, float] | None = None) -> list[Part]:

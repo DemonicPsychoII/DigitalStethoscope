@@ -33,8 +33,8 @@ FILE_NAMES = {
     "AD1": "chestpiece-adapter",
     "GASKET1": "acoustic-gasket",
     "FIX1": "assembly-nest",
-    "DSPG": "display-harness-guide",
-    "DSPF": "display-spacers",
+    "FIX2": "u14-gel-gauge",
+    "DSPF": "display-spacer-frame",
     "TST1": "plug-fit-test-section",
     "TST2": "thumb-dish-test-section",
     "TST3": "label-recess-test-section",
@@ -52,7 +52,7 @@ COLORS = {
     "AD1": (0.95, 0.95, 0.95),
     "GASKET1": (0.95, 0.50, 0.10),
     "FIX1": (0.20, 0.45, 0.75),
-    "DSPG": (0.25, 0.28, 0.32),
+    "FIX2": (0.20, 0.45, 0.75),
     "DSPF": (0.25, 0.28, 0.32),
     "TST1": (0.85, 0.87, 0.90),
     "TST2": (0.85, 0.87, 0.90),
@@ -71,10 +71,10 @@ class Plate:
 
 PLATES = [
     Plate("plate-1-shells", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Strength @BBL X1C", [("HSG-T", 1), ("HSG-B", 1), ("BC1", 1)]),
-    Plate("plate-2-small-parts", "PETG", "Bambu PETG Basic @BBL X1C", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1), ("DSPG", 1), ("DSPF", 1)]),
+    Plate("plate-2-small-parts", "PETG", "Bambu PETG Basic @BBL X1C", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1), ("DSPF", 1)]),
     Plate("plate-3-start-stop-cap", "PETG translucent", "Bambu PETG Translucent @BBL X1C", "0.12mm Fine @BBL X1C", [("CAP1", 1)]),
     Plate("plate-4-support-pad", "TPU 95A", "Bambu TPU 95A HF @BBL P1S", "0.20mm Standard @BBL X1C", [("PAD1", 1)]),
-    Plate("plate-5-assembly-nest", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Standard @BBL X1C", [("FIX1", 1)]),
+    Plate("plate-5-assembly-nest", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Standard @BBL X1C", [("FIX1", 1), ("FIX2", 1)]),
     # Printed before the shells, with the shells' settings: plug fit at the rear openings and the two long bridges.
     Plate("plate-6-test-sections", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Strength @BBL X1C", [("TST1", 1), ("TST2", 1), ("TST3", 1)]),
 ]

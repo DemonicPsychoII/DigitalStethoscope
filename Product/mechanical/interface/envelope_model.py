@@ -112,21 +112,26 @@ PRINTED_HEIGHT_TOLERANCE = 0.15  # on every printed height that sets the PCB bot
 # TDK B57861S0103F040: bead Ø2.41 × 6.5, AWG 30 leads 50 mm. The bead lies upright on the rear face at
 # x 10.0, its leads leaving upwards, under polyimide tape (0.1 with its adhesive).
 CELL_NTC = (7.4, 10.0, 3.0, 8.0, 3.0, 10.0)  # x, y, z ranges
-# U14 on the PCB bottom over the cell, coupled to the cell by a blob of Parker Chomerics THERM-A-GAP
-# GEL 35VT, a pre-cured, non-curing silicone gel: dispensed onto U14 taller than the widest gap, it
-# flows aside as the gap closes instead of pushing on the pouch.
+# U14 on the PCB bottom over the cell, coupled to the cell by Parker Chomerics THERM-A-GAP GEL 35VT,
+# a pre-cured, non-curing silicone gel. A printed gauge, FIX2, sets the dose: it lies on the PCB bottom
+# around U14, registered on two display screw heads, and its top face stands U14_GEL_DOSE[1] above
+# the PCB bottom. Gel dispensed onto U14 inside its Ø U14_GEL_DOSE[0] window, clear of the window wall,
+# and drawn off flat along the gauge top forms a dome that reaches the thinnest accepted cell at the
+# widest printed heights. Squeezed by a swollen cell, the gel flows aside over the PCB bottom.
 U14_CENTRE = (53.2, -11.5)
-U14_GAP_FILLER = (4.5, 2.6)  # blob diameter and height as dispensed on U14
-# The Jauch drawing gives only a maximum thickness for a new cell; the design takes 0.2 less as the
-# thinnest new cell.
-CELL_THICKNESS_DELIVERED_MINIMUM = CELL_THICKNESS_DELIVERED - 0.2
+U14_PACKAGE = (1.6, 1.6)  # TI TMP390 in SOT-563 (DRL), body
+U14_GEL_DOSE = (8.0, 4.3)  # window diameter, height of the gauge top above the PCB bottom
+U14_GEL_CONTACT_DIAMETER = 3.0  # smallest flat imprint of the cell on the gel over U14 after a trial closing
+# The Jauch drawing gives only a maximum thickness for a new cell; the assembly measures each cell and
+# accepts cells within this range.
+CELL_THICKNESS_ACCEPTED = (9.0, CELL_THICKNESS_DELIVERED)
 NTC_WIRE_CHANNEL = (2.5, 10.0, 3.0, 8.0)  # x range, y range; from the cover up to the PCB bottom
 CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
 CELL_TO_BAY_PARTS_WORST_MINIMUM = 0.4  # cell after cycling to U14 under the PCB, the same
 COVER = (0.0, 64.0, -19.0, 19.0)  # the cover forms the rear R3 edge below the bottom-wall top
 BULKHEAD_X = (62.5, 64.0)
 
-# Acoustic path and chestpiece (provisional head geometry)
+# Acoustic path and chestpiece (estimated head geometry)
 ACOUSTIC_HOLE = (69.0, 0.0)
 ACOUSTIC_HOLE_DIAMETER = 0.6  # within the 0.5 to 1 TDK recommends for the T5848 sound hole
 MICROPHONE_PORT_OFFSET = 0.708  # T5848 sound port from the package centre along its length
@@ -156,6 +161,8 @@ SUPPORT_PAD_DIAMETER = 39.0  # covers the Ø38 bell rim
 # Top controls
 START_STOP_X = 80.0
 START_STOP_PLUNGER_HEIGHT = 7.16  # plunger top above the PCB top; the drawing gives 7.20 ± 0.25
+START_STOP_CAP_PROUD = 1.0  # cap touch face above the top face
+START_STOP_CAP_FLANGE_GAP = 0.75  # flat top of the cap's retaining flange below the top wall
 STATUS_LIGHT_X = 12.0
 FILTER_SWITCH_X = 24.0
 FILTER_SWITCH_BODY = (13.0, 3.6, 3.5)  # C&K JS203011SCQN, x along the travel
@@ -194,46 +201,88 @@ DISPLAY_SCREW_LENGTH_RANGE = (5.6, 6.0)
 DISPLAY_SCREW_HOLE = 2.2  # through the PCB, without plating
 DISPLAY_SCREW_HOLE_TOLERANCE = 0.13  # JLCPCB drill tolerance upwards
 DISPLAY_SCREW_PITCH = 0.4
-# Usable thread depth of the module standoffs: Waveshare's model has blind Ø1.7 bores 2.5 deep, without
-# thread, and Waveshare states no depth; the design takes 2.4, the bore less the standoff tolerance.
-# The spacer height follows the depth measured on the module (README, Display).
-DISPLAY_STANDOFF_THREAD = 2.4
-DISPLAY_SCREW_TIP_CLEARANCE = 0.2  # from the screw tip to the end of the usable thread
-DISPLAY_SCREW_FULL_THREAD = 0.6  # 1.5 pitches engaged beyond the screw's one-pitch lead-in
-DISPLAY_SPACER = (4.6, 2.2)  # outer and inner diameter of the printed spacers between the PCB and the standoffs
-# The rear spacer at −y is a half ring over its whole height, open towards S4 (−x); the front spacers
-# are half rings from the PCB up to the height of the guide cross bar on the side towards the board
-# centre line, whole above it.
-# Shift of a spacer against the PCB: the screw in its PCB hole, drill tolerance included, the spacer
-# bore on the screw, and the print tolerance of the spacer outline.
+# Thread depth of the module standoffs: Waveshare's model has blind Ø1.7 bores as long as the 2.5
+# standoffs, and Waveshare states no thread depth. The assembly measures it: the bore depth of each
+# standoff, the PCB thickness beside each hole, the spacer height at each post and the length of each
+# screw, with a caliper reading to within DISPLAY_CALIPER_ERROR. The screw's insertion into its
+# standoff, screw length − PCB − spacer, must leave DISPLAY_SCREW_TIP_CLEARANCE to the bore bottom and
+# engage DISPLAY_SCREW_ENGAGEMENT; display_screw_choice() decides, for the measured values, whether a
+# screw goes in as it is or is shortened, and which modules cannot take the screws.
+DISPLAY_STANDOFF_BORE_MAXIMUM = DISPLAY_POSTS[3]  # the bore cannot be deeper than the standoff
+DISPLAY_CALIPER_ERROR = 0.03  # per reading
+DISPLAY_SCREW_TIP_CLEARANCE = 0.2  # from the screw tip to the bore bottom
+DISPLAY_SCREW_ENGAGEMENT = 1.0  # insertion: the one-pitch lead-in and 1.5 pitches of full thread
+DISPLAY_SCREW_FILING_TOLERANCE = 0.1  # a screw filed to length, measured again
+DISPLAY_SCREW_MEASUREMENT_ERROR = 4 * DISPLAY_CALIPER_ERROR  # bore, PCB, spacer and screw readings
+
+
+def display_screw_choice(bore: float, board: float, spacer: float, screw: float) -> tuple[str, float | None]:
+    """The action for one display screw from the measured bore depth, PCB thickness, spacer height and
+    screw length: ("as is", length), ("shorten", length to file to), ("longer screw", None) or
+    ("module unusable", None)."""
+    insertion = screw - board - spacer
+    lowest = DISPLAY_SCREW_ENGAGEMENT + DISPLAY_SCREW_MEASUREMENT_ERROR
+    highest = bore - DISPLAY_SCREW_TIP_CLEARANCE - DISPLAY_SCREW_MEASUREMENT_ERROR
+    if highest - lowest < 2 * DISPLAY_SCREW_FILING_TOLERANCE:
+        return "module unusable", None
+    if insertion < lowest:
+        return "longer screw", None
+    if insertion <= highest:
+        return "as is", screw
+    return "shorten", board + spacer + highest - DISPLAY_SCREW_FILING_TOLERANCE
+
+
+def display_standoff_bore_minimum() -> float:
+    """The shallowest standoff bore that display_screw_choice() still accepts."""
+    return DISPLAY_SCREW_ENGAGEMENT + 2 * DISPLAY_SCREW_MEASUREMENT_ERROR + DISPLAY_SCREW_TIP_CLEARANCE + 2 * DISPLAY_SCREW_FILING_TOLERANCE
+DISPLAY_SPACER = (4.6, 2.2)  # outer and inner diameter of the printed spacer columns between the PCB and the standoffs
+# The four spacer columns form one printed frame, DSPF, joined by a bar along each side and a cross
+# bar at the front posts, below the standoff ends; one part on four screws cannot turn. The rear
+# column at −y is a half ring over its whole height, open towards S4 (−x). At the foot of each column,
+# below DISPLAY_SPACER_FOOT_HEIGHT, the quadrants towards low parts beside the columns stay open.
+DISPLAY_FRAME_BAR = (1.5, 1.2)  # width, depth below the standoff ends
+DISPLAY_SPACER_FOOT_HEIGHT = 1.0  # above the PCB top
+# Open foot quadrants per column, by the signs of x and y from the column axis.
+DISPLAY_SPACER_FOOT_OPEN = {
+    (-1, -1): ((1, -1),),  # rear −y: C10
+    (-1, 1): ((1, -1),),  # rear +y: R10
+    (1, 1): ((1, -1), (-1, -1)),  # front +y: R59, the side towards the board centre line
+    (1, -1): ((1, 1), (-1, 1)),  # front −y: the side towards the board centre line
+}
+# Shift of the frame against the PCB: the screw in its PCB hole, drill tolerance included, the column
+# bore on the screw, and the print tolerance of the frame outline.
 DISPLAY_SPACER_SHIFT = (DISPLAY_SCREW_HOLE + DISPLAY_SCREW_HOLE_TOLERANCE - DISPLAY_SCREW[0]) / 2 + (DISPLAY_SPACER[1] + 0.15 - DISPLAY_SCREW[0]) / 2 + 0.15
-# Cover lens flush with the top face: glass bonded into a pocket with a ring of transfer adhesive.
-LENS = (35.8, 0.7, 0.06)  # diameter, glass thickness, adhesive thickness
-LENS_POCKET = (LENS[0] + 0.2, LENS[1] + LENS[2])  # diameter, depth
+# Cover lens: a flat mineral watch glass Ø36.00 ± 0.1 × 1.0 bonded into a pocket with a ring of 3M
+# 467MP transfer adhesive. The pocket leaves 1.24 of top wall around the window, so the glass stands
+# LENS_PROUD above the top face.
+LENS = (36.0, 1.0, 0.06)  # diameter, glass thickness, adhesive thickness
+LENS_POCKET = (LENS[0] + 0.3, 0.76)  # diameter, depth
+LENS_PROUD = LENS[1] + LENS[2] - LENS_POCKET[1]
 # Display connection J4: eight wire pads at 1.5 pitch in a row along y on the PCB top, just behind the
-# rear edge of the module board, so they stay reachable with the module screwed on. Eight single wires,
-# each DISPLAY_HARNESS_LENGTH between its joints, connect them to the former connector pads on the
-# module back. They run along the module back, held there by the cross bar of the printed guide DSPG,
-# turn down through DISPLAY_HARNESS_DROP, which stays free of parts, and turn again onto the pads.
+# rear edge of the module board, so they stay reachable with the module screwed on. Eight single wires
+# connect them to the pads of the removed PH2.0 connector on the module back. They run as a flat band
+# along the module back, taped to it, gather into a bundle in DISPLAY_HARNESS_DROP, where the bundle
+# turns down to the PCB and the wires cross, and fan out onto the J4 pads.
 DISPLAY_CONNECTOR = (30.8, 32.1, -6.25, 5.15, 1.5)  # pads: x range, y range, height of the solder joints with the wire ends
 DISPLAY_PAD_X = 31.45
 DISPLAY_PAD_Y = (4.70, -5.80)  # pad 1 and pad 8; the pads lie at 1.5 pitch between them
 DISPLAY_PAD_COUNT = 8
-# Pins of the removed PH2.0 connector on the module back, at 2.0 pitch: pin 1 (BL) at +y, pin 8 (VCC)
-# at −y, with the display face up and its tab towards +x. J4 pad k connects to module pin 9 − k, so
-# the harness reverses its order: the wires run as a flat band along the module back, gather into a
-# bundle behind the module board and fan out onto the J4 pads.
-DISPLAY_MODULE_PINS_X = 43.5  # pad row of the removed connector, at the centre of its body in the vendor model
+# Pads of the removed PH2.0 connector on the module back, at 2.0 pitch: pin 1 (BL) at +y, pin 8 (VCC)
+# at −y, with the display face up and its tab towards +x. J4 pad k connects to module pin 9 − k, so the
+# wires cross in the bundle. Waveshare gives no position for the pad row; on its back view of the
+# module the solder pads lie between x 46.0 and 49.0. The assembly measures the row and cuts the wires
+# to the length for it (display_wire_length()); the harness space covers DISPLAY_MODULE_PINS_X.
+DISPLAY_MODULE_PINS_X = (45.5, 49.5)  # range of the wire joints on the module pads
 DISPLAY_MODULE_PIN_Y = (7.0, -7.0)  # pin 1 and pin 8
-DISPLAY_HARNESS = (DISPLAY_CENTRE[0] - DISPLAY_BOARD[0] / 2, 45.0, -10.0, 10.0)  # x and y range along the module back
-DISPLAY_HARNESS_DROP = (DISPLAY_CONNECTOR[1], DISPLAY_CONNECTOR[1] + 4.1, -7.0, 6.0)  # x and y range of the bundle and the fan to J4
-# Cooner Wire AS155-30: 30 AWG, 41 x 46 AWG silver-plated copper, silicone, outer diameter 0.81. The
-# maker publishes no bend radius; the route bends each wire at 1.8 or more on its centre line, about
-# 2.2 times its diameter, once at assembly.
+DISPLAY_MODULE_JOINT_HEIGHT = 1.2  # wire end and solder below the module board
+DISPLAY_HARNESS = (41.0, DISPLAY_MODULE_PINS_X[1] + 1.0, -8.0, 8.0)  # x and y range along the module back
+DISPLAY_HARNESS_DROP = (DISPLAY_CONNECTOR[1], 41.0, -6.0, 7.0)  # x and y range where the bundle turns down, free of PCB parts
+# 30 AWG wire with silicone insulation, outer diameter 0.80 to 0.81 (Cooner Wire AS155-30: 41 × 46 AWG;
+# LightingWill and Fermerry 30 AWG: 11 × 0.08 mm). The makers publish no bend radius; the route bends
+# each wire at 1.8 or more on its centre line, about 2.2 times its diameter, once at assembly.
 DISPLAY_WIRE = (0.81, 1.8)  # outer diameter, smallest bend radius on the centre line
-DISPLAY_HARNESS_LENGTH = (23.0, 0.3)  # every wire between its joints, cut tolerance
-DISPLAY_GUIDE_BAR_X = (42.0, 43.5)  # cross bar of the guide between the rear spacers, under the harness
-DISPLAY_GUIDE_DEPTH = 1.2  # of the cross bar, below the standoff ends
+DISPLAY_WIRE_SLACK = (1.5, 3.5)  # every wire's length beyond its route, least and most
+DISPLAY_WIRE_CUT_TOLERANCE = 0.3
 DISPLAY_UNDER_HEIGHT = 4.5  # PCB top-side parts under the module board stay this low
 DISPLAY_POST_PAD_DIAMETER = 5.0  # pads free of parts on the PCB top under the spacers
 
@@ -255,6 +304,81 @@ FILTER_SLOT = (KNOB_STEM[0] + 2 * FILTER_SWITCH_TRAVEL + 0.5, 4.0)  # x, y
 # Skirt of the knob under the top wall: in every position it covers the slot with 0.25 overlap.
 KNOB_SKIRT = (FILTER_SLOT[0] + 2 * FILTER_SWITCH_TRAVEL + 0.5, 6.0)  # x, y
 KNOB_SKIRT_TOP_Z = INNER_Z_MAX - 0.3
+
+
+DISPLAY_MODULE_PINS_MEASUREMENT_ERROR = 0.2  # pad row position measured with the caliper from the rear standoffs
+DISPLAY_WIRE_TABLE_STEP = 0.5  # rows of the cut-length table, pad row position
+
+
+def display_wire_bundle() -> tuple[float, float, float, float, float]:
+    """The bundle in the drop: its diameter, the centre-line bend radius of the bundle, the x where it
+    leaves the module back, the x where it reaches the PCB, and its centre y."""
+    outer_diameter, bend = DISPLAY_WIRE
+    bundle = 3.3 * outer_diameter  # eight round wires gathered into a round bundle
+    radius = bend + bundle / 2 - outer_diameter / 2  # the inner wire of the bundle keeps the wire bend radius
+    drop_x_min, drop_x_max, drop_y_min, drop_y_max = DISPLAY_HARNESS_DROP
+    # Between the bundle on the PCB and the J4 pads each wire turns down onto its pad with its own radius.
+    step = bundle / 2 - outer_diameter / 2
+    fan_run = math.sqrt(step * (4 * bend - step))
+    return bundle, radius, drop_x_max, drop_x_min + fan_run, (drop_y_min + drop_y_max) / 2
+
+
+def s_curve(run: float, rise: float, radius: float) -> tuple[float, float] | None:
+    """Two opposite arcs of the given radius joined by a straight line over a horizontal run and a
+    vertical rise: the length of the curve and of its straight part, or None if it does not fit."""
+    if rise <= 0:
+        return run, run
+    best = None
+    low, high = 1e-6, math.pi / 2 - 1e-6
+    for _ in range(100):
+        angle = (low + high) / 2
+        straight_by_rise = (rise - 2 * radius * (1 - math.cos(angle))) / math.sin(angle)
+        straight_by_run = (run - 2 * radius * math.sin(angle)) / math.cos(angle)
+        if straight_by_rise > straight_by_run:
+            low = angle
+        else:
+            high = angle
+        best = (angle, straight_by_run)
+    angle, straight = best
+    if straight < -1e-6:
+        return None
+    return 2 * radius * angle + straight, straight
+
+
+def display_wire_route(pins_x: float, pad: int) -> float:
+    """Route length of the wire from J4 pad ``pad`` to module pin 9 − pad, joint centre to joint centre:
+    along the module back to the bundle, down the drop in the bundle's S-curve and across the fan."""
+    outer_diameter, _ = DISPLAY_WIRE
+    _, board_bottom, _ = display_heights()
+    bundle, radius, top_x, bottom_x, centre_y = display_wire_bundle()
+    pad_first, pad_last = DISPLAY_PAD_Y
+    pin_first, pin_last = DISPLAY_MODULE_PIN_Y
+    count = DISPLAY_PAD_COUNT
+    pad_y = pad_first + (pad_last - pad_first) * (pad - 1) / (count - 1)
+    pin = count + 1 - pad
+    pin_y = pin_first + (pin_last - pin_first) * (pin - 1) / (count - 1)
+    joint_z = board_bottom - outer_diameter / 2 - 0.1
+    top_z = board_bottom - PRINTED_HEIGHT_TOLERANCE - 0.1 - bundle / 2  # spacer and standoffs at their lowest
+    bottom_z = PCB_TOP_Z + bundle / 2
+    along = math.dist((pins_x, pin_y, joint_z), (top_x, centre_y, top_z))
+    curve = s_curve(top_x - bottom_x, top_z - bottom_z, radius)
+    down = curve[0] if curve else math.inf
+    fan = math.dist((bottom_x, centre_y, bottom_z), (DISPLAY_PAD_X, pad_y, PCB_TOP_Z + outer_diameter / 2))
+    return along + down + fan
+
+
+def display_wire_lengths() -> dict[float, list[float]]:
+    """Cut length of each wire, pad 1 to 8, joint centre to joint centre, for each row of the measured
+    pad row position: the route and the middle of DISPLAY_WIRE_SLACK, to 0.5."""
+    low, high = DISPLAY_MODULE_PINS_X
+    rows = {}
+    count = int(round((high - low) / DISPLAY_WIRE_TABLE_STEP))
+    for index in range(count + 1):
+        pins_x = round(low + index * DISPLAY_WIRE_TABLE_STEP, 2)
+        slack = sum(DISPLAY_WIRE_SLACK) / 2
+        routes = [display_wire_route(pins_x, pad) for pad in range(1, DISPLAY_PAD_COUNT + 1)]
+        rows[pins_x] = [round((route + slack) * 2) / 2 if math.isfinite(route) else math.inf for route in routes]
+    return rows
 
 # Wheels
 WHEEL_AXIS_X = 84.0
@@ -336,7 +460,7 @@ class Part:
 
 
 # The display module with its spacers, screws and harness is mounted on the PCB before the PCB goes in.
-DISPLAY_ON_PCB = ("DSP1", "DSPG", "DSPF", "HRN1", "DSPS1", "DSPS2", "DSPS3", "DSPS4")
+DISPLAY_ON_PCB = ("DSP1", "DSPF", "HRN1", "DSPS1", "DSPS2", "DSPS3", "DSPS4")
 # Footprints on the PCB that stay empty: C29 to C32 at the encoders.
 PCB_PARTS_NOT_FITTED = ("C29", "C30", "C31", "C32")
 PCB_MOUNTED_PARTS = (
@@ -713,19 +837,11 @@ def component_parts() -> list[Part]:
             metal=True,
         ),
         Part(
-            "DSPG",
-            "Display harness guide: the two rear spacers with the cross bar between them",
-            "component",
-            display_guide(),
-            orientation="spacers between the PCB and the rear standoffs, cross bar under the harness",
-            source="derived",
-        ),
-        Part(
             "DSPF",
-            "Display spacers between the PCB and the two front standoffs",
+            "Display spacer frame: four spacer columns between the PCB and the module standoffs, joined by bars",
             "component",
-            display_front_spacers(),
-            orientation="vertical, on the screws",
+            display_frame(),
+            orientation="columns on the PCB around H6–H9, bars below the standoff ends",
             source="derived",
         ),
         Part(
@@ -734,7 +850,7 @@ def component_parts() -> list[Part]:
             "component",
             display_screw(*display_post_centres()[0]),
             orientation="head on the PCB bottom",
-            source="NBK SETS-M2-6, Misumi CBSTSE2-6",
+            source="Misumi CBSTSE2-6",
             metal=True,
         ),
         Part(
@@ -743,7 +859,7 @@ def component_parts() -> list[Part]:
             "component",
             display_screw(*display_post_centres()[1]),
             orientation="head on the PCB bottom",
-            source="NBK SETS-M2-6, Misumi CBSTSE2-6",
+            source="Misumi CBSTSE2-6",
             metal=True,
         ),
         Part(
@@ -752,7 +868,7 @@ def component_parts() -> list[Part]:
             "component",
             display_screw(*display_post_centres()[2]),
             orientation="head on the PCB bottom",
-            source="NBK SETS-M2-6, Misumi CBSTSE2-6",
+            source="Misumi CBSTSE2-6",
             metal=True,
         ),
         Part(
@@ -761,7 +877,7 @@ def component_parts() -> list[Part]:
             "component",
             display_screw(*display_post_centres()[3]),
             orientation="head on the PCB bottom",
-            source="NBK SETS-M2-6, Misumi CBSTSE2-6",
+            source="Misumi CBSTSE2-6",
             metal=True,
         ),
 
@@ -776,11 +892,12 @@ def component_parts() -> list[Part]:
         ),
         Part(
             "LENS1",
-            "Cover lens, glass, bonded flush into the top face",
+            "Cover lens, glass, bonded into its pocket in the top face",
             "component",
-            cylinder_z(*DISPLAY_CENTRE, LENS[0], BODY_HEIGHT - LENS[1], BODY_HEIGHT),
-            orientation="flush with the top face",
+            cylinder_z(*DISPLAY_CENTRE, LENS[0], BODY_HEIGHT + LENS_PROUD - LENS[1], BODY_HEIGHT + LENS_PROUD),
+            orientation="0.30 proud of the top face",
             source="derived",
+            protrudes=True,
         ),
         Part(
             "J4",
@@ -961,8 +1078,8 @@ def component_parts() -> list[Part]:
             "CAP1",
             "Start/Stop button cap with red ring",
             "component",
-            cylinder_z(START_STOP_X, 0.0, 10.0, top + START_STOP_PLUNGER_HEIGHT, BODY_HEIGHT + 0.6)
-            + cylinder_z(START_STOP_X, 0.0, 13.0, INNER_Z_MAX - 1.6, INNER_Z_MAX - 0.6),
+            cylinder_z(START_STOP_X, 0.0, 10.0, top + START_STOP_PLUNGER_HEIGHT, BODY_HEIGHT + START_STOP_CAP_PROUD)
+            + cylinder_z(START_STOP_X, 0.0, 13.0, top + START_STOP_PLUNGER_HEIGHT, INNER_Z_MAX - START_STOP_CAP_FLANGE_GAP),
             orientation="vertical, retaining flange under the top wall",
             source="derived",
             protrudes=True,
@@ -997,7 +1114,7 @@ def component_parts() -> list[Part]:
             "component",
             adapter_solid(),
             orientation="column through the bottom wall, neck below",
-            source="derived; provisional below z = 0",
+            source="derived; estimated below z = 0",
             protrudes=True,
             tags={"adapter"},
         ),
@@ -1089,37 +1206,29 @@ def cell_sensor_zone(bottom: float) -> Solid:
     return zone
 
 
-def display_spacer(post_x: float, post_y: float) -> Solid:
+def display_frame() -> Solid:
+    """The four spacer columns, a bar along each side and a cross bar at the front posts."""
     _, _, post_bottom = display_heights()
-    spacer = cylinder_z(post_x, post_y, DISPLAY_SPACER[0], PCB_TOP_Z, post_bottom)
-    return spacer - cylinder_z(post_x, post_y, DISPLAY_SPACER[1], PCB_TOP_Z - 1, post_bottom + 1)
-
-
-def display_guide() -> Solid:
-    """The two rear spacers and a cross bar between them, under the harness."""
-    _, _, post_bottom = display_heights()
-    (rear_x, low_y), (_, high_y) = sorted(display_post_centres())[:2]
-    bar_x_min, bar_x_max = DISPLAY_GUIDE_BAR_X
-    half = DISPLAY_SPACER[0] / 2
-    guide = box(bar_x_min, bar_x_max, low_y, high_y, post_bottom - DISPLAY_GUIDE_DEPTH, post_bottom)
-    for post_y in (low_y, high_y):
-        guide += cylinder_z(rear_x, post_y, DISPLAY_SPACER[0], PCB_TOP_Z, post_bottom)
-        guide -= cylinder_z(rear_x, post_y, DISPLAY_SPACER[1], PCB_TOP_Z - 1, post_bottom + 1)
-    guide -= box(rear_x - 5, rear_x, low_y - 5, low_y + 5, PCB_TOP_Z - 1, post_bottom + 1)  # open towards S4
-    return guide
-
-
-def display_front_spacers() -> Solid:
-    spacers = None
-    _, _, post_bottom = display_heights()
-    relief_top = post_bottom - DISPLAY_GUIDE_DEPTH
-    for post_x, post_y in sorted(display_post_centres())[2:]:
-        spacer = display_spacer(post_x, post_y)
-        inward = box(post_x - 5, post_x + 5, post_y - 5, post_y, PCB_TOP_Z - 1, relief_top) if post_y > 0 \
-            else box(post_x - 5, post_x + 5, post_y, post_y + 5, PCB_TOP_Z - 1, relief_top)
-        spacer -= inward
-        spacers = spacer if spacers is None else spacers + spacer
-    return spacers
+    width, depth = DISPLAY_FRAME_BAR
+    bar_bottom = post_bottom - depth
+    foot_top = PCB_TOP_Z + DISPLAY_SPACER_FOOT_HEIGHT
+    centres = display_post_centres()
+    (rear_x, low_y), (_, high_y), (front_x, _), _ = sorted(centres)
+    frame = box(rear_x, front_x, low_y - width / 2, low_y + width / 2, bar_bottom, post_bottom)
+    frame += box(rear_x, front_x, high_y - width / 2, high_y + width / 2, bar_bottom, post_bottom)
+    frame += box(front_x - width / 2, front_x + width / 2, low_y, high_y, bar_bottom, post_bottom)
+    reach = DISPLAY_SPACER[0]
+    for post_x, post_y in centres:
+        frame += cylinder_z(post_x, post_y, DISPLAY_SPACER[0], PCB_TOP_Z, post_bottom)
+        side = (1 if post_x > DISPLAY_CENTRE[0] else -1, 1 if post_y > DISPLAY_CENTRE[1] else -1)
+        for sign_x, sign_y in DISPLAY_SPACER_FOOT_OPEN[side]:
+            x_range = (post_x, post_x + reach) if sign_x > 0 else (post_x - reach, post_x)
+            y_range = (post_y, post_y + reach) if sign_y > 0 else (post_y - reach, post_y)
+            frame -= box(*x_range, *y_range, PCB_TOP_Z - 1, foot_top)
+    for post_x, post_y in centres:
+        frame -= cylinder_z(post_x, post_y, DISPLAY_SPACER[1], PCB_TOP_Z - 1, post_bottom + 1)
+    frame -= box(rear_x - 5, rear_x, low_y - 5, low_y + 5, PCB_TOP_Z - 1, post_bottom + 1)  # open towards S4
+    return frame
 
 
 def display_screw_hole(post_x: float, post_y: float) -> Solid:
@@ -1138,12 +1247,12 @@ def display_screw(post_x: float, post_y: float) -> Solid:
 
 
 def display_harness() -> Solid:
-    """The harness: from the module pads along the module back, over the guide bar, down behind the
-    rear edge of the module board to J4."""
+    """The harness: from the module pads along the module back, down through the drop, where the wires
+    cross in a bundle, and onto J4."""
     _, board_bottom, post_bottom = display_heights()
     along = box(*DISPLAY_HARNESS, post_bottom, board_bottom)
     drop = box(*DISPLAY_HARNESS_DROP, PCB_TOP_Z, board_bottom)
-    fan = box(DISPLAY_CONNECTOR[0], DISPLAY_HARNESS_DROP[1], DISPLAY_HARNESS_DROP[2], DISPLAY_HARNESS_DROP[3], PCB_TOP_Z + DISPLAY_CONNECTOR[4], board_bottom)
+    fan = box(DISPLAY_CONNECTOR[0], DISPLAY_HARNESS_DROP[0] + 0.01, DISPLAY_CONNECTOR[2], DISPLAY_CONNECTOR[3], PCB_TOP_Z + DISPLAY_CONNECTOR[4], board_bottom)
     return along + drop + fan
 
 
@@ -1191,7 +1300,7 @@ def chestpiece_parts() -> list[Part]:
         ),
         Part(
             "CP1",
-            "Chestpiece Riester 13231 (provisional envelope)",
+            "Chestpiece Riester 13231 (estimated envelope)",
             "chestpiece",
             rim + head_body + bell,
             orientation="diaphragm down, bell side up, stem radial towards -x",
@@ -1202,7 +1311,7 @@ def chestpiece_parts() -> list[Part]:
         ),
         Part(
             "CP1-STEM",
-            "Chestpiece stem (provisional)",
+            "Chestpiece stem (estimated)",
             "chestpiece",
             stem,
             source="US 4,598,417 [9] (OD 4.8); length and height [unv]",

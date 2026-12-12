@@ -18,7 +18,7 @@ The STEP file has five groups:
 | `housing` | top shell, bottom shell with the tongues that close the jack notch and the wheel slots and the adapter insert holes, battery cover, PCB and cover bosses, adapter bosses, wheel bearing collars |
 | `pcb` | PCB outline with the mounting holes, the acoustic hole and the light pipe notch |
 | `component` | simple bodies of the parts, inserts, screws, button cap, knob extender, light pipes, wheels, display module with its feet and lens, seal and adapter |
-| `chestpiece` | chestpiece head, stem and support pad with the provisional dimensions |
+| `chestpiece` | chestpiece head, stem and support pad with the estimated dimensions |
 | `keepout` | antenna clearance, cell swelling space, space under the PCB over the cell bay, adapter seal land |
 
 The assembly-order check takes the steps of `ASSEMBLY_SEQUENCE` in order. It moves the parts of

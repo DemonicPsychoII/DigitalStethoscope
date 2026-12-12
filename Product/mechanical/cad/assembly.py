@@ -25,7 +25,7 @@ from OCP.XCAFDoc import XCAFDoc_DocumentTool
 import parts
 from parts import Part, box, contract, cylinder_x, cylinder_z
 
-REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1", "SW2-ACT", "DSPG", "DSPF", "DSP1"}
+REPLACED_ENVELOPE_PARTS = {"AD1", "GASKET1", "CAP1", "KNOB1", "W1", "W2", "SW1", "SW2-ACT", "DSPF", "DSP1"}
 DISPLAY_STEP = parts.MECHANICAL_DIRECTORY / "vendor" / "waveshare-1.28inch-lcd-module" / "0508.stp"
 # The vertical PH2.0 connector on the back of the module, in the coordinates of the vendor model; it is
 # removed and replaced by the harness.
@@ -72,8 +72,8 @@ def chestpiece_model(parameters: dict[str, float] | None = None) -> list[Part]:
     bell -= cylinder_z(axis_x, axis_y, parameters["bell_opening_diameter"], contract.HEAD_TOP_Z - 3.0, contract.HEAD_TOP_Z + 1)
     stem = cylinder_x(axis_y, geometry.stem_axis_z, geometry.stem_outer_diameter, geometry.stem_tip_x, axis_x - head_body_diameter / 2 + 0.5)
     return [
-        Part("CP1", "Chestpiece Riester 13231 (catalogue and provisional dimensions)", rim + head_body + bell, printed=False, tags={"chestpiece"}),
-        Part("CP1-STEM", "Chestpiece stem (provisional dimensions)", stem, printed=False, tags={"adapter", "chestpiece"}),
+        Part("CP1", "Chestpiece Riester 13231 (catalogue and estimated dimensions)", rim + head_body + bell, printed=False, tags={"chestpiece"}),
+        Part("CP1-STEM", "Chestpiece stem (estimated dimensions)", stem, printed=False, tags={"adapter", "chestpiece"}),
     ]
 
 
