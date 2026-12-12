@@ -45,6 +45,7 @@ rm -rf $TEMP/freerouting-home && cp -r freerouting-home $TEMP/ && APPDATA=$TEMP/
 $KICAD/bin/python.exe route.py import routing/board.ses   # the committed session of that run; keeps the fixed copper
 $KICAD/bin/python.exe route_cleanup.py               # duplicate tracks and redundant narrow supply tracks of the session
 $KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/51-open-after-freerouting.json   # nets the session leaves open
+$KICAD/bin/python.exe repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/54-supply-via-pairs.json   # a second via on the cell and converter-output paths
 $KICAD/bin/python.exe long_signal_return_vias.py     # a ground via beside every via of a long signal
 $KICAD/bin/python.exe octilinear.py                  # bends every track piece onto 0, 45 or 90 degrees
 $KICAD/bin/python.exe finish.py                      # unused-pad nets, pours, stitching vias, dangling copper, stack-up

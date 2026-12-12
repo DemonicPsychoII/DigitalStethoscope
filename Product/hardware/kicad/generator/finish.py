@@ -24,6 +24,19 @@ import repair_routes  # noqa: E402
 BOARD_FILE = board_builder.BOARD_FILE
 STITCH_PITCH = 2.5
 STITCH_INSET = 0.9
+PAD_GAP = 0.05  # a stitching via keeps off every surface-mount pad, its own net's too, so no solder wicks into it
+
+
+def smd_pad_shapes(board):
+    return [(pad, layer) for footprint in board.GetFootprints() for pad in footprint.Pads()
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for layer in (pcbnew.F_Cu, pcbnew.B_Cu) if pad.IsOnLayer(layer)]
+
+
+def touches_pad(pads, x, y):
+    """True where a via at (x, y) in board millimetres would touch a surface-mount pad."""
+    circle = pcbnew.SHAPE_CIRCLE(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)),
+                                 pcbnew.FromMM(repair_routes.VIA_DIAMETER / 2 + PAD_GAP))
+    return any(pad.GetEffectiveShape(layer).Collide(circle, 0) for pad, layer in pads)
 
 
 def outline_points(board):
@@ -60,6 +73,7 @@ def stitch_islands(board):
     import numpy as np
 
     gnd = board.FindNet("GND").GetNetCode()
+    pads = smd_pad_shapes(board)
     anchors = [item.GetPosition() for item in board.GetTracks() if repair_routes.is_via(item) and item.GetNetCode() == gnd]
     anchors += [pad.GetPosition() for footprint in board.GetFootprints() for pad in footprint.Pads()
                 if pad.GetNetCode() == gnd and pad.HasHole()]
@@ -95,7 +109,7 @@ def stitch_islands(board):
                     if not core.Contains(point):
                         continue
                     distance = math.hypot(x - pcbnew.ToMM(centre.x), y - pcbnew.ToMM(centre.y))
-                    if best is None or distance < best[0]:
+                    if (best is None or distance < best[0]) and not touches_pad(pads, x, y):
                         best = (distance, x, y)
                 if best is None:
                     continue
@@ -369,8 +383,9 @@ def main():
             for index in range(count):
                 angle = 2 * math.pi * index / count
                 sites.append((pcbnew.ToMM(centre.x) + radius * math.cos(angle), pcbnew.ToMM(centre.y) + radius * math.sin(angle)))
+    pads = smd_pad_shapes(board)
     for x, y in sites:
-        if complete_routes.via_blocked({"via": grid}, gnd, x, y):
+        if complete_routes.via_blocked({"via": grid}, gnd, x, y) or touches_pad(pads, x, y):
             continue
         if any(math.hypot(x - ax, y - ay) < distance for ax, ay, distance in avoid):
             continue

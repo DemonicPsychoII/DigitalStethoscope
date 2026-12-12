@@ -560,6 +560,7 @@ APPDATA=<copy of freerouting-home> java -Xmx14g -jar freerouting.jar -de board.d
 KP route.py import routing/board.ses                                                     # committed session of that run
 KP route_cleanup.py                                                                      # new: redundant router copper
 KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/51-open-after-freerouting.json   # new
+KP repair_routes.py ../DigitalStethoscope.kicad_pcb repairs/54-supply-via-pairs.json       # new, see 11.2
 ```
 
 Result after a zone refill: **closed**. KiCad DRC 0 errors, 0 unconnected, schematic parity 0.
@@ -650,6 +651,15 @@ kept 0.26 mm instead of 0.3 mm.
   (13.8, 17.66) east of pin 4.
 - `repairs/51-open-after-freerouting.json`: the grid router for the nets Freerouting leaves open, and
   CHARGE_LED_CATHODE rerouted at the edge notch (u 0…3, v 15…19).
+- `repairs/54-supply-via-pairs.json` (after job 51): a second via beside single vias that carry a full
+  supply current, joined to the first on both layers: VBAT_PROTECTED (12.21, 10.35) + (12.81, 10.35) below
+  JP1, VBAT (14.55, 11.6) + (14.55, 11.0) beside JP1, 3V3_CONVERTER (30.2, 32.3) + (30.8, 32.3) before JP2.
+  No site keeps the clearances at VBAT_PROTECTED (8.68, 14.4) (HEADPHONE_RIGHT at v 13.39, Q3's pads, the
+  green-cathode track at v 15.3), VBAT (16.1, 25.6) at U3's BAT pin, VBUS (15.15, 29.35) before C1 and
+  VSYS (15.25, 26.1) at U3's SYS pin (CHARGER_STATUS, CHARGER_FAULT, C1, C2 and U3's pins around them,
+  the USB pair behind C1), 3V3_CONVERTER (30.81, 24.8) below C6 (POWER_HOLD on L1, I2C_CLOCK on L6) and
+  the 3V3 plane via of JP2 (33.93, 33.4) (USB pair, MODULE_ENABLE on L3). CELL_POSITIVE's cell path J3 →
+  Q3 has no via.
 
 ### 11.3 Deviations from the plan and why
 
@@ -715,7 +725,7 @@ On the closed board, in this order (README flow):
 ```sh
 KP long_signal_return_vias.py   # 33 return vias; class clearances, 32 directions, 0.7…1.2 mm, then up to 3 mm
 KP octilinear.py                # 4 track pieces bent
-KP finish.py                    # GND pours L1/L6, 59 stitching vias, 28 dangling pieces removed, stack-up
+KP finish.py                    # GND pours L1/L6, 58 stitching vias off every SMD pad, 28 dangling pieces removed, stack-up
 KP silkscreen.py
 ```
 
@@ -761,6 +771,9 @@ before Freerouting (job 53, run 11, 2 h). It closed after a hand-laid fix of a 0
 CHARGE_TEMPERATURE_OK at R42 and gave every long-signal via a ground via within 3 mm (J4's within
 1.2 mm), but routed STATUS_RED entirely on L1/L6 (85.7 mm), UART_RECEIVE with 34 mm on outer layers,
 and raised the long signals' outer-layer length from 301 to 326 mm. Job 53 is dropped.
+
+`finish.py` kept its stitching vias clear of other nets only and put one onto the module's GND pad U1.40 at
+(113.40, 9.50); it now keeps every stitching via 0.05 mm off all SMD pads, as `plane_vias.py` does.
 
 Ordering note: the via covering of the order is "Epoxy Filled & Capped" (JLCPCB's default for six and more
 layers, via diameters 0.15…0.55 mm). It is required: U3's two exposed-pad vias lie in its paste opening and
