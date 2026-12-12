@@ -14,7 +14,7 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | clearance | left wheel to the H4 insert | W1–INS-H4 1.95 mm (≥ 0.5) |
 | pass | clearance | right wheel to the H5 insert | W2–INS-H5 1.95 mm (≥ 0.5) |
 | pass | clearance | left wheel to the module | W1–U1 4.69 mm (≥ 0.5) |
-| pass | clearance | button cap to top shell | CAP1–HSG-T 0.23 mm (≥ 0.2) |
+| pass | clearance | button cap to top shell | CAP1–HSG-T 0.30 mm (≥ 0.2) |
 | pass | clearance | button cap to the left wheel | CAP1–W1 1.14 mm (≥ 0.3) |
 | pass | clearance | button cap to the right wheel | CAP1–W2 1.14 mm (≥ 0.3) |
 | pass | clearance | button cap seated on the plunger | CAP1–SW1 0.00 mm (≥ 0.0) |
@@ -56,8 +56,8 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | clearance | support pad and its half ring on the flat underside, inside the R3 edge | 0.000 mm³ outside |
 | pass | cell temperature | leaded NTC on the rear face of the cell | free |
 | pass | cell temperature | its wire channel, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |
-| pass | cell temperature | U14 gap pad 4.0 × 4.0 × 2.0 touches a new cell at the nominal heights and every cell after cycling | gap 1.70 mm with a new cell, 0.70 mm after cycling, ±0.3; deflection 15% new (at the widest heights 0%, 0.00 mm of air), 65% to 80% after cycling |
-| pass | cell temperature | U14 gap pad loads the cell and U14 lightly | 44 kPa, 0.70 N at the largest deflection (modulus 55 kPa, ≤ 1.0 N) |
+| pass | cell temperature | U14 gel reaches the thinnest new cell at the widest printed heights | blob Ø4.5 × 2.6 on U14, gap 2.20 mm (new cell 9.8, heights +0.3); 0.2 to spare |
+| pass | cell temperature | U14 gel squeezed by the swollen cell at the narrowest heights stays clear of the other parts under the PCB | 30 mm³ over a 0.40 mm gap spreads to Ø9.8 around U14; nearest part under the PCB DSPS3 at 5.10 mm |
 | pass | acoustic | sound hole in the PCB at the acoustic hole, within the 0.5 to 1 TDK recommends | Ø0.58 measured (Ø0.6 in the interface), inside the Ø2.5 gasket bore |
 | pass | clearance | filter knob at x 22 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | knob skirt covers the filter slot at x 22 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
@@ -81,15 +81,18 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | display | DSPS2 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | DSPS3 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | DSPS4 to the parts on the PCB (≥ 0.2) | clear |
+| pass | display | DSPG shifted 0.49 towards the nearest PCB parts (≥ 0.2, ≥ 0.5 to S4) | U14 1.60, S4 2.01, S3 8.36 |
+| pass | display | DSPF shifted 0.49 towards the nearest PCB parts (≥ 0.2, ≥ 0.5 to S4) | U14 2.51, MK1 3.45, SW1-LEADS 13.41 |
 | pass | display | spacers stand on the PCB and carry the standoffs | 0.00 mm, 0.00 mm (≤ 0.01) |
-| pass | display | display screws engage the standoffs and end short of the module board, every tolerance at its worst | 1.81 mm nominal, 1.10 to 2.36 mm (≥ 1.0, ≤ 2.4 in the 2.5 bore); screw length -0.40…+0.24, PCB thickness -0.16…+0.16, spacer length -0.15…+0.15 |
+| pass | display | display screws clamp before they bottom and hold with full thread, every tolerance at its worst | insertion 1.81 mm nominal, 1.10 to 2.12 mm; the tip stays 0.28 mm or more short of the 2.4 usable thread (≥ 0.2); 0.70 mm of full thread after a one-pitch lead-in (≥ 0.6); screw length -0.40…+0.00, PCB thickness -0.16…+0.16, spacer length -0.15…+0.15 |
 | pass | display | display screw heads under the PCB no deeper than the cell-bay allowance | 0.6 mm at most (≤ 0.7) |
 | pass | display | display screws enter the standoff bores of the vendor model | 0.000 mm³ overlap at most |
 | pass | display | PCB has the display screw holes | clear |
 | pass | display | harness along the module back and down to J4, clear of the module and the spacers | clear |
-| pass | display | display harness turns fit the drop at the wire bend radius | 4.28 mm high for two turns of 2.0 mm, drop to x 36.2 |
-| pass | display | display harness length over its installed route, slack in one bow along the module back | 16.0 ± 0.3 mm between the joints, route 14.6 mm, slack 1.1…1.7 mm; bow 2.26 mm at radius 4.1 mm, room 1.69 mm against the back or 2.59 mm sideways |
-| pass | display | display module tilts up about its rear edge with the harness soldered | 45° with the shortest harness 15.7 mm |
+| pass | display | display harness turns fit the drop at the wire bend radius, spacer and standoffs at their lowest | 4.03 mm between the wire centres at the module back and on the PCB for two turns of 1.8 mm |
+| pass | display | display wires reach their J4 pads and store their slack in the drop | 23.0 ± 0.3 mm per wire, routes 14.7 to 22.0 mm (pad by pad 1 21.2, 2 18.5, 3 16.3, 4 14.7, 5 14.9, 6 16.8, 7 19.2, 8 22.0); the largest slack bows 4.56 mm at radius 2.7 mm in a room of 12.19 mm |
+| pass | display | the reversing wire bundle fits the drop | Ø2.67 bundle in a 4.1 × 13.0 drop |
+| pass | display | display module tilts up about its rear edge with the harness soldered | 90° with the shortest wire 22.7 mm |
 | pass | display | display harness drop free of PCB parts | free |
 | pass | controls | W1 rim beyond the side wall | 2.89 mm |
 | pass | controls | W1 rim inside its guard ribs | ribs 3.10 (top shell) and 3.10 (bottom shell) beyond the side wall, rim 2.89 |
@@ -100,12 +103,15 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | controls | W2 disc above its encoder | 0.60 mm |
 | pass | controls | W2 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.10 mm to the encoder (≥ 0.05) |
 | pass | controls | button cap proud of the top | 0.60 mm |
+| pass | controls | Start/Stop cap at the high corner, free return: clear of the top shell | cap 0.44 up (plunger 7.45, shell 0.15 low), 0.11 mm to the shell (≥ 0.05) |
+| pass | controls | Start/Stop cap at the low corner: proud at rest, full stroke free | 0.24 mm proud at rest (≥ 0.1), -0.21 mm at the full 0.45 travel; cap 0.15 mm above the switch body then |
+| pass | controls | Start/Stop cap centres in its opening with the plunger off axis | plunger up to 0.35 off the opening axis; 0.30 radial play in the opening and 0.20 in the socket |
 | pass | controls | knob extender proud of the top | 2.00 mm |
 | pass | controls | knob socket over the slide-switch actuator | 1.50 mm (≥ 1.0) |
 | pass | assembly nest | top shell rests on the nest floor | gap 0.00 mm, overlap 0.000 mm³ |
 | pass | assembly nest | no other part enters the nest | none |
 | pass | assembly nest | Start/Stop cap seated, free of the nest | 1.50 mm (≥ 0.5) |
-| pass | assembly nest | Start/Stop cap loose before the PCB, free of the nest | drops 0.35 mm onto the top shell, then 1.50 mm to the nest (≥ 0.5) |
+| pass | assembly nest | Start/Stop cap loose before the PCB, free of the nest | drops 0.60 mm onto the top shell, then 1.50 mm to the nest (≥ 0.5) |
 | pass | assembly nest | filter knob seated, free of the nest | 1.00 mm (≥ 0.5) over the three filter positions |
 | pass | assembly nest | filter knob loose before the PCB, free of the nest | drops 0.30 mm onto the top shell, then 0.70 mm to the nest (≥ 0.5) |
 | pass | assembly nest | status light pipe free of the nest | 1.50 mm (≥ 0.5) |
@@ -188,4 +194,4 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-183 of 183 checks passed.
+189 of 189 checks passed.

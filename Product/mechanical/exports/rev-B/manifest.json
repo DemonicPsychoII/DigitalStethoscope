@@ -201,11 +201,11 @@
       "stl": "stl/DSPF_display-spacers.stl",
       "3mf": "3mf/DSPF_display-spacers.3mf",
       "print_rotation_degrees": [
-        0.0,
+        180.0,
         0.0,
         0.0
       ],
-      "print_note": "standing",
+      "print_note": "top face on the plate, relieved foot up",
       "designed_supports": 0,
       "print_size": [
         4.6,
