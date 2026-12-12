@@ -4,24 +4,27 @@
 * word select U15.2 - 10.38 mm - junction - 27.98 mm - U10.1, junction - 13.40 mm - TP44.
 * Lines: impedance 45 / 55 / 65 ohm, 6.5 ps/mm. Driver: a step to VCCA behind its output resistance, from the
 * data sheet's VOH at VCCA = 1.65 V and IOH = -8 mA (at least 1.2 V: at most 56 ohm) down to 15 ohm for the
-* fastest part, with 0.3 / 1 ns edges. U10 input 3 pF, the test pad 0.5 pF. Parameter line: 1 clock, 2 word select.
-* Series resistors R76 (clock) and R77 (word select) at the outputs of U15.
+* fastest part, with 0.3 / 1 ns edges. U10 input 2 / 3 / 5 pF, the test pad 0.5 pF. Parameter line: 1 clock, 2 word
+* select. Series resistors R76 (clock) and R77 (word select) at the outputs of U15, each at either end of its 5 %
+* tolerance.
 .include params.inc
 .param vcca=1.84
 .step param line list 1 2
 .step param z0 list 45 55 65
 .step param rout list 15 35 56
 .step param edge list 0.3n 1n
+.step param series_tolerance list -1 1
+.step param receiver_capacitance list 2p 3p 5p
 .param delay_per_mm=6.5p
 .param to_junction={if(line==1,5.51,10.38)} to_receiver={if(line==1,0.90,27.98)} to_pad={if(line==1,31.04,13.40)}
-.param series={value_R76}
+.param series={if(line==1,value_R76,value_R77)*(1+0.05*series_tolerance)}
 Vdrive drive 0 PWL(0 0 2n 0 {2n+edge} {vcca} 20n {vcca} {20n+edge} 0)
 Rout drive out {rout}
 Rseries out line_start {max(series,1m)}
 T1 line_start 0 junction 0 Z0={z0} Td={to_junction*delay_per_mm}
 T2 junction 0 receiver 0 Z0={z0} Td={to_receiver*delay_per_mm}
 T3 junction 0 pad 0 Z0={z0} Td={to_pad*delay_per_mm}
-Creceiver receiver 0 3p
+Creceiver receiver 0 {receiver_capacitance}
 Cpad pad 0 0.5p
 .tran 0 40n 0 5p
 .meas tran receiver_peak MAX V(receiver)

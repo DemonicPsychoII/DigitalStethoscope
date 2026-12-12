@@ -161,7 +161,7 @@ def cubic_fit(points):
     return [right[i] / normal[i][i] for i in range(3)]
 
 DESIGN_REFERENCES = ["R3", "R4", "R8", "R9", "R10", "R11", "R12", "R17", "R20", "R39", "R40", "R41", "R42",
-                     "R43", "R44", "R45", "R46", "R47", "R48", "R50", "R51", "R27", "R22", "R73", "R74", "R75", "R76", "C11", "C3", "C5", "C6", "C7",
+                     "R43", "R44", "R45", "R46", "R47", "R48", "R50", "R51", "R27", "R22", "R73", "R74", "R75", "R76", "R77", "C11", "C3", "C5", "C6", "C7",
                      "C8", "C23", "C24", "L1", "R1", "R2"]
 
 
@@ -316,7 +316,7 @@ CHECKS = [
     Check("4 Cell input", "the same at -20 C, D7 at its maximum forward voltage moved by the model's temperature law",
           "reverse_cell_corners.net", "outa_minimum", {"celsius": -20}, None, None, "V",
           "information: the data sheet gives no forward voltage below 25 C; R74 limits the current to 80 uA"),
-    Check("5 Microphone", "clock and word select at U10, line 45 to 65 ohm, driver 15 to 56 ohm, 0.3 / 1 ns edges: peak",
+    Check("5 Microphone", "clock and word select at U10, line 45 to 65 ohm, driver 15 to 56 ohm, 0.3 / 1 ns edges, R76 / R77 at +-5 %, receiver 2 to 5 pF: peak",
           "microphone_lines.net", "receiver_peak", {}, None, 1.98, "V", "T5848 Table 8: digital inputs min(VDD + 0.3 V, 1.98 V)"),
     Check("5 Microphone", "the same: undershoot", "microphone_lines.net", "receiver_undershoot", {}, -0.3, None, "V",
           "T5848 Table 8: digital inputs -0.3 V"),

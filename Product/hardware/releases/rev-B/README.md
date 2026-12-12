@@ -1,5 +1,8 @@
 # Main board revision B: JLCPCB order
 
+The step-by-step order is in [ORDER-GUIDE.md](ORDER-GUIDE.md): which file and which option at each
+step of JLCPCB's order form.
+
 | File | Content |
 |---|---|
 | `DigitalStethoscope-revB-gerber.zip` | Gerber RS-274X (X2 attributes) of the 6 copper layers (L1 to L6), paste, silkscreen, mask and outline, plus the Excellon drill files (plated and non-plated) and drill maps; upload this for the PCB |
@@ -24,11 +27,11 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Dimensions | 114.3 × 36.0 mm (taken from the outline) |
 | Thickness | 1.6 mm; JLCPCB holds ±10 % for boards of 1.0 mm and thicker (JLCPCB, *PCB capabilities*, https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-03), which the housing's 1.6 ± 0.16 mm assumption covers |
 | Impedance control / stack-up | Specify Stackup: "No requirement", JLCPCB's default 6-layer build (3313 prepreg 0.0994 mm, 0.55 mm cores, 2116 prepreg 0.1164 mm; JLCPCB, *Controlled Impedance PCB Parameters and Stackup*, https://jlcpcb.com/impedance, accessed 2026-12-04). Naming a stack-up adds a stack-up fee of $100.27; no line on the board needs a controlled impedance |
-| Via covering | Epoxy Filled & Capped, JLCPCB's default process for boards of six or more layers, for via diameters of 0.15 to 0.55 mm (*PCB capabilities*, accessed 2026-12-12). Required: the vias in the exposed pads of U3 (charger) and U7 (DAC) lie in or beside the paste, and only filled and capped vias keep the solder under these pads; do not select tented or plugged. All 559 vias have a 0.30 mm hole and a 0.6 mm pad; the plated holes of J2, SW1 and J3 (0.7 to 1.0 mm) are component holes and stay open |
+| Via covering | Epoxy Filled & Capped, JLCPCB's default process for boards of six or more layers, for via diameters of 0.15 to 0.55 mm (*PCB capabilities*, accessed 2026-12-12). Required: the vias in the exposed pads of U3 (charger) and U7 (DAC) lie in or beside the paste, and only filled and capped vias keep the solder under these pads; do not select tented or plugged. All 557 vias have a 0.30 mm hole and a 0.6 mm pad; the plated holes of J2, SW1 and J3 (0.7 to 1.0 mm) are component holes and stay open |
 | Surface finish | ENIG (flat pads for the 0.4 mm pitch parts and the microphone land); boards of six or more layers do not take HASL at JLCPCB (*PCB capabilities*, accessed 2026-12-04) |
 | Outer and inner copper | 1 oz / 0.5 oz |
 | Minimum hole | 0.3 mm |
-| Display screw holes | four plain NPTH Ø2.2 at H6–H9 in the drill file, no countersink and no extra machining; the display screws are M2 ultra-low-head screws (0.5 mm head, NBK SETS class) of the same nominal length as the housing's ISO 7046-1 screw, from the bottom |
+| Display screw holes | four plain NPTH Ø2.2 at H6–H9 in the drill file, no countersink and no extra machining; the display screws are M2 × 6 ultra-low-head screws (head Ø4.0 × 0.5 mm: Misumi CBSTSE2-6, or NBK SETS-M2-6), from the bottom |
 | Build time | 7–8 days; do not select a faster build (from $132) |
 | Expected board price | $52.80 for 5 boards with ENIG, before assembly (JLCPCB quote, 2026-12-04) |
 | Board outline tolerance | ±0.2 mm (regular) |
@@ -38,6 +41,10 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Tooling holes | added by JLCPCB on the rails |
 | Confirm parts placement | yes, check D2 (side-view LED, lens towards the rear edge), D4 (SMF6.0A, cathode band towards VBUS), U10 (T5848 microphone, sound port over the 0.6 mm hole, pin 1 at the lower left), U15 (UQFN-16 translator), U16 (WQFN-24 expander), U17 (SON-6 timer), U20 (SOT-23-5 regulator, LCSC's TSOT-23-5 footprint), SW2 (terminal 1 towards the rear edge), E1 and E2, and the SOT-23 parts, Q7 among them, in the placement preview |
 | Mark on PCB | Remove Mark: no order number, date code or barcode; the silkscreen has no field for them |
+| Quantities | 5 PCBs, 2 of them assembled: JLCPCB's smallest PCBA order ([ORDER-GUIDE.md](ORDER-GUIDE.md)) |
+| PCB colour, silkscreen | green, white: the colour has no function inside the housing, and green is JLCPCB's standard |
+| Confirm production file | yes: JLCPCB shows its production data for approval before building |
+| Electrical test | flying probe, fully tested |
 
 ## Parts JLCPCB does not place
 
@@ -45,7 +52,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 |---|---|---|---|
 | SW1 | E-Switch TL1240RQ illuminated tact switch (not in the JLCPCB library) | Mouser 612-TL1240RQ | solder by hand after assembly; the anode pad is marked "+" |
 | C29 to C32 | 10 nF footprints at the encoders | none | do not place; the BOM lists them as DO NOT PLACE |
-| J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | JST distributors (no LCSC stock of this part number) | solder by hand after assembly from the top side |
+| J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | LCSC C131337 with the LCSC parts (102,840 at LCSC and 216,799 at JLCPCB on 2026-12-12) | solder by hand after assembly from the top side |
 | RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life) | TDK: LCSC C209896 with the LCSC parts, or DigiKey/Mouser; Murata: remaining distributor stock. A part with B25/50 3380 K (Murata NXFT15XH103) does not fit | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side (LCSC C5219772) | order five and spares with the LCSC parts | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | J4 | Wire pads of the display cable | cable of the Waveshare 1.28inch LCD Module | solder the eight wires by hand (below) |
@@ -56,18 +63,23 @@ an LCSC part show no part; set them to "do not place".
 
 ## Before the order
 
-- U17, TPS3420DDRYR (LCSC C1848416): JLCPCB listed five on 2026-12-12 and LCSC none. Confirm that JLCPCB
-  allocates one per board plus its attrition spares, or consign the part; U17 is the forced switch-off and
-  must be fitted.
-- Encoders E1 and E2 (LCSC C116648, Extended, 7,468 in stock on 2026-12-12) and C98099 (RT1, 223 in stock):
+- U17, TPS3420DDRYR (LCSC C1848416): on 2026-12-12 JLCPCB held five, LCSC none, and JLCPCB's minimum purchase
+  for this part is 16 (JLCPCB parts API, `minPurchaseNum`), more than its stock, so JLCPCB cannot supply it from
+  stock. Buy it elsewhere (DigiKey: 2,644 in stock on 2026-12-12, 1.50 € each, 1.091 € from 10) and consign at
+  least four (two boards and two spares) to JLCPCB, or let JLCPCB's global sourcing buy it in the BOM step.
+  U17 is the forced switch-off and must be fitted ([ORDER-GUIDE.md](ORDER-GUIDE.md), step 6).
+- Encoders E1 and E2 (LCSC C116648, Extended, 7,468 in stock on 2026-12-12) and RT1 (C98099, 223 in stock):
   confirm the allocation.
 - Confirm with JLCPCB in writing: the 0.20 mm lands of U3 (BQ25185) and U15 (SN74AXC4T774) below the
   published 0.25 mm minimum, the U10 paste apertures as drawn (four arcs around the sound hole, 0.12 mm
   stencil), and Epoxy Filled & Capped vias in the exposed pads.
 - Order the parts of the table above (`Product/production/ordering-list.md` has the sources), the display
-  screws (NBK SETS-M2-6, M2 × 6, 0.5 mm head) and a thermal gap pad: Bergquist GAP PAD TGP 1000VOUS (Henkel), 1.0 mm (0.040 in), Shore 00 5, 1.0 W/(m·K), 6 kV
-  dielectric breakdown (Henkel, *Technical Data Sheet BERGQUIST GAP PAD TGP 1000VOUS*, July 2020,
-  https://www.mouser.com/datasheet/2/48/TGP_1000VOUS_EN-1534519.pdf, accessed 2026-12-12).
+  screws (Misumi CBSTSE2-6: M2 × 6, head Ø4.0 × 0.5 mm, length +0/−0.4 mm; or NBK SETS-M2-6 from a lot whose
+  screws measure at most 6.0 mm under the head) and a thermal gel for U14: Parker Chomerics THERM-A-GAP GEL 35VT,
+  10 cc syringe 65-00-GEL35VT-0010, pre-cured, 3.5 W/(m·K), 8 kV/mm (Parker Chomerics, *THERM-A-GAP GEL 35VT*,
+  data sheet CHODS1061, November 2026,
+  https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf,
+  accessed 2026-12-12).
 - Check the placement preview as listed under "Confirm parts placement".
 
 ## After assembly
@@ -79,20 +91,24 @@ an LCSC part show no part; set them to "do not place".
   board.
 - Solder the four shell stakes of J2 (USB4105) from the bottom side before a plug is inserted for the
   first time; a top-side SMT order leaves them unsoldered, and the plug forces then load the signal pads.
-- Solder the display harness (eight single wires Cooner AS155-30, 30 AWG silicone) to the J4 pads with the board face up beside
-  the top shell; the iron reaches the pads from the +u side, where the harness rise keeps 4.6 mm free.
-  Connect by the module's former connector pins, not by wire colour: J4 pad 1 to module J1 pin 8 (VCC),
-  pad 2 to pin 7 (GND), pad 3 to pin 6 (DIN), pad 4 to pin 5 (CLK), pad 5 to pin 4 (CS), pad 6 to pin 3
-  (DC), pad 7 to pin 2 (RST), pad 8 to pin 1 (BL) (Waveshare, *1.28inch LCD Module* schematic,
-  https://files.waveshare.com/upload/b/b4/1.28inch_LCD_Module_SchDoc.pdf, accessed 2026-12-03).
-  Relieve the joints: fix the wires to the board beside the pads with a strip of the polyimide tape
-  (CELLCON PA-N163), so that bending the harness does not pull on the pads.
-- Cut a 4 × 4 mm piece of the gap pad and press it onto U14 on the bottom side; the cell presses it against
-  U14 across the 0.70 to 1.0 mm between them, so that U14 follows the cell's face.
+- Mount the display on the board before the housing. Solder the eight single wires Cooner AS155-30 (30 AWG
+  silicone), each 23.0 ± 0.3 mm between its joints, to the module's former connector pins. Screw the module
+  onto the board top with the printed guide DSPG and spacers DSPF and four display screws from the bottom
+  through H6–H9. Gather the wires behind the module board and solder them to the J4 pads, which stay reachable
+  there. Connect by the module's former connector pins, not by wire colour: J4 pad 1 to module J1 pin 8 (VCC),
+  pad 2 to pin 7 (GND), pad 3 to pin 6 (DIN), pad 4 to pin 5 (CLK), pad 5 to pin 4 (CS), pad 6 to pin 3 (DC),
+  pad 7 to pin 2 (RST), pad 8 to pin 1 (BL) (Waveshare, *1.28inch LCD Module* schematic,
+  https://files.waveshare.com/upload/b/b4/1.28inch_LCD_Module_SchDoc.pdf, accessed 2026-12-03). Relieve the
+  joints: fix the wires to the board beside the pads with a strip of the polyimide tape (CELLCON PA-N163).
+- Dispense a blob of the thermal gel, Ø4.5 × 2.6 mm (about 30 mm³), onto U14 on the bottom side. Between U14
+  and the cell lie 0.40 to 2.20 mm over the cell's thickness and the housing tolerances; the blob is taller than
+  the widest gap, so the cell meets it, and the gel flows aside as the gap closes, so that U14 follows the
+  cell's face without loading it.
 - Tape RT2 to the rear face of the cell beside its leads and solder its leads to the wire pads on the
   bottom side under the housing's wire channel; keep JP4 bridged 1-2. The TDK bead is Ø2.41 × 6.5 mm (the
   Murata bead Ø1.2 mm); tape it flat in the same place. Shorten the 6 mm bare ends of the AWG 30 leads to
-  about 3 mm, the length of the wire pads.
+  about 3 mm, the length of the wire pads. Solder each lead with the iron at most 360 °C for at most 2 s, at
+  least 6 mm from the bead (TDK, *B57861S* data sheet, March 2013, mounting instructions 1.1, p. 8).
 - Trip test of the charge temperature switch, every board: with USB connected and the cell charging (green
   charge light on), connect TP35 (SETA of U14) to TP2 (VSYS) with a test lead. U14 trips when SETA lies above
   0.8 × its supply, which is VSYS at 4.41 to 4.59 V (TI TMP390, SBOS904A, §7.3.2; TI BQ25185, SLUSF65B,
@@ -135,7 +151,12 @@ Each check names the board state; a board that fails one is set aside.
    charge light still follow the charger; the expander inputs must not hold them.
 8. Status light: green and blue at full duty from 3.3 V; a dim channel is a high forward-voltage bin.
 9. Microphone: capture audio in standard I2S at a T5848 clock rate (for example 32 kHz × 64 = 2.048 MHz)
-   and check the 20 Hz end of the acoustic assembly in the housing.
+   and check the 20 Hz end of the acoustic assembly in the housing. In the chosen mode, check the data line
+   SD at TP45 while U10 releases it: R25 pulls it low slowly, so the translator must not read an edge there.
+10. Off-state current: with the device off and no USB, the cell current through cut JP1 and the voltage at
+    TP5 (3V3, it must stay at 0 V); R5 now pulls STAT1 up from VSYS.
+11. Converter ripple at TP41 (3V3_CONVERTER) at the highest load: C7 joins the output through 12 mm of
+    bottom-layer track, so C6 alone sits at the pin.
 
 ---
 

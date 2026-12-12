@@ -175,3 +175,21 @@ as TI's RTW0024B example (H8); SW1 LED holes Ø0.75 (H15).
 **Converter ground (Neon H5): not reproduced.** The F.Cu ground pour joins pin 8 with C5, C6 and C7 through
 a channel at least 0.69 mm wide between the pin rows (measured on the board); no change. C7 cannot join C6
 on F.Cu without moving POWER_HOLD past the BOOT via; C6 alone keeps 7.7 µF.
+
+## Order preparation (PR #264 at eb6a3b51, 2026-12-12)
+
+**Smallest order: 5 PCBs, 2 assembled, Standard PCBA.** JLCPCB assembles at least 2 boards and quotes bare
+boards from 5. Standard rather than Economic for its solder paste inspection on the 0.4 mm parts. Options the
+README did not set are decided in the order guide: green, white silkscreen, production file confirmation,
+flying-probe test.
+
+**U17 cannot come from JLCPCB stock.** JLCPCB holds 5 TPS3420DDRYR with a minimum purchase of 16; the guide
+consigns 10 bought at DigiKey (2,644 in stock).
+
+**U14 filler and display mounting from the housing round (PR #261, head 519213c8).** Thermal gel Parker
+Chomerics THERM-A-GAP GEL 35VT instead of the Bergquist pad; display screws Misumi CBSTSE2-6 (NBK SETS-M2-6 as
+alternative); display wires 23.0 ± 0.3 mm, display mounted on the board before the housing. J4 pad k goes to
+module pin 9 − k, checked against design.py's J4 nets and the Waveshare schematic.
+
+**Microphone line simulation** now takes R77 for the word select, ±5 % on R76/R77 and a 2–5 pF receiver:
+peak 1.94 V against 1.98 V (Sol's minor finding at 64268ff7).
