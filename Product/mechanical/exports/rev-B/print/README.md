@@ -15,19 +15,20 @@ slicing in [../plates/](../plates/). The single parts in print orientation are i
 | Filter knob extender | KNOB1 | 1 | [plate-2-small-parts](plate-2-small-parts.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.12mm Fine @BBL X1C, 3 mm brim |
 | Chestpiece adapter | AD1 | 1 | [plate-2-small-parts](plate-2-small-parts.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.12mm Fine @BBL X1C, 3 mm brim |
 | Display spacer frame | DSPF | 1 | [plate-2-small-parts](plate-2-small-parts.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.12mm Fine @BBL X1C, 3 mm brim |
-| Cutoff cup, bonded to the battery cover | CUP1 | 1 | [plate-2-small-parts](plate-2-small-parts.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.12mm Fine @BBL X1C, 3 mm brim |
 | Start/Stop cap | CAP1 | 1 | [plate-3-start-stop-cap](plate-3-start-stop-cap.gcode.3mf) | PETG translucent, Bambu PETG Translucent @BBL X1C | 0.12mm Fine @BBL X1C |
 | Chestpiece support pad | PAD1 | 1 | [plate-4-support-pad](plate-4-support-pad.gcode.3mf) | TPU 95A, Bambu TPU 95A HF @BBL P1S, external spool holder | 0.20mm Standard @BBL X1C |
 | Assembly nest (fixture) | FIX1 | 1 | [plate-5-assembly-nest](plate-5-assembly-nest.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.20mm Standard @BBL X1C |
 | U14 gel gauge (fixture) | FIX2 | 1 | [plate-5-assembly-nest](plate-5-assembly-nest.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.20mm Standard @BBL X1C |
-| Test sections: rear plugs, thumb dish, label recess | TST1, TST2, TST3 | 1 each | [plate-6-test-sections](plate-6-test-sections.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.20mm Strength @BBL X1C |
+| Test sections: rear plugs, thumb dish, cutoff pocket | TST1, TST2, TST3 | 1 each | [plate-6-test-sections](plate-6-test-sections.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.20mm Strength @BBL X1C |
+| Validation cover (fixture): the battery cover with the wire exit of the charge cut-off validation | FIX3 | 1 | [plate-6-test-sections](plate-6-test-sections.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.20mm Strength @BBL X1C |
 
-Print plate 6 first: its sections try the real plugs in the rear openings and the two long bridges with
-the shells' settings. The shells carry designed supports (two tubes under the rear bosses of the bottom
+Print plate 6 first: its sections try the real plugs in the rear openings, the thumb-dish bridge, and the
+bridged ceiling of the cutoff pocket with the real cutoff, all with the shells' settings; the validation
+cover FIX3 prints with them, with the battery cover's settings. The shells carry designed supports (two tubes under the rear bosses of the bottom
 shell, a ring in the lens pocket of the top shell), which break out before assembly; the slicer adds
 none.
 
-No printed part comes in variants. The values measured at assembly change bought parts only: the display
+No printed part of the device comes in variants. The values measured at assembly change bought parts only: the display
 screws (used as they are, filed or exchanged), the lengths of the display wires and the cell's gel dose.
 
 The acoustic gasket GASKET1 is cut from silicone sheet, not printed.

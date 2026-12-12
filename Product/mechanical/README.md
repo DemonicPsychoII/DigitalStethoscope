@@ -19,12 +19,11 @@ and the print files are generated from it. Fusion opens the STEP files and the `
 |---|---|---|---|---|
 | HSG-T | Top shell | PETG | outer top face on the plate | 1 |
 | HSG-B | Bottom shell | PETG | underside on the plate, two designed support tubes under the rear bosses | 1 |
-| BC1 | Battery cover | PETG | outer face on the plate | 1 |
+| BC1 | Battery cover with the pocket of the cell cutoff, one piece | PETG | inner face on the plate, the screw boss and the pocket up | 1 |
 | W1, W2 | Volume wheel (same part twice) | PETG | top face on the plate, hex shaft up | 2 |
 | KNOB1 | Filter knob extender | PETG | socket opening on the plate | 2 |
 | AD1 | Chestpiece adapter | PETG | standing on its rear face, stem bore vertical | 2 |
 | DSPF | Display spacer frame: four spacer columns joined by bars | PETG | column tops and bars on the plate | 2 |
-| CUP1 | Cutoff cup, bonded to the battery cover | PETG | brim on the plate, floor up as a bridge | 2 |
 | CAP1 | Start/Stop cap | PETG translucent | standing on its socket walls, touch face up | 3 |
 | PAD1 | Chestpiece support pad | TPU 95A | bonded face on the plate, half ring up | 4 |
 | GASKET1 | Acoustic seal ring Ø6.0 / Ø2.5 | silicone sheet 1.0, Shore 40A | cut, not printed | — |
@@ -32,7 +31,8 @@ and the print files are generated from it. Fusion opens the STEP files and the `
 | FIX2 | U14 gel gauge (fixture, not part of the device) | PETG | flat on the plate | 5 |
 | TST1 | Rear plug fit test section: the rear wall with stand-ins for the jack nose and the USB-C receptacle | PETG | base plate on the plate | 6 |
 | TST2 | Thumb dish bridge test section, cut from the top shell | PETG | as the top shell | 6 |
-| TST3 | Label recess bridge test section, cut from the battery cover | PETG | as the battery cover | 6 |
+| TST3 | Cutoff pocket test section, cut from the battery cover | PETG | as the battery cover | 6 |
+| FIX3 | Validation cover (fixture, not part of the device): the battery cover with an exit for the wires of the charge cut-off validation and a groove for its thermocouples | PETG | as the battery cover | 6 |
 
 Purchased parts: 1 × ISO 7045 M2.5 × 16 (A2) at H1, 4 × M2.5 × 16 pan head in polyamide 66 at
 H2 to H5, 1 × ISO 7045 M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 4 × M2 × 6 ultra-low head Misumi
@@ -40,7 +40,8 @@ CBSTSE2-6 and an M2 nut for filing them, 6 × ruthex RX-M2.5x5.7, 2 × ruthex RX
 and PLP2-100-D light pipes, Loctite 406 instant adhesive with Loctite SF 770 primer, polyimide tape,
 the Waveshare 1.28inch LCD Module (SKU 19192) with eight 30 AWG silicone wires of 17.5 to 27.0 for its
 harness, a Ø36.0 × 1.0 mineral watch glass as lens and a ring of 3M 467MP for it, the leaded NTC TDK
-B57861S0103F040 with the cell cutoff Sensata Airpax 67L040 in its lead, and Parker Chomerics THERM-A-GAP GEL 35VT (10 cc syringe) for U14. The
+B57861S0103F040 with the cell cutoff Sensata Airpax 67L040 in its lead and 2.4/1.2 heat-shrink sleeve for its
+joints, and Parker Chomerics THERM-A-GAP GEL 35VT (10 cc syringe) for U14. The
 [ordering list](../production/ordering-list.md) names the shops, the
 [print file index](exports/rev-B/print/README.md) the printed parts.
 
@@ -162,10 +163,18 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   into the gap under U14 and the wider one under the PCB, stays 1.0 or more from every part under
   the PCB but U14 and the display screw heads; the gauge lies on the PCB bottom clear of U14 and the
   screw heads; the microphone sound hole, measured on the PCB, is Ø0.6 inside the gasket bore;
-- the cell cutoff at its largest 0.4 or more from its cup with the cup and the seat printed at their
-  worst, the cup below the cell seat at every printed height, the cutoff's bracket on the cell's
-  underside inside its outline, and the cell with its cutoff out through the cover opening; the
-  battery cover swings out with its cup;
+- the cell cutoff at its largest with its tape, its sleeved joints and its wires on the cell 0.25 or
+  more from the battery cover's pocket wherever the cell's play in its bay and the placement on the
+  cell put them, the pocket's ceiling 0.55 or more below them, nothing of the cover above the cell
+  seat, the bracket inside the cell's outline, the two joints apart, the wire from RT2's pad long
+  enough for a cell change and the room for the folded spare wire free; the pocket's wall 1.2 or
+  thicker, and the cutoff 8.0 or more from every opening of the cover and from the cover screw; the
+  cell with the cutoff and its joints out through the cover opening; the battery cover swung out
+  about its hooks, clear of the bottom shell and of the cell with the cutoff, its joints and wires
+  wherever they sit;
+- the wires of the charge cut-off validation, from RT2's wire pad 1, from TP37, from the adapter lead
+  at J3 and the cell's leads, and from the three thermocouples, each along its path out of the closed
+  housing through the exit of the validation cover FIX3, clear of every part;
 - a region of a check that a board leaves empty passes only for the J3 body, which a board may place
   elsewhere; every other empty region fails;
 - the assembly nest: the top shell rests on it, no other part enters it, and the cap, the knob in
@@ -207,7 +216,7 @@ https://tech.alpsalpine.com/cms.media/product_catalog_ec_03_ec05e_en_2ceb5ed543.
 
 ## Patient protection
 
-The metal chestpiece is the only part that touches the patient. The housing is designed so that two
+The metal chestpiece is the applied part, and the housing around it can touch the patient as well. The housing is designed so that two
 means of patient protection (2 × MOPP) for a working voltage of 250 V rms separate it from the
 electronics while a USB-C supply charges the device. This is a design target. The values are those
 that published summaries [2][3] quote from IEC 60601-1, not values read from the standard's text:
@@ -222,12 +231,20 @@ is connected.
 | Chestpiece metal to the PCB copper | 15.0 | CAD, fit check |
 | Chestpiece metal to the microphone | 16.6 | CAD, fit check |
 | Adapter screws and inserts, counted with the chestpiece, to the electronics | 9.8 nominal, adapter insert to SW1; 9.41 with every gap 0.35 shorter: screw play in the PCB holes 0.1, print tolerance 0.15, insert seat 0.1. The inserts are modelled at their knurl diameter, Ø3.6 for RX-M2x4 and Ø4.6 for RX-M2.5x5.7 [5] | CAD, fit check |
+| Cell cutoff and its joints, a conductor in the cell bay, to the outside of the battery cover | the pocket's wall, one piece with the cover, 1.2 or thicker, without a seam: 1.45 or more of air and wall from the metal; along any path at least 8.32 to the cover's edge gap and the gaps round the rear feet, 8.35 to the seam under the rear wall and 10.75 to the cover screw, wherever the cell's play and the placement put the cutoff | CAD, fit check |
 | Screws and inserts on no net | the H2 to H5 screws are polyamide 66, the H1 screw is steel and lies outside every path; each metal part bridges a path, the gaps along a chain add, and a gap under 1.5 after the tolerance counts as zero. The standard's rule for such parts is not confirmed from its text | CAD, fit check; non-plated holes from the board drill file |
 | Copper around the mounting holes | read from the Gerber files beside the board STEP, all six layers | fit check |
 | Acoustic bore, dry | 25.5 along the centre line of the channel, 23.4 along its wall round the inner corner, nominal | CAD, fit check |
 | Shell seam, dry | 10.7 to the seam and 0.9 from the seam inside, nominal | CAD, fit check |
 | Acoustic bore and shell seam wet after cleaning or condensation | no barrier other than their length | test |
 | Solid insulation, dielectric strength, leakage current | the printed adapter, bottom wall and pad in series with the air paths; FDM porosity unknown | test on the assembled device with the intended supply |
+
+The battery cover lies on the underside behind the chestpiece and can touch the patient while the
+chestpiece is applied. In the cell bay behind it, the cell cutoff's contacts lie between GND and the TS
+pin of the charger, at 0 to 5.5 V, and its bracket floats; with USB-C connected GND is the USB supply's
+return (board release README, Conditions of use). The cutoff therefore keeps the distances of the target
+to every opening of the cover and to the cover screw, the one metal part reachable from outside there,
+straight lines that no surface path undercuts, added to the length of the opening itself.
 
 The fit check measures straight lines between conductors, which no air or surface path undercuts;
 it shows the dry geometry only, nominal and with the tolerances above. The interface also asks for
@@ -291,30 +308,51 @@ What the U14 tests show: its electrical trip test on the open board shows that U
 charging; the trial closing shows that the gel touches the cell over U14. No test of this assembly
 shows how closely U14 follows the cell; the cell cutoff and RT2 set the limits at the cell.
 
-On one device of a build, the validation of the board release README, after the final closing in a
-room at 20 to 25 °C, shows that charging stops before the hotter cell thermocouple reads 45 °C when the
-battery cover is warmed from outside. A device that has not passed runs in bench mode, with R3 off the
-board, which stops charging. Conditions of use: charge at room temperature, not in direct sun or on a
-warm surface; no unattended charging of a build until one device has passed; no use on a patient while
-USB-C is connected until the assembled device has passed the dielectric-strength and leakage tests.
+Charging follows the release state of each board and device (board release README, Release states).
+Every board arrives in the bench state: JLCPCB does not place R3, which sets the charger's 4.2 V and its
+input limit, and without it the charger does not charge. Before any cell is charged, the cutoff soldered
+into RT2's lead is shown to open on the unpowered board: warmed alone, it takes the reading from TP36 to
+GND from RT2's value to open, and cooled, back; a bridged cutoff fails here. Bring-up item 2 proves the
+bench state, item 3 solders R3 and enters attended charging, and item 4 checks the TS paths; items 3 and 4
+and the device validation charge in the attended exception, with a person at the bench and USB unplugged
+at once when a reading leaves its range. The validation of the board release README, on the closed device
+with its cell and its cutoff mount, releases the device for charging without a person present; a cell
+change, or the cutoff's tape lifted or renewed, takes it back to attended charging until it has passed
+again. A board that fails a later check goes back to the bench state, R3 off its pads, which needs the
+board out of the housing. Conditions of use: charging and use follow the release state; charge at room
+temperature, not in direct sun or on a warm surface; no use on a patient while USB-C is connected until
+the assembled device has passed the dielectric-strength and leakage tests with the intended supply.
 
-**The cell cutoff.** Its TO-220 package, 10.16 ± 0.13 wide, 4.70 ± 0.25 thick and 15.24 long from the
-end of its copper bracket to its leads [14], does not fit on the cell's rear face beside J3, nor
-between the cell and the PCB or the bay walls. It lies under the cell: its bracket taped flat with
-polyimide tape to the cell's underside at the rear end, x 10.5…20.7, y −0.6…14.6, leads towards −y,
-through an opening of the battery cover, in a printed cup, CUP1, whose 1.0 × 1.2 brim is bonded with
-Loctite 406 to the cover's outer face around the opening. Opening and cup leave 0.4 around the largest
-part, 10.42 × 15.98 × 4.95, two printed heights and 0.1 more, and the cup stays below the cover's
-outer face, so the cell rests on the cover's seat all round the opening and nothing presses the cutoff
-against the pouch: the cell touches only its flat
-bracket face, at every cell thickness, since swelling moves the cell's top face, not its underside.
-The cup's floor stands 5.0 below the cover's outer face, at the rear end of the cover. The underside
-is the face that a warm surface or the sun on the battery cover heats first, the case in which the
-cell runs hotter than the board and U14 lags; the validation measures how much hotter the face under
-the middle of the cover runs. The cutoff's wires leave the cup through a channel behind the cell's
-rear face and run with RT2's leads up the wire channel to the pads. As a conductor in the cell bay it
-counts in the patient-protection distances, which it keeps by its place at the rear end. The cell
-cutoff moves to a new cell with the NTC.
+**The cell cutoff.** Its TO-220 package, 10.16 ± 0.13 wide, 4.70 ± 0.25 thick and 15.24 ± 0.74 long from
+its leads to the end of its copper bracket [14], does not fit on the cell's rear face beside J3, nor
+between the cell and the PCB or the bay walls. It lies under the cell: its bracket flat on the cell's
+underside at x 13.0…28.2, y 0.4…10.6, its leads towards the cell's rear face, held by a strip of
+polyimide tape across its body. The underside is the face that a warm surface or the sun on the battery
+cover heats first, the case in which the cell runs hotter than the board and U14 lags; the bracket reaches
+to 4 from the middle of the cover, and the validation measures how much hotter the face under the middle
+runs.
+
+The battery cover carries a pocket for it, printed in one piece with the cover; the cover prints with its
+flat inner face on the plate, so the pocket stands up and its ceiling is bridged. The cell rests on the
+cover's inner face around the pocket and touches only the flat bracket, so nothing presses the cutoff
+against the pouch at any cell thickness: swelling moves the cell's top face. The pocket leaves room for
+the largest part, 15.98 × 10.42 × 4.95 under its 0.06 tape, wherever the cell's 0.5 of play in its bay and the
+0.3 within which the cutoff is placed on the cell put it: 0.25 at the worst position, for a printed wall
+0.15 off and 0.1 more, and 0.55 below it, for a printed height of 0.15, a sag of the bridged ceiling of
+0.3 and 0.1 more. Its walls and floor are 1.2 thick, without a seam; it stands 5.2 below the cover's outer
+face over the body and 4.1 over its lead room behind the cell. The test section TST3 of the pocket, printed
+first, shows the bridge and takes the real cutoff.
+
+The leads are cut to 4. Each lead with its joint lies in its own heat-shrink sleeve, the sleeves 2.68
+apart, in the pocket's lead room behind the cell's rear face. The two wires turn up out of the lead room
+and are taped to the cell's rear face, one on either side of RT2, so that the cell, the cutoff, its joints
+and its wires move together and no movement presses the joints together; they then run with RT2's leads
+to the wire pads. The wire to pad 1 is 60 long, enough for the cell to come 30 out of the bay with both
+sensors on it; its spare length and that of RT2's second lead lie folded between the rear wall and RT2,
+x 2.5…7.0, y 2.5…8.5, below the PCB. The cover comes off without touching them: its rear swings down 10°
+about the hooks, and it slides 3 back. As a conductor in the cell bay, the cutoff keeps the distances of
+patient protection to every opening of the cover (Patient protection). The cutoff and RT2 move to a new
+cell together; their joints and wires are looked at for damage at every cell change.
 
 The leaded NTC TDK B57861S0103F040 (bead Ø2.41 × 6.5, 50 mm AWG 30 leads [12]) is soldered to two
 wire pads on the PCB bottom and taped upright to the rear face of the cell beside its leads, leads
@@ -451,15 +489,19 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
 
 0. Measure the bought parts before any of them is changed: the display module's pad row and
    standoff bores (Display), the cell's thickness, the lens, and each cell cutoff in the part check of
-   the board release README (opens at 35.0 to 45.0 °C, closes again at 26 °C or above, two cycles). A
-   module, cell, lens or cutoff outside its range stays unchanged and goes back.
-1. Solder SW1, J3, U14, the J2 stakes, RT2 and the cell cutoff in RT2's lead by hand (RT2's bead and
-   the cutoff stay loose), flash the firmware over USB-C and run the bring-up of the board release
-   README on the open board, where BOOT, RESET and the test points of both sides are still reachable.
-   With RT2 and the cutoff fitted, the charger's TS input is in range from a room temperature of about
-   10 °C up; a jumper cut for a bring-up check is bridged again before the board goes into the housing.
-   Bond the cutoff cup CUP1 to the battery cover's outer face, its brim around the opening and its
-   cavity in line with the opening, with Loctite 406.
+   the board release README (opens at a reading of 35.0 to 39.5 °C and closes again at 26 °C or above,
+   two cycles, read with a type K thermocouple of class 2 or better). A module, cell, lens or cutoff
+   outside its range stays unchanged and goes back.
+1. Solder SW1, J3, U14, the J2 stakes, RT2 and the cell cutoff in RT2's lead by hand; R3 stays off the
+   board (bench state). Cut the cutoff's leads to 4, slide a 2.4/1.2 heat-shrink sleeve over each lead,
+   solder the wires and shrink each sleeve over its own joint, from the body to 2 past the joint. Before
+   any cell is connected, show that the installed cutoff opens: unpowered, TP36 to GND reads RT2 through
+   it, about 10 kΩ at 25 °C; warmed alone, RT2 and the board shielded with a card, the cutoff opens and
+   the reading goes open; cooled, it comes back. A cutoff that does not open is replaced. Flash the
+   firmware over USB-C and run the bring-up of the board release README on the open board, where BOOT,
+   RESET and the test points of both sides are still reachable: item 2 proves the bench state, item 3
+   solders R3 and enters attended charging, item 4 checks the TS paths. A jumper cut for a bring-up check
+   is bridged again before the board goes into the housing.
 2. Break off the two support tubes under the rear bosses of the bottom shell first: the H1 tube's
    Ø3.6 bore would stop the Ø5.0 head of the H1 screw. Then press the heat-set inserts: five
    RX-M2.5x5.7 into the top-shell bosses; into the loose bottom shell one RX-M2.5x5.7 into the
@@ -485,7 +527,7 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    board, solder them to the J4 pads and tape them flat beside the pads. Check: the display shows its
    test pattern. Set the filter slide to its middle position and lay the PCB in face down; turn each
    wheel until its hex enters the encoder.
-7. Lead RT2 and the cutoff out through the cell-bay opening of the bottom shell and lay the shell on,
+7. Lead RT2 and the cutoff with their wires out through the cell-bay opening of the bottom shell and lay the shell on,
    its tongues into the jack notch and the wheel slots; fasten the five
    M2.5 × 16 screws from the underside: steel at H1, polyamide 66 at H2 to H5.
 8. USB check: connect a USB-C cable. The device runs, and Start/Stop, the filter knob in its three
@@ -497,27 +539,36 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     M2 × 6.
 11. Bond the support pad under the front end with Loctite 406; press the chestpiece stem into the
     adapter with the diaphragm down.
-12. Measure the cell's voltage at its plug (3.6 to 3.9 V on the validated device). Lay the gel gauge
-    FIX2 on the PCB bottom in the open bay, its holes over the two display screw heads at y −13.35;
-    dispense THERM-A-GAP GEL 35VT onto U14 inside the window, clear of its wall, until the dome stands
-    above the gauge, draw a straight edge along the gauge top and lift the gauge straight off. Tape the
-    cutoff's bracket flat to the cell's underside at its rear end and the leaded NTC upright to the
-    rear face of the cell beside its leads, leads up, both with polyimide tape. On the validated device,
-    fit the three thermocouples of the board release README (assembly plan, M15). Plug the cell and lay
-    it into the bay with its leads to the rear, on the polyimide pull tab, the cutoff into its cup.
+12. Measure the cell's voltage at its plug (3.6 to 3.9 V on the device to be validated). Lay the gel
+    gauge FIX2 on the PCB bottom in the open bay, its holes over the two display screw heads at
+    y −13.35; dispense THERM-A-GAP GEL 35VT onto U14 inside the window, clear of its wall, until the dome
+    stands above the gauge, draw a straight edge along the gauge top and lift the gauge straight off.
+    With the cell beside the housing, tape the leaded NTC upright to the rear face of the cell beside its
+    leads, leads up, and the cutoff's bracket flat to the cell's underside with a strip of polyimide tape
+    across its body: its lead exit 3.0 from the cell's rear face and its edge 6.7 from the cell's +y side.
+    Measure both with the caliper; outside 0.3, tape it again. Tape the two wires to the rear face on
+    either side of the NTC and fold their spare length between the rear wall and the NTC. On the device to
+    be validated, fit the thermocouples of the board release README (assembly plan, M15). Plug the cell and
+    lay it into the bay with its leads to the rear, on the polyimide pull tab, the cutoff over the cover's
+    pocket and its sleeves over the lead room.
 13. Trial closing: hook the cover in at the front, swing it up and fasten the screw; then take the
     cover and the cell out again. The gel shows a flat imprint of the cell, Ø3.0 or more, over U14;
     with less, add gel with the gauge and repeat. Put the same cell back in the same place, hook the
     cover in, swing it up and fasten the screw. Cell check: without the USB-C cable the device starts
-    from the cell; with the cable the charge light comes on. On the validated device, the validation of
-    the board release README follows (assembly plan, V1).
+    from the cell; with the cable the charge light comes on. On the device to be validated, the
+    validation of the board release README follows with the validation cover FIX3 in place of the
+    battery cover, its wires out through the cover's exit (assembly plan, V1); then the device is
+    restored, closed with its own cover and checked once more: warmed over the pocket from outside,
+    charging stops, and cooled, it resumes.
 
 Loctite 406 bonds the TPU pad and the PETG directly; the silicone gasket gets the SF 770 primer,
 which for Loctite 401 on silicone rubber raises the shear strength about threefold (Henkel, *Design Guide for Bonding Rubber and
 Thermoplastic Elastomers*, LT-2662A, 2011, pp. 62–63). A spare cell is a service part with its
 PHR-2 plug already crimped on. Changing the cell takes the cover screwdriver, the NTC and the cell
-cutoff moved over to the new cell, and a new gel dose with the gauge FIX2 and its trial closing (Cell
-temperature).
+cutoff moved over to the new cell, placed and measured as in step 12, their joints and wires looked at
+for damage, and a new gel dose with the gauge FIX2 and its trial closing (Cell temperature). The device
+then charges only with a person present until it has passed the validation again with the new cell
+(board release README, Release states).
 
 ## Print settings
 
@@ -530,12 +581,12 @@ their designed supports. Elephant-foot compensation 0.15; thick bridges on. The 
 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
-| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 47 min | 43.3 g |
-| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1, DSPF, CUP1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 41 min | 6.0 g |
+| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 49 min | 44.0 g |
+| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1, DSPF | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 39 min | 4.8 g |
 | [plate-3-start-stop-cap](exports/rev-B/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 7 min | 0.6 g |
 | [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.6 g |
 | [plate-5-assembly-nest](exports/rev-B/print/plate-5-assembly-nest.gcode.3mf) | FIX1, FIX2 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 33 min | 20.5 g |
-| [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 20 min | 6.2 g |
+| [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3, FIX3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 28 min | 10.1 g |
 
 Times and weights are the slicer's estimates in the sliced files. TPU prints from the external
 spool holder, not through the AMS. The plate models without slicing are in
@@ -575,20 +626,20 @@ files. The adapter archive is fully parametric either way.
 | Volume direction | "+" at the front end and "–" at the rear end of each wheel slot, 4.0 high, debossed 0.6 | Rolling the rim forwards raises the volume on either side; the two encoders then turn in opposite senses, and the interface, section 10, gives the sign of each |
 | Rear symbols | "USB" and a headphone pictogram debossed under the openings | Jack and USB-C sit side by side on the rear face |
 | Cell orientation | "CELL LEADS" and an arrow to the rear debossed inside the cover | Shows how the cell goes in; the keyed JST PH plug fixes the polarity, so no polarity mark is needed |
-| Device label | Recess 39 × 22 × 0.2 on the outer face of the battery cover for a 38.1 × 21.2 label (CE, UDI, serial number, ISO 15223-1 symbols, WEEE bin) | The cover is the only flat face outside the hand and patient contact zones that is large enough for a standard label; the serial number also belongs on the PCB silkscreen, because the cover is replaceable |
+| Device label | Recess 30.6 × 20.8 × 0.2 on the outer face of the battery cover, in front of the cutoff pocket, for a 30 × 20 label (CE, UDI, serial number, ISO 15223-1 symbols, WEEE bin) | The cover is the only flat face outside the hand zone that is large enough for a label; the serial number also belongs on the PCB silkscreen, because the cover is replaceable |
 | Traceability | Part reference and revision debossed inside each shell and the cover; bore diameter on the adapter | A loose part identifies itself |
 | One way only | Cover: hooks at the front, screw at the rear. Adapter: column and screws asymmetric in x. Wheels: shaft on one face only. Knob: stem fits the slot in one orientation; its lower stem takes the top 1.5 of the slide-switch actuator in a socket, and its skirt rises at 45° from the lower stem, so it prints socket down without support. Cap: rectangular socket on the rectangular plunger. Shells: H1 boss and lip asymmetric, so the top shell does not close turned round | Each part assembles only the right way |
 | Cell lead | The leads fold in the rear zone; a strip of polyimide tape under the cell serves as pull tab | The bay floor is the removable cover, so a printed lead clip would leave with it; the tab keeps hands off the leads |
-| Cover screw | ISO 7045 pan head flush in a counterbore; held captive by a Ø2.2 ring in the cover that the M2.5 thread passes once | The screw does not get lost when the cell is changed; a Phillips driver opens it |
-| Rear edge over the cell bay | The battery cover forms the rear R3 edge up to the bottom-wall top; four feet of the bottom shell come down to the underside through notches in the cover's rear edge, at y −19.5…−16.3, −7.7…+0.5, +9.45…+11.1 and +17.9…+19.5. The foot at y −7.7…+0.5 lies under the cell connector and ends at x 2.0, under the rear wall, so the plug comes out downwards past it; the others reach x 4.5. The nail notch for opening the cover sits between two feet, at y +1…+9 | The rear wall of the bottom shell ends 1.4 thick above the cover instead of in a feather edge, and it stands on the print plate at the feet, so it spans at most 9 mm in the air; the gaps between the feet keep the cell plug, the cover-screw pad and the support tubes free |
+| Cover screw | ISO 7045 pan head flush in a counterbore of a Ø7.6 boss, 1.9 proud of the cover's outer face; held captive by a Ø2.2 ring at the cover's inner face that the M2.5 thread passes once; the bottom-shell boss stands on the inner face | The screw does not get lost when the cell is changed; a Phillips driver opens it |
+| Rear edge over the cell bay | The battery cover forms the rear R3 edge up to its inner face, and the rear wall of the bottom shell comes down to 0.15 above it; four feet of the bottom shell come down to the underside through notches in the cover's rear edge, at y −19.5…−16.3, −7.7…+0.5, +9.45…+11.1 and +17.9…+19.5. The foot at y −7.7…+0.5 lies under the cell connector and ends at x 2.0, under the rear wall, so the plug comes out downwards past it; the foot at y +9.45…+11.1 beside the cutoff's lead room ends there as well; the others reach x 4.5. The nail notch for opening the cover sits between two feet, at y +1…+9 | The rear wall of the bottom shell ends 1.4 thick above the cover instead of in a feather edge, and it stands on the print plate at the feet, so it spans at most 9 mm in the air; the gaps between the feet keep the cell plug, the cover-screw boss and the support tubes free |
 | Edges | R3 on all outer edges, R8 plan corners; 0.4 chamfers on the cap hole, the knob slot, the wheel windows, the jack counterbore and the screw counterbores; 0.5 chamfer on the cap, 0.4 on the knob, 0.3 on the wheel rims | No sharp edge under the hand; chamfered openings wipe clean |
 | Crevices | The shell split is an open 0.5 joint over a 1.5 lip; no grooves, no lanyard hole | Wipe disinfection reaches every outer face |
 | Board clamp | The screws clamp the PCB between the bosses of both shells; the bottom shell ends 0.5 below the split, so the split stays open from 0.04 to 0.96 for a 1.6 ± 0.16 board and boss heights ± 0.15 | One stop only: the board, not the split, sets how far the shells close. After the board is measured, `SPLIT_GAP` in the interface model sets the gap for the next print |
 | PCB edge | The walls have a 0.4 relief around the board edge, 0.2 deep into the rear wall | A board at the maximum outline tolerance, shifted by the screw play, still clears the walls without preload |
-| Cell seat | The cell lies in a 0.4 recess of the cover's inside face; 1.6 of cover remains under it | The cell after cycling keeps 1.0 to the PCB and 0.4 to U14 and the display screw heads at the worst case of the printed heights |
+| Cell seat | The cell lies on the cover's flat inner face, 0.4 below the bottom wall's inner face; 1.6 of cover remains under it, and the rear wall comes down to 0.15 above it | The cell after cycling keeps 1.0 to the PCB and 0.4 to U14 and the display screw heads at the worst case of the printed heights |
 | Chestpiece support | The pad is widened to Ø42 over the rear half and carries a 0.8 high half ring around the rear half of the bell, 0.2 from its flank; the front half is open. Pad and ring are trimmed to the flat underside, so all of them are bonded | A side or rearward blow on the head goes into the pad and the housing instead of the stem and the adapter neck; the head still slides onto the pad along its stem. The pad is reprinted to fit the measured head |
 | Patient protection | Polyamide 66 screws at H2 to H5; adapter inserts at y ±10.5, clear of the SW1 leads; non-plated mounting holes, with no copper within Ø8.0 around H2 to H5 on the board | The design target is 8.0 from the chestpiece to every conductor of the electronics; the tests on the assembled device decide whether it may be used on a patient while USB-C is connected |
-| Test sections | Plate 6: the rear wall with the jack and USB-C openings and stand-ins at the board positions of the jack nose and the receptacle face; the thumb dish and the label recess cut from their parts | Printed before the shells with the shells' settings: real plugs show whether they seat fully, and the two long bridges show their surface |
+| Test sections | Plate 6: the rear wall with the jack and USB-C openings and stand-ins at the board positions of the jack nose and the receptacle face; the thumb dish and the cutoff pocket cut from their parts | Printed before the shells with the shells' settings: real plugs show whether they seat fully, the thumb dish shows its long bridge, and the pocket its bridged ceiling and the fit of the real cutoff |
 | Split seal | The lip is a labyrinth: liquid running along the joint meets the lip before the PCB | The cleaning requirement is wiping, not immersion, so a labyrinth suffices and keeps the shells screw-only |
 | Alignment | 1.5 lip of the bottom shell inside the top-shell wall, five through-screws into inserts | Lip and screws locate the shells; separate pins add nothing |
 | Wheels | Ø18.8 on axes at y ±15.5, rim 2.9 beyond the side wall; 36 knurl grooves, encoder detents (12 per turn); Ø11.0 × 0.3 relief in the underside over the encoder, the hex shaft rising from its floor; the wheel turns on the Ø5.0 collar of the top shell | Grip with a wet glove and a defined step per detent; the relief keeps 0.6 between the wheel and the 2.8 encoder top; the Ø5.0 collar takes side load on the rim with about 15 times the bending strength of a Ø2.0 pin |
