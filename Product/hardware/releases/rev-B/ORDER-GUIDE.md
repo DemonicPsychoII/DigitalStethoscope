@@ -166,7 +166,7 @@ The quantities are for this order: two assembled boards and spares.
 | J3 | JST B2B-PH-K-S(LF)(SN) | 4 | 2 boards, 2 spares; where a shop sells only larger packs, buy the pack |
 | RT2 | TDK B57861S0103F040 | 4 | 2 boards, 2 spares for a lead damaged while taping or soldering |
 | U14 | TI TMP390A2DRLR | 6 | 2 boards, 4 spares: a SOT-563 soldered by hand on the bottom side |
-| Cell cutoff in RT2's lead | Sensata Airpax 67L040 (second source Airpax 66L040) | 6 | 2 boards, 4 for the part check, which takes only parts that open at 35.0 to 45.0 °C and close again at 26 °C or above (README, "Charge cut-off at the cell") |
+| Cell cutoff in RT2's lead | Sensata Airpax 67L040 (second source Airpax 66L040) | 3 | 2 boards, 1 spare; the part check takes only parts that open at 35.0 to 45.0 °C and close again at 26 °C or above, and a part that fails goes back and is reordered before that board's bring-up (README, "Charge cut-off at the cell") |
 | U17 | TI TPS3420DDRYR | 6, route 2 only | Step 0 |
 
 Add the display module, its wires, the display screws, the thermal gel for U14 and the cell plug, which README

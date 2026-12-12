@@ -57,7 +57,7 @@ with spares; `Product/production/ordering-list.md` names the sources.
 | C29 to C32 | 10 nF footprints at the encoders | 0 | do not place; the BOM lists them as DO NOT PLACE |
 | J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | 4 | solder by hand after assembly from the top side |
 | RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life); a part with B25/50 3380 K (Murata NXFT15XH103) does not fit | 4 | solder its leads to the bottom-side wire pads on the open board, before bring-up; its bead stays loose until it is taped to the rear face of the cell when the cell goes in |
-| Cell cutoff (in RT2's lead) | Sensata Airpax 67L040 thermostat, TO-220-2, SPST normally closed, opens at 40 ± 5 °C, gold-plated contacts; second source Airpax 66L040 (8-DIP, the same setting) | 6 | part check, then in series with RT2's lead on the open board; taped to the rear face of the cell beside RT2 when the cell goes in (below) |
+| Cell cutoff (in RT2's lead) | Sensata Airpax 67L040 thermostat, TO-220-2 with metal bracket, SPST normally closed, opens at 40 ± 5 °C, gold-plated contacts; second source Airpax 66L040 (8-DIP, the same setting), which needs its own place in the housing | 3 (2 boards, 1 spare; a part that fails the part check goes back and is reordered before that board's bring-up) | part check, then in series with RT2's lead on the open board; taped to the cell's underside at its rear end, in the cutoff cup of the battery cover, when the cell goes in (below) |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side | 6 | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | U17 | TI TPS3420DDRYR push-button timer, SON-6, top side; only when it is not placed by JLCPCB ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 0, route 2) | 6 | hot air and flux under a microscope, as in the guide; then the forced switch-off, Bring-up item 12 |
 | J4 | Wire pads of the display harness | 8 wires per display | eight 30 AWG silicone wires, Ø0.8, cut to the mechanics length table and soldered by hand (below) |
@@ -109,8 +109,11 @@ display, then the housing with the gel and the cell.
   through JP4 and R40, to one lead of the cutoff, and RT2's first lead to the cutoff's other lead; RT2's second
   lead goes to wire pad 2 (GND). Cut the cutoff's leads to about 5 mm and solder each joint quickly: the terminals
   take 260 °C for 10 s (Sensata, *Airpax 6700 Series*, p. 2). Insulate both joints with polyimide tape or
-  heat-shrink sleeve. The cutoff stays loose with RT2's bead until the cell goes in; then its bracket is taped flat
-  against the rear face of the cell beside RT2, and its leads run with RT2's (mechanics README, Assembly).
+  heat-shrink sleeve. The cutoff stays loose with RT2's bead until the cell goes in; then its bracket is taped flat with
+  polyimide tape to the cell's underside at its rear end, in the cutoff cup of the battery cover, and its
+  wires run through the cup's channel behind the cell's rear face and up with RT2's leads (mechanics README,
+  Cell temperature and Assembly). Twist the cutoff's two wires along their length, and with RT2's leads where
+  they run together, so that the loop on the TS line stays small.
 - Cut the leads of SW1 after hand soldering to ≤ 1.5 mm.
 - Crimp the cell plug (JST PHR-2 with two SPH-002T-P0.5S) so that the red wire lands on pin 1,
   marked "+" on the bottom silkscreen next to J3. Measure the polarity at the plug before the first
@@ -160,7 +163,7 @@ display, then the housing with the gel and the cell.
 
 | Limit | Sensor and place | Acts through | Charging stops | Charging resumes |
 |---|---|---|---|---|
-| Hot, at the cell | Cell cutoff, Sensata Airpax 67L040: bimetal thermostat, normally closed, its bracket taped to the rear face of the cell beside RT2, in series with RT2's lead | TS input reads open | at 35 to 45 °C at the cutoff | when the cutoff closes again, at least 4 °C below its actual opening and not below 20 °C |
+| Hot, at the cell | Cell cutoff, Sensata Airpax 67L040: bimetal thermostat, normally closed, its bracket taped to the cell's underside at the rear end, in a cup of the battery cover, in series with RT2's lead | TS input reads open | at 35 to 45 °C at the cutoff | when the cutoff closes again, at least 4 °C below its actual opening and not below 20 °C |
 | Cold, at the cell | RT2, TDK B57861S0103F040 | TS input, cold threshold | below 1.9 to 6.3 °C | above 6.1 to 10.6 °C |
 | Hot, at the cell | RT2 | TS input, hot threshold | above 50.8 to 58.8 °C | below 47.0 to 54.0 °C |
 | Hot, on the board | U14, TMP390A2 | CE through Q4 | at 38 ± 1.5 °C at U14 | 5 °C lower |
@@ -183,7 +186,10 @@ Table 6-2). The data sheet gives no value for the clamp; TI states that the BQ25
 https://e2e.ti.com/support/power-management-group/power-management/f/power-management-forum/1472003/bq25185-ntc-temperature-threshold,
 accessed 2026-12-12). Bring-up item 4 shows it on every board. When the cutoff closes, TS returns to RT2's
 value and charging resumes as soon as RT2 reads below 19.7 kΩ, above about 10 °C. An open cutoff drives TS
-up, away from the 90 mV button level, so it cannot arm factory mode.
+up, away from the 90 mV button level, so it cannot arm factory mode. The cutoff's wires from the cup to RT2's pads
+add a few centimetres of AWG 30 to RT2's lead, far inside the 0.2 Ω of the netlist case. The TS node carries no
+filter capacitor; interference picked up by the twisted wires can make TS read outside its window for a moment and
+pause charging, and an open cutoff holds TS at its clamp, outside the window.
 
 **Contact current.** The TS current, 36.5 to 39.5 µA at most 1.06 V, lies far below the smallest switching
 current Sensata rates for the gold-plated contacts, 10 mA at 5 V (p. 2). A contact that does not conduct opens TS
@@ -223,8 +229,10 @@ or warmer at its nominal trip: 31.5, 34.6 or 36.6 °C for the three values of w.
 the board; the cutoff sets the limit at the cell. U14's electrical trip is tested on every board; its thermal
 coupling to the cell is not tested.
 
-**Remaining gap.** The cutoff measures the rear face of the cell. Another point of the cell, such as the face
-under the battery cover, runs hotter than the cutoff's place while the cell is heated from outside; charging
+**Remaining gap.** The cutoff measures the cell's underside at its rear end, the face that a warm surface or the
+sun on the battery cover heats first. Heat that enters from the other side, through the display and the board,
+warms the board before the cell, and U14 then reads the warmer of the two. Another point of the underside, such as
+the middle of the battery cover, runs hotter than the cutoff's place while the cell is heated from below; charging
 continues above 45 °C there only if that difference exceeds the cutoff's margin, 45 °C less its actual opening
 temperature. The validation measures the difference. With the cutoff shorted or its leads bridged, RT2 and U14
 remain: a cell heated from outside, with the board cooler than 31.5 to 36.6 °C, then charges until RT2 stops it
@@ -238,17 +246,19 @@ resumes in a room at 25 °C.
 **Verification.**
 
 1. Part check, every cutoff, before it is fitted. Tape the cutoff's bracket and a thermocouple to a small
-   aluminium block and warm the block with a hot plate or a hot-air tool at low flow, at most 1 K per minute;
+   aluminium block and warm the block with a hot plate, a hot-air tool at low flow or a hair dryer, at most 1 K per
+   minute;
    read the contact with an ohmmeter. Accept a part that opens between 35.0 and 45.0 °C and closes again at 26 °C
    or above, in two cycles. Record both temperatures with the part.
 2. Board check, every board, on the open board: Bring-up item 4. It shows that this charger stops charging with
    TS open, and that charging stops and resumes at the cutoff, at RT2's cold limit and at a short.
 3. Device validation, one device in its housing, in a room at 20 to 25 °C. Fit fine-wire type K thermocouples
-   (wires 0.1 mm or thinner) before the cover closes: one on the cell's face under the middle of the battery cover,
-   one beside the cutoff, one on the board's bottom side beside U14, outside the gauge FIX2 and the gel; lead the
-   wires out under the edge of the battery cover. Connect USB through an inline USB current meter, with the cell at
+   (wires 0.1 mm or thinner) before the cover closes: one on the cell's underside under the middle of the battery
+   cover, one on the cell's underside beside the cutoff, next to its cup, one on the board's bottom side beside U14,
+   outside the gauge FIX2 and the gel; lead the wires out under the edges of the battery cover. Connect USB through an inline USB current meter, with the cell at
    3.6 to 3.9 V and charging. Warm the battery cover from outside with a hot-air tool at low flow, the cell
-   thermocouple under the cover rising by at most 1 K per minute.
+   thermocouple under the cover rising by at most 1 K per minute. Keep the air off the cutoff cup with a card, so
+   that the cutoff opens on the cell's temperature through its bracket, not on air heating its cup.
    - Charging must stop before the hotter cell thermocouple reads 45 °C: the input current falls by the charge
      current, about 0.4 A, and the charge light goes off. Record the three thermocouples and the input current.
    - The stop came from the cutoff, not from U14, when T_board + 0.52 × (T_cell − T_board) stays below 36.5 °C at
@@ -258,7 +268,8 @@ resumes in a room at 25 °C.
    - Let the device cool: charging resumes when the cutoff closes; record the cell temperature.
 
 **If the validation fails**, the gradient between the heated face and the cutoff is larger than the cutoff's margin.
-Move the cutoff nearer the heated face, for which the housing has to make room, and repeat the validation. A device that has not passed
+The cutoff already lies on the heated face, at the rear end of the cover; move it nearer the middle of the cover,
+for which the housing's cup moves, and repeat the validation. A device that has not passed
 is not released for charging; it runs with charging disabled (bench mode, below).
 
 ## Bench mode
@@ -277,6 +288,14 @@ limit).
 - Until one device of a build has passed the validation, no device of that build charges unattended.
 - The device is not used on a patient while USB-C is connected until the assembled device has passed the
   dielectric-strength and leakage tests with the intended supply (mechanics README, Patient protection).
+- Potentials in the cell bay. The cell's negative terminal is board ground (GND), and with USB connected GND is
+  the USB supply's return: this revision has no galvanic isolation from USB. The cell cutoff's two contacts lie in
+  the TS path between RT2 and GND, at 0 to about 1.1 V against GND while charging is allowed and up to the TS pin's
+  clamp when open, never above the pin's absolute maximum of 5.5 V (SLUSF65B, §5.1). Its nickel-plated copper
+  bracket is connected to neither contact: Sensata gives 1480 V AC (60 Hz, 1 s) dielectric strength and 100 MΩ at
+  500 V DC from the terminals to the case (*Airpax 6700 Series*, p. 2), so the bracket floats. With USB connected,
+  the contacts, like every conductor of the electronics, sit within a few volts of the USB supply's output, at
+  whatever potential that supply holds against earth and the patient.
 
 ## Bring-up
 
