@@ -27,3 +27,8 @@ __pycache__/
 .venv/
 venv/
 /.claude/skills
+
+# Intermediate files of the hardware generator: the Altium exchange file and the housing feature list,
+# both rebuilt from the KiCad board by altium_export.py and check_interface.py.
+Product/hardware/kicad/generator/altium-data.txt
+Product/hardware/kicad/generator/features.json

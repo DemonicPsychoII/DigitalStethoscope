@@ -57,9 +57,9 @@ def place(board, item):
     footprint.SetPath(pcbnew.KIID_PATH(f"/{board_builder.identifiers.sheet(item.sheet)}/{board_builder.identifiers.symbol(item.reference)}"))
     footprint.SetSheetname(item.sheet)
     footprint.SetSheetfile(board_builder.SHEET_FILES[item.sheet])
-    for name, value in (("LCSC", item.lcsc), ("MPN", item.manufacturer_part), ("Manufacturer", item.manufacturer),
-                        ("Assembly", item.assembly)):
+    for name, value in (("LCSC", item.lcsc), ("MPN", item.manufacturer_part), ("Manufacturer", item.manufacturer)):
         board_builder.set_field(footprint, name, value)
+    board_builder.apply_assembly(footprint, item)
     set_nets(board, footprint, item)
     reference = footprint.Reference()
     reference.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(1.0), pcbnew.FromMM(1.0)))
@@ -102,13 +102,16 @@ def main():
             print(f"{reference}: {name} replaced by {item.footprint}")
             continue
         u, v, rotation = (tuple(item.place) + (0.0,))[:3]
-        footprint.SetPosition(board_builder.point(u, v))
-        footprint.SetOrientationDegrees(rotation)
+        # A bottom-side part is placed by its courtyard centre after the flip (board.py); it keeps its place here.
+        if not item.bottom:
+            footprint.SetPosition(board_builder.point(u, v))
+            footprint.SetOrientationDegrees(rotation)
         footprint.SetValue(item.value)
         for name, value in (("LCSC", item.lcsc), ("MPN", item.manufacturer_part), ("Manufacturer", item.manufacturer)):
             board_builder.set_field(footprint, name, value)
+        board_builder.apply_assembly(footprint, item)
         set_nets(board, footprint, item)
-        print(f"{reference}: placed at {u}, {v}, {rotation}°, nets from design.py")
+        print(f"{reference}: placed at {u}, {v}, {rotation}°, nets and assembly class from design.py")
     pcbnew.SaveBoard(str(board_builder.BOARD_FILE), board)
     del board
     text = board_builder.BOARD_FILE.read_text(encoding="utf-8")

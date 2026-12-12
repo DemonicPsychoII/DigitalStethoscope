@@ -21,6 +21,7 @@ import design  # noqa: E402
 ALTIUM_SHARED = pathlib.Path("C:/Users/Public/Documents/Altium/AD26")
 SHEETS = ["power", "mcu", "audio", "interface", "test"]
 OUTPUT_ROOT = rf"..\releases\rev-{design.REVISION}\altium-outputs"
+INTERNAL_PLANE_IDS = (16842753, 16842754, 16842755)
 
 
 def write_lines(path: pathlib.Path, lines: list[str]) -> None:
@@ -60,6 +61,11 @@ def metric(item: str) -> str:
     item = re.sub(r"NumberOfDecimals=\d", "NumberOfDecimals=5", item)
     item = item.replace("GenerateSeparatePlatedNonPlatedFiles=False", "GenerateSeparatePlatedNonPlatedFiles=True")
     item = item.replace("GenerateDrilledSlotsG85=False", "GenerateDrilledSlotsG85=True")
+    # The Gerber output plots the three internal planes (layer ids of Internal Plane 1 to 3) too.
+    planes = ",".join(f"{layer}~1" for layer in INTERNAL_PLANE_IDS)
+    item = re.sub(r"(\|Plot\.Set=SerializeLayerHash\.Version~2,ClassName~TLayerToBoolean)((?:,\d+~\d)*)",
+                  lambda match: match.group(1) + match.group(2) + ("," + planes if str(INTERNAL_PLANE_IDS[0]) not in match.group(2) else ""),
+                  item)
     return item
 
 

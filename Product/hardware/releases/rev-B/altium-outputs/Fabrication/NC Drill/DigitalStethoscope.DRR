@@ -1,24 +1,25 @@
 ----------------------------------------------------------------------------------------------------------------------------------
-NCDrill File Report For: DigitalStethoscope.PcbDoc   03.12.2026  18:33:17
+NCDrill File Report For: DigitalStethoscope.PcbDoc   12.12.2026  11:07:50
 ----------------------------------------------------------------------------------------------------------------------------------
 
-Layer Pair : Top Layer to Bottom Layer
+Layer Pair : L1 F.Cu signals to L6 B.Cu signals
 ASCII Plated RoundHoles File : DigitalStethoscope-RoundHoles-Plated.TXT
 ASCII Non-Plated RoundHoles File : DigitalStethoscope-RoundHoles-NonPlated.TXT
 ASCII Plated SlotHoles File : DigitalStethoscope-SlotHoles-Plated.TXT
 
 Tool       Hole Size               Hole Tolerance               Hole Type       Hole Count   Plated         Tool Travel
 ----------------------------------------------------------------------------------------------------------------------------------
-T1      0.3mm (12mil)                                             Round             431       PTH        1308.74mm (51.53inch)
-T2      0.7mm (28mil)                                             Round             2         PTH        5.40mm (0.21inch)
-T3      0.7mm (28mil)                                             Slot              4         PTH        37.76mm (1.49inch)
+T1      0.3mm (12mil)                                             Round             557       PTH        1433.74mm (56.45inch)
+T2      0.7mm (28mil)                                             Slot              4         PTH        37.76mm (1.49inch)
+T3      0.75mm (30mil)                                            Round             4         PTH        78.76mm (3.10inch)
 T4      1mm (39mil)                                               Round             4         PTH        17.50mm (0.69inch)
-T5      0.65mm (26mil)                                            Round             6         NPTH       108.93mm (4.29inch)
-T6      0.8mm (31mil)                                             Round             1         NPTH       0.00mm (0.00inch)
+T5      0.6mm (24mil)                                             Round             1         NPTH       0.00mm (0.00inch)
+T6      0.65mm (26mil)                                            Round             6         NPTH       110.98mm (4.37inch)
 T7      0.991mm (39mil)                                           Round             3         NPTH       7.21mm (0.28inch)
 T8      1.7mm (67mil)                                             Round             2         NPTH       7.00mm (0.28inch)
-T9      2.7mm (106mil)                                            Round             5         NPTH       146.01mm (5.75inch)
+T9      2.2mm (87mil)                                             Round             4         NPTH       63.90mm (2.52inch)
+T10     2.7mm (106mil)                                            Round             5         NPTH       146.01mm (5.75inch)
 ----------------------------------------------------------------------------------------------------------------------------------
-Totals                                                                              458
+Totals                                                                              590
 
 Total Processing Time (hh:mm:ss) : 00:00:00

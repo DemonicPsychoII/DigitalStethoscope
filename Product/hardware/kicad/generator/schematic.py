@@ -84,7 +84,8 @@ def make_symbol(item: design.Part, lib_node: list, x: float, y: float, pins: lis
     min_x, min_y, max_x, max_y = body_box(lib_node, pins)
     node = [S("symbol"), [S("lib_id"), f"{NAME}:{item.symbol}"], [S("at"), x, y, 0], [S("unit"), 1],
             [S("exclude_from_sim"), S("no")], [S("in_bom"), S("no") if item.assembly == design.NONE else S("yes")],
-            [S("on_board"), S("yes")], [S("dnp"), S("no")], [S("uuid"), identifiers.symbol(item.reference)]]
+            [S("on_board"), S("yes")], [S("dnp"), S("yes") if item.assembly == design.DNP else S("no")],
+            [S("uuid"), identifiers.symbol(item.reference)]]
     if len(pins) <= 3 and max_x - min_x < 1.0:
         reference = property_node("Reference", item.reference, x + 2.54, y - 1.27)
         value = property_node("Value", item.value, x + 2.54, y + 1.27)

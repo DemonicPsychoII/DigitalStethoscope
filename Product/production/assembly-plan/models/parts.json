@@ -2085,7 +2085,7 @@
   },
   {
    "reference": "D4",
-   "name": "SMF12A, SMF12A_SOD-123F",
+   "name": "SMF6.0A, SOD-123F",
    "group": "pcb",
    "designators": [],
    "bounds": [

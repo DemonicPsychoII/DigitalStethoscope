@@ -1,0 +1,17 @@
+* Headphone output, left channel, turn-on: the driver output ramps from 0 V to its 1.65 V common mode
+* (AVDD / 2) linearly in ramp_time while the coupling capacitors charge through the headphone and R20.
+* The peak voltage across the headphone is the turn-on click. ramp_time is swept because the driver's
+* ramp is set by firmware; the data sheet's ramp settings are not part of this model.
+.include params.inc
+.options tnom=25
+.step param load list 16 32 300
+.step param ramp_time list 1m 10m 100m 1
+Vdriver headphone_left_driver 0 PWL(0 0 {ramp_time} {common_mode})
+C23 headphone_left_driver headphone_left_coupled {value_C23*coupling_retention}
+C24 headphone_left_driver headphone_left_coupled {value_C24*coupling_retention}
+RFB3 headphone_left_coupled headphone_left {ferrite_bead_resistance}
+R20 headphone_left 0 {value_R20}
+Rheadphone headphone_left 0 {load}
+.tran 0 3 0 0.2m uic
+.meas tran click_peak MAX abs(V(headphone_left))
+.end

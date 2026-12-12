@@ -2,10 +2,57 @@
 FileName = DigitalStethoscope.GBR
 AutoAperture = True
 *************************************************************
-Generating : Bottom Layer
+Generating : L4 In3.Cu GND
+      File : DigitalStethoscope.GP2
+
+    Adding Layer      : L4 In3.Cu GND
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D114
+    D115
+    D116
+    D117
+    D118
+    D119
+    D120
+    D121
+    D122
+    D123
+*************************************************************
+
+*************************************************************
+Generating : L5 In4.Cu power 3V3
+      File : DigitalStethoscope.GP3
+
+    Adding Layer      : L5 In4.Cu power 3V3
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D104
+    D114
+    D115
+    D116
+    D117
+    D118
+    D119
+    D120
+    D121
+    D122
+    D123
+    D124
+    D125
+*************************************************************
+
+*************************************************************
+Generating : L6 B.Cu signals
       File : DigitalStethoscope.GBL
 
-    Adding Layer      : Bottom Layer
+    Adding Layer      : L6 B.Cu signals
 
     Adding Layer      : Multi-Layer
 
@@ -13,50 +60,79 @@ Generating : Bottom Layer
 Used DCodes :
     D12
     D13
-    D68
-    D69
-    D70
-    D71
-    D72
-    D73
-    D74
-    D75
-    D76
-    D77
-    D84
-    D85
-    D86
+    D21
+    D87
+    D90
+    D91
+    D92
+    D93
+    D94
+    D95
+    D101
+    D102
+    D104
+    D108
+    D109
+    D110
+    D111
+    D112
+    D113
+    D126
 *************************************************************
 
 *************************************************************
 Generating : Bottom Pad Master
       File : DigitalStethoscope.GPB
 
-    Adding Layer      : Bottom Layer
+    Adding Layer      : L6 B.Cu signals
 
     Adding Layer      : Multi-Layer
 
 
 Used DCodes :
-    D68
-    D69
-    D70
-    D71
-    D72
-    D73
-    D74
-    D75
-    D76
-    D77
-    D85
-    D86
+    D21
+    D87
+    D90
+    D91
+    D92
+    D93
+    D94
+    D95
+    D101
+    D102
+    D108
+    D109
+    D110
+    D111
+    D112
+    D113
+    D126
+*************************************************************
+
+*************************************************************
+Generating : L3 In2.Cu signals
+      File : DigitalStethoscope.G1
+
+    Adding Layer      : L3 In2.Cu signals
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D12
+    D13
+    D93
+    D101
+    D103
+    D104
+    D108
 *************************************************************
 
 *************************************************************
 Generating : Top Pad Master
       File : DigitalStethoscope.GPT
 
-    Adding Layer      : Top Layer
+    Adding Layer      : L1 F.Cu signals
 
     Adding Layer      : Multi-Layer
 
@@ -76,8 +152,6 @@ Used DCodes :
     D28
     D29
     D30
-    D31
-    D32
     D33
     D34
     D35
@@ -112,6 +186,7 @@ Used DCodes :
     D64
     D65
     D66
+    D67
     D68
     D69
     D70
@@ -119,9 +194,32 @@ Used DCodes :
     D72
     D73
     D74
-    D75
     D76
     D77
+    D78
+    D79
+    D80
+    D81
+    D82
+    D83
+    D84
+    D86
+    D87
+    D88
+    D90
+    D91
+    D92
+    D93
+    D94
+    D95
+    D101
+    D102
+    D108
+    D109
+    D110
+    D111
+    D112
+    D113
 *************************************************************
 
 *************************************************************
@@ -141,99 +239,18 @@ Used DCodes :
 *************************************************************
 
 *************************************************************
-Generating : 3V3 and signals
-      File : DigitalStethoscope.G2
-
-    Adding Layer      : 3V3 and signals
-
-    Adding Layer      : Multi-Layer
-
-
-Used DCodes :
-    D12
-    D13
-    D72
-    D79
-    D84
-*************************************************************
-
-*************************************************************
 Generating : Top Paste
       File : DigitalStethoscope.GTP
 
     Adding Layer      : Top Paste
 
-    Adding Layer      : Top Layer
+    Adding Layer      : L1 F.Cu signals
 
     Adding Layer      : Multi-Layer
 
 
 Used DCodes :
     D16
-    D17
-    D18
-    D19
-    D20
-    D21
-    D22
-    D23
-    D24
-    D25
-    D26
-    D27
-    D28
-    D29
-    D30
-    D31
-    D32
-    D33
-    D34
-    D35
-    D36
-    D37
-    D38
-    D39
-    D40
-    D41
-    D42
-    D43
-    D44
-    D45
-    D46
-    D47
-    D48
-    D49
-    D50
-    D51
-    D52
-    D53
-    D54
-    D55
-    D56
-    D57
-    D58
-    D59
-    D60
-    D61
-    D62
-    D63
-    D64
-    D65
-    D66
-*************************************************************
-
-*************************************************************
-Generating : Top Solder
-      File : DigitalStethoscope.GTS
-
-    Adding Layer      : Top Solder
-
-    Adding Layer      : Top Layer
-
-    Adding Layer      : Multi-Layer
-
-
-Used DCodes :
     D17
     D18
     D19
@@ -292,35 +309,6 @@ Used DCodes :
     D72
     D73
     D74
-    D75
-    D76
-    D77
-*************************************************************
-
-*************************************************************
-Generating : Bottom Solder
-      File : DigitalStethoscope.GBS
-
-    Adding Layer      : Bottom Solder
-
-    Adding Layer      : Bottom Layer
-
-    Adding Layer      : Multi-Layer
-
-
-Used DCodes :
-    D68
-    D69
-    D70
-    D71
-    D72
-    D73
-    D74
-    D75
-    D76
-    D77
-    D85
-    D86
 *************************************************************
 
 *************************************************************
@@ -337,8 +325,9 @@ Used DCodes :
     D13
     D14
     D15
-    D79
-    D80
+    D103
+    D106
+    D127
 *************************************************************
 
 *************************************************************
@@ -364,27 +353,32 @@ Used DCodes :
 *************************************************************
 
 *************************************************************
-Generating : GND
-      File : DigitalStethoscope.G1
+Generating : L2 In1.Cu GND
+      File : DigitalStethoscope.GP1
 
-    Adding Layer      : GND
+    Adding Layer      : L2 In1.Cu GND
 
     Adding Layer      : Multi-Layer
 
 
 Used DCodes :
-    D69
-    D70
-    D72
-    D74
-    D84
+    D114
+    D115
+    D116
+    D117
+    D118
+    D119
+    D120
+    D121
+    D122
+    D123
 *************************************************************
 
 *************************************************************
-Generating : Top Layer
+Generating : L1 F.Cu signals
       File : DigitalStethoscope.GTL
 
-    Adding Layer      : Top Layer
+    Adding Layer      : L1 F.Cu signals
 
     Adding Layer      : Multi-Layer
 
@@ -406,8 +400,6 @@ Used DCodes :
     D28
     D29
     D30
-    D31
-    D32
     D33
     D34
     D35
@@ -442,6 +434,109 @@ Used DCodes :
     D64
     D65
     D66
+    D67
+    D68
+    D69
+    D70
+    D71
+    D72
+    D73
+    D74
+    D76
+    D77
+    D78
+    D79
+    D80
+    D81
+    D82
+    D83
+    D84
+    D86
+    D87
+    D88
+    D90
+    D91
+    D92
+    D93
+    D94
+    D95
+    D101
+    D102
+    D103
+    D104
+    D105
+    D106
+    D107
+    D108
+    D109
+    D110
+    D111
+    D112
+    D113
+*************************************************************
+
+*************************************************************
+Generating : Top Solder
+      File : DigitalStethoscope.GTS
+
+    Adding Layer      : Top Solder
+
+    Adding Layer      : L1 F.Cu signals
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D16
+    D17
+    D18
+    D19
+    D20
+    D21
+    D22
+    D23
+    D24
+    D25
+    D26
+    D27
+    D28
+    D29
+    D30
+    D33
+    D34
+    D35
+    D36
+    D37
+    D38
+    D39
+    D40
+    D41
+    D42
+    D43
+    D44
+    D45
+    D46
+    D47
+    D48
+    D49
+    D50
+    D51
+    D52
+    D53
+    D54
+    D55
+    D56
+    D57
+    D58
+    D59
+    D60
+    D61
+    D62
+    D63
+    D64
+    D65
+    D66
+    D67
     D68
     D69
     D70
@@ -459,6 +554,55 @@ Used DCodes :
     D82
     D83
     D84
+    D85
+    D86
+    D87
+    D88
+    D89
+    D90
+    D91
+    D92
+    D93
+    D94
+    D95
+    D96
+    D97
+    D98
+    D99
+    D100
+    D101
+    D102
+*************************************************************
+
+*************************************************************
+Generating : Bottom Solder
+      File : DigitalStethoscope.GBS
+
+    Adding Layer      : Bottom Solder
+
+    Adding Layer      : L6 B.Cu signals
+
+    Adding Layer      : Multi-Layer
+
+
+Used DCodes :
+    D21
+    D87
+    D89
+    D90
+    D91
+    D92
+    D93
+    D94
+    D95
+    D96
+    D97
+    D98
+    D99
+    D100
+    D101
+    D102
+    D126
 *************************************************************
 
 *************************************************************
@@ -467,14 +611,13 @@ Generating : Bottom Paste
 
     Adding Layer      : Bottom Paste
 
-    Adding Layer      : Bottom Layer
+    Adding Layer      : L6 B.Cu signals
 
     Adding Layer      : Multi-Layer
 
 
 Used DCodes :
-    D85
-    D86
+    D21
 *************************************************************
 
 *************************************************************
@@ -485,8 +628,9 @@ Generating : Bottom Overlay
 
 
 Used DCodes :
-    D11
-    D12
+    D10
+    D13
+    D14
     D15
 *************************************************************
 

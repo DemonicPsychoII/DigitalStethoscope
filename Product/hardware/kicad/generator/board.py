@@ -99,6 +99,23 @@ def load_footprint(name: str):
     return footprint
 
 
+def apply_assembly(footprint, item):
+    """Assembly field and the BOM, placement and do-not-populate attributes of the assembly class."""
+    set_field(footprint, "Assembly", item.assembly)
+    attributes = footprint.GetAttributes() & ~(pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_DNP)
+    if item.assembly == design.NONE:
+        attributes |= pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
+    elif item.assembly == design.DNP:
+        attributes |= pcbnew.FP_DNP | pcbnew.FP_EXCLUDE_FROM_POS_FILES
+        # The stencil carries no paste for a part that is not placed; a footprint refresh restores it.
+        for pad in footprint.Pads():
+            layers = pad.GetLayerSet()
+            layers.RemoveLayer(pcbnew.F_Paste)
+            layers.RemoveLayer(pcbnew.B_Paste)
+            pad.SetLayerSet(layers)
+    footprint.SetAttributes(attributes)
+
+
 def place_parts(board):
     for item in design.PARTS:
         footprint = load_footprint(item.footprint)
@@ -121,11 +138,7 @@ def place_parts(board):
         set_field(footprint, "LCSC", item.lcsc)
         set_field(footprint, "MPN", item.manufacturer_part)
         set_field(footprint, "Manufacturer", item.manufacturer)
-        set_field(footprint, "Assembly", item.assembly)
-        attributes = footprint.GetAttributes()
-        if item.assembly == design.NONE:
-            attributes |= pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
-        footprint.SetAttributes(attributes)
+        apply_assembly(footprint, item)
         for pad in footprint.Pads():
             number = pad.GetNumber()
             if number == "":
@@ -181,11 +194,38 @@ def rule_area(board, name, points, layers, tracks=True, vias=True, pads=False, f
     board.Add(zone)
 
 
-def copper_zone(board, net_name, layer, priority=0):
+# Copper layers: L1 F.Cu, L2 In1.Cu, L3 In2.Cu, L4 In3.Cu, L5 In4.Cu, L6 B.Cu.
+ALL_COPPER = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
+GROUND_LAYERS = [pcbnew.In1_Cu, pcbnew.In3_Cu]
+SIGNAL_INNER_LAYER = pcbnew.In2_Cu
+POWER_LAYER = pcbnew.In4_Cu
+SIGNAL_LAYERS = [pcbnew.F_Cu, SIGNAL_INNER_LAYER, pcbnew.B_Cu]
+
+
+def supply_planes(board):
+    """In4 (L5), the power layer: VSYS over the charger and the converter, 3V3 everywhere else."""
+    u0, v0 = design.VSYS_PLANE[0]
+    u1 = design.VSYS_PLANE[2][0]
+    edge_u, edge_v = design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1
+    copper_zone(board, "VSYS", POWER_LAYER, outline=design.VSYS_PLANE)
+    copper_zone(board, "3V3", POWER_LAYER, outline=[(-1, -1), (edge_u, -1), (edge_u, edge_v), (u1, edge_v), (u1, v0),
+                                                       (u0, v0), (u0, edge_v), (-1, edge_v)])
+
+
+def inner_signal_keepouts(board):
+    """In2 (L3) runs no track under the converter's switch node, the microphone or the DAC's headphone outputs."""
+    for index, (u0, v0, u1, v1) in enumerate(design.INNER_SIGNAL_KEEPOUTS, start=1):
+        rule_area(board, f"In2 without tracks {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], [SIGNAL_INNER_LAYER],
+                  tracks=True, vias=False, footprints=False, pour=False)
+
+
+def copper_zone(board, net_name, layer, priority=0, outline=None):
     zone = pcbnew.ZONE(board)
     zone.SetLayer(layer)
     zone.SetNet(net_item(board, net_name))
-    zone.Outline().AddOutline(polygon([(-1, -1), (design.BOARD_LENGTH + 1, -1), (design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1), (-1, design.BOARD_WIDTH + 1)]))
+    if outline is None:
+        outline = [(-1, -1), (design.BOARD_LENGTH + 1, -1), (design.BOARD_LENGTH + 1, design.BOARD_WIDTH + 1), (-1, design.BOARD_WIDTH + 1)]
+    zone.Outline().AddOutline(polygon(outline))
     zone.SetAssignedPriority(priority)
     zone.SetLocalClearance(millimetres(0.25))
     zone.SetMinThickness(millimetres(0.2))
@@ -198,10 +238,17 @@ def copper_zone(board, net_name, layer, priority=0):
 
 
 def keepouts(board):
-    all_copper = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+    all_copper = ALL_COPPER
     radius = design.BOSS_KEEPOUT_DIAMETER / 2
     for reference, centre in design.MOUNTING_HOLES.items():
-        rule_area(board, f"boss {reference}", circle_points(centre, radius), [pcbnew.F_Cu, pcbnew.B_Cu], footprints=False)
+        if reference in design.INSULATED_HOLES:
+            # Insulation path from the chestpiece: no copper on any layer, pads included. The polygon
+            # circumscribes the circle, so that no copper reaches inside the keep-out diameter.
+            keepout = design.INSULATION_KEEPOUT_DIAMETER / 2
+            rule_area(board, f"insulation {reference}", circle_points(centre, keepout / math.cos(math.pi / 180), 180),
+                      all_copper, footprints=False)
+        else:
+            rule_area(board, f"boss {reference}", circle_points(centre, radius), [pcbnew.F_Cu, pcbnew.B_Cu], footprints=False)
     rule_area(board, "battery cover boss", circle_points(design.BATTERY_COVER_BOSS, radius), [pcbnew.B_Cu])
     rule_area(board, "adapter seal land", circle_points(design.ACOUSTIC_HOLE, design.SEAL_LAND_DIAMETER / 2),
               [pcbnew.B_Cu], tracks=True, vias=True, footprints=True, pour=False)
@@ -211,9 +258,36 @@ def keepouts(board):
             u, v = item.place[0], item.place[1]
             rule_area(board, f"crystal {item.reference}", [(u - 0.75, v - 0.9), (u + 0.75, v - 0.9), (u + 0.75, v + 0.9), (u - 0.75, v + 0.9)],
                       [pcbnew.F_Cu], footprints=False)
+    for reference, centre in design.FIDUCIALS.items():
+        # The camera of the assembly line needs a copper-free field around the fiducial's 2 mm mask opening.
+        rule_area(board, f"fiducial {reference}", circle_points(centre, design.FIDUCIAL_CLEAR_DIAMETER / 2),
+                  [pcbnew.F_Cu], footprints=False)
+    inner_signal_keepouts(board)
+    for index, (u0, v0, u1, v1) in enumerate(design.DISPLAY_PART_FREE, start=1):
+        rule_area(board, f"display part-free {index}", [(u0, v0), (u1, v0), (u1, v1), (u0, v1)],
+                  [pcbnew.F_Cu], tracks=False, vias=False, footprints=True, pour=False)
+    for index, centre in enumerate(design.DISPLAY_FOOT_PADS, start=1):
+        # The display screws touch the module's standoffs: no copper on any layer within the screw head's
+        # reach.
+        keepout = design.DISPLAY_SCREW_COPPER_KEEPOUT / 2
+        rule_area(board, f"display screw {index}", circle_points(centre, keepout / math.cos(math.pi / 48)),
+                  all_copper, footprints=False)
+    for index, centre in enumerate(design.DISPLAY_FOOT_PADS, start=1):
+        # The TPU feet of the display posts stand here: no part and no test point.
+        # Part-free around the display spacer; board_checks.py enforces it, because the screw hole itself
+        # is a footprint inside the circle.
+        rule_area(board, f"display spacer {index}", circle_points(centre, design.DISPLAY_FOOT_PAD_DIAMETER / 2),
+                  [pcbnew.F_Cu], tracks=False, vias=False, footprints=False, pour=False)
     u_min, u_max = design.CELL_BAY_RULE_START, design.CELL_BAY[1]
-    rule_area(board, "cell swelling space", [(u_min, -1), (u_max, -1), (u_max, design.BOARD_WIDTH + 1), (u_min, design.BOARD_WIDTH + 1)],
-              [pcbnew.B_Cu], tracks=False, vias=False, footprints=True, pour=False)
+    top = design.BOARD_WIDTH + 1
+    # The cell swelling space keeps parts off the bottom, except the window of the TMP390 under the cell.
+    w_u0, w_v0, w_u1, w_v1 = design.CELL_BAY_SENSOR_WINDOW
+    for name, (u0, v0, u1, v1) in (("cell swelling space", (u_min, -1, w_u0, top)),
+                                   ("cell swelling space front", (w_u1, -1, u_max, top)),
+                                   ("cell swelling space below sensor", (w_u0, -1, w_u1, w_v0)),
+                                   ("cell swelling space above sensor", (w_u0, w_v1, w_u1, top))):
+        rule_area(board, name, [(u0, v0), (u1, v0), (u1, v1), (u0, v1)],
+                  [pcbnew.B_Cu], tracks=False, vias=False, footprints=True, pour=False)
 
 
 def silkscreen_text(board, text, u, v, size=1.0, layer=pcbnew.F_SilkS, rotation=0.0, bold=False):
@@ -226,6 +300,7 @@ def silkscreen_text(board, text, u, v, size=1.0, layer=pcbnew.F_SilkS, rotation=
     item.SetTextAngleDegrees(rotation)
     item.SetMirrored(layer == pcbnew.B_SilkS)
     board.Add(item)
+    return item
 
 
 def silkscreen(board):
@@ -241,8 +316,8 @@ def silkscreen(board):
 
 def design_rules(board):
     settings = board.GetDesignSettings()
-    settings.SetCopperLayerCount(4)
-    board.SetCopperLayerCount(4)
+    settings.SetCopperLayerCount(6)
+    board.SetCopperLayerCount(6)
     settings.SetBoardThickness(millimetres(1.6))
     settings.m_TrackMinWidth = millimetres(0.15)
     settings.m_MinClearance = millimetres(0.15)
@@ -258,19 +333,26 @@ def design_rules(board):
     settings.SetGridOrigin(point(0, 0))
 
 
-# JLCPCB JLC04161H-7628, 1.6 mm, 1 oz outer and 0.5 oz inner copper; thicknesses in mm and dielectric
-# constants from JLCPCB, "Controlled Impedance PCB Parameters and Stackup", https://jlcpcb.com/impedance.
+# JLCPCB's 6-layer build without a stack-up requirement, 1.6 mm, 1 oz outer and 0.5 oz inner copper;
+# thicknesses in mm and dielectric constants from JLCPCB, "Controlled Impedance PCB Parameters and Stackup",
+# https://jlcpcb.com/impedance ("No requirement Stackup"). L1 signals, L2 ground, L3 the long signals,
+# L4 ground, L5 power, L6 signals: L1 lies 0.099 mm above L2 and L3 0.116 mm above L4; L6 lies 0.099 mm
+# under the power layer L5 and carries few, slow signals under a ground pour.
 # The solder mask thickness is the coating above a trace, 0.6 mil.
 STACKUP = [
     ("F.SilkS", "Top Silk Screen", None, None, None),
     ("F.Paste", "Top Solder Paste", None, None, None),
     ("F.Mask", "Top Solder Mask", 0.01524, None, 3.8),
     ("F.Cu", "copper", 0.035, None, None),
-    ("dielectric 1", "prepreg", 0.2104, "7628", 4.4),
+    ("dielectric 1", "prepreg", 0.0994, "3313", 4.1),
     ("In1.Cu", "copper", 0.0152, None, None),
-    ("dielectric 2", "core", 1.065, "FR4", 4.6),
+    ("dielectric 2", "core", 0.55, "FR4", 4.6),
     ("In2.Cu", "copper", 0.0152, None, None),
-    ("dielectric 3", "prepreg", 0.2104, "7628", 4.4),
+    ("dielectric 3", "prepreg", 0.1164, "2116", 4.16),
+    ("In3.Cu", "copper", 0.0152, None, None),
+    ("dielectric 4", "core", 0.55, "FR4", 4.6),
+    ("In4.Cu", "copper", 0.0152, None, None),
+    ("dielectric 5", "prepreg", 0.0994, "3313", 4.1),
     ("B.Cu", "copper", 0.035, None, None),
     ("B.Mask", "Bottom Solder Mask", 0.01524, None, 3.8),
     ("B.Paste", "Bottom Solder Paste", None, None, None),
@@ -296,7 +378,7 @@ def stackup_text() -> str:
 
 
 def write_stackup(board_file=None):
-    """Writes the JLC04161H-7628 stack-up into the setup section of the board file, replacing any other.
+    """Writes JLCPCB's default 6-layer stack-up into the setup section of the board file, replacing any other.
 
     pcbnew's Python binding does not expose the stack-up items, so the block is written as text."""
     board_file = board_file or BOARD_FILE
@@ -323,13 +405,18 @@ def write_stackup(board_file=None):
 NET_CLASSES = {
     "Default": {"track_width": 0.15, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
     "Power": {"track_width": 0.25, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
-    "USB": {"track_width": 0.3, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3,
-            "diff_pair_width": 0.3, "diff_pair_gap": 0.15},
+    "Supply": {"track_width": 0.5, "clearance": 0.2, "via_diameter": 0.6, "via_drill": 0.3},
+    # The module's USB runs at full speed: its 4 to 20 ns edges make the 95 mm pair electrically short, so the
+    # pair needs no controlled impedance; route_usb_pair.py lays it 0.2 mm wide with a 0.2 mm gap.
+    "USB": {"track_width": 0.2, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3,
+            "diff_pair_width": 0.2, "diff_pair_gap": 0.2},
     "Audio": {"track_width": 0.25, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
 }
 NET_CLASS_PATTERNS = {
-    "Power": ["VBUS", "VSYS", "VBAT", "CELL_POSITIVE", "3V3", "3V3_AUDIO", "3V3_MICROPHONE", "1V8", "GND",
-              "BUCK_SWITCH_INPUT", "BUCK_SWITCH_OUTPUT"],
+    # 3V3 runs in its region on In4 (L5); its tracks are the stubs from pads to vias.
+    "Power": ["3V3_AUDIO", "3V3_MICROPHONE", "1V8_MICROPHONE", "1V8", "GND", "DISPLAY_SUPPLY", "3V3"],
+    "Supply": ["VBUS", "VBAT", "VSYS", "VBAT_PROTECTED", "CELL_POSITIVE", "3V3_CONVERTER", "BUCK_SWITCH_INPUT",
+               "BUCK_SWITCH_OUTPUT"],
     "USB": ["USB_DATA_PLUS", "USB_DATA_MINUS", "USB_DATA_PLUS_MODULE", "USB_DATA_MINUS_MODULE"],
     "Audio": ["HEADPHONE_LEFT", "HEADPHONE_RIGHT", "HEADPHONE_LEFT_DRIVER", "HEADPHONE_RIGHT_DRIVER"],
 }
@@ -358,10 +445,19 @@ def write_project():
     project_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     (PROJECT / f"{NAME}.kicad_dru").write_text(
         "(version 1)\n"
-        "# TDK's ICS-43434 land pattern puts the GND ring 0.11 mm from the 0.8 mm sound hole (DS-000069 Fig. 13).\n"
-        "(rule \"Microphone sound hole\"\n"
-        "  (condition \"A.Parent == 'U10' || B.Parent == 'U10'\")\n"
-        "  (constraint hole_clearance (min 0.1mm)))\n", encoding="utf-8")
+        "# The 0.4 mm pitch UQFN of U15 leaves 0.1975 mm between its corner pads, below the Supply class clearance.\n"
+        "(rule \"Translator pads\"\n"
+        "  (condition \"A.Parent == 'U15' && B.Parent == 'U15'\")\n"
+        "  (constraint clearance (min 0.15mm)))\n"
+        "# The fine-pitch supply pins of the converter U5, the charger U3, the fuel gauge U4 and the USB-C\n"
+        "# receptacle J2 leave 0.2 to 0.25 mm between pads; copper that reaches into these courtyards keeps\n"
+        "# 0.1 mm, above JLCPCB's 0.09 mm (3.5 mil) minimum spacing.\n"
+        "(rule \"Fine-pitch supply pins\"\n"
+        "  (condition \"A.intersectsCourtyard('U5') || B.intersectsCourtyard('U5') || "
+        "A.intersectsCourtyard('U3') || B.intersectsCourtyard('U3') || "
+        "A.intersectsCourtyard('U4') || B.intersectsCourtyard('U4') || "
+        "A.intersectsCourtyard('J2') || B.intersectsCourtyard('J2')\")\n"
+        "  (constraint clearance (min 0.1mm)))\n", encoding="utf-8")
 
 
 def main():
@@ -371,10 +467,15 @@ def main():
     place_parts(board)
     for reference, (u, v) in design.MOUNTING_HOLES.items():
         board_only(board, reference, "MountingHole_2.7", u, v, "M2.5")
+    for index, (u, v) in enumerate(design.DISPLAY_FOOT_PADS, start=6):
+        # Display screws, M2 ultra-low-head from the bottom, in plain holes.
+        board_only(board, f"H{index}", "MountingHole_2.2", u, v, "M2 low head")
     for reference, (u, v) in design.FIDUCIALS.items():
         board_only(board, reference, "Fiducial_1.0", u, v, "Fiducial")
     keepouts(board)
-    copper_zone(board, "GND", pcbnew.In1_Cu)
+    for layer in GROUND_LAYERS:
+        copper_zone(board, "GND", layer)
+    supply_planes(board)
     silkscreen(board)
     board.SetFileName(str(BOARD_FILE))
     pcbnew.SaveBoard(str(BOARD_FILE), board)

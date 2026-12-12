@@ -1,0 +1,15 @@
+* Cell temperature network: a shorted NTC leaves TS at R40 x ITS, below the 90 mV button-press level.
+* Corners of the TS current and R40.
+* The open NTC is not simulated: TS then rises to the charger's internal clamp, whose voltage the data sheet
+* does not give (README.md).
+.include params.inc
+.options tnom=25
+.func corner_sign(index,bit) {2*(floor(index/2**bit)-2*floor(index/2**(bit+1)))-1}
+.step param corner 0 3 1
+Vdummy dummy 0 0
+Rdummy dummy 0 1k
+Its 0 ts {its_typical*(1+its_tolerance*corner_sign(corner,0))}
+R40 ts 0 {max(value_R40*(1+resistor_tolerance*corner_sign(corner,1)),1m)}
+.dc Vdummy 0 1 1
+.meas dc shorted_ntc_ts FIND V(ts) AT 0
+.end

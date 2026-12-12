@@ -19,9 +19,8 @@ const SOURCES = {
 // Bill of materials catalogue. `link` points to the ordering-list section; `missing` marks lines the
 // ordering list does not carry.
 const BOM = {
-  pcba: { name: "Main board rev. A, JLCPCB PCBA (all parts but SW1, E1, E2)", mpn: "DigitalStethoscope rev. A", link: BOARD_RELEASE, source: "board release" },
+  pcba: { name: "Main board rev. A, JLCPCB PCBA (all parts but SW1)", mpn: "DigitalStethoscope rev. A", link: BOARD_RELEASE, source: "board release" },
   sw1: { name: "Illuminated tact switch, red LED (SW1, Start/Stop)", mpn: "E-Switch TL1240RQ", link: `${ORDERING_LIST}#pcb-parts-jlcpcb-cannot-place` },
-  encoder: { name: "Rotary encoder 12 detents, vertical (E1, E2)", mpn: "Alps Alpine EC05E1220401", link: `${ORDERING_LIST}#pcb-parts-jlcpcb-cannot-place` },
   insertM25: { name: "Heat-set insert M2.5 × 5.7", mpn: "ruthex RX-M2.5x5.7", link: `${ORDERING_LIST}#mechanical-hardware` },
   insertM2: { name: "Heat-set insert M2 × 4", mpn: "ruthex RX-M2x4", link: `${ORDERING_LIST}#mechanical-hardware` },
   screwM25x16: { name: "Pan head screw M2.5 × 16, cross recess H, A2", mpn: "ISO 7045 M2.5×16 A2", link: `${ORDERING_LIST}#mechanical-hardware` },
@@ -53,7 +52,7 @@ const BOM = {
   printedNest: { name: "Assembly nest FIX1 (printed fixture, plate 5)", mpn: "FIX1 rev. A", link: MECHANICS_README, printed: true },
 };
 
-const HAND_SOLDERED = ["SW1", "SW1-LEADS", "E1", "E2"];
+const HAND_SOLDERED = ["SW1", "SW1-LEADS"];
 const FRONT_REAR_CUES = [
   { at: [128, 0, 13.5], text: "FRONT · chestpiece", kind: "axis" },
   { at: [-3, 0, 13.5], text: "REAR · USB-C, jack", kind: "axis" },
@@ -69,7 +68,7 @@ const STEPS = [
     id: "P1", kind: "prep", title: "PCB arrival inspection",
     show: ["board"], orientation: "upright",
     highlight: ["J3", "D2", "U10", "SW2", "J2", "J1"],
-    parts: ["Main board rev. A as delivered by JLCPCB (SW1, E1, E2 not placed)"],
+    parts: ["Main board rev. A as delivered by JLCPCB (SW1 not placed)"],
     tools: ["Loupe or stereo microscope", "Multimeter (continuity, resistance)"],
     cues: [
       { part: "J3", text: "J3 bottom side only" },
@@ -88,28 +87,24 @@ const STEPS = [
     bom: [["pcba", 1]],
   },
   {
-    id: "P2", kind: "prep", title: "Hand-solder SW1, and E1 / E2 if not consigned",
+    id: "P2", kind: "prep", title: "Hand-solder SW1",
     show: ["board"], orientation: "upright",
-    moves: [{ parts: ["SW1", "SW1-LEADS"], removal: [0, 0, 1], distance: 14 }, { parts: ["E1", "E2"], removal: [0, 0, 1], distance: 10 }],
-    parts: ["SW1 E-Switch TL1240RQ, through hole, top side", "E1, E2 Alps EC05E1220401, SMT, top side (skip when JLCPCB placed them from consigned stock)"],
+    moves: [{ parts: ["SW1", "SW1-LEADS"], removal: [0, 0, 1], distance: 14 }],
+    parts: ["SW1 E-Switch TL1240RQ, through hole, top side; JLCPCB places the encoders E1 and E2"],
     tools: [
       "Temperature-controlled soldering iron, chisel tip; lead-free solder wire",
-      "E1 / E2: tip 350 °C max, 3 s max per terminal, one pass; no water-soluble flux, no load on the terminals while soldering [alpsEncoder]",
-      "SW1: same limits as the encoders (350 °C, ≤ 3 s per pin); the TL1240 datasheet was not readable as text, so these are the encoder's limits applied conservatively",
+      "SW1: tip 350 °C max, ≤ 3 s per pin, one pass; the TL1240 datasheet was not readable as text, so these are the limits of the Alps encoders on the same board [alpsEncoder]",
       "No-clean flux; isopropanol and brush for residue",
     ],
     cues: [
       { part: "SW1", text: "SW1 LED anode on the pad marked +" },
-      { part: "E1", text: "E1 terminals towards y 0" },
-      { part: "E2", text: "E2 turned 180°" },
     ],
     checks: [
       "SW1 sits flat; plunger top 7.2 above the board (z 22.8 in housing coordinates).",
       "SW1 LED lights in diode test with the red lead on the \"+\" pad.",
-      "E1 and E2 flat, terminals towards the centre line; the hex hole of each shaft free of solder and flux.",
-      "Continuity A–C and B–C of each encoder toggles while turning; 12 detents per turn.",
+      "E1 and E2 as placed by JLCPCB: flat, terminals towards the centre line, the hex hole of each shaft free of solder and flux; continuity A–C and B–C toggles while turning, 12 detents per turn.",
     ],
-    bom: [["sw1", 1], ["encoder", 2]],
+    bom: [["sw1", 1]],
   },
   {
     id: "P3", kind: "prep", title: "Trim the leads",

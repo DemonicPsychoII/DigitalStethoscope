@@ -34,7 +34,7 @@ SCHEMATIC = PROJECT / "DigitalStethoscope.kicad_sch"
 KICAD_CLI = pathlib.Path(sys.executable).parent / "kicad-cli.exe"
 NAME = f"DigitalStethoscope-rev{design.REVISION}"
 PARTS_CHECK = PROJECT / "jlcpcb-parts.json"
-GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
+GERBER_LAYERS = "F.Cu,In1.Cu,In2.Cu,In3.Cu,In4.Cu,B.Cu,F.Paste,B.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts"
 
 
 def cli(*arguments):
@@ -65,10 +65,13 @@ def bom_and_placement(folder: pathlib.Path):
         if item is None or item.assembly == design.NONE:
             continue
         footprint_name = footprint.GetFPID().GetLibItemName().wx_str()
-        if item.assembly in (design.HAND, design.CONSIGNED):
+        if item.assembly in (design.HAND, design.CONSIGNED, design.DNP):
             hand.append((reference, item))
+        if item.assembly in (design.HAND, design.DNP):
             continue
-        groups.setdefault((item.value, footprint_name, item.lcsc), []).append(reference)
+        # Consigned parts are placed by JLCPCB from the parts the customer supplies, so they need placement rows.
+        if item.assembly != design.CONSIGNED:
+            groups.setdefault((item.value, footprint_name, item.lcsc), []).append(reference)
         position = footprint.GetPosition()
         x = pcbnew.ToMM(position.x - origin.x)
         y = pcbnew.ToMM(origin.y - position.y)
@@ -87,8 +90,13 @@ def bom_and_placement(folder: pathlib.Path):
             writer.writerow([value, ",".join(sorted(references, key=natural)), footprint_name, lcsc,
                              checked.get(lcsc, {}).get("library_type", "unverified")])
         for reference, item in hand:
-            label = "HAND SOLDER" if item.assembly == design.HAND else "CONSIGNED"
-            writer.writerow([f"{label} - not placed by JLCPCB: {item.manufacturer_part}", reference, item.footprint, "", ""])
+            if item.assembly == design.HAND:
+                writer.writerow([f"HAND SOLDER - not placed by JLCPCB: {item.manufacturer_part}", reference, item.footprint, "", ""])
+            elif item.assembly == design.DNP:
+                writer.writerow([f"DO NOT PLACE - footprint only: {item.manufacturer_part}", reference, item.footprint, "", ""])
+            else:
+                writer.writerow([f"CONSIGNED - supplied by the customer, placed by JLCPCB: {item.manufacturer_part}",
+                                 reference, item.footprint, item.lcsc, "Consigned"])
     with open(folder / f"{NAME}-CPL-JLCPCB.csv", "w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
         writer.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
@@ -200,7 +208,7 @@ def main():
     cli("sch", "export", "pdf", "-o", str(RELEASE / f"{NAME}-schematic.pdf"), str(SCHEMATIC))
     assembly_drawings(RELEASE)
     groups, hand = bom_and_placement(RELEASE)
-    print(f"{len(groups)} BOM lines, {len(hand)} hand-soldered or consigned parts")
+    print(f"{len(groups)} BOM lines, {len(hand)} hand-soldered, consigned or not placed parts")
     check_gerbers(gerber)
 
 

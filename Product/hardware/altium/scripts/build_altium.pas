@@ -5,8 +5,11 @@
     X2.EXE -RScriptingSystem:RunScriptFile(FileName=<this file>|ProcName=Run)
 
   The script reads build_settings.txt next to the exchange file (one key=value per line: Data, Output,
-  Project, Log, Done, Stage) and writes the libraries, the schematics and the PCB, then compiles the
-  project, writes the compiled netlist, runs the output job and writes the marker file Done. }
+  Project, Log, Done, Stage, DrcRuleKinds, Verification) and writes the libraries, the schematics and the PCB,
+  then compiles the project, writes the compiled netlist, runs the output job and writes the marker file Done.
+  The stage 'verify' opens the PCB, writes its layer stack, rules, keep-outs and locked copper to the file
+  Verification and tests each rule with probe copper that it removes again; 'drc' runs the output job's
+  Reports medium, which holds the design rule check. }
 
 Var
   Log : TStringList;
@@ -21,6 +24,12 @@ Var
   PendingComp : IPCB_Component;
   PendingLine : String;
   ModelFolder : String;
+  SignalLayers : TStringList;
+  PlaneLayers : TStringList;
+  SplitNets : TStringList;
+  SplitBoxes : TStringList;
+  Report : TStringList;
+  Probes : TInterfaceList;
 
 Procedure L(S : String);
 Begin
@@ -61,13 +70,24 @@ Begin
   Fields.DelimitedText := Line;
 End;
 
+Function NmToCoord(Text : String) : TCoord;
+Begin
+  Result := Round(StrToInt(Text) * 0.3937007874);
+End;
+
 Function LayerOf(Name : String) : TLayer;
 Begin
-  Result := eTopLayer;
+  Result := eNoLayer;
   If Name = 'TOP' Then Result := eTopLayer
   Else If Name = 'BOTTOM' Then Result := eBottomLayer
   Else If Name = 'MID1' Then Result := eMidLayer1
   Else If Name = 'MID2' Then Result := eMidLayer2
+  Else If Name = 'MID3' Then Result := eMidLayer3
+  Else If Name = 'MID4' Then Result := eMidLayer4
+  Else If Name = 'PLANE1' Then Result := eInternalPlane1
+  Else If Name = 'PLANE2' Then Result := eInternalPlane2
+  Else If Name = 'PLANE3' Then Result := eInternalPlane3
+  Else If Name = 'PLANE4' Then Result := eInternalPlane4
   Else If Name = 'TOPOVERLAY' Then Result := eTopOverlay
   Else If Name = 'BOTTOMOVERLAY' Then Result := eBottomOverlay
   Else If Name = 'TOPPASTE' Then Result := eTopPaste
@@ -79,7 +99,13 @@ Begin
   Else If Name = 'MECH15' Then Result := eMechanical15
   Else If Name = 'MECH16' Then Result := eMechanical16
   Else If Name = 'OUTLINE' Then Result := eMechanical1
-  Else If Name = 'MULTI' Then Result := eMultiLayer;
+  Else If Name = 'MULTI' Then Result := eMultiLayer
+  Else L('unknown layer ' + Name);
+End;
+
+Function IsPlaneName(Name : String) : Boolean;
+Begin
+  Result := Copy(Name, 1, 5) = 'PLANE';
 End;
 
 Function FindNet(Board : IPCB_Board; Name : String) : IPCB_Net;
@@ -104,7 +130,8 @@ Begin
 End;
 
 { Fields from Start: number, x, y, rotation, shape, size x, size y, corner %, layer, hole shape,
-  hole width, hole length, slot rotation, plated, paste, mask }
+  hole width, hole length, slot rotation, plated, paste, mask, paste expansion, mask expansion;
+  ApplyPadMasks sets the expansions once the pad has its owner. }
 Function MakePad(Start : Integer; DX, DY : TCoord) : IPCB_Pad;
 Var
   Pad : IPCB_Pad;
@@ -153,6 +180,36 @@ Begin
   Result := Pad;
 End;
 
+Procedure ApplyPadMasks(Pad : IPCB_Pad; Start : Integer);
+{ Paste and solder mask expansion of a pad from its record, in the pad cache. A pad without paste gets an
+  expansion that closes its paste opening; a pad without mask is tented. }
+Var
+  PadCache : TPadCache;
+  Closed : TCoord;
+Begin
+  Try
+    PadCache := Pad.Cache;
+    PadCache.PasteMaskExpansionValid := eCacheManual;
+    If F(Start + 14) = '1' Then PadCache.PasteMaskExpansion := CC(Start + 16)
+    Else
+    Begin
+      Closed := Pad.TopXSize;
+      If Pad.TopYSize > Closed Then Closed := Pad.TopYSize;
+      PadCache.PasteMaskExpansion := -Closed;
+    End;
+    PadCache.SolderMaskExpansionValid := eCacheManual;
+    PadCache.SolderMaskExpansion := CC(Start + 17);
+    Pad.Cache := PadCache;
+    If F(Start + 15) <> '1' Then
+    Begin
+      Pad.IsTenting_Top := True;
+      Pad.IsTenting_Bottom := True;
+    End;
+  Except
+    L('pad masks ' + Pad.Name + ': ' + ExceptionMessage);
+  End;
+End;
+
 Procedure RegisterPrimitive(Board : IPCB_Board; Obj : IPCB_Primitive);
 Begin
   Try
@@ -161,7 +218,7 @@ Begin
   End;
 End;
 
-Procedure AddTrack(Owner : IPCB_Group; Board : IPCB_Board; LayerName : String; X1, Y1, X2, Y2, W : TCoord; NetName : String);
+Function AddTrack(Owner : IPCB_Group; Board : IPCB_Board; LayerName : String; X1, Y1, X2, Y2, W : TCoord; NetName : String) : IPCB_Track;
 Var
   Track : IPCB_Track;
 Begin
@@ -171,9 +228,10 @@ Begin
   Track.Layer := LayerOf(LayerName);
   If NetName <> '' Then Track.Net := FindNet(Board, NetName);
   If Owner = Nil Then Board.AddPCBObject(Track) Else Begin Owner.AddPCBObject(Track); RegisterPrimitive(Board, Track); End;
+  Result := Track;
 End;
 
-Procedure AddArc(Owner : IPCB_Group; Board : IPCB_Board; LayerName : String; CX, CY, R : TCoord; A1, A2 : Double; W : TCoord; NetName : String);
+Function AddArc(Owner : IPCB_Group; Board : IPCB_Board; LayerName : String; CX, CY, R : TCoord; A1, A2 : Double; W : TCoord; NetName : String) : IPCB_Arc;
 Var
   Arc : IPCB_Arc;
 Begin
@@ -184,6 +242,7 @@ Begin
   Arc.Layer := LayerOf(LayerName);
   If NetName <> '' Then Arc.Net := FindNet(Board, NetName);
   If Owner = Nil Then Board.AddPCBObject(Arc) Else Begin Owner.AddPCBObject(Arc); RegisterPrimitive(Board, Arc); End;
+  Result := Arc;
 End;
 
 Function MakeRegion(Start : Integer; DX, DY : TCoord) : IPCB_Region;
@@ -333,22 +392,6 @@ Begin
   L('rule added ' + Rule.Name + ': ' + Rule.Descriptor);
 End;
 
-Procedure AddClearanceRule(Board : IPCB_Board; Name, Scope1, Scope2 : String; Gap : TCoord);
-Var
-  Rule : IPCB_ClearanceConstraint;
-Begin
-  Try
-    Rule := PCBServer.PCBRuleFactory(eRule_Clearance);
-    Rule.Name := Name;
-    Rule.Scope1Expression := Scope1;
-    Rule.Scope2Expression := Scope2;
-    Rule.Gap := Gap;
-    AddRule(Board, Rule);
-  Except
-    L('rule ' + Name + ': ' + ExceptionMessage);
-  End;
-End;
-
 Procedure AddMicrophoneRules(Board : IPCB_Board);
 { TDK's ICS-43434 land pattern: the ring land and its mask opening end 0.11 mm from the sound hole. }
 Var
@@ -363,17 +406,6 @@ Begin
     AddRule(Board, Rule);
   Except
     L('rule MicrophoneLandPattern: ' + ExceptionMessage);
-  End;
-  Try
-    Rule := PCBServer.PCBRuleFactory(eRule_MaxMinWidth);
-    Rule.Name := 'MicrophoneRingWidth';
-    Rule.Scope1Expression := 'InComponent(''U10'')';
-    Rule.MinWidth[eTopLayer] := MMsToCoord(0.1);
-    Rule.MaxWidth[eTopLayer] := MMsToCoord(2);
-    Rule.FavoredWidth[eTopLayer] := MMsToCoord(0.3);
-    AddRule(Board, Rule);
-  Except
-    L('rule MicrophoneRingWidth: ' + ExceptionMessage);
   End;
 End;
 
@@ -400,36 +432,13 @@ Begin
 End;
 
 Procedure TryRule(Rule : IPCB_Rule; Name : String);
+{ Default rules that the exchange file does not replace: silkscreen, solder mask, plane clearance, and the
+  plane and polygon connection, which is direct as the KiCad zones connect pads and vias solidly. }
 Var
   N : String;
 Begin
   N := Rule.Name;
-  If N = 'Clearance' Then
-  Begin
-    Try
-      Rule.Gap := MMsToCoord(0.15);
-      Rule.Scope1Expression := '(Not IsKeepOut) And (Not InComponent(''J2'')) And (Not InComponent(''U10''))';
-      Rule.Scope2Expression := 'Not IsKeepOut';
-      L(N + ' set: ' + Rule.Descriptor);
-    Except
-      L('clearance: ' + ExceptionMessage);
-    End;
-  End
-  Else If N = 'Width' Then
-  Begin
-    Try Rule.Scope1Expression := 'Not InComponent(''U10'')'; Except L('width scope: ' + ExceptionMessage); End;
-    Try Rule.MinWidth[eTopLayer] := MMsToCoord(0.15); Rule.MinWidth[eBottomLayer] := MMsToCoord(0.15); Rule.MinWidth[eMidLayer1] := MMsToCoord(0.15); Rule.MinWidth[eMidLayer2] := MMsToCoord(0.15); Except L('width min: ' + ExceptionMessage); End;
-    Try Rule.MaxWidth[eTopLayer] := MMsToCoord(2); Rule.MaxWidth[eBottomLayer] := MMsToCoord(2); Rule.MaxWidth[eMidLayer1] := MMsToCoord(2); Rule.MaxWidth[eMidLayer2] := MMsToCoord(2); Except L('width max: ' + ExceptionMessage); End;
-    Try Rule.FavoredWidth[eTopLayer] := MMsToCoord(0.2); Rule.FavoredWidth[eBottomLayer] := MMsToCoord(0.2); Rule.FavoredWidth[eMidLayer1] := MMsToCoord(0.2); Rule.FavoredWidth[eMidLayer2] := MMsToCoord(0.2); Except L('width favored: ' + ExceptionMessage); End;
-  End
-  Else If N = 'RoutingVias' Then
-  Begin
-    Try Rule.MinWidth := MMsToCoord(0.5); Rule.PreferedWidth := MMsToCoord(0.6); Rule.MaxWidth := MMsToCoord(0.8); Except L('via width: ' + ExceptionMessage); End;
-    Try Rule.MinHoleWidth := MMsToCoord(0.3); Rule.PreferedHoleWidth := MMsToCoord(0.3); Rule.MaxHoleWidth := MMsToCoord(0.5); Except L('via hole: ' + ExceptionMessage); End;
-  End
-  Else If N = 'HoleSize' Then Begin Try Rule.MinLimit := MMsToCoord(0.3); Rule.MaxLimit := MMsToCoord(3.0); Except L('hole size: ' + ExceptionMessage); End; End
-  Else If N = 'HoleToHoleClearance' Then Begin Try Rule.Gap := MMsToCoord(0.25); Except L('hole to hole: ' + ExceptionMessage); End; End
-  Else If N = 'SilkToSolderMaskClearance' Then SetDistance(Rule, N, MMsToCoord(0.15))
+  If N = 'SilkToSolderMaskClearance' Then SetDistance(Rule, N, MMsToCoord(0.15))
   Else If N = 'SilkToSilkClearance' Then SetDistance(Rule, N, MMsToCoord(0.1))
   Else If N = 'MinimumSolderMaskSliver' Then
   Begin
@@ -438,14 +447,32 @@ Begin
   End
   Else If N = 'SolderMaskExpansion' Then SetDistance(Rule, N, 0)
   Else If N = 'PlaneClearance' Then Begin Try Rule.Clearance := MMsToCoord(0.25); Except L('plane clearance: ' + ExceptionMessage); End; End
-  Else If N = 'MinimumAnnularRing' Then Begin Try Rule.Minimum := MMsToCoord(0.1); Except L('annular: ' + ExceptionMessage); End; End;
+  Else If N = 'PlaneConnect' Then
+  Begin
+    Try Rule.PlaneConnectStyle := eDirectConnectToPlane; L('plane connect direct'); Except L('plane connect: ' + ExceptionMessage); End;
+  End
+  Else If N = 'PolygonConnect' Then
+  Begin
+    Try Rule.ConnectStyle := eDirectConnectToPlane; L('polygon connect direct'); Except L('polygon connect: ' + ExceptionMessage); End;
+  End;
+End;
+
+Function ReplacedRuleKind(Kind : Integer) : Boolean;
+{ Rule kinds that the RULE records of the exchange file define completely. }
+Begin
+  Result := (Kind = eRule_Clearance) Or (Kind = eRule_MaxMinWidth) Or (Kind = eRule_RoutingViaStyle)
+    Or (Kind = eRule_MaxMinHoleSize) Or (Kind = eRule_HoleToHoleClearance) Or (Kind = eRule_MinimumAnnularRing)
+    Or (Kind = eRule_BoardOutlineClearance);
 End;
 
 Procedure ConfigureRules(Board : IPCB_Board);
 Var
   Iterator : IPCB_BoardIterator;
   Rule : IPCB_Rule;
+  Replaced : TInterfaceList;
+  I : Integer;
 Begin
+  Replaced := TInterfaceList.Create;
   Iterator := Board.BoardIterator_Create;
   Iterator.AddFilter_ObjectSet(MkSet(eRuleObject));
   Iterator.AddFilter_LayerSet(AllLayers);
@@ -453,37 +480,338 @@ Begin
   Rule := Iterator.FirstPCBObject;
   While Rule <> Nil Do
   Begin
-    L('rule ' + Rule.Name);
-    TryRule(Rule, Rule.Name);
+    If ReplacedRuleKind(Rule.RuleKind) Then Replaced.Add(Rule) Else TryRule(Rule, Rule.Name);
+    Rule := Iterator.NextPCBObject;
+  End;
+  Board.BoardIterator_Destroy(Iterator);
+  For I := 0 To Replaced.Count - 1 Do
+  Begin
+    Rule := Replaced[I];
+    L('default rule removed ' + Rule.Name);
+    Board.RemovePCBObject(Rule);
+  End;
+End;
+
+Function MilText(Value : TCoord) : String;
+{ Altium's parameter text for a length, independent of the decimal separator of the locale. }
+Var
+  Fraction : String;
+Begin
+  Fraction := IntToStr(Value Mod 10000);
+  While Length(Fraction) < 4 Do Fraction := '0' + Fraction;
+  Result := IntToStr(Value Div 10000) + '.' + Fraction + 'mil';
+End;
+
+Function HoleClearances(Value : TCoord) : String;
+{ The rows of a clearance rule's object matrix that hold the distance of copper to a drilled hole. }
+Var
+  Kinds : TStringList;
+  I : Integer;
+Begin
+  Kinds := TStringList.Create;
+  Kinds.DelimitedText := 'Arc,Track,SMDPad,THPad,Via,Fill,Poly,Region,Text';
+  Result := '';
+  For I := 0 To Kinds.Count - 1 Do
+  Begin
+    If Result <> '' Then Result := Result + ';';
+    Result := Result + 'ClearanceObj_' + Kinds[I] + '-ClearanceObj_Hole:' + IntToStr(Value);
+  End;
+End;
+
+Function FindRuleByName(Board : IPCB_Board; Name : String) : IPCB_Rule;
+Var
+  Iterator : IPCB_BoardIterator;
+  Rule : IPCB_Rule;
+Begin
+  Result := Nil;
+  Iterator := Board.BoardIterator_Create;
+  Iterator.AddFilter_ObjectSet(MkSet(eRuleObject));
+  Iterator.AddFilter_LayerSet(AllLayers);
+  Iterator.AddFilter_Method(eProcessAll);
+  Rule := Iterator.FirstPCBObject;
+  While Rule <> Nil Do
+  Begin
+    If Rule.Name = Name Then Result := Rule;
     Rule := Iterator.NextPCBObject;
   End;
   Board.BoardIterator_Destroy(Iterator);
 End;
 
-Procedure ConfigureLayers(Board : IPCB_Board);
-{ Four copper layers: In1 carries the GND pour as a polygon, so isolated pieces are removed as in the
-  KiCad fill; In2 carries signals and the 3V3 pour. }
+Procedure SetWidths(Rule : IPCB_Rule; Minimum, Preferred, Maximum : TCoord);
+{ On every signal layer; the maximum comes first, so that a minimum above the default maximum is kept. }
 Var
-  Stack : Variant;
+  I : Integer;
+  Layer : TLayer;
 Begin
-  Try
-    Stack := Board.LayerStack_V7;
-    Stack.InsertLayer(eMidLayer1);
-    Stack.InsertLayer(eMidLayer2);
-    L('layers inserted');
-  Except
-    L('layer insert: ' + ExceptionMessage);
+  For I := 0 To SignalLayers.Count - 1 Do
+  Begin
+    Layer := LayerOf(SignalLayers[I]);
+    Rule.MaxWidth[Layer] := Maximum;
+    Rule.FavoredWidth[Layer] := Preferred;
+    Rule.MinWidth[Layer] := Minimum;
   End;
-  Try
-    Board.LayerStack_V7.LayerObject_V7[eMidLayer1].Name := 'GND';
-    Board.LayerStack_V7.LayerObject_V7[eMidLayer2].Name := '3V3 and signals';
-  Except
+End;
+
+Procedure AddExchangeRules(Board : IPCB_Board);
+{ RULE records: kind, name, scope 1, scope 2, values in nm (key=value;...). Within a kind the records come in
+  priority order. Altium gives a newly added rule the highest priority of its kind and does not take a priority
+  set by script, so the records are added from the last to the first. The rule kinds go to the file
+  DrcRuleKinds, the rule sets of Altium's online and batch DRC. }
+Var
+  I : Integer;
+  Rule : IPCB_Rule;
+  Values, Kinds, Seen : TStringList;
+  Kind, Exempt : String;
+Begin
+  Kinds := TStringList.Create;
+  Seen := TStringList.Create;
+  Values := TStringList.Create;
+  Values.Delimiter := ';';
+  Values.StrictDelimiter := True;
+  For I := Data.Count - 1 DownTo 0 Do
+  Begin
+    If Copy(Data[I], 1, 5) <> 'RULE|' Then Continue;
+    Split(Data[I]);
+    Kind := F(1);
+    Values.DelimitedText := F(5);
+    Rule := Nil;
+    Try
+      If (Kind = 'SHORTCIRCUIT') Or (Kind = 'UNROUTEDNET') Then
+        Rule := FindRuleByName(Board, F(2))
+      Else
+      Begin
+        If Kind = 'CLEARANCE' Then
+        Begin
+          Rule := PCBServer.PCBRuleFactory(eRule_Clearance);
+          If Values.Values['footprint_pads_exempt'] = '1' Then Exempt := 'TRUE' Else Exempt := 'FALSE';
+          Rule.Import_FromParameters('IGNOREPADTOPADCLEARANCEINFOOTPRINT=' + Exempt + '|OBJECTCLEARANCES='
+            + HoleClearances(NmToCoord(Values.Values['hole'])));
+          Rule.Gap := NmToCoord(Values.Values['gap']);
+        End
+        Else If Kind = 'WIDTH' Then
+        Begin
+          Rule := PCBServer.PCBRuleFactory(eRule_MaxMinWidth);
+          SetWidths(Rule, NmToCoord(Values.Values['minimum']), NmToCoord(Values.Values['preferred']), NmToCoord(Values.Values['maximum']));
+        End
+        Else If Kind = 'VIA' Then
+        Begin
+          Rule := PCBServer.PCBRuleFactory(eRule_RoutingViaStyle);
+          Rule.MaxWidth := NmToCoord(Values.Values['maximum']);
+          Rule.PreferedWidth := NmToCoord(Values.Values['preferred']);
+          Rule.MinWidth := NmToCoord(Values.Values['minimum']);
+          Rule.MaxHoleWidth := NmToCoord(Values.Values['hole_maximum']);
+          Rule.PreferedHoleWidth := NmToCoord(Values.Values['hole_preferred']);
+          Rule.MinHoleWidth := NmToCoord(Values.Values['hole_minimum']);
+        End
+        Else If Kind = 'HOLESIZE' Then
+        Begin
+          Rule := PCBServer.PCBRuleFactory(eRule_MaxMinHoleSize);
+          Rule.MaxLimit := NmToCoord(Values.Values['maximum']);
+          Rule.MinLimit := NmToCoord(Values.Values['minimum']);
+        End
+        Else If Kind = 'ANNULARRING' Then
+        Begin
+          Rule := PCBServer.PCBRuleFactory(eRule_MinimumAnnularRing);
+          Rule.Minimum := NmToCoord(Values.Values['minimum']);
+        End
+        Else If Kind = 'HOLETOHOLE' Then
+        Begin
+          Rule := PCBServer.PCBRuleFactory(eRule_HoleToHoleClearance);
+          Rule.Gap := NmToCoord(Values.Values['gap']);
+        End
+        Else If Kind = 'OUTLINE' Then
+        Begin
+          { The gap goes in through the rule's parameters; Altium's descriptor of this rule shows 0 mil regardless. }
+          Rule := PCBServer.PCBRuleFactory(eRule_BoardOutlineClearance);
+          Rule.Import_FromParameters('GAP=' + MilText(NmToCoord(Values.Values['gap'])) + '|GENERICCLEARANCE='
+            + MilText(NmToCoord(Values.Values['gap'])));
+          Rule.Gap := NmToCoord(Values.Values['gap']);
+        End
+        Else
+          L('rule kind unknown: ' + Kind);
+        If Rule <> Nil Then
+        Begin
+          Rule.Name := F(2);
+          Rule.Scope1Expression := F(3);
+          Try Rule.Scope2Expression := F(4); Except End;
+          Board.AddPCBObject(Rule);
+        End;
+      End;
+      If Rule = Nil Then L('rule missing ' + F(2))
+      Else
+      Begin
+        If Seen.IndexOf(IntToStr(Rule.RuleKind)) < 0 Then Seen.Add(IntToStr(Rule.RuleKind));
+        Kinds.Add(F(1) + '=' + F(2));
+      End;
+    Except
+      L('rule ' + F(2) + ': ' + ExceptionMessage);
+    End;
   End;
-  Try
-    Board.LayerIsDisplayed[eMechanical13] := True;
-    Board.LayerIsDisplayed[eMechanical15] := True;
-  Except
+  For I := Kinds.Count - 1 DownTo 0 Do
+  Begin
+    Rule := FindRuleByName(Board, Kinds.ValueFromIndex[I]);
+    L('rule ' + Rule.Name + ' priority ' + IntToStr(Rule.Priority) + ': ' + Rule.Descriptor);
   End;
+  Seen.SaveToFile(Settings.Values['DrcRuleKinds']);
+End;
+
+Procedure ConfigureLayers(Board : IPCB_Board);
+{ LAYER records give the copper layers from the top: Altium name, display name, plane net, plane pull-back in
+  nm. InsertLayer puts
+  mid layers right under the top layer and planes under them, so each inner layer is then moved under the
+  layer of the record before it. A plane layer carries its net. }
+Var
+  I : Integer;
+  Layer : TLayer;
+  LayerObject, Previous : Variant;
+Begin
+  SignalLayers.Clear;
+  PlaneLayers.Clear;
+  For I := 0 To Data.Count - 1 Do
+  Begin
+    If Copy(Data[I], 1, 6) <> 'LAYER|' Then Continue;
+    Split(Data[I]);
+    Layer := LayerOf(F(1));
+    If (F(1) <> 'TOP') And (F(1) <> 'BOTTOM') Then Board.LayerStack_V7.InsertLayer(Layer);
+  End;
+  Previous := Null;
+  For I := 0 To Data.Count - 1 Do
+  Begin
+    If Copy(Data[I], 1, 6) <> 'LAYER|' Then Continue;
+    Split(Data[I]);
+    Layer := LayerOf(F(1));
+    Try
+      LayerObject := Board.LayerStack_V7.LayerObject_V7[Layer];
+      If (F(1) <> 'TOP') And (F(1) <> 'BOTTOM') Then
+      Begin
+        Board.LayerStack_V7.RemoveFromStack(LayerObject);
+        Board.LayerStack_V7.InsertInStackBelow(Previous, LayerObject);
+      End;
+      Previous := LayerObject;
+      LayerObject.Name := F(2);
+      If F(3) <> '' Then
+      Begin
+        LayerObject.NetName := F(3);
+        Try LayerObject.PullBackDistance := CC(4); Except L('pull-back ' + F(1) + ': ' + ExceptionMessage); End;
+        PlaneLayers.Add(F(1) + '=' + F(3));
+      End
+      Else
+        SignalLayers.Add(F(1));
+      L('layer ' + F(1) + ' ' + F(2) + ' net ' + F(3));
+    Except
+      L('layer ' + F(1) + ': ' + ExceptionMessage);
+    End;
+  End;
+End;
+
+Procedure AddSplitLines(Board : IPCB_Board);
+{ SPLIT record (plane layer, net, count, points): a closed split line on the plane encloses the region of
+  another net; AssignSplitPlanes gives the enclosed split plane that net. }
+Var
+  Count, I, J : Integer;
+  X1, Y1, X2, Y2, MinX, MinY, MaxX, MaxY : TCoord;
+Begin
+  Count := NI(3);
+  MinX := 2147483647; MinY := 2147483647; MaxX := -2147483647; MaxY := -2147483647;
+  For I := 0 To Count - 1 Do
+  Begin
+    J := (I + 1) Mod Count;
+    X1 := Ox + CC(4 + 2 * I); Y1 := Oy + CC(5 + 2 * I);
+    X2 := Ox + CC(4 + 2 * J); Y2 := Oy + CC(5 + 2 * J);
+    If X1 < MinX Then MinX := X1;
+    If X1 > MaxX Then MaxX := X1;
+    If Y1 < MinY Then MinY := Y1;
+    If Y1 > MaxY Then MaxY := Y1;
+    AddTrack(Nil, Board, F(1), X1, Y1, X2, Y2, MMsToCoord(0.5), '');
+  End;
+  SplitNets.Add(F(2));
+  SplitBoxes.Add(IntToStr(MinX) + ',' + IntToStr(MinY) + ',' + IntToStr(MaxX) + ',' + IntToStr(MaxY));
+  L('split line for ' + F(2) + ' on ' + F(1));
+End;
+
+Procedure AssignSplitPlanes(Board : IPCB_Board);
+Var
+  Iterator : IPCB_BoardIterator;
+  SplitObject : IPCB_SplitPlane;
+  Box : TStringList;
+  Rect : TCoordRect;
+  I : Integer;
+Begin
+  Try Board.RebuildSplitBoardRegions(True); Except L('RebuildSplitBoardRegions: ' + ExceptionMessage); End;
+  Box := TStringList.Create;
+  Box.Delimiter := ',';
+  Iterator := Board.BoardIterator_Create;
+  Iterator.AddFilter_ObjectSet(MkSet(eSplitPlaneObject));
+  Iterator.AddFilter_LayerSet(AllLayers);
+  Iterator.AddFilter_Method(eProcessAll);
+  SplitObject := Iterator.FirstPCBObject;
+  While SplitObject <> Nil Do
+  Begin
+    Rect := SplitObject.BoundingRectangle;
+    For I := 0 To SplitNets.Count - 1 Do
+    Begin
+      Box.DelimitedText := SplitBoxes[I];
+      If (Rect.Left >= StrToInt(Box[0]) - MMsToCoord(1)) And (Rect.Right <= StrToInt(Box[2]) + MMsToCoord(1))
+        And (Rect.Bottom >= StrToInt(Box[1]) - MMsToCoord(1)) And (Rect.Top <= StrToInt(Box[3]) + MMsToCoord(1)) Then
+      Begin
+        SplitObject.Net := FindNet(Board, SplitNets[I]);
+        L('split plane on ' + Layer2String(SplitObject.Layer) + ' assigned ' + SplitNets[I]);
+      End;
+    End;
+    SplitObject := Iterator.NextPCBObject;
+  End;
+  Board.BoardIterator_Destroy(Iterator);
+End;
+
+Procedure AddKeepOutRegion(Board : IPCB_Board; Layer : TLayer; Tracks, Vias, Pour : Boolean);
+Var
+  Region : IPCB_Region;
+Begin
+  Region := MakeRegion(7, Ox, Oy);
+  Region.Layer := Layer;
+  Region.IsKeepout := True;
+  If Tracks And Vias And Pour Then Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via, eKeepout_Track, eKeepout_Copper))
+  Else If Tracks And Vias Then Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via, eKeepout_Track))
+  Else If Tracks And Pour Then Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Track, eKeepout_Copper))
+  Else If Vias And Pour Then Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via, eKeepout_Copper))
+  Else If Tracks Then Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Track))
+  Else If Vias Then Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via))
+  Else Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Copper));
+  Board.AddPCBObject(Region);
+End;
+
+Procedure AddPlaneVoid(Board : IPCB_Board; Layer : TLayer);
+{ A region on a plane layer is a void in the plane's copper. }
+Var
+  Region : IPCB_Region;
+Begin
+  Region := MakeRegion(7, Ox, Oy);
+  Region.Layer := Layer;
+  Board.AddPCBObject(Region);
+End;
+
+Procedure AddKeepOut(Board : IPCB_Board);
+{ KEEPOUT record: name, layer (ALL for every copper layer), no tracks, no vias, no pour, no parts, count, points.
+  Altium plane layers take no keep-out regions; a rule area that keeps pour off a plane becomes a void there. }
+Var
+  Tracks, Vias, Pour : Boolean;
+  I : Integer;
+Begin
+  Tracks := F(3) = '1';
+  Vias := F(4) = '1';
+  Pour := F(5) = '1';
+  If F(2) = 'ALL' Then
+  Begin
+    If Tracks Or Vias Or Pour Then AddKeepOutRegion(Board, eKeepOutLayer, Tracks, Vias, Pour);
+    If Pour Then
+      For I := 0 To PlaneLayers.Count - 1 Do AddPlaneVoid(Board, LayerOf(PlaneLayers.Names[I]));
+  End
+  Else If IsPlaneName(F(2)) Then
+  Begin
+    If Pour Then AddPlaneVoid(Board, LayerOf(F(2)));
+  End
+  Else If Tracks Or Vias Or Pour Then
+    AddKeepOutRegion(Board, LayerOf(F(2)), Tracks, Vias, Pour);
 End;
 
 Procedure ApplyStackup(Board : IPCB_Board; Kind : String);
@@ -565,6 +893,7 @@ Begin
         Begin
           Obj := MakePad(2, LOx, LOy);
           LibComp.AddPCBObject(Obj);
+          ApplyPadMasks(Obj, 2);
           RegisterPrimitive(Lib.Board, Obj);
         End
         Else If Kind = 'LTRACK' Then AddTrack(LibComp, Lib.Board, F(2), LOx + CC(3), LOy + CC(4), LOx + CC(5), LOy + CC(6), CC(7), '')
@@ -622,7 +951,7 @@ End;
 
 Procedure FinishComponent(Board : IPCB_Board);
 { Adds the component after its pads, graphics and bodies, so the board registers them with it, then
-  places the designator where the KiCad silkscreen has it: fields 12 board-only, 13 visible,
+  places the designator where the KiCad silkscreen has it: fields 12 board-only, 13 visible, 18 net tie,
   14/15 anchor, 16 rotation, 17 height. }
 Begin
   If PendingComp = Nil Then Exit;
@@ -648,6 +977,58 @@ Begin
   PendingComp := Nil;
 End;
 
+Procedure AddNetClasses(Board : IPCB_Board);
+{ NETCLASS records: class name, nets separated by commas. }
+Var
+  I, J : Integer;
+  NetClass : IPCB_ObjectClass;
+  Members : TStringList;
+Begin
+  Members := TStringList.Create;
+  Members.Delimiter := ',';
+  Members.StrictDelimiter := True;
+  For I := 0 To Data.Count - 1 Do
+  Begin
+    If Copy(Data[I], 1, 9) <> 'NETCLASS|' Then Continue;
+    Split(Data[I]);
+    Try
+      NetClass := PCBServer.PCBClassFactoryByClassMember(eClassMemberKind_Net);
+      NetClass.SuperClass := False;
+      NetClass.Name := F(1);
+      Members.DelimitedText := F(2);
+      For J := 0 To Members.Count - 1 Do NetClass.AddMemberByName(Members[J]);
+      Board.AddPCBObject(NetClass);
+      L('net class ' + F(1) + ' nets ' + IntToStr(Members.Count));
+    Except
+      L('net class ' + F(1) + ': ' + ExceptionMessage);
+    End;
+  End;
+End;
+
+Procedure SetRoutingView(Board : IPCB_Board);
+{ The saved view shows what hand routing needs: the six copper layers, Multi-Layer for through-hole pads and
+  vias, the Keep-Out layer and the system layers (connection lines, DRC markers, pad and via holes). Overlay,
+  paste, solder mask, drill guide and drawing and every mechanical layer, which carry the 3D bodies and the
+  assembly outlines, are hidden. TLayer runs from eTopLayer (1) to eViaHoleLayer (82), then Mechanical 17 to 32. }
+Var
+  Layer : Integer;
+Begin
+  For Layer := 1 To 98 Do
+    Try Board.LayerIsDisplayed[Layer] := False; Except End;
+  Board.LayerIsDisplayed[eTopLayer] := True;
+  Board.LayerIsDisplayed[eMidLayer1] := True;
+  Board.LayerIsDisplayed[eBottomLayer] := True;
+  Board.LayerIsDisplayed[eInternalPlane1] := True;
+  Board.LayerIsDisplayed[eInternalPlane2] := True;
+  Board.LayerIsDisplayed[eInternalPlane3] := True;
+  Board.LayerIsDisplayed[eMultiLayer] := True;
+  Board.LayerIsDisplayed[eKeepOutLayer] := True;
+  For Layer := eConnectLayer To eViaHoleLayer Do
+    Try Board.LayerIsDisplayed[Layer] := True; Except End;
+  Board.CurrentLayer := eTopLayer;
+  L('routing view set');
+End;
+
 Procedure BuildPcb(OutputFolder : String);
 Var
   Doc : IServerDocument;
@@ -658,8 +1039,8 @@ Var
   Obj : IPCB_Primitive;
   Via : IPCB_Via;
   Text : IPCB_Text;
-  Region : IPCB_Region;
-  Outline : TStringList;
+  Track : IPCB_Track;
+  Arc : IPCB_Arc;
   PolygonsOk : Boolean;
 Begin
   Doc := CreateNewDocumentFromDocumentKind('PCB');
@@ -720,6 +1101,8 @@ Begin
           L('designator style: ' + ExceptionMessage);
         End;
         Comp.CommentOn := False;
+        { A net tie (solder jumper) joins the nets of its pads with its own copper. }
+        If F(18) = '1' Then Comp.ComponentKind := eComponentKind_NetTie_BOM;
         Comp.SourceDesignator := F(1);
         Comp.SourceUniqueId := '\' + Copy(F(1) + 'XXXXXXXX', 1, 8);
         PendingComp := Comp;
@@ -735,8 +1118,9 @@ Begin
         If Kind = 'PAD' Then
         Begin
           Obj := MakePad(2, Ox, Oy);
-          If F(18) <> '' Then Obj.Net := FindNet(Board, F(18));
+          If F(20) <> '' Then Obj.Net := FindNet(Board, F(20));
           Comp.AddPCBObject(Obj);
+          ApplyPadMasks(Obj, 2);
         End
         Else If Kind = 'CTRACK' Then AddTrack(Comp, Board, F(2), Ox + CC(3), Oy + CC(4), Ox + CC(5), Oy + CC(6), CC(7), '')
         Else If Kind = 'CARC' Then AddArc(Comp, Board, F(2), Ox + CC(3), Oy + CC(4), CC(5), AA(6), AA(7), CC(8), F(9))
@@ -745,14 +1129,24 @@ Begin
         Begin
           Obj := MakeRegion(3, Ox, Oy);
           Obj.Layer := LayerOf(F(2));
+          { A custom pad's copper carries the pad's net after its points. }
+          If F(4 + 2 * NI(3)) <> '' Then Obj.Net := FindNet(Board, F(4 + 2 * NI(3)));
           Comp.AddPCBObject(Obj);
           RegisterPrimitive(Board, Obj);
         End
         Else If Kind = 'CBODY' Then
           AddBody(Comp, F(2), AA(3), AA(4), AA(5), CC(6), -CC(7), CC(8), F(9) = '1', Comp.X, Comp.Y);
       End
-      Else If Kind = 'TRACK' Then AddTrack(Nil, Board, F(1), Ox + CC(2), Oy + CC(3), Ox + CC(4), Oy + CC(5), CC(6), F(7))
-      Else If Kind = 'ARC' Then AddArc(Nil, Board, F(1), Ox + CC(2), Oy + CC(3), CC(4), AA(5), AA(6), CC(7), F(8))
+      Else If Kind = 'TRACK' Then
+      Begin
+        Track := AddTrack(Nil, Board, F(1), Ox + CC(2), Oy + CC(3), Ox + CC(4), Oy + CC(5), CC(6), F(7));
+        Track.Moveable := F(8) <> '1';
+      End
+      Else If Kind = 'ARC' Then
+      Begin
+        Arc := AddArc(Nil, Board, F(1), Ox + CC(2), Oy + CC(3), CC(4), AA(5), AA(6), CC(7), F(8));
+        Arc.Moveable := F(9) <> '1';
+      End
       Else If Kind = 'VIA' Then
       Begin
         Via := PCBServer.PCBObjectFactory(eViaObject, eNoDimension, eCreate_Default);
@@ -769,6 +1163,7 @@ Begin
         Except
           L('via tenting: ' + ExceptionMessage);
         End;
+        Via.Moveable := F(6) <> '1';
         Board.AddPCBObject(Via);
       End
       Else If Kind = 'TEXT' Then
@@ -783,20 +1178,8 @@ Begin
         Text.Text := F(7);
         Board.AddPCBObject(Text);
       End
-      Else If (Kind = 'KEEPOUT') And ((F(3) = '1') Or (F(4) = '1')) Then
-      Begin
-        Region := MakeRegion(7, Ox, Oy);
-        If F(2) = 'ALL' Then Region.Layer := eKeepOutLayer Else Region.Layer := LayerOf(F(2));
-        Region.IsKeepout := True;
-        Try
-          If F(3) = '1' Then
-            Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via, eKeepout_Track, eKeepout_Copper))
-          Else
-            Region.SetState_KeepoutRestrictions(MkSet(eKeepout_Via));
-        Except
-        End;
-        Board.AddPCBObject(Region);
-      End
+      Else If Kind = 'KEEPOUT' Then AddKeepOut(Board)
+      Else If Kind = 'SPLIT' Then AddSplitLines(Board)
       Else If Kind = 'POLY' Then
       Begin
         If Not MakePolygon(Board, 1) Then PolygonsOk := False;
@@ -807,16 +1190,15 @@ Begin
   End;
   FinishComponent(Board);
   PCBServer.PostProcess;
-  { Keep-out regions mark mechanical areas (bosses, seal land); copper may come up to their edge. }
-  AddClearanceRule(Board, 'KeepOutEdges', 'IsKeepOut', 'All', 0);
-  { GCT's USB4105 land pattern puts its locating holes 0.14 mm from the shell pads. }
-  AddClearanceRule(Board, 'UsbReceptacleLandPattern', 'InComponent(''J2'')', 'InComponent(''J2'')', MMsToCoord(0.12));
-  { TDK's ICS-43434 land pattern puts the ring land 0.11 mm from the 0.8 mm sound hole. }
-  AddClearanceRule(Board, 'MicrophoneSoundHole', 'InComponent(''U10'')', 'InComponent(''U10'')', MMsToCoord(0.1));
+  AssignSplitPlanes(Board);
+  AddNetClasses(Board);
+  AddExchangeRules(Board);
   AddMicrophoneRules(Board);
   RepourPolygons(Board);
+  Try Board.DisplayUnit := eMetric; Except L('display unit: ' + ExceptionMessage); End;
   L('components ' + IntToStr(CompNames.Count) + ', nets ' + IntToStr(NetNames.Count));
   ReportPads(Board);
+  SetRoutingView(Board);
   Board.ViewManager_FullUpdate;
   DoSave(Doc, OutputFolder + 'DigitalStethoscope.PcbDoc', 'PCB');
 End;
@@ -1146,6 +1528,378 @@ Begin
   L('output medium ' + Medium + ' run');
 End;
 
+Procedure V(S : String);
+Begin
+  Report.Add(S);
+  Report.SaveToFile(Settings.Values['Verification']);
+End;
+
+Function FirstClassNet(ClassName : String) : String;
+{ The first net of a NETCLASS record. }
+Var
+  I : Integer;
+  Members : TStringList;
+Begin
+  Result := '';
+  Members := TStringList.Create;
+  Members.Delimiter := ',';
+  Members.StrictDelimiter := True;
+  For I := 0 To Data.Count - 1 Do
+  Begin
+    If Copy(Data[I], 1, 9) <> 'NETCLASS|' Then Continue;
+    Split(Data[I]);
+    If F(1) = ClassName Then
+    Begin
+      Members.DelimitedText := F(2);
+      Result := Members[0];
+    End;
+  End;
+End;
+
+Function ExistingNet(Board : IPCB_Board; Name : String) : IPCB_Net;
+Var
+  Iterator : IPCB_BoardIterator;
+  Net : IPCB_Net;
+Begin
+  Result := Nil;
+  Iterator := Board.BoardIterator_Create;
+  Iterator.AddFilter_ObjectSet(MkSet(eNetObject));
+  Iterator.AddFilter_LayerSet(AllLayers);
+  Iterator.AddFilter_Method(eProcessAll);
+  Net := Iterator.FirstPCBObject;
+  While Net <> Nil Do
+  Begin
+    If Net.Name = Name Then Result := Net;
+    Net := Iterator.NextPCBObject;
+  End;
+  Board.BoardIterator_Destroy(Iterator);
+End;
+
+Function ProbeTrack(Board : IPCB_Board; X1, Y1, X2, Y2, Width : TCoord; Net : IPCB_Net) : IPCB_Track;
+Begin
+  Result := PCBServer.PCBObjectFactory(eTrackObject, eNoDimension, eCreate_Default);
+  Result.X1 := X1; Result.Y1 := Y1; Result.X2 := X2; Result.Y2 := Y2;
+  Result.Width := Width;
+  Result.Layer := eTopLayer;
+  If Net <> Nil Then Result.Net := Net;
+  Board.AddPCBObject(Result);
+  Probes.Add(Result);
+End;
+
+Function ProbeVia(Board : IPCB_Board; X, Y, Size, Hole : TCoord; Net : IPCB_Net) : IPCB_Via;
+Begin
+  Result := PCBServer.PCBObjectFactory(eViaObject, eNoDimension, eCreate_Default);
+  Result.X := X; Result.Y := Y; Result.Size := Size; Result.HoleSize := Hole;
+  Result.LowLayer := eBottomLayer; Result.HighLayer := eTopLayer;
+  If Net <> Nil Then Result.Net := Net;
+  Board.AddPCBObject(Result);
+  Probes.Add(Result);
+End;
+
+Procedure Expect(Board : IPCB_Board; Title : String; P1, P2 : IPCB_Primitive; Kind : Integer; Wanted : Boolean);
+{ Finds the rule that governs the probe and checks it: TEST|title|rule|expected|found|PASS or FAIL. }
+Var
+  Rule : IPCB_Rule;
+  Found : Boolean;
+  Verdict, Distance : String;
+Begin
+  Try
+    If P2 = Nil Then Rule := Board.FindDominantRuleForObject(P1, Kind)
+    Else Rule := Board.FindDominantRuleForObjectPair(P1, P2, Kind);
+    If Rule = Nil Then
+    Begin
+      V('TEST|' + Title + '|no rule||FAIL');
+      Exit;
+    End;
+    Found := Rule.ActualCheck(P1, P2) <> Nil;
+    If Found = Wanted Then Verdict := 'PASS' Else Verdict := 'FAIL';
+    Distance := '';
+    If P2 <> Nil Then Distance := ' at ' + FormatFloat('0.000', CoordToMMs(Board.PrimPrimDistance(P1, P2))) + ' mm';
+    V('TEST|' + Title + Distance + '|' + Rule.Name + '|' + BoolToStr(Wanted, True) + '|' + BoolToStr(Found, True) + '|' + Verdict);
+  Except
+    V('TEST|' + Title + '|error ' + ExceptionMessage + '||FAIL');
+  End;
+End;
+
+Function FirstPad(Board : IPCB_Board; Designator : String; Plated : Boolean; Name : String) : IPCB_Pad;
+{ The first pad of a component that is copper (Plated) or a non-plated hole, with the given name if any. }
+Var
+  Comp : IPCB_Component;
+  Iterator : IPCB_GroupIterator;
+  Pad : IPCB_Pad;
+Begin
+  Result := Nil;
+  Comp := Board.GetPcbComponentByRefDes(Designator);
+  If Comp = Nil Then Exit;
+  Iterator := Comp.GroupIterator_Create;
+  Iterator.AddFilter_ObjectSet(MkSet(ePadObject));
+  Pad := Iterator.FirstPCBObject;
+  While (Pad <> Nil) And (Result = Nil) Do
+  Begin
+    If ((Pad.HoleSize > 0) And Not Pad.Plated) <> Plated Then
+      If (Name = '') Or (Pad.Name = Name) Then Result := Pad;
+    Pad := Iterator.NextPCBObject;
+  End;
+  Comp.GroupIterator_Destroy(Iterator);
+End;
+
+Procedure TestPadGap(Board : IPCB_Board; Title, Designator : String; Gap, Width : TCoord; Net : IPCB_Net; Wanted : Boolean);
+{ A track of Width above the first plated pad of Designator, Gap from the pad's upper edge. }
+Var
+  Pad : IPCB_Pad;
+  Rect : TCoordRect;
+  Track : IPCB_Track;
+Begin
+  Pad := FirstPad(Board, Designator, True, '');
+  If Pad = Nil Then
+  Begin
+    V('TEST|' + Title + '|no pad on ' + Designator + '||FAIL');
+    Exit;
+  End;
+  Rect := Pad.BoundingRectangle;
+  Track := ProbeTrack(Board, Rect.Left, Rect.Top + Gap + Width Div 2, Rect.Right, Rect.Top + Gap + Width Div 2, Width, Net);
+  Expect(Board, Title + ' (' + Designator + '-' + Pad.Name + ')', Track, Pad, eRule_Clearance, Wanted);
+End;
+
+Procedure RuleTests(Board : IPCB_Board);
+Var
+  DefaultNet, OtherDefaultNet, SupplyNet : IPCB_Net;
+  PX, PY, W, EdgeY, MidX : TCoord;
+  A, B : IPCB_Track;
+  Hole, Peg, Shell : IPCB_Pad;
+  Via1, Via2 : IPCB_Via;
+  Iterator : IPCB_BoardIterator;
+  KeepOut : IPCB_Region;
+  Rect : TCoordRect;
+  I : Integer;
+Begin
+  DefaultNet := ExistingNet(Board, FirstClassNet('Default'));
+  SupplyNet := ExistingNet(Board, FirstClassNet('Supply'));
+  OtherDefaultNet := PCBServer.PCBObjectFactory(eNetObject, eNoDimension, eCreate_Default);
+  OtherDefaultNet.Name := 'VERIFICATION_PROBE';
+  Board.AddPCBObject(OtherDefaultNet);
+  Probes.Add(OtherDefaultNet);
+  V('PROBE NETS|' + DefaultNet.Name + '|' + SupplyNet.Name);
+  Rect := Board.BoardOutline.BoundingRectangle;
+  PX := Rect.Right + MMsToCoord(20);
+  PY := Rect.Bottom + MMsToCoord(5);
+  W := MMsToCoord(0.15);
+
+  A := ProbeTrack(Board, PX, PY, PX + MMsToCoord(5), PY, W, DefaultNet);
+  B := ProbeTrack(Board, PX, PY + W + MMsToCoord(0.14), PX + MMsToCoord(5), PY + W + MMsToCoord(0.14), W, OtherDefaultNet);
+  Expect(Board, 'clearance Default to Default 0.14 mm', A, B, eRule_Clearance, True);
+  B.MoveByXY(0, MMsToCoord(0.02));
+  Expect(Board, 'clearance Default to Default 0.16 mm', A, B, eRule_Clearance, False);
+
+  PY := PY + MMsToCoord(3);
+  A := ProbeTrack(Board, PX, PY, PX + MMsToCoord(5), PY, MMsToCoord(0.5), SupplyNet);
+  B := ProbeTrack(Board, PX, PY + MMsToCoord(0.25 + 0.075 + 0.18), PX + MMsToCoord(5), PY + MMsToCoord(0.25 + 0.075 + 0.18), W, DefaultNet);
+  Expect(Board, 'clearance Supply to Default 0.18 mm', A, B, eRule_Clearance, True);
+  B.MoveByXY(0, MMsToCoord(0.03));
+  Expect(Board, 'clearance Supply to Default 0.21 mm', A, B, eRule_Clearance, False);
+
+  PY := PY + MMsToCoord(3);
+  Hole := PCBServer.PCBObjectFactory(ePadObject, eNoDimension, eCreate_Default);
+  Hole.X := PX; Hole.Y := PY;
+  Hole.Layer := eMultiLayer; Hole.HoleSize := MMsToCoord(1);
+  Hole.TopXSize := MMsToCoord(1); Hole.TopYSize := MMsToCoord(1);
+  Hole.MidXSize := MMsToCoord(1); Hole.MidYSize := MMsToCoord(1);
+  Hole.BotXSize := MMsToCoord(1); Hole.BotYSize := MMsToCoord(1);
+  Hole.Plated := False;
+  Board.AddPCBObject(Hole);
+  Probes.Add(Hole);
+  A := ProbeTrack(Board, PX - MMsToCoord(3), PY + MMsToCoord(0.5 + 0.18) + W Div 2, PX + MMsToCoord(3), PY + MMsToCoord(0.5 + 0.18) + W Div 2, W, DefaultNet);
+  Expect(Board, 'track to non-plated hole 0.18 mm', A, Hole, eRule_Clearance, True);
+  A.MoveByXY(0, MMsToCoord(0.04));
+  Expect(Board, 'track to non-plated hole 0.22 mm', A, Hole, eRule_Clearance, False);
+
+  Peg := FirstPad(Board, 'J2', False, '');
+  Shell := FirstPad(Board, 'J2', True, 'B1');
+  If (Peg <> Nil) And (Shell <> Nil) Then
+    Expect(Board, 'J2 locating hole to its own pad B1', Peg, Shell, eRule_Clearance, False)
+  Else
+    V('TEST|J2 locating hole to its own pad|pads not found||FAIL');
+
+  TestPadGap(Board, 'fine-pitch pad 0.12 mm', 'U5', MMsToCoord(0.12), W, OtherDefaultNet, False);
+  TestPadGap(Board, 'fine-pitch pad 0.08 mm', 'U5', MMsToCoord(0.08), W, OtherDefaultNet, True);
+  TestPadGap(Board, 'other pad 0.12 mm', 'C1', MMsToCoord(0.12), W, OtherDefaultNet, True);
+
+  PY := PY + MMsToCoord(3);
+  A := ProbeTrack(Board, PX, PY, PX + MMsToCoord(5), PY, MMsToCoord(0.12), DefaultNet);
+  Expect(Board, 'width Default 0.12 mm, 5 mm long', A, Nil, eRule_MaxMinWidth, True);
+  A.Width := MMsToCoord(0.15);
+  Expect(Board, 'width Default 0.15 mm, 5 mm long', A, Nil, eRule_MaxMinWidth, False);
+  PY := PY + MMsToCoord(1);
+  A := ProbeTrack(Board, PX, PY, PX + MMsToCoord(5), PY, MMsToCoord(0.3), SupplyNet);
+  Expect(Board, 'width Supply 0.30 mm, 5 mm long', A, Nil, eRule_MaxMinWidth, True);
+  A.Width := MMsToCoord(0.5);
+  Expect(Board, 'width Supply 0.50 mm, 5 mm long', A, Nil, eRule_MaxMinWidth, False);
+  PY := PY + MMsToCoord(1);
+  A := ProbeTrack(Board, PX, PY, PX + MMsToCoord(0.5), PY, MMsToCoord(0.3), SupplyNet);
+  Expect(Board, 'width Supply 0.30 mm, 0.5 mm neck-down', A, Nil, eRule_MaxMinWidth, False);
+  Try
+    Board.DisplayUnit := eImperial;
+    Expect(Board, 'width Supply 0.30 mm, 0.5 mm neck-down, imperial display', A, Nil, eRule_MaxMinWidth, False);
+    Board.DisplayUnit := eMetric;
+  Except
+    V('TEST|display unit|error ' + ExceptionMessage + '||FAIL');
+  End;
+  PY := PY + MMsToCoord(1);
+  A := ProbeTrack(Board, PX, PY, PX + MMsToCoord(5), PY, MMsToCoord(0.25), SupplyNet);
+  A.Moveable := False;
+  Expect(Board, 'width Supply 0.25 mm, 5 mm long, locked', A, Nil, eRule_MaxMinWidth, False);
+
+  PY := PY + MMsToCoord(3);
+  Via1 := ProbeVia(Board, PX, PY, MMsToCoord(0.45), MMsToCoord(0.25), DefaultNet);
+  Expect(Board, 'via 0.45/0.25 mm', Via1, Nil, eRule_RoutingViaStyle, True);
+  Via1.Size := MMsToCoord(0.6); Via1.HoleSize := MMsToCoord(0.3);
+  Expect(Board, 'via 0.60/0.30 mm', Via1, Nil, eRule_RoutingViaStyle, False);
+  Via1.Size := MMsToCoord(0.5);
+  Expect(Board, 'annular ring of a 0.50/0.30 mm via', Via1, Nil, eRule_MinimumAnnularRing, True);
+  Via1.Size := MMsToCoord(0.6);
+  Expect(Board, 'annular ring of a 0.60/0.30 mm via', Via1, Nil, eRule_MinimumAnnularRing, False);
+  Via2 := ProbeVia(Board, PX + MMsToCoord(0.5), PY, MMsToCoord(0.6), MMsToCoord(0.3), DefaultNet);
+  Expect(Board, 'hole to hole 0.20 mm', Via1, Via2, eRule_HoleToHoleClearance, True);
+  Via2.MoveByXY(MMsToCoord(0.1), 0);
+  Expect(Board, 'hole to hole 0.30 mm', Via1, Via2, eRule_HoleToHoleClearance, False);
+
+  EdgeY := Rect.Bottom;
+  MidX := (Rect.Left + Rect.Right) Div 2;
+  A := ProbeTrack(Board, MidX - MMsToCoord(1), EdgeY + MMsToCoord(0.25) + W Div 2, MidX + MMsToCoord(1), EdgeY + MMsToCoord(0.25) + W Div 2, W, DefaultNet);
+  Expect(Board, 'board edge 0.25 mm', A, Nil, eRule_BoardOutlineClearance, True);
+  A.MoveByXY(0, MMsToCoord(0.1));
+  Expect(Board, 'board edge 0.35 mm', A, Nil, eRule_BoardOutlineClearance, False);
+
+  KeepOut := Nil;
+  Iterator := Board.BoardIterator_Create;
+  Iterator.AddFilter_ObjectSet(MkSet(eRegionObject));
+  Iterator.AddFilter_LayerSet(MkSet(eKeepOutLayer));
+  Iterator.AddFilter_Method(eProcessAll);
+  KeepOut := Iterator.FirstPCBObject;
+  Board.BoardIterator_Destroy(Iterator);
+  If KeepOut <> Nil Then
+  Begin
+    Rect := KeepOut.BoundingRectangle;
+    MidX := (Rect.Left + Rect.Right) Div 2;
+    EdgeY := (Rect.Bottom + Rect.Top) Div 2;
+    A := ProbeTrack(Board, MidX - MMsToCoord(0.5), EdgeY, MidX + MMsToCoord(0.5), EdgeY, W, DefaultNet);
+    Expect(Board, 'track inside a keep-out on every layer', A, KeepOut, eRule_Clearance, True);
+    A.Layer := eMidLayer1;
+    Expect(Board, 'track on MID1 inside a keep-out on every layer', A, KeepOut, eRule_Clearance, True);
+  End
+  Else
+    V('TEST|keep-out|no keep-out region||FAIL');
+
+  For I := Probes.Count - 1 DownTo 0 Do Board.RemovePCBObject(Probes[I]);
+  V('PROBES REMOVED|' + IntToStr(Probes.Count));
+End;
+
+Procedure VerifyBoard(Board : IPCB_Board);
+Var
+  Iterator : IPCB_BoardIterator;
+  Prim : IPCB_Primitive;
+  Rule : IPCB_Rule;
+  LayerObject : IPCB_LayerObject_V7;
+  Counts : TStringList;
+  I, Expected, Locked, Total, Connections : Integer;
+  Restrictions, Net : String;
+Begin
+  Report := TStringList.Create;
+  Probes := TInterfaceList.Create;
+  Ox := Board.XOrigin;
+  Oy := Board.YOrigin;
+
+  LayerObject := Board.LayerStack_V7.FirstLayer;
+  I := 0;
+  While LayerObject <> Nil Do
+  Begin
+    I := I + 1;
+    Net := '';
+    Try Net := LayerObject.NetName; Except End;
+    V('LAYER|' + IntToStr(I) + '|' + Layer2String(LayerObject.LayerID) + '|' + LayerObject.Name + '|' + Net);
+    LayerObject := Board.LayerStack_V7.NextLayer(LayerObject);
+  End;
+
+  Counts := TStringList.Create;
+  Iterator := Board.BoardIterator_Create;
+  Iterator.AddFilter_ObjectSet(MkSet(eSplitPlaneObject, eRegionObject, eConnectionObject, eTrackObject, eArcObject, eViaObject, eRuleObject));
+  Iterator.AddFilter_LayerSet(AllLayers);
+  Iterator.AddFilter_Method(eProcessAll);
+  Prim := Iterator.FirstPCBObject;
+  Locked := 0; Total := 0; Connections := 0;
+  While Prim <> Nil Do
+  Begin
+    If Prim.ObjectId = eRuleObject Then
+    Begin
+      Rule := Prim;
+      V('RULE|' + Rule.Name + '|' + IntToStr(Rule.RuleKind) + '|' + IntToStr(Rule.Priority) + '|' + BoolToStr(Rule.Enabled, True)
+        + '|' + Rule.Scope1Expression + '|' + Rule.Scope2Expression + '|' + Rule.Descriptor);
+    End
+    Else If Prim.ObjectId = eSplitPlaneObject Then
+    Begin
+      Net := '';
+      If Prim.Net <> Nil Then Net := Prim.Net.Name;
+      V('SPLIT PLANE|' + Layer2String(Prim.Layer) + '|' + Net);
+    End
+    Else If Prim.ObjectId = eConnectionObject Then
+      Connections := Connections + 1
+    Else If Prim.ObjectId = eRegionObject Then
+    Begin
+      If Prim.IsKeepout Then
+      Begin
+        Restrictions := '';
+        If InSet(eKeepout_Track, Prim.GetState_KeepoutRestrictions) Then Restrictions := Restrictions + ' tracks';
+        If InSet(eKeepout_Via, Prim.GetState_KeepoutRestrictions) Then Restrictions := Restrictions + ' vias';
+        If InSet(eKeepout_Copper, Prim.GetState_KeepoutRestrictions) Then Restrictions := Restrictions + ' copper';
+        Counts.Add('KEEPOUT|' + Layer2String(Prim.Layer) + '|' + Restrictions);
+      End
+      Else If (Not Prim.InComponent) And (Prim.Layer >= eInternalPlane1) And (Prim.Layer <= eInternalPlane16) Then
+        Counts.Add('PLANE VOID|' + Layer2String(Prim.Layer) + '|');
+    End
+    Else If Not Prim.InComponent Then
+    Begin
+      If (Prim.ObjectId = eViaObject) Or (Prim.Layer < eInternalPlane1) Or (Prim.Layer > eInternalPlane16) Then
+      Begin
+        Total := Total + 1;
+        If Not Prim.Moveable Then Locked := Locked + 1;
+      End;
+    End;
+    Prim := Iterator.NextPCBObject;
+  End;
+  Board.BoardIterator_Destroy(Iterator);
+  Counts.Sort;
+  For I := 0 To Counts.Count - 1 Do
+    If (I = 0) Or (Counts[I] <> Counts[I - 1]) Then
+    Begin
+      Expected := 0;
+      While (I + Expected < Counts.Count) And (Counts[I + Expected] = Counts[I]) Do Expected := Expected + 1;
+      V(Counts[I] + '|' + IntToStr(Expected));
+    End;
+  Expected := 0;
+  For I := 0 To Data.Count - 1 Do
+  Begin
+    If (Copy(Data[I], 1, 6) <> 'TRACK|') And (Copy(Data[I], 1, 4) <> 'ARC|') And (Copy(Data[I], 1, 4) <> 'VIA|') Then Continue;
+    If Copy(Data[I], Length(Data[I]) - 1, 2) = '|1' Then Expected := Expected + 1;
+  End;
+  V('LOCKED|' + IntToStr(Locked) + ' of ' + IntToStr(Total) + ' tracks, arcs and vias|exchange file marks ' + IntToStr(Expected));
+  V('CONNECTIONS|' + IntToStr(Connections));
+  RuleTests(Board);
+End;
+
+Procedure OpenProjectBoard;
+{ Opens the project and its PCB, so that the output job finds the board. }
+Var
+  Doc : IServerDocument;
+Begin
+  ResetParameters;
+  AddStringParameter('ObjectKind', 'Project');
+  AddStringParameter('FileName', Settings.Values['Project']);
+  RunProcess('WorkspaceManager:OpenObject');
+  Doc := Client.OpenDocument('PCB', Settings.Values['Output'] + 'DigitalStethoscope.PcbDoc');
+  Client.ShowDocument(Doc);
+  L('opened ' + Settings.Values['Output'] + 'DigitalStethoscope.PcbDoc');
+End;
+
 Procedure Run;
 Var
   Stage, Output : String;
@@ -1160,6 +1914,10 @@ Begin
   NetObjects := TInterfaceList.Create;
   CompNames := TStringList.Create;
   CompObjects := TInterfaceList.Create;
+  SignalLayers := TStringList.Create;
+  PlaneLayers := TStringList.Create;
+  SplitNets := TStringList.Create;
+  SplitBoxes := TStringList.Create;
   Output := Settings.Values['Output'];
   ModelFolder := Settings.Values['Models'];
   Stage := Settings.Values['Stage'];
@@ -1174,6 +1932,11 @@ Begin
     If Pos('pcb', Stage) > 0 Then BuildPcb(Output);
     FlushLog;
     If Pos('compile', Stage) > 0 Then CompileAndReport(Settings.Values['Project'], Settings.Values['Netlist']);
+    FlushLog;
+    If (Pos('verify', Stage) > 0) Or (Pos('drc', Stage) > 0) Then OpenProjectBoard;
+    If Pos('verify', Stage) > 0 Then VerifyBoard(PCBServer.GetCurrentPCBBoard);
+    FlushLog;
+    If Pos('drc', Stage) > 0 Then RunOutputs(Settings.Values['OutJob'], 'Reports');
     FlushLog;
     If Pos('outputs', Stage) > 0 Then
     Begin

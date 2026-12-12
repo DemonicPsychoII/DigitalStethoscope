@@ -1,9 +1,9 @@
-"""Completes the connections the autorouter left open, with a grid maze router on In2.Cu and B.Cu.
+"""Completes the connections the autorouter left open, with a grid maze router on B.Cu and In2.Cu.
 
 Run with KiCad's Python after route.py import:  "<KiCad 9>/bin/python.exe" complete_routes.py <drc.json>
 The DRC report (kicad-cli pcb drc --format json) lists the open connections. For each one the script
 drops a via next to every surface-mount end (short top-layer stub), then searches a path between
-the two vias on the inner signal layer or the bottom layer, honouring copper of other nets, the
+the two vias on the bottom layer or In2, honouring copper of other nets, the
 keep-out areas and the board edge. Each path becomes tracks of the net's class width.
 """
 
@@ -27,8 +27,8 @@ TRACK = 0.15
 VIA_DIAMETER = 0.6
 VIA_DRILL = 0.3
 EDGE = 0.35
-ROUTE_LAYERS = [pcbnew.In2_Cu, pcbnew.B_Cu]
-ALL_COPPER = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+ROUTE_LAYERS = [pcbnew.B_Cu, pcbnew.In2_Cu]
+ALL_COPPER = [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.In3_Cu, pcbnew.In4_Cu, pcbnew.B_Cu]
 
 
 def mm(value):
@@ -350,7 +350,7 @@ def main():
     board_file = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else BOARD_FILE
     board = pcbnew.LoadBoard(str(board_file))
     routed = failed = 0
-    widths = (0.15, 0.25, 0.3)
+    widths = (0.15, 0.25, 0.3, 0.5)
     grid_extras = {width: width / 2 + CLEARANCE for width in widths}
     grid_extras["via"] = VIA_DIAMETER / 2 + CLEARANCE
     all_grids = {key: build_grid(board, extra) for key, extra in grid_extras.items()}
@@ -361,7 +361,7 @@ def main():
         if net is None:
             continue
         code = net.GetNetCode()
-        classes = {"Power": 0.25, "USB": 0.3, "Audio": 0.25}
+        classes = {"Power": 0.25, "Supply": 0.5, "USB": 0.3, "Audio": 0.25}
         width = 0.15
         netclass = net.GetNetClassName()
         width = classes.get(netclass, width)

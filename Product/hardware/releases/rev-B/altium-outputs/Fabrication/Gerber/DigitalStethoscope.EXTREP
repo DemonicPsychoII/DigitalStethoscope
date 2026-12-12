@@ -1,5 +1,5 @@
 ------------------------------------------------------------------------------------------
-Gerber File Extension Report For: DigitalStethoscope.GBR   03.12.2026  18:33:17
+Gerber File Extension Report For: DigitalStethoscope.GBR   12.12.2026  11:07:49
 ------------------------------------------------------------------------------------------
 
 
@@ -9,10 +9,12 @@ Layer Extension     Layer Description
 .GTO                Top Overlay                             
 .GTP                Top Paste                               
 .GTS                Top Solder                              
-.GTL                Top Layer                               
-.G1                 GND                                     
-.G2                 3V3 and signals                         
-.GBL                Bottom Layer                            
+.GTL                L1 F.Cu signals                         
+.GP1                L2 In1.Cu GND                           
+.G1                 L3 In2.Cu signals                       
+.GP2                L4 In3.Cu GND                           
+.GP3                L5 In4.Cu power 3V3                     
+.GBL                L6 B.Cu signals                         
 .GBS                Bottom Solder                           
 .GBP                Bottom Paste                            
 .GBO                Bottom Overlay                          

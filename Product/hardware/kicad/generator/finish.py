@@ -1,7 +1,7 @@
 """Adds the copper pours and the ground stitching vias after routing, fills all zones and writes the stack-up.
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" finish.py
-GND pours on the top and bottom layers and a 3V3 pour on In2 fill the space the tracks leave.
+GND pours on the top and bottom layers fill the space the tracks leave; the planes come from board.py.
 Track pieces that end in nothing once the pours are filled are deleted afterwards.
 Ground vias follow the board edge every 2.5 mm, 0.9 mm inside the outline, wherever they keep
 clearance to every other net. Every piece of the top and bottom GND pours that holds no ground via
@@ -24,6 +24,31 @@ import repair_routes  # noqa: E402
 BOARD_FILE = board_builder.BOARD_FILE
 STITCH_PITCH = 2.5
 STITCH_INSET = 0.9
+PAD_GAP = 0.05  # a stitching via keeps off every surface-mount pad, its own net's too, so no solder wicks into it
+HOLE_TO_HOLE = 0.25  # JLCPCB's minimum spacing between drilled holes, also to holes of its own net
+
+
+def smd_pad_shapes(board):
+    return [(pad, layer) for footprint in board.GetFootprints() for pad in footprint.Pads()
+            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_SMD for layer in (pcbnew.F_Cu, pcbnew.B_Cu) if pad.IsOnLayer(layer)]
+
+
+def touches_pad(pads, x, y):
+    """True where a via at (x, y) in board millimetres would touch a surface-mount pad."""
+    circle = pcbnew.SHAPE_CIRCLE(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)),
+                                 pcbnew.FromMM(repair_routes.VIA_DIAMETER / 2 + PAD_GAP))
+    return any(pad.GetEffectiveShape(layer).Collide(circle, 0) for pad, layer in pads)
+
+
+def drilled_holes(board):
+    return [pad.GetEffectiveHoleShape() for footprint in board.GetFootprints() for pad in footprint.Pads() if pad.HasHole()]
+
+
+def touches_hole(holes, x, y):
+    """True where the drill of a via at (x, y) in board millimetres would come within HOLE_TO_HOLE of a pad's hole."""
+    circle = pcbnew.SHAPE_CIRCLE(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)),
+                                 pcbnew.FromMM(repair_routes.VIA_DRILL / 2))
+    return any(hole.Collide(circle, pcbnew.FromMM(HOLE_TO_HOLE)) for hole in holes)
 
 
 def outline_points(board):
@@ -60,6 +85,8 @@ def stitch_islands(board):
     import numpy as np
 
     gnd = board.FindNet("GND").GetNetCode()
+    pads = smd_pad_shapes(board)
+    holes = drilled_holes(board)
     anchors = [item.GetPosition() for item in board.GetTracks() if repair_routes.is_via(item) and item.GetNetCode() == gnd]
     anchors += [pad.GetPosition() for footprint in board.GetFootprints() for pad in footprint.Pads()
                 if pad.GetNetCode() == gnd and pad.HasHole()]
@@ -95,7 +122,7 @@ def stitch_islands(board):
                     if not core.Contains(point):
                         continue
                     distance = math.hypot(x - pcbnew.ToMM(centre.x), y - pcbnew.ToMM(centre.y))
-                    if best is None or distance < best[0]:
+                    if (best is None or distance < best[0]) and not touches_pad(pads, x, y) and not touches_hole(holes, x, y):
                         best = (distance, x, y)
                 if best is None:
                     continue
@@ -173,7 +200,7 @@ def remove_spurs(board_file):
     removed = 0
     for _ in range(20):
         board = pcbnew.LoadBoard(str(board_file))
-        layers = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+        layers = tuple(board_builder.ALL_COPPER)
         items_by_net = {}
         for track in board.GetTracks():
             items_by_net.setdefault(track.GetNetCode(), []).append(track)
@@ -348,23 +375,37 @@ def main():
     print(f"{name_unconnected_pads(board)} unused pads named as in the schematic")
     refresh_models(board)
     poured = {(zone.GetNetname(), zone.GetFirstLayer()) for zone in board.Zones() if not zone.GetIsRuleArea()}
-    for net, layer in (("GND", pcbnew.F_Cu), ("GND", pcbnew.B_Cu), ("3V3", pcbnew.In2_Cu)):
+    for net, layer in (("GND", pcbnew.F_Cu), ("GND", pcbnew.B_Cu)):
         if (net, layer) not in poured:
             board_builder.copper_zone(board, net, layer)
+    if ("3V3", board_builder.POWER_LAYER) not in poured:
+        board_builder.supply_planes(board)
     gnd = board.FindNet("GND").GetNetCode()
     grid = complete_routes.build_grid(board, complete_routes.VIA_DIAMETER / 2 + 0.2)
     placed = 0
     avoid = [(pcbnew.ToMM(item.GetPosition().x), pcbnew.ToMM(item.GetPosition().y), 0.9) for item in board.GetTracks() if isinstance(item, pcbnew.PCB_VIA)]
     avoid += [(pcbnew.ToMM(footprint.GetPosition().x), pcbnew.ToMM(footprint.GetPosition().y), 2.0)
               for footprint in board.GetFootprints() if footprint.GetReference().startswith("FID")]
-    for x, y in stitch_sites(outline_points(board)):
-        if complete_routes.via_blocked({"via": grid}, gnd, x, y):
+    sites = list(stitch_sites(outline_points(board)))
+    # A ring of ground vias around the converter and around the DAC ties the top and bottom pours to In1
+    # next to their return currents.
+    for reference in ("U5", "U7"):
+        centre = board.FindFootprintByReference(reference).GetPosition()
+        for radius in (3.5, 4.5):
+            count = int(2 * math.pi * radius / 1.2)
+            for index in range(count):
+                angle = 2 * math.pi * index / count
+                sites.append((pcbnew.ToMM(centre.x) + radius * math.cos(angle), pcbnew.ToMM(centre.y) + radius * math.sin(angle)))
+    pads = smd_pad_shapes(board)
+    holes = drilled_holes(board)
+    for x, y in sites:
+        if complete_routes.via_blocked({"via": grid}, gnd, x, y) or touches_pad(pads, x, y) or touches_hole(holes, x, y):
             continue
         if any(math.hypot(x - ax, y - ay) < distance for ax, ay, distance in avoid):
             continue
         avoid.append((x, y, 0.9))
         complete_routes.add_via(board, gnd, x, y)
-        for layer in (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+        for layer in board_builder.SIGNAL_LAYERS:
             grid.add_segment(layer, gnd, (x, y), (x, y), complete_routes.VIA_DIAMETER, complete_routes.VIA_DIAMETER / 2 + 0.2)
         placed += 1
     filler = pcbnew.ZONE_FILLER(board)

@@ -4,169 +4,234 @@ Product\hardware\releases\rev-B\altium-outputs\Assembly\Pick Place\Pick Place fo
 ========================================================================================================================
 File Design Information:
 
-Date:       03.12.26
-Time:       18:32
+Date:       12.12.26
+Time:       11:06
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
 
-Center-X(mil) Center-Y(mil) Comment                Description Designator Footprint             Layer       Rotation 
-190.551       554.134       B2B-PH-SM4-TB          ""          J3         B2B-PH-SM4-TB         BottomLayer 90       
-409.449       925.197       USBLC6-2SC6            ""          U2         USBLC6_SOT-23-6       TopLayer    270      
-1614.173      881.890       AO3400A                ""          Q2         AO3400A_SOT-23        TopLayer    0        
-1822.835      905.512       10k                    ""          R31        R_0402                TopLayer    0        
-1440.945      763.779       4.7k                   ""          R24        R_0402                TopLayer    0        
-850.394       440.945       100nF                  ""          C16        C_0402                TopLayer    90       
-2322.835      614.173       100                    ""          R30        R_0402                TopLayer    90       
-4173.228      157.480       TC2030-IDC-NL          ""          J4         TC2030-IDC-NL         TopLayer    0        
-732.283       78.740        "220uF 6.3V"           ""          C23        C_1206                TopLayer    0        
-2322.835      472.441       120R@100MHz            ""          FB2        L_0603                TopLayer    0        
-1811.024      295.276       GND                    ""          TP8        TestPoint_D1.0        TopLayer    0        
-1732.284      1031.496      100k                   ""          R11        R_0402                TopLayer    90       
-897.638       771.654       "10uF 10V"             ""          C15        C_0603                TopLayer    0        
-3110.236      417.323       10k                    ""          R37        R_0402                TopLayer    90       
-2267.716      377.953       TMP390A2DRLR           ""          U14        TMP390_SOT-563        TopLayer    180      
-1433.071      401.575       TLV75518PDBVR          ""          U6         TLV75518_SOT-23-5     TopLayer    0        
-3240.157      1198.032      EC05E1220401           ""          E1         EC05E1220401          TopLayer    0        
-3082.677      708.661       TL1240RQ               ""          SW1        TL1240                TopLayer    0        
-1295.276      996.063       511k                   ""          R8         R_0402                TopLayer    0        
-1291.339      448.819       "10uF 10V"             ""          C19        C_0603                TopLayer    90       
-1712.598      295.276       HEADPHONE_RIGHT        ""          TP28       TestPoint_D1.0        TopLayer    0        
-3582.677      1086.614      22                     ""          R15        R_0402                TopLayer    0        
-1614.173      1031.496      AO3401A                ""          Q1         AO3401A_SOT-23        TopLayer    0        
-3582.677      1031.496      22                     ""          R16        R_0402                TopLayer    0        
-354.331       614.173       AO3401A                ""          Q3         AO3401A_SOT-23        TopLayer    0        
-1968.504      1318.898      MICROPHONE_WORD_SELECT ""          TP14       TestPoint_D1.0        TopLayer    0        
-511.811       1322.835      VBAT                   ""          TP3        TestPoint_D1.0        TopLayer    0        
-1181.102      996.063       91k                    ""          R9         R_0402                TopLayer    0        
-2377.953      275.591       100k                   ""          R44        R_0402                TopLayer    0        
-4017.716      1275.591      "18pF C0G"             ""          C33        C_0402                TopLayer    90       
-1574.803      78.740        Fiducial               ""          FID3       Fiducial_1.0          TopLayer    0        
-2377.953      330.709       10k                    ""          R43        R_0402                TopLayer    0        
-779.528       429.134       15k                    ""          R38        R_0402                TopLayer    0        
-582.677       78.740        TPD1E10B06DPYR         ""          U8         TPD1E10B06_X1SON-2    TopLayer    90       
-2271.653      271.654       AO3400A                ""          Q4         AO3400A_SOT-23        TopLayer    0        
-1007.874      771.654       100nF                  ""          C20        C_0402                TopLayer    0        
-2440.945      472.441       "1uF 25V"              ""          C28        C_0402                TopLayer    90       
-1614.173      295.276       HEADPHONE_LEFT         ""          TP27       TestPoint_D1.0        TopLayer    0        
-1555.118      1283.465      GND                    ""          TP7        TestPoint_D1.0        TopLayer    0        
-299.213       503.937       TPD1E10B06DPYR         ""          U9         TPD1E10B06_X1SON-2    TopLayer    0        
-2181.102      354.331       90.9k                  ""          R42        R_0402                TopLayer    180      
-1929.134      984.252       SRV05-4                ""          U12        SRV05-4_SOT-23-6      TopLayer    0        
-354.331       1090.551      5.1k                   ""          R1         R_0402                TopLayer    0        
-1614.173      1133.858      10k                    ""          R10        R_0402                TopLayer    0        
-1456.693      1283.465      3V3                    ""          TP5        TestPoint_D1.0        TopLayer    0        
-685.039       417.323       10k                    ""          R22        R_0402                TopLayer    0        
-2165.354      1220.472      UART_RECEIVE           ""          TP25       TestPoint_D1.0        TopLayer    0        
-2362.205      377.953       100nF                  ""          C35        C_0402                TopLayer    0        
-2362.205      1318.898      DAC_DATA               ""          TP18       TestPoint_D1.0        TopLayer    0        
-2070.866      299.213       CHARGE_LED_CATHODE     ""          TP34       TestPoint_D1.0        TopLayer    0        
-322.835       55.118        Fiducial               ""          FID1       Fiducial_1.0          TopLayer    0        
-4116.142      1275.591      "18pF C0G"             ""          C34        C_0402                TopLayer    90       
-393.701       503.937       10k                    ""          R21        R_0402                TopLayer    0        
-188.976       677.165       1k                     ""          R6         R_0402                TopLayer    90       
-3322.835      1000.000      10nF                   ""          C30        C_0402                TopLayer    90       
-3370.079      1000.000      10k                    ""          R35        R_0402                TopLayer    90       
-1062.992      535.433       TLV320DAC3100IRHBR     ""          U7         TLV320DAC3100_VQFN-32 TopLayer    0        
-409.449       1299.213      VBUS                   ""          TP1        TestPoint_D1.0        TopLayer    0        
-488.189       732.283       MAX17048G+T10          ""          U4         MAX17048_TDFN-8       TopLayer    0        
-1535.433      535.433       2.4k                   ""          R40        R_0402                TopLayer    0        
-2452.756      708.661       LTST-C19HE1WT          ""          D1         LTST-C19HE1WT         TopLayer    0        
-1118.110      771.654       "10uF 10V"             ""          C21        C_0603                TopLayer    0        
-4090.945      708.661       ESP32-S3-WROOM-1-N16R8 ""          U1         ESP32-S3-WROOM-1      TopLayer    270      
-1322.835      574.803       100nF                  ""          C22        C_0402                TopLayer    90       
-405.512       1181.102      SMF12A                 ""          D4         SMF12A_SOD-123F       TopLayer    0        
-4444.882      1141.732      100nF                  ""          C12        C_0402                TopLayer    90       
-4338.583      1141.732      "1uF 25V"              ""          C13        C_0402                TopLayer    90       
-590.551       921.260       18k                    ""          R3         R_0402                TopLayer    90       
-905.512       1259.842      BAT54C                 ""          D6         BAT54C_SOT-23         TopLayer    0        
-2688.976      1240.158      M2.5                   ""          H2         MountingHole_2.7      TopLayer    0        
-1980.315      708.661       JS203011SCQN           ""          SW2        JS203011SCQN          TopLayer    0        
-2204.724      472.441       3V3_MICROPHONE         ""          TP10       TestPoint_D1.0        TopLayer    0        
-201.575       925.197       USB4105-GF-A           ""          J2         USB4105-GF-A          TopLayer    270      
-2460.630      1318.898      DAC_MASTER_CLOCK       ""          TP19       TestPoint_D1.0        TopLayer    0        
-1440.945      637.795       120R@100MHz            ""          FB1        L_0603                TopLayer    0        
-1814.961      1118.110      "22uF 25V"             ""          C8         C_0805                TopLayer    0        
-3267.716      850.394       TPD1E10B06DPYR         ""          U13        TPD1E10B06_X1SON-2    TopLayer    0        
-1708.661      1118.110      100                    ""          R39        R_0402                TopLayer    0        
-2066.929      413.386       CHARGER_FAULT          ""          TP33       TestPoint_D1.0        TopLayer    0        
-3622.047      433.071       100k                   ""          R19        R_0402                TopLayer    0        
-649.606       1086.614      BQ25185DLHR            ""          U3         BQ25185_WSON-10       TopLayer    0        
-3956.693      78.740        GND                    ""          TP29       TestPoint_D1.0        TopLayer    0        
-818.898       334.646       BAT54C                 ""          D5         BAT54C_SOT-23         TopLayer    0        
-2137.795      905.512       10k                    ""          R33        R_0402                TopLayer    0        
-2181.102      397.638       1.87k                  ""          R41        R_0402                TopLayer    180      
-1440.945      716.535       4.7k                   ""          R23        R_0402                TopLayer    0        
-850.394       129.921       1k                     ""          R20        R_0402                TopLayer    90       
-3157.480      417.323       10nF                   ""          C32        C_0402                TopLayer    90       
-2322.835      834.646       100                    ""          R29        R_0402                TopLayer    90       
-4066.929      1188.976      "32.768kHz 12.5pF"     ""          Y1         FC-135_3215           TopLayer    0        
-1350.394      196.850       TS-1187A-B-A-B         ""          S4         TS-1187A              TopLayer    0        
-1692.913      881.890       100k                   ""          R12        R_0402                TopLayer    90       
-1870.079      1318.898      MICROPHONE_CLOCK       ""          TP13       TestPoint_D1.0        TopLayer    0        
-2059.055      905.512       10k                    ""          R32        R_0402                TopLayer    0        
-397.638       275.591       SJ-3524-SMT-TR         ""          J1         SJ-3524-SMT           TopLayer    0        
-1870.079      413.386       POWER_BUTTON_GATE      ""          TP31       TestPoint_D1.0        TopLayer    0        
-1181.102      1271.653      0.47uH                 ""          L1         L_1008                TopLayer    0        
-4393.701      1157.480      "22uF 6.3V"            ""          C11        C_0603                TopLayer    90       
-488.189       645.669       100nF                  ""          C4         C_0402                TopLayer    0        
-3484.252      708.661       SRV05-4                ""          U11        SRV05-4_SOT-23-6      TopLayer    90       
-1275.591      574.803       100nF                  ""          C18        C_0402                TopLayer    90       
-1035.433      196.850       TS-1187A-B-A-B         ""          S3         TS-1187A              TopLayer    0        
-732.283       177.165       "220uF 6.3V"           ""          C24        C_1206                TopLayer    0        
-1673.228      511.811       3V3_AUDIO              ""          TP9        TestPoint_D1.0        TopLayer    0        
-1381.890      1122.047      "22uF 6.3V"            ""          C7         C_0603                TopLayer    90       
-4389.764      78.740        Fiducial               ""          FID2       Fiducial_1.0          TopLayer    0        
-354.331       803.150       5.1k                   ""          R2         R_0402                TopLayer    0        
-1968.504      413.386       POWER_HOLD             ""          TP32       TestPoint_D1.0        TopLayer    0        
-586.614       732.283       10k                    ""          R7         R_0402                TopLayer    90       
-1574.803      629.921       "10k B3435"            ""          RT1        R_0402                TopLayer    0        
-1968.504      1220.472      BOOT                   ""          TP23       TestPoint_D1.0        TopLayer    0        
-1472.441      881.890       BAT54C                 ""          D3         BAT54C_SOT-23         TopLayer    0        
-2622.564      708.661       ICS-43434              ""          U10        ICS-43434             TopLayer    0        
-3314.961      708.661       330                    ""          R26        R_0402                TopLayer    90       
-1771.653      413.386       BUCK_ENABLE            ""          TP30       TestPoint_D1.0        TopLayer    0        
-3370.079      417.323       10k                    ""          R36        R_0402                TopLayer    90       
-488.189       535.433       CELL_POSITIVE          ""          TP4        TestPoint_D1.0        TopLayer    0        
-2165.354      244.095       100k                   ""          R45        R_0402                TopLayer    0        
-649.606       1244.094      "10uF 25V"             ""          C2         C_0805                TopLayer    0        
-1425.197      519.685       "1uF 25V"              ""          C9         C_0402                TopLayer    0        
-787.402       1322.835      VSYS                   ""          TP2        TestPoint_D1.0        TopLayer    0        
-3771.653      177.165       M2.5                   ""          H5         MountingHole_2.7      TopLayer    0        
-2543.307      614.173       100nF                  ""          C27        C_0402                TopLayer    0        
-3976.378      275.591       10k                    ""          R14        R_0402                TopLayer    90       
-149.606       1279.528      M2.5                   ""          H1         MountingHole_2.7      TopLayer    0        
-1180.906      1122.047      TPS63802DLAR           ""          U5         TPS63802_VSON-10      TopLayer    0        
-2165.354      1318.898      DAC_BIT_CLOCK          ""          TP16       TestPoint_D1.0        TopLayer    0        
-1870.079      1220.472      MODULE_ENABLE          ""          TP22       TestPoint_D1.0        TopLayer    0        
-850.394       535.433       100nF                  ""          C14        C_0402                TopLayer    90       
-1673.228      1318.898      I2C_DATA               ""          TP11       TestPoint_D1.0        TopLayer    0        
-1535.433      401.575       "1uF 25V"              ""          C10        C_0402                TopLayer    90       
-1322.835      1122.047      "22uF 6.3V"            ""          C6         C_0603                TopLayer    90       
-3771.653      1240.158      M2.5                   ""          H4         MountingHole_2.7      TopLayer    0        
-1673.228      413.386       1V8                    ""          TP6        TestPoint_D1.0        TopLayer    0        
-759.842       582.677       "220uF 6.3V"           ""          C25        C_1206                TopLayer    90       
-2066.929      1220.472      UART_TRANSMIT          ""          TP24       TestPoint_D1.0        TopLayer    0        
-1244.094      771.654       "10uF 10V"             ""          C17        C_0603                TopLayer    0        
-4287.402      1141.732      10k                    ""          R13        R_0402                TopLayer    90       
-2688.976      177.165       M2.5                   ""          H3         MountingHole_2.7      TopLayer    0        
-507.874       1086.614      "1uF 25V"              ""          C1         C_0402                TopLayer    90       
-665.354       582.677       "220uF 6.3V"           ""          C26        C_1206                TopLayer    90       
-1047.244      1122.047      "10uF 10V"             ""          C5         C_0603                TopLayer    90       
-2322.835      732.283       330                    ""          R28        R_0402                TopLayer    90       
-2263.780      1318.898      DAC_WORD_CLOCK         ""          TP17       TestPoint_D1.0        TopLayer    0        
-1771.653      1318.898      I2C_CLOCK              ""          TP12       TestPoint_D1.0        TopLayer    0        
-700.787       921.260       10k                    ""          R5         R_0402                TopLayer    90       
-2464.567      370.079       CHARGE_HOT_SET         ""          TP35       TestPoint_D1.0        TopLayer    0        
-2913.386      889.764       10k                    ""          R27        R_0402                TopLayer    90       
-3110.236      1000.000      10k                    ""          R34        R_0402                TopLayer    90       
-2377.953      905.512       100k                   ""          R25        R_0402                TopLayer    90       
-83.465        590.551       LTST-S270KGKT          ""          D2         LTST-S270KGKT         TopLayer    90       
-2066.929      1318.898      MICROPHONE_DATA        ""          TP15       TestPoint_D1.0        TopLayer    0        
-3322.835      417.323       10nF                   ""          C31        C_0402                TopLayer    90       
-3240.157      219.291       EC05E1220401           ""          E2         EC05E1220401          TopLayer    180      
-645.669       921.260       680                    ""          R4         R_0402                TopLayer    90       
-3157.480      1000.000      10nF                   ""          C29        C_0402                TopLayer    90       
-811.024       1086.614      "10uF 25V"             ""          C3         C_0805                TopLayer    90       
-1023.622      1220.472      10k                    ""          R46        R_0402                TopLayer    180      
-354.331       732.284       100k                   ""          R17        R_0402                TopLayer    0        
+Center-X(mil) Center-Y(mil) Comment                    Description Designator Footprint             Layer       Rotation 
+3503.987      393.701       POWER_BUTTON_GATE          ""          TP31       TestPoint_D1.0        BottomLayer 0        
+179.134       925.197       "10k B3988 leaded"         ""          RT2        NTC_WirePads          BottomLayer 270      
+3503.987      1141.732      MICROPHONE_DATA_1V8        ""          TP45       TestPoint_D1.0        BottomLayer 0        
+3149.657      1023.622      CHARGER_STATUS             ""          TP34       TestPoint_D1.0        BottomLayer 0        
+3385.877      393.701       HEADPHONE_RIGHT_COUPLED    ""          TP28       TestPoint_D1.0        BottomLayer 0        
+3267.767      393.701       HEADPHONE_LEFT_COUPLED     ""          TP27       TestPoint_D1.0        BottomLayer 0        
+3267.767      1023.622      BATTERY_TEMPERATURE        ""          TP36       TestPoint_D1.0        BottomLayer 0        
+3622.098      452.756       DAC_WORD_CLOCK             ""          TP17       TestPoint_D1.0        BottomLayer 0        
+3267.767      1141.732      MICROPHONE_CLOCK_1V8       ""          TP43       TestPoint_D1.0        BottomLayer 0        
+3031.546      1023.622      CHARGER_FAULT              ""          TP33       TestPoint_D1.0        BottomLayer 0        
+3385.877      1023.622      CHARGE_ENABLE              ""          TP37       TestPoint_D1.0        BottomLayer 0        
+3622.098      570.866       DAC_MASTER_CLOCK           ""          TP19       TestPoint_D1.0        BottomLayer 0        
+3503.987      1023.622      POWER_KILL                 ""          TP38       TestPoint_D1.0        BottomLayer 0        
+3149.657      275.591       MICROPHONE_CLOCK           ""          TP13       TestPoint_D1.0        BottomLayer 0        
+3149.657      1141.732      START_STOP_SWITCH          ""          TP42       TestPoint_D1.0        BottomLayer 0        
+3385.877      1141.732      MICROPHONE_WORD_SELECT_1V8 ""          TP44       TestPoint_D1.0        BottomLayer 0        
+2913.436      1023.622      POWER_HOLD                 ""          TP32       TestPoint_D1.0        BottomLayer 0        
+169.291       553.937       B2B-PH-K-S                 ""          J3         B2B-PH-K-S            BottomLayer 270      
+3525.641      480.315       DAC_BIT_CLOCK              ""          TP16       TestPoint_D1.0        BottomLayer 0        
+3622.098      334.646       I2C_CLOCK                  ""          TP12       TestPoint_D1.0        BottomLayer 0        
+2913.436      1141.732      USB_POWER_SENSE            ""          TP39       TestPoint_D1.0        BottomLayer 0        
+3385.877      275.591       MICROPHONE_DATA            ""          TP15       TestPoint_D1.0        BottomLayer 0        
+3523.672      566.929       DAC_DATA                   ""          TP18       TestPoint_D1.0        BottomLayer 0        
+3523.672      295.276       I2C_DATA                   ""          TP11       TestPoint_D1.0        BottomLayer 0        
+3267.767      275.591       MICROPHONE_WORD_SELECT     ""          TP14       TestPoint_D1.0        BottomLayer 0        
+3031.546      1141.732      EXPANDER_INTERRUPT         ""          TP40       TestPoint_D1.0        BottomLayer 0        
+2027.559      255.905       TMP390A2DRLR               ""          U14        TMP390_SOT-563        BottomLayer 0        
+1820.866      146.063       TLV75518PDBVR              ""          U6         TLV75518_SOT-23-5     TopLayer    0        
+1648.425      1024.016      AO3401A                    ""          Q1         AO3401A_SOT-23        TopLayer    90       
+1957.480      849.606       "10uF 10V"                 ""          C21        C_0603                TopLayer    90       
+1463.386      1051.181      BAT54C                     ""          D3         BAT54C_SOT-23         TopLayer    0        
+1732.284      1031.496      100k                       ""          R11        R_0402                TopLayer    90       
+2377.953      905.512       10k                        ""          R25        R_0402                TopLayer    90       
+299.213       503.937       TPD1E10B06DPYR             ""          U9         TPD1E10B06_X1SON-2    TopLayer    0        
+586.614       732.283       10k                        ""          R7         R_0402                TopLayer    270      
+1917.323      244.095       "10uF 10V"                 ""          C40        C_0603                TopLayer    0        
+488.189       732.283       MAX17048G+T10              ""          U4         MAX17048_TDFN-8       TopLayer    0        
+2775.591      826.772       47                         ""          R77        R_0402                TopLayer    270      
+1877.953      500.000       100nF                      ""          C16        C_0402                TopLayer    270      
+1374.016      188.976       TS-1187A-B-A-B             ""          S4         TS-1187A              TopLayer    90       
+1800.394      991.339       "10uF 10V"                 ""          C19        C_0603                TopLayer    90       
+1736.220      692.913       100nF                      ""          C22        C_0402                TopLayer    90       
+1696.063      1183.071      10k                        ""          R10        R_0402                TopLayer    270      
+3677.165      783.465       33                         ""          R60        R_0402                TopLayer    90       
+2242.126      326.772       51k                        ""          R74        R_0402                TopLayer    180      
+1710.630      138.189       "1uF 25V"                  ""          C10        C_0402                TopLayer    180      
+201.575       925.197       USB4105-GF-A               ""          J2         USB4105-GF-A          TopLayer    270      
+341.732       589.764       AO3401A                    ""          Q3         AO3401A_SOT-23        TopLayer    0        
+2984.252      988.976       33                         ""          R68        R_0402                TopLayer    180      
+527.559       862.205       100k                       ""          R49        R_0402                TopLayer    0        
+1779.134      1229.921      UART_TRANSMIT              ""          TP24       TestPoint_D1.0        TopLayer    0        
+1035.433      196.850       TS-1187A-B-A-B             ""          S3         TS-1187A              TopLayer    0        
+4287.402      1141.732      10k                        ""          R13        R_0402                TopLayer    90       
+4338.583      1141.732      1k                         ""          R78        R_0402                TopLayer    90       
+1521.653      303.150       47k                        ""          R73        R_0402                TopLayer    0        
+3484.252      708.661       SRV05-4                    ""          U11        SRV05-4_SOT-23-6      TopLayer    90       
+2913.386      889.764       10k                        ""          R27        R_0402                TopLayer    90       
+3622.047      433.071       100k                       ""          R19        R_0402                TopLayer    0        
+1454.724      411.417       MMBT3904                   ""          Q7         MMBT3904_SOT-23       TopLayer    270      
+3771.653      1240.158      M2.5                       ""          H4         MountingHole_2.7      TopLayer    0        
+1377.953      1283.465      3V3_CONVERTER              ""          TP41       TestPoint_D1.0        TopLayer    0        
+1574.803      183.071       "M2 low head"              ""          H6         MountingHole_2.2      TopLayer    0        
+3484.252      590.551       100nF                      ""          C42        C_0402                TopLayer    0        
+968.504       1047.244      511k                       ""          R8         R_0402                TopLayer    90       
+1180.906      1122.047      TPS63802DLAR               ""          U5         TPS63802_VSON-10      TopLayer    0        
+294.094       1162.598      TPD1E10B06DPYR             ""          U18        TPD1E10B06_X1SON-2    TopLayer    90       
+2440.945      551.181       TPS7A2018PDBVR             ""          U20        TPS7A2018_SOT-23-5    TopLayer    180      
+1816.929      830.315       100nF                      ""          C18        C_0402                TopLayer    90       
+2978.346      944.488       33                         ""          R69        R_0402                TopLayer    180      
+3771.653      177.165       M2.5                       ""          H5         MountingHole_2.7      TopLayer    0        
+1907.874      1092.520      100nF                      ""          C43        C_0402                TopLayer    90       
+244.095       608.268       100                        ""          R30        R_0402                TopLayer    270      
+1943.701      989.764       SRV05-4                    ""          U12        SRV05-4_SOT-23-6      TopLayer    0        
+2258.661      966.535       10k                        ""          R58        R_0402                TopLayer    0        
+2688.976      1240.158      M2.5                       ""          H2         MountingHole_2.7      TopLayer    0        
+2623.878      708.661       MMICT5848-00-012           ""          U10        T5848                 TopLayer    0        
+818.110       488.189       "220uF 6.3V"               ""          C24        C_1206                TopLayer    180      
+645.669       921.260       680                        ""          R4         R_0402                TopLayer    270      
+3267.716      850.394       TPD1E10B06DPYR             ""          U13        TPD1E10B06_X1SON-2    TopLayer    0        
+931.890       362.992       15k                        ""          R38        R_0402                TopLayer    0        
+1606.693      477.559       0                          ""          R40        R_0402                TopLayer    90       
+1648.819      798.819       120R@100MHz                ""          FB1        L_0603                TopLayer    0        
+2242.520      730.315       TCA6416ARTWR               ""          U16        TCA6416A_WQFN-24      TopLayer    0        
+1870.079      1220.472      MODULE_ENABLE              ""          TP22       TestPoint_D1.0        TopLayer    0        
+397.638       275.591       SJ-3524-SMT-TR             ""          J1         SJ-3524-SMT           TopLayer    0        
+3976.378      275.591       10k                        ""          R14        R_0402                TopLayer    90       
+1535.433      629.921       Jumper                     ""          JP4        SolderJumper_3        TopLayer    90       
+811.024       1086.614      "10uF 25V"                 ""          C3         C_0805                TopLayer    90       
+1708.661      55.118        Fiducial                   ""          FID3       Fiducial_1.0          TopLayer    0        
+1665.354      673.228       "10k B3900"                ""          RT1        R_0402                TopLayer    90       
+905.512       1259.842      BAT54C                     ""          D6         BAT54C_SOT-23         TopLayer    0        
+519.685       811.024       10k                        ""          R50        R_0402                TopLayer    0        
+1737.402      949.213       1k                         ""          R48        R_0402                TopLayer    90       
+2688.976      177.165       M2.5                       ""          H3         MountingHole_2.7      TopLayer    0        
+4444.882      1141.732      100nF                      ""          C12        C_0402                TopLayer    90       
+2288.583      1114.567      10k                        ""          R59        R_0402                TopLayer    0        
+2220.472      480.315       90.9k                      ""          R42        R_0402                TopLayer    0        
+2675.197      925.197       100nF                      ""          C37        C_0402                TopLayer    270      
+2137.795      905.512       10k                        ""          R33        R_0402                TopLayer    0        
+2114.173      522.835       AO3400A                    ""          Q4         AO3400A_SOT-23        TopLayer    0        
+1814.961      1118.110      "22uF 25V"                 ""          C8         C_0805                TopLayer    0        
+1832.677      500.000       100nF                      ""          C14        C_0402                TopLayer    270      
+284.252       674.016       100                        ""          R29        R_0402                TopLayer    180      
+461.417       574.409       CELL_POSITIVE              ""          TP4        TestPoint_D1.0        TopLayer    0        
+700.787       921.260       100k                       ""          R5         R_0402                TopLayer    90       
+4173.228      157.480       TC2030-IDC-NL              ""          J5         TC2030-IDC-NL         TopLayer    0        
+2066.535      232.284       100k                       ""          R66        R_0402                TopLayer    0        
+188.976       677.165       1k                         ""          R6         R_0402                TopLayer    270      
+1771.653      413.386       BUCK_ENABLE                ""          TP30       TestPoint_D1.0        TopLayer    0        
+2165.354      244.095       100k                       ""          R45        R_0402                TopLayer    0        
+1574.803      1234.252      "M2 low head"              ""          H7         MountingHole_2.2      TopLayer    0        
+3370.079      417.323       10k                        ""          R36        R_0402                TopLayer    90       
+2181.102      327.953       1.87k                      ""          R41        R_0402                TopLayer    90       
+1182.677      1228.347      "22uF 6.3V"                ""          C5         C_0603                TopLayer    180      
+509.842       47.638        TPD1E10B06DPYR             ""          U8         TPD1E10B06_X1SON-2    TopLayer    180      
+1467.323      1141.732      10k                        ""          R47        R_0402                TopLayer    180      
+2377.953      330.709       200k                       ""          R43        R_0402                TopLayer    0        
+4017.716      1275.591      "18pF C0G"                 ""          C33        C_0402                TopLayer    90       
+649.606       1086.614      BQ25185DLHR                ""          U3         BQ25185_WSON-10       TopLayer    0        
+2531.496      488.189       "1uF 25V"                  ""          C41        C_0402                TopLayer    90       
+354.331       803.150       5.1k                       ""          R2         R_0402                TopLayer    0        
+789.764       945.669       AO3400A                    ""          Q6         AO3400A_SOT-23        TopLayer    90       
+1613.386      917.716       TPS3420DDRYR               ""          U17        TPS3420_SON-6         TopLayer    0        
+2600.394      610.236       0                          ""          R71        R_0402                TopLayer    270      
+2985.827      899.606       33                         ""          R70        R_0402                TopLayer    0        
+3157.480      1000.000      10nF                       ""          C29        C_0402                TopLayer    90       
+4389.764      78.740        Fiducial                   ""          FID2       Fiducial_1.0          TopLayer    0        
+2460.630      645.669       "1uF 25V"                  ""          C28        C_0402                TopLayer    180      
+1466.929      1349.606      3V3                        ""          TP5        TestPoint_D1.0        TopLayer    0        
+3968.504      212.992       0                          ""          R64        R_0402                TopLayer    180      
+1822.835      905.512       10k                        ""          R31        R_0402                TopLayer    0        
+488.189       645.669       100nF                      ""          C4         C_0402                TopLayer    0        
+3322.835      417.323       10nF                       ""          C31        C_0402                TopLayer    90       
+971.654       942.913       AO3400A                    ""          Q2         AO3400A_SOT-23        TopLayer    0        
+1708.661      1118.110      100                        ""          R39        R_0402                TopLayer    0        
+1283.465      393.701       2.2k                       ""          R23        R_0402                TopLayer    0        
+2059.055      905.512       10k                        ""          R32        R_0402                TopLayer    0        
+1968.504      1220.472      BOOT                       ""          TP23       TestPoint_D1.0        TopLayer    0        
+2122.835      187.795       100k                       ""          R67        R_0402                TopLayer    0        
+2253.543      396.063       1V8_MICROPHONE             ""          TP10       TestPoint_D1.0        TopLayer    0        
+405.512       1181.102      SMF6.0A                    ""          D4         SOD-123F              TopLayer    0        
+506.299       456.299       Jumper                     ""          JP1        SolderJumper_2        TopLayer    0        
+397.638       460.630       4.7k                       ""          R75        R_0402                TopLayer    0        
+3976.378      78.740        GND                        ""          TP29       TestPoint_D1.0        TopLayer    0        
+1897.638      326.378       3V3_AUDIO                  ""          TP9        TestPoint_D1.0        TopLayer    0        
+1875.984      830.315       100nF                      ""          C20        C_0402                TopLayer    90       
+511.811       1322.835      VBAT                       ""          TP3        TestPoint_D1.0        TopLayer    0        
+405.512       708.661       LTST-C19HE1WT              ""          D1         LTST-C19HE1WT         TopLayer    0        
+3240.157      179.921       EC05E1220401               ""          E2         EC05E1220401          TopLayer    180      
+1062.992      944.882       91k                        ""          R9         R_0402                TopLayer    90       
+590.551       921.260       18k                        ""          R3         R_0402                TopLayer    270      
+2496.850      755.905       100nF                      ""          C27        C_0402                TopLayer    180      
+583.858       814.961       15k                        ""          R51        R_0402                TopLayer    90       
+787.402       1322.835      VSYS                       ""          TP2        TestPoint_D1.0        TopLayer    0        
+877.953       708.661       JS203011SCQN               ""          SW2        JS203011SCQN          TopLayer    0        
+3933.071      1114.567      33                         ""          R72        R_0402                TopLayer    0        
+4116.142      1275.591      "18pF C0G"                 ""          C34        C_0402                TopLayer    90       
+2088.583      338.583       BAT54C                     ""          D7         BAT54C_SOT-23         TopLayer    90       
+2401.181      286.221       200k                       ""          R44        R_0402                TopLayer    0        
+841.339       344.094       "220uF 6.3V"               ""          C23        C_1206                TopLayer    270      
+1891.732      666.535       TLV320DAC3100IRHBR         ""          U7         TLV320DAC3100_VQFN-32 TopLayer    0        
+4066.929      1188.976      "32.768kHz 12.5pF"         ""          Y1         FC-135_3215           TopLayer    0        
+1811.024      295.276       GND                        ""          TP8        TestPoint_D1.0        TopLayer    0        
+409.449       1299.213      VBUS                       ""          TP1        TestPoint_D1.0        TopLayer    0        
+2057.087      1229.921      UART_RECEIVE               ""          TP25       TestPoint_D1.0        TopLayer    0        
+561.024       1145.276      "1uF 25V"                  ""          C1         C_0402                TopLayer    90       
+2234.252      901.575       100nF                      ""          C39        C_0402                TopLayer    90       
+1748.032      229.528       0                          ""          R63        R_0402                TopLayer    180      
+2307.087      183.071       "M2 low head"              ""          H8         MountingHole_2.2      TopLayer    0        
+3662.205      719.291       33                         ""          R61        R_0402                TopLayer    180      
+4393.701      1157.480      "22uF 6.3V"                ""          C11        C_0603                TopLayer    90       
+3082.677      708.661       TL1240RQ                   ""          SW1        TL1240                TopLayer    0        
+2003.937      236.220       100k                       ""          R65        R_0402                TopLayer    90       
+4338.583      1216.535      "1uF 25V"                  ""          C13        C_0402                TopLayer    90       
+561.024       1035.039      "10uF 25V"                 ""          C2         C_0805                TopLayer    90       
+2322.835      472.441       120R@100MHz                ""          FB2        L_0603                TopLayer    0        
+413.779       806.299       TPD1E10B06DPYR             ""          U19        TPD1E10B06_X1SON-2    TopLayer    90       
+409.449       925.197       USBLC6-2SC6                ""          U2         USBLC6_SOT-23-6       TopLayer    270      
+1673.228      413.386       1V8                        ""          TP6        TestPoint_D1.0        TopLayer    0        
+1150.787      1364.173      GND                        ""          TP7        TestPoint_D1.0        TopLayer    0        
+673.228       1271.653      BAT54C                     ""          D8         BAT54C_SOT-23         TopLayer    0        
+1262.992      1314.961      Jumper                     ""          JP2        SolderJumper_2        TopLayer    0        
+1933.071      125.984       "1uF 25V"                  ""          C9         C_0402                TopLayer    0        
+3582.677      1086.614      22                         ""          R15        R_0402                TopLayer    0        
+1996.063      326.772       100nF                      ""          C35        C_0402                TopLayer    90       
+3314.961      708.661       330                        ""          R26        R_0402                TopLayer    90       
+322.835       55.118        Fiducial                   ""          FID1       Fiducial_1.0          TopLayer    0        
+1182.677      1015.748      "22uF 6.3V"                ""          C6         C_0603                TopLayer    180      
+591.732       42.520        600R@100MHz                ""          FB3        R_0402                TopLayer    180      
+3240.157      1237.401      EC05E1220401               ""          E1         EC05E1220401          TopLayer    0        
+3582.677      1031.496      22                         ""          R16        R_0402                TopLayer    0        
+354.331       1090.551      5.1k                       ""          R1         R_0402                TopLayer    0        
+1344.488      1007.874      2.2k                       ""          R24        R_0402                TopLayer    0        
+527.559       551.181       600R@100MHz                ""          FB4        R_0402                TopLayer    90       
+768.504       292.520       3.3k                       ""          R20        R_0402                TopLayer    270      
+616.535       513.779       10k                        ""          R22        R_0402                TopLayer    180      
+3322.835      1000.000      10nF                       ""          C30        C_0402                TopLayer    90       
+1056.693      1038.583      "22uF 6.3V"                ""          C7         C_0603                TopLayer    0        
+393.701       503.937       10k                        ""          R21        R_0402                TopLayer    0        
+2714.567      856.299       47                         ""          R76        R_0402                TopLayer    0        
+347.638       718.110       0                          ""          R17        R_0402                TopLayer    90       
+1171.260      687.008       "Display cable"            ""          J4         Display_WirePads      TopLayer    0        
+2775.590      925.197       SN74AXC4T774RSVR           ""          U15        SN74AXC4T774_UQFN-16  TopLayer    0        
+3110.236      1000.000      10k                        ""          R34        R_0402                TopLayer    90       
+3110.236      417.323       10k                        ""          R37        R_0402                TopLayer    90       
+797.244       186.614       BAT54C                     ""          D5         BAT54C_SOT-23         TopLayer    180      
+1023.622      1220.472      10k                        ""          R46        R_0402                TopLayer    180      
+2648.032      1001.968      100nF                      ""          C38        C_0402                TopLayer    90       
+149.606       1279.528      M2.5                       ""          H1         MountingHole_2.7      TopLayer    0        
+550.787       637.795       330                        ""          R28        R_0402                TopLayer    270      
+2307.087      1234.252      "M2 low head"              ""          H9         MountingHole_2.2      TopLayer    0        
+4090.945      708.661       ESP32-S3-WROOM-1-N16R8     ""          U1         ESP32-S3-WROOM-1      TopLayer    270      
+1692.913      881.890       100k                       ""          R12        R_0402                TopLayer    90       
+1067.716      365.748       "220uF 6.3V"               ""          C26        C_1206                TopLayer    180      
+1562.992      1019.685      100nF                      ""          C36        C_0402                TopLayer    90       
+1297.244      1112.205      0.47uH                     ""          L1         L_1008                TopLayer    270      
+1595.276      374.803       "10uF 10V"                 ""          C15        C_0603                TopLayer    90       
+1006.299      1144.488      Jumper                     ""          JP3        SolderJumper_3        TopLayer    0        
+2255.118      549.213       CHARGE_HOT_SET             ""          TP35       TestPoint_D1.0        TopLayer    0        
+3157.480      417.323       10nF                       ""          C32        C_0402                TopLayer    90       
+3370.079      1000.000      10k                        ""          R35        R_0402                TopLayer    90       
+2075.590      618.898       "10uF 10V"                 ""          C17        C_0603                TopLayer    0        
+83.465        590.551       LTST-S270KGKT              ""          D2         LTST-S270KGKT         TopLayer    90       
+1006.693      468.504       "220uF 6.3V"               ""          C25        C_1206                TopLayer    180      

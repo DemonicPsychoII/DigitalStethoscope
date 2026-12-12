@@ -1,0 +1,67 @@
+* Cell input: a cell plugged in reversed while the board runs, Q3 with its capacitances.
+* Before the plug: with USB the charger holds VBAT at VBATREG and Q3 conducts, so J3 pin 1 carries VBAT; without
+* USB VBAT sits at 0 V. At 10 us the reversed pack (-4.28 V, its overcharge detection, behind its resistance) meets
+* J3 through its two 70 mm AWG24 leads: 9.2 mOhm, the copper resistance of 2 x 65 mm at -20 C, and a loop inductance
+* of 40 nH (leads side by side) to 150 nH (leads 20 mm apart, with the board's cell line); 500 nH bounds a longer lead.
+* The pack's resistance is not specified: 0, 50 and 100 mOhm. Q3 (AO3401A_DYNAMIC) carries its gate resistance,
+* gate-source and gate-drain capacitance; the gate-drain step pulls the gate below ground and holds Q3 on until R17
+* brings the gate back.
+* Steps: usb 0/1, lead inductance, pack resistance, Q3 threshold -0.5 / -1.3 V, maximum gate-drain capacitance
+* 170 / 450 pF. The square-law model of Q3 carries less current at a given gate voltage than the AO3401A's typical
+* transfer curve, so its peak current with USB is a lower bound. U3 BAT and U4 VBAT clamp through their input
+* structures, modelled as silicon diodes to GND.
+.include params.inc
+.include models/datasheet_models.lib
+.lib standard.dio
+.lib standard.bjt
+.options tnom=25
+.param n_channel_threshold=n_channel_threshold_typical
+.step param usb list 0 1
+.step param lead_inductance list 40n 150n 500n
+.step param pack_resistance list 0 50m 100m
+.step param p_channel_threshold list -0.5 -1.3
+.step param q3_cgd_max list 170p 450p
+.param vbat_start={usb*vbatreg}
+* Reversed cell behind its internal resistance and lead inductance, connected at 10 us
+Vcell cell_source 0 {-pack_overcharge_detection}
+Rcell cell_source cell_lead {max(pack_resistance,1u)}
+Lcell cell_lead cell_plug {lead_inductance} Rser=9.2m
+Splug cell_plug cell_positive plug_control 0 CELL_CONTACT
+Vplug plug_control 0 PWL(0 0 10u 0 10.01u 1)
+.model CELL_CONTACT SW(Ron=5m Roff=1e9 Vt=0.5 Vh=0.1)
+Ccell_input cell_positive 0 10p
+* Reverse protection Q3 and the cell line
+MQ3 cell_positive cell_protection_gate q3_source q3_source AO3401A_DYNAMIC
+Vq3_sense vbat q3_source 0
+R17 cell_protection_gate 0 {max(value_R17,1m)}
+C3 vbat 0 {value_C3} IC={vbat_start}
+C4 vbat 0 100n IC={vbat_start}
+Vd8_sense d8_cathode vbat 0
+D8 0 d8_cathode BAT54
+Du3_bat 0 vbat 1N4148
+Du4_vbat 0 vbat 1N4148
+* Reversed-cell detector and charge permission, as in reverse_cell.net
+Q7 cell_reversed cell_reversed_base cell_reversed_emitter 0 2N3904
+R75 cell_positive cell_reversed_emitter {value_R75}
+R73 cell_reversed_base 0 {value_R73}
+R74 charge_temperature_ok cell_reversed {value_R74}
+D7 0 charge_temperature_ok BAT54
+Vbus vbus 0 {usb*vbus_minimum}
+Vsys vsys 0 {usb*vsys_regulation}
+R43 vbus charge_temperature_ok {value_R43}
+R44 charge_temperature_ok 0 {value_R44}
+MQ4 charge_enable charge_temperature_ok 0 0 AO3400A_SWITCH
+R45 vsys charge_enable {value_R45}
+* BQ25185 BAT pin with USB: regulates at VBATREG with ICHG while CE is low (reverse_cell.net)
+Bcharger 0 vbat I=usb*if(V(charge_enable)<ce_input_high,1,0)*if(V(vbat)<vbatsc_typical,ibatsc_typical,if(V(vbat)<vlowv_typical,0.2*charge_current,charge_current))*min(1,max(0,(vbatreg-V(vbat))/0.01))
+.ic V(cell_positive)={vbat_start} V(cell_protection_gate)=0 V(charge_temperature_ok)={usb*vbus_minimum*value_R44/(value_R43+value_R44)}
+.tran 0 1m 0 20n uic
+.meas tran vbat_minimum MIN V(vbat) FROM 10u TO 1m
+.meas tran vbat_below_limit_time INTEG (V(vbat)<-0.3) FROM 10u TO 1m
+.meas tran d8_peak_current MAX I(Vd8_sense) FROM 10u TO 1m
+.meas tran bat_pin_peak_current MAX I(Du3_bat) FROM 10u TO 1m
+.meas tran q3_peak_current MAX I(Vq3_sense) FROM 10u TO 1m
+.meas tran q3_drain_source_peak MAX V(vbat)-V(cell_positive) FROM 10u TO 1m
+.meas tran q3_gate_minimum MIN V(cell_protection_gate) FROM 10u TO 1m
+.meas tran vbat_end FIND V(vbat) AT 0.99m
+.end
