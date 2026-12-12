@@ -65,11 +65,11 @@ def through_hole_leads_over_the_bay() -> list[checks.Result]:
     return checks.check_cell_bay(parts)
 
 
-def cover_pad_into_the_rear_wall() -> list[checks.Result]:
-    with patched(COVER_PAD_DIAMETER=9.0):
+def cover_boss_into_the_cover() -> list[checks.Result]:
+    with patched(COVER_BOSS_BOTTOM_Z=model.CELL_SEAT_Z - 0.4):
         parts = model.all_parts()
     found = by_reference(parts)
-    sweep_hits = checks.sweep([found["BC1"]], [found["HSG-B"]], (0.0, 0.0, -1.0), 6.0)
+    sweep_hits = checks.sweep([found["BC1"]], [found["BOSS-BC"]], (0.0, 0.0, -1.0), 6.0)
     return checks.check_interference(parts, only=["BC1"]) + [(not sweep_hits, "battery cover sweep", "; ".join(sweep_hits) or "free path")]
 
 
@@ -226,17 +226,29 @@ def empty_jack_nose_region() -> list[checks.Result]:
     return fit_results(run)
 
 
-def cutoff_cup_without_printing_margin() -> list[checks.Result]:
-    with patched(CUTOFF_CUP_CLEARANCE=0.1):
+def cutoff_pocket_without_the_cell_play() -> list[checks.Result]:
+    with patched(CELL_SHIFT=0.0):
         parts = model.all_parts()
     return fit_results(lambda fit_check, report: fit_check.check_cell_cutoff(report, by_reference(parts)))
+
+
+def cutoff_pocket_ceiling_without_sag() -> list[checks.Result]:
+    with patched(CUTOFF_POCKET_SAG=0.0):
+        parts = model.all_parts()
+    return fit_results(lambda fit_check, report: fit_check.check_cell_cutoff(report, by_reference(parts)))
+
+
+def cutoff_leads_left_at_five() -> list[checks.Result]:
+    with patched(CELL_CUTOFF_LEAD=(5.08, 0.76, 0.33, 2.79, 5.0), CELL_CUTOFF_JOINT=(2.4, 7.0)):
+        parts = model.all_parts()
+        return fit_results(lambda fit_check, report: fit_check.check_cutoff_insulation(report, by_reference(parts)))
 
 
 CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("J3 at y +1.0…+8.95 under the USB-C stake pads", j3_under_usb_stakes),
     ("U14 reaching out of its zone over the cell bay", u14_outside_its_zone),
     ("through-hole SW2 leads cut to 0.5 over the cell bay", through_hole_leads_over_the_bay),
-    ("battery cover pad Ø9.0 in the rear wall", cover_pad_into_the_rear_wall),
+    ("the bottom-shell boss of the cover screw 0.4 into the battery cover", cover_boss_into_the_cover),
     ("no M2 holes in the bottom shell at the adapter inserts", adapter_holes_missing_in_the_bottom_shell),
     ("INS-AD1 and SCR-AD1 named in the assembly order but not modelled", adapter_fasteners_not_modelled),
     ("adapter insert at z 2…6 above the bottom wall, M2 × 6", adapter_insert_above_the_bottom_wall),
@@ -250,7 +262,9 @@ CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("the display harness drop of the previous route, x 32.1…36.2", display_harness_drop_of_the_previous_route),
     ("a display screw rule without margin for the caliper readings", display_screw_rule_without_measurement_margin),
     ("an empty jack-nose region in the clearance check", empty_jack_nose_region),
-    ("a cutoff cup with 0.1 around the largest cutoff", cutoff_cup_without_printing_margin),
+    ("a cutoff pocket without room for the cell's play in its bay", cutoff_pocket_without_the_cell_play),
+    ("a cutoff pocket ceiling without the allowance for the sag of its bridge", cutoff_pocket_ceiling_without_sag),
+    ("cutoff leads left at 5 mm, their tips nearer the seam under the rear wall", cutoff_leads_left_at_five),
 ]
 
 

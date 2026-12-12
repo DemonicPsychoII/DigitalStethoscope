@@ -25,10 +25,14 @@ from build123d import (
     Cone,
     Cylinder,
     Location,
+    Plane,
     Pos,
+    Rectangle,
     Rot,
     Solid,
+    Vector,
     export_step,
+    extrude,
     fillet,
 )
 
@@ -86,9 +90,13 @@ MOUNTING_HOLES = {
 }
 BOSS_DIAMETER = 7.2
 COVER_SCREW = (5.5, -12.0)
-COVER_PAD_DIAMETER = 7.6  # local pad of the battery cover around its screw; 0.2 from the rear wall
-COVER_PAD_TOP_Z = 3.5  # the cover-screw boss of the bottom shell starts on the pad
-COVER_COUNTERBORE_DEPTH = 2.3  # ISO 7045 M2.5 head, 2.1 high, sits flush
+# The battery cover prints with its flat inner face on the plate, so everything it carries stands out of
+# its outer face: a boss around the screw head and the pocket of the cell cutoff.
+COVER_SCREW_BOSS_DIAMETER = 7.6
+COVER_SCREW_BOSS_PROUD = 1.9  # below the cover's outer face
+COVER_COUNTERBORE_DEPTH = 2.3  # from the boss face; the ISO 7045 M2.5 head, 2.1 high, sits flush
+COVER_HEAD_SEAT_Z = COVER_COUNTERBORE_DEPTH - COVER_SCREW_BOSS_PROUD
+COVER_BOSS_RIB_BOTTOM_Z = WALL_BOTTOM + 1.5  # lower end of the ribs from the bottom-shell boss to the walls
 
 # Cell bay and battery cover
 CELL_THICKNESS_DELIVERED = 10.0  # maximum as delivered, Jauch MATD 246520
@@ -100,6 +108,9 @@ CELL_SEAT_Z = INNER_Z_MIN - CELL_SEAT_RECESS
 CELL = (10.0, 62.0, -17.25, 17.25, CELL_SEAT_Z, CELL_SEAT_Z + CELL_THICKNESS_DELIVERED)
 CELL_SWOLLEN_TOP_Z = CELL_SEAT_Z + CELL_THICKNESS_AFTER_CYCLING
 CELL_POCKET = (9.5, 62.5, -17.75, 17.75)
+# The battery cover's inner face is flat at the cell seat; the bottom-shell boss of the cover screw
+# stands on it.
+COVER_BOSS_BOTTOM_Z = CELL_SEAT_Z
 # Over the cell bay nothing reaches below the PCB bottom except the overheat switch U14, which sits
 # inside this zone (x and y ranges), no more than CELL_BAY_PART_PROTRUSION_MAXIMUM below the PCB
 # bottom with its solder; the board places it.
@@ -128,23 +139,37 @@ CELL_THICKNESS_ACCEPTED = (9.0, CELL_THICKNESS_DELIVERED)
 NTC_WIRE_CHANNEL = (2.5, 10.0, 3.0, 8.0)  # x range, y range; from the cover up to the PCB bottom
 # Cell cutoff in RT2's lead: Sensata Airpax 67L040, a bimetal thermostat in a TO-220-2 package with a
 # nickel-plated copper bracket, normally closed, open on rise at 40 ± 5 °C. Body and bracket 10.16 ± 0.13
-# wide, 4.70 ± 0.25 thick, 15.24 long from the bracket end to the lead exit (29.59 ± 0.74 overall less the
-# 14.35 leads); leads 0.76 × 0.33 at 5.08 pitch, 2.79 from the bracket face, cut to about 5. Too tall for
-# the rear face of the cell beside J3, it lies with its bracket taped flat to the cell's underside at the
-# rear end, the face that a warm surface or the sun on the battery cover heats first. A printed cup, CUP1,
-# under an opening of the battery cover, its brim bonded to the cover's outer face, holds it free: the cell rests on the cover's seat around
-# the opening, and nothing presses the part against the pouch. Its leads point to −y, and its wires run in
-# the cup's channel behind the cell's rear face up into the rear zone and along RT2's leads.
-CELL_CUTOFF_SIZE = (10.16, 15.24, 4.70)  # x (width), y (bracket end to lead exit), z (thickness)
-CELL_CUTOFF_TOLERANCE = (0.13, 0.74, 0.25)
-CELL_CUTOFF_ORIGIN = (10.5, -0.6)  # x of its −x side, y of its lead end
-CELL_CUTOFF_TAPE = 0.06  # polyimide tape between the bracket and the cell
-CELL_CUTOFF_LEAD = (5.08, 0.76, 0.33, 2.79, 5.0)  # pitch, width, thickness, offset from the bracket face, length
-CUTOFF_CUP_CLEARANCE = 0.4  # around the largest part, inside the cup: two printed heights and 0.1
-CUTOFF_CUP_WALL = 1.2
-CUTOFF_CUP_LEAD_ROOM = 5.8  # beyond the lead end, for the leads and their joints
-CUTOFF_CUP_CHANNEL = (8.6, -6.0, -3.0, -1.0)  # wire channel behind the cell's rear face: x min, y range, floor z
-CUTOFF_CUP_BRIM = (1.0, 1.2)  # width around the cup's walls, thickness; bonded to the cover's outer face
+# wide, 4.70 ± 0.25 thick, 15.24 long from the lead exit to the bracket end (29.59 ± 0.74 overall less the
+# 14.35 leads); leads 0.76 × 0.33 at 5.08 pitch, 2.79 from the bracket face, cut to 4. Too tall for the
+# rear face of the cell beside J3, it lies with its bracket flat on the cell's underside, the face that a
+# warm surface or the sun on the battery cover heats first, its leads towards the cell's rear face. A
+# pocket of the battery cover, printed in one piece with it, holds it free: the cell rests on the cover's
+# inner face around the pocket, and nothing presses the part against the pouch. Its joints, each in its
+# own heat-shrink sleeve, lie in the pocket's lead room behind the cell; its wires rise along the cell's
+# rear face beside RT2, taped to it, and their spare length lies folded in the rear zone above.
+CELL_CUTOFF_SIZE = (15.24, 10.16, 4.70)  # x (lead exit to bracket end), y (width), z (thickness)
+CELL_CUTOFF_TOLERANCE = (0.74, 0.13, 0.25)
+CELL_CUTOFF_ORIGIN = (13.0, 5.5)  # x of the lead exit, y of the centre line
+CELL_CUTOFF_TAPE = 0.06  # polyimide tape over the body: below it and on its two long sides
+CELL_CUTOFF_LEAD = (5.08, 0.76, 0.33, 2.79, 4.0)  # pitch, width, thickness, offset from the bracket face, length
+CELL_CUTOFF_JOINT = (2.4, 6.0)  # heat-shrink sleeve over each lead and its joint: diameter, length from the lead exit
+CELL_CUTOFF_WIRE = 0.8  # AWG 30 silicone wire, 11 × 0.08
+CELL_CUTOFF_WIRE_BEND = 0.9  # inner radius where a wire leaves its sleeve and turns up
+# Spare length of the cutoff's pad wire and RT2's second lead, folded between the rear wall and RT2, up to
+# RT2's wire pads: x, y and z ranges.
+CELL_CUTOFF_SLACK_ZONE = (2.5, 7.0, 2.5, 8.5, 4.0, 13.4)
+CELL_CUTOFF_PAD_WIRE = 60.0  # length of the wire from RT2's wire pad 1 to the cutoff
+RT2_WIRE_PADS = ((6.25, 4.23), (6.25, 6.77))  # pad 1 and pad 2 on the PCB bottom
+# The cell has CELL_SHIFT of play in its bay along x and y; the cutoff sits on the cell within
+# CELL_CUTOFF_PLACEMENT of its place, measured with the caliper after taping.
+CELL_SHIFT = (CELL_POCKET[1] - CELL_POCKET[0] - (CELL[1] - CELL[0])) / 2
+CELL_CUTOFF_PLACEMENT = 0.3
+PRINTED_PLANE_TOLERANCE = 0.15  # position and size of a printed wall in the plane of the plate
+CUTOFF_POCKET_FREE = 0.1
+CUTOFF_POCKET_SAG = 0.3  # the pocket's ceiling is bridged, as the top of the cover in its print orientation
+CUTOFF_POCKET_WALL = 1.2
+CUTOFF_POCKET_CEILING_CHAMFER = 0.44  # keeps the bridged span of the ceiling within 12 and the cutoff's lower edges 0.25 from it
+CUTOFF_POCKET_EDGE_CHAMFER = 1.0  # outer edges of the pocket below the cover
 CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
 CELL_TO_BAY_PARTS_WORST_MINIMUM = 0.4  # cell after cycling to U14 under the PCB, the same
 COVER = (0.0, 64.0, -19.0, 19.0)  # the cover forms the rear R3 edge below the bottom-wall top
@@ -526,8 +551,13 @@ ASSEMBLY_SEQUENCE = (
     AssemblyStep("two M2 x 6 adapter screws driven in from below", ("SCR-AD1", "SCR-AD2"), (0.0, 0.0, -1.0), 12.0),
     AssemblyStep("support pad bonded under the front end", ("PAD1",), (0.0, 0.0, -1.0), 3.0),
     AssemblyStep("chestpiece stem pushed into the adapter", ("CP1", "CP1-STEM"), (1.0, 0.0, 0.0), 15.0),
-    AssemblyStep("cell plugged in and laid into the bay, the cutoff taped to its underside", ("BT1", "CUT1"), (0.0, 0.0, -1.0), 16.0),
-    AssemblyStep("battery cover laid on, its cutoff cup bonded on", ("BC1", "CUP1"), (0.0, 0.0, -1.0), 6.0),
+    AssemblyStep(
+        "cell plugged in and laid into the bay, the cutoff taped to its underside and its wires to its rear face",
+        ("BT1", "CUT1", "CUT1-JOINTS", "CUT1-WIRES"),
+        (0.0, 0.0, -1.0),
+        16.0,
+    ),
+    AssemblyStep("battery cover laid on", ("BC1",), (0.0, 0.0, -1.0), 6.0),
     AssemblyStep("battery cover screw driven in", ("SCR-BC",), (0.0, 0.0, -1.0), 12.0),
 )
 
@@ -688,17 +718,20 @@ def housing_parts() -> list[Part]:
 
     cover_region = box(COVER[0], COVER[1], COVER[2], COVER[3], -1.0, WALL_BOTTOM)
     cover = shell & cover_region
-    cover += cylinder_z(*COVER_SCREW, COVER_PAD_DIAMETER, WALL_BOTTOM, COVER_PAD_TOP_Z)
-    cover -= cylinder_z(*COVER_SCREW, 5.6, -1.0, COVER_COUNTERBORE_DEPTH)
-    cover -= cylinder_z(*COVER_SCREW, 2.8, -1.0, COVER_PAD_TOP_Z + 1.0)
-    cover -= box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], CELL_SEAT_Z, WALL_BOTTOM + 0.01)
-    cover -= cutoff_cover_opening()
+    cover -= box(COVER[0] - 1, COVER[1] + 1, COVER[2] - 1, COVER[3] + 1, CELL_SEAT_Z, WALL_BOTTOM + 1)
+    cover += cylinder_z(*COVER_SCREW, COVER_SCREW_BOSS_DIAMETER, -COVER_SCREW_BOSS_PROUD, 0.01)
+    cover += cutoff_pocket()
+    cover -= cylinder_z(*COVER_SCREW, 5.6, -COVER_SCREW_BOSS_PROUD - 1.0, COVER_HEAD_SEAT_Z)
+    cover -= cylinder_z(*COVER_SCREW, 2.8, -COVER_SCREW_BOSS_PROUD - 1.0, WALL_BOTTOM)
+    cover -= cutoff_pocket_cavity()
     body = shell - cover_region
     top_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, SHELL_SPLIT_Z, BODY_HEIGHT + 1)
     bottom_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, -1, SHELL_SPLIT_Z - SPLIT_GAP)
     bottom_shell -= box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], -1, WALL_BOTTOM + 0.01)
     bottom_shell += box(BULKHEAD_X[0], BULKHEAD_X[1], -INNER_Y_HALF, INNER_Y_HALF, WALL_BOTTOM, SHELL_SPLIT_Z)
     bottom_shell += bottom_shell_tongues(closed_wall) - pcb_edge_relief()
+    # The rear wall comes down to the cover's flat inner face.
+    bottom_shell += closed_wall & box(-1, WALL_REAR, COVER[2], COVER[3], CELL_SEAT_Z, WALL_BOTTOM + 0.01)
     for insert_x, insert_y in ADAPTER_INSERTS:
         bottom_shell -= cylinder_z(insert_x, insert_y, ADAPTER_INSERT_HOLE[0], -1.0, WALL_BOTTOM + 0.01)
 
@@ -743,18 +776,19 @@ def housing_parts() -> list[Part]:
                 tags={"in-boss", reference},
             )
         )
-    cover_boss = cylinder_z(*COVER_SCREW, BOSS_DIAMETER, COVER_PAD_TOP_Z, PCB_BOTTOM_Z)
-    cover_boss += wall_ribs(*COVER_SCREW, COVER_PAD_TOP_Z)
-    cover_boss -= cylinder_z(*COVER_SCREW, 4.0, WALL_BOTTOM, COVER_PAD_TOP_Z + 6.7)
+    cover_boss = cylinder_z(*COVER_SCREW, BOSS_DIAMETER, COVER_BOSS_BOTTOM_Z, PCB_BOTTOM_Z)
+    cover_boss += wall_ribs(*COVER_SCREW, COVER_BOSS_RIB_BOTTOM_Z)
+    cover_boss -= cylinder_z(*COVER_SCREW, 4.0, COVER_BOSS_BOTTOM_Z - 1.0, COVER_BOSS_BOTTOM_Z + 6.7)
     parts.append(Part("BOSS-BC", "Battery cover screw boss", "housing", cover_boss, tags={"boss", "BC"}))
     parts.append(
         Part(
             "SCR-BC",
             "ISO 7045 M2.5 x 6 screw, battery cover",
             "component",
-            cylinder_z(*COVER_SCREW, 5.0, COVER_COUNTERBORE_DEPTH - 2.1, COVER_COUNTERBORE_DEPTH)
-            + cylinder_z(*COVER_SCREW, 2.5, COVER_COUNTERBORE_DEPTH, COVER_COUNTERBORE_DEPTH + 6.0),
+            cylinder_z(*COVER_SCREW, 5.0, COVER_HEAD_SEAT_Z - 2.1, COVER_HEAD_SEAT_Z)
+            + cylinder_z(*COVER_SCREW, 2.5, COVER_HEAD_SEAT_Z, COVER_HEAD_SEAT_Z + 6.0),
             metal=True,
+            protrudes=True,
             tags={"in-boss", "BC"},
         )
     )
@@ -763,7 +797,7 @@ def housing_parts() -> list[Part]:
             "INS-BC",
             "ruthex RX-M2.5x5.7 insert, cover screw",
             "component",
-            cylinder_z(*COVER_SCREW, INSERT_OUTER_DIAMETER, COVER_PAD_TOP_Z, COVER_PAD_TOP_Z + 5.7),
+            cylinder_z(*COVER_SCREW, INSERT_OUTER_DIAMETER, COVER_BOSS_BOTTOM_Z, COVER_BOSS_BOTTOM_Z + 5.7),
             metal=True,
             tags={"in-boss", "BC"},
         )
@@ -806,7 +840,6 @@ def housing_parts() -> list[Part]:
         Part("HSG-T", "Top shell", "housing", top_shell, source="contract §2"),
         Part("HSG-B", "Bottom shell", "housing", bottom_shell, source="contract §2"),
         Part("BC1", "Battery cover", "housing", cover, source="contract §8"),
-        Part("CUP1", "Cutoff cup, bonded to the battery cover", "housing", cutoff_cup(), source="contract §8"),
     ] + parts
 
 
@@ -1073,10 +1106,32 @@ def component_parts() -> list[Part]:
             "component",
             cell_cutoff(),
             side="cell",
-            orientation="bracket up against the cell, leads towards -y; below the housing's underside inside its cup",
+            orientation="bracket up against the cell, leads towards -x; below the housing's underside inside the cover's pocket",
             source="Sensata, Airpax 6700 Series data sheet, Rev. 05/14/2025, p. 3",
             metal=True,
             protrudes=True,
+            tags={"cutoff"},
+        ),
+        Part(
+            "CUT1-JOINTS",
+            "Cutoff leads with their joints, each in a heat-shrink sleeve",
+            "component",
+            cutoff_joints(),
+            side="cell",
+            orientation="along -x from the lead exit, in the pocket's lead room behind the cell",
+            metal=True,
+            protrudes=True,
+            tags={"cutoff"},
+        ),
+        Part(
+            "CUT1-WIRES",
+            "Cutoff wires from the sleeves up the cell's rear face, taped to it",
+            "component",
+            cutoff_wires(),
+            side="cell",
+            orientation="up from the lead room, along the cell's rear face beside RT2",
+            protrudes=True,
+            tags={"cutoff"},
         ),
         Part(
             "BT1",
@@ -1288,63 +1343,141 @@ def display_harness() -> Solid:
     return along + drop + fan
 
 
-def cell_cutoff() -> Solid:
-    """The cell cutoff at its nominal size, bracket up against the cell's underside, with its two leads."""
-    width, length, thickness = CELL_CUTOFF_SIZE
-    x_min, lead_end_y = CELL_CUTOFF_ORIGIN
-    top = CELL_SEAT_Z - CELL_CUTOFF_TAPE
-    part = box(x_min, x_min + width, lead_end_y, lead_end_y + length, top - thickness, top)
-    pitch, lead_width, lead_thickness, offset, lead_length = CELL_CUTOFF_LEAD
-    centre_x = x_min + width / 2
-    for side in (-1, 1):
-        lead_x = centre_x + side * pitch / 2
-        part += box(lead_x - lead_width / 2, lead_x + lead_width / 2, lead_end_y - lead_length, lead_end_y + 0.01,
-                    top - offset - lead_thickness / 2, top - offset + lead_thickness / 2)
+def cutoff_lead_axes() -> list[tuple[float, float]]:
+    """y and z of the two lead axes of the cell cutoff."""
+    pitch, _, _, offset, _ = CELL_CUTOFF_LEAD
+    _, centre_y = CELL_CUTOFF_ORIGIN
+    return [(centre_y + side * pitch / 2, CELL_SEAT_Z - offset) for side in (-1, 1)]
+
+
+def cell_cutoff(largest: bool = False) -> Solid:
+    """The cell cutoff, bracket flat against the cell's underside, with its two leads. ``largest`` gives the
+    body alone at its largest, with the tape over it."""
+    length, width, thickness = CELL_CUTOFF_SIZE
+    lead_exit_x, centre_y = CELL_CUTOFF_ORIGIN
+    top = CELL_SEAT_Z
+    if largest:
+        tolerance_length, tolerance_width, tolerance_thickness = CELL_CUTOFF_TOLERANCE
+        half = width / 2 + tolerance_width + CELL_CUTOFF_TAPE
+        return box(lead_exit_x, lead_exit_x + length + tolerance_length, centre_y - half, centre_y + half,
+                   top - thickness - tolerance_thickness - CELL_CUTOFF_TAPE, top)
+    part = box(lead_exit_x, lead_exit_x + length, centre_y - width / 2, centre_y + width / 2, top - thickness, top)
+    _, lead_width, lead_thickness, _, lead_length = CELL_CUTOFF_LEAD
+    for lead_y, lead_z in cutoff_lead_axes():
+        part += box(lead_exit_x - lead_length, lead_exit_x + 0.01, lead_y - lead_width / 2, lead_y + lead_width / 2,
+                    lead_z - lead_thickness / 2, lead_z + lead_thickness / 2)
     return part
 
 
-def cutoff_cup_cavity() -> Solid:
-    """Inside of the cutoff cup: the largest part with the clearance, the room for the leads and their
-    joints, and the wire channel behind the cell's rear face."""
-    width, length, thickness = CELL_CUTOFF_SIZE
-    tolerance_width, tolerance_length, tolerance_thickness = CELL_CUTOFF_TOLERANCE
-    x_min, lead_end_y = CELL_CUTOFF_ORIGIN
-    clearance = CUTOFF_CUP_CLEARANCE
-    top = CELL_SEAT_Z - CELL_CUTOFF_TAPE
-    floor = top - thickness - tolerance_thickness - clearance
-    cavity = box(x_min - tolerance_width - clearance, x_min + width + tolerance_width + clearance,
-                 lead_end_y - CUTOFF_CUP_LEAD_ROOM, lead_end_y + length + tolerance_length + clearance, floor, WALL_BOTTOM + 1)
-    channel_x, channel_y_min, channel_y_max, channel_floor = CUTOFF_CUP_CHANNEL
-    cavity += box(channel_x, x_min, channel_y_min, channel_y_max, channel_floor, WALL_BOTTOM + 1)
-    return cavity
+def cutoff_joints() -> Solid:
+    """The two leads with their joints, each inside its own heat-shrink sleeve."""
+    diameter, length = CELL_CUTOFF_JOINT
+    lead_exit_x, _ = CELL_CUTOFF_ORIGIN
+    sleeves = [cylinder_x(lead_y, lead_z, diameter, lead_exit_x - length, lead_exit_x - 0.3) for lead_y, lead_z in cutoff_lead_axes()]
+    return sleeves[0] + sleeves[1]
 
 
-def cutoff_cup_outline(growth: float) -> Solid:
-    """Plan outline of the cup grown by ``growth``, as a prism through the cover."""
-    width, length, _ = CELL_CUTOFF_SIZE
-    tolerance_width, tolerance_length, _ = CELL_CUTOFF_TOLERANCE
-    x_min, lead_end_y = CELL_CUTOFF_ORIGIN
-    clearance = CUTOFF_CUP_CLEARANCE
-    channel_x, channel_y_min, channel_y_max, _ = CUTOFF_CUP_CHANNEL
-    main = box(x_min - tolerance_width - clearance - growth, x_min + width + tolerance_width + clearance + growth,
-               lead_end_y - CUTOFF_CUP_LEAD_ROOM - growth, lead_end_y + length + tolerance_length + clearance + growth, -10, WALL_BOTTOM + 1)
-    return main + box(channel_x - growth, x_min, channel_y_min - growth, channel_y_max + growth, -10, WALL_BOTTOM + 1)
+def tube(points: list[tuple[float, float, float]], diameter: float) -> Solid:
+    """A wire of ``diameter`` along a polyline: a cylinder per segment and a ball at each bend."""
+    radius = diameter / 2
+    solid = None
+    for start, end in zip(points, points[1:]):
+        direction = Vector(*end) - Vector(*start)
+        segment = Solid.make_cylinder(radius, direction.length, Plane(origin=start, z_dir=direction))
+        solid = segment if solid is None else solid + segment
+    for point in points[1:-1]:
+        solid += Solid.make_sphere(radius, Plane(origin=point))
+    return solid
 
 
-def cutoff_cup() -> Solid:
-    """The printed cup under the cover's opening: walls and floor below the cover's outer face, and a brim
-    around them that is bonded to the outer face, so that the cup stands at its height."""
-    cavity = cutoff_cup_cavity()
-    floor = cavity.bounding_box().min.Z
-    brim_width, brim_thickness = CUTOFF_CUP_BRIM
-    body = cutoff_cup_outline(CUTOFF_CUP_WALL) & box(-10, 130, -30, 30, floor - CUTOFF_CUP_WALL, 0.0)
-    body += cutoff_cup_outline(CUTOFF_CUP_WALL + brim_width) & box(-10, 130, -30, 30, -brim_thickness, 0.0)
-    return body - cavity
+def cutoff_wire_paths() -> list[list[tuple[float, float, float]]]:
+    """Centre lines of the cutoff's two wires, from the end of each sleeve up the cell's rear face beside RT2
+    to the folded spare length; the wire on the -y side goes to RT2's wire pad 1, the other is RT2's lead."""
+    _, length = CELL_CUTOFF_JOINT
+    lead_exit_x, centre_y = CELL_CUTOFF_ORIGIN
+    rise_x = lead_exit_x - length - CELL_CUTOFF_WIRE_BEND
+    rear_face_x = CELL[0] - CELL_CUTOFF_WIRE / 2 - 0.05
+    slack_x, slack_y = CELL_CUTOFF_SLACK_ZONE[1] - 0.5, (CELL_CUTOFF_SLACK_ZONE[2] + CELL_CUTOFF_SLACK_ZONE[3]) / 2
+    paths = []
+    for side, (lead_y, lead_z) in zip((-1, 1), cutoff_lead_axes()):
+        beside_ntc = lead_y + side * 0.6
+        paths.append([
+            (lead_exit_x - length, lead_y, lead_z),
+            (rise_x, lead_y, lead_z + CELL_CUTOFF_WIRE_BEND),
+            (rise_x, beside_ntc, 4.0),
+            (rear_face_x, beside_ntc, 5.5),
+            (rear_face_x, beside_ntc, CELL_NTC[5] + 0.5),
+            (slack_x, slack_y + side * 1.5, 11.0),
+        ])
+    return paths
 
 
-def cutoff_cover_opening() -> Solid:
-    """What the battery cover gives up for the cutoff: the cup's inner outline, through the cover."""
-    return cutoff_cup_outline(0.0) & box(-10, 130, -30, 30, -1, WALL_BOTTOM + 1)
+def cutoff_wires(to_slack: bool = True) -> Solid:
+    """The cutoff's wires on the cell: from the sleeves to the top of their run up the cell's rear face;
+    with ``to_slack`` also the free piece into the folded spare length."""
+    solids = [tube(path if to_slack else path[:-1], CELL_CUTOFF_WIRE) for path in cutoff_wire_paths()]
+    return solids[0] + solids[1]
+
+
+def cutoff_motion() -> float:
+    """How far the cutoff and its joints can sit from their nominal place along x and y: the cell's play
+    in its bay and the placement on the cell."""
+    return CELL_SHIFT + CELL_CUTOFF_PLACEMENT
+
+
+def cutoff_pocket_margins() -> tuple[float, float]:
+    """Room around the cutoff and its joints in the cover's pocket: along x and y, and below them."""
+    lateral = cutoff_motion() + PRINTED_PLANE_TOLERANCE + CUTOFF_POCKET_FREE
+    vertical = PRINTED_HEIGHT_TOLERANCE + CUTOFF_POCKET_SAG + CUTOFF_POCKET_FREE
+    return lateral, vertical
+
+
+def cutoff_pocket_boxes() -> list[tuple[float, float, float, float, float]]:
+    """The two parts of the pocket's inside: around the body, and the lead room behind it. Each is x and y
+    ranges and the ceiling below the cover."""
+    length, _, _ = CELL_CUTOFF_SIZE
+    tolerance_length, _, _ = CELL_CUTOFF_TOLERANCE
+    lead_exit_x, centre_y = CELL_CUTOFF_ORIGIN
+    lateral, vertical = cutoff_pocket_margins()
+    body = cell_cutoff(largest=True).bounding_box()
+    main = (lead_exit_x - lateral, lead_exit_x + length + tolerance_length + lateral, body.min.Y - lateral, body.max.Y + lateral, body.min.Z - vertical)
+    joint_diameter, joint_length = CELL_CUTOFF_JOINT
+    pitch, _, _, offset, _ = CELL_CUTOFF_LEAD
+    lead_z = CELL_SEAT_Z - offset
+    room_half = pitch / 2 + joint_diameter / 2 + lateral
+    room_rear = lead_exit_x - joint_length - CELL_CUTOFF_WIRE_BEND - CELL_CUTOFF_WIRE / 2 - lateral
+    room = (room_rear, main[0] + 1.0, centre_y - room_half, centre_y + room_half, lead_z - joint_diameter / 2 - vertical)
+    return [main, room]
+
+
+def chamfered_cavity(x_min, x_max, y_min, y_max, ceiling, chamfer) -> Solid:
+    """Inside of a pocket from its ceiling up through the cover, the ceiling's edges chamfered at 45°."""
+    upper = box(x_min, x_max, y_min, y_max, ceiling + chamfer, WALL_BOTTOM + 1.0)
+    face = Plane.XY.offset(ceiling) * Pos((x_min + x_max) / 2, (y_min + y_max) / 2) * Rectangle(x_max - x_min - 2 * chamfer, y_max - y_min - 2 * chamfer)
+    return upper + extrude(face, amount=chamfer + 0.01, taper=-45)
+
+
+def chamfered_block(x_min, x_max, y_min, y_max, z_bottom, chamfer) -> Solid:
+    """Outside of a pocket below the cover, its lower edges chamfered at 45°."""
+    core = box(x_min, x_max, y_min, y_max, z_bottom + chamfer, 0.01)
+    face = Plane.XY.offset(z_bottom) * Pos((x_min + x_max) / 2, (y_min + y_max) / 2) * Rectangle(x_max - x_min - 2 * chamfer, y_max - y_min - 2 * chamfer)
+    return core + extrude(face, amount=chamfer + 0.01, taper=-45)
+
+
+def cutoff_pocket_cavity() -> Solid:
+    """The inside of the cutoff's pocket, open to the cell."""
+    solids = [chamfered_cavity(x_min, x_max, y_min, y_max, ceiling, CUTOFF_POCKET_CEILING_CHAMFER) for x_min, x_max, y_min, y_max, ceiling in cutoff_pocket_boxes()]
+    return solids[0] + solids[1]
+
+
+def cutoff_pocket() -> Solid:
+    """The pocket's walls and floor below the cover's outer face, solid; the cover subtracts the cavity."""
+    wall = CUTOFF_POCKET_WALL
+    solids = [
+        chamfered_block(x_min - wall, x_max + wall, y_min - wall, y_max + wall, ceiling - wall, CUTOFF_POCKET_EDGE_CHAMFER)
+        for x_min, x_max, y_min, y_max, ceiling in cutoff_pocket_boxes()
+    ]
+    return solids[0] + solids[1]
 
 
 def cell_connector() -> Solid:

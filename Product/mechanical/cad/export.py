@@ -35,10 +35,10 @@ FILE_NAMES = {
     "FIX1": "assembly-nest",
     "FIX2": "u14-gel-gauge",
     "DSPF": "display-spacer-frame",
-    "CUP1": "cutoff-cup",
     "TST1": "plug-fit-test-section",
     "TST2": "thumb-dish-test-section",
-    "TST3": "label-recess-test-section",
+    "TST3": "cutoff-pocket-test-section",
+    "FIX3": "validation-cover",
 }
 
 COLORS = {
@@ -55,10 +55,10 @@ COLORS = {
     "FIX1": (0.20, 0.45, 0.75),
     "FIX2": (0.20, 0.45, 0.75),
     "DSPF": (0.25, 0.28, 0.32),
-    "CUP1": (0.70, 0.73, 0.78),
     "TST1": (0.85, 0.87, 0.90),
     "TST2": (0.85, 0.87, 0.90),
     "TST3": (0.70, 0.73, 0.78),
+    "FIX3": (0.20, 0.45, 0.75),
 }
 
 
@@ -73,12 +73,13 @@ class Plate:
 
 PLATES = [
     Plate("plate-1-shells", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Strength @BBL X1C", [("HSG-T", 1), ("HSG-B", 1), ("BC1", 1)]),
-    Plate("plate-2-small-parts", "PETG", "Bambu PETG Basic @BBL X1C", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1), ("DSPF", 1), ("CUP1", 1)]),
+    Plate("plate-2-small-parts", "PETG", "Bambu PETG Basic @BBL X1C", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1), ("DSPF", 1)]),
     Plate("plate-3-start-stop-cap", "PETG translucent", "Bambu PETG Translucent @BBL X1C", "0.12mm Fine @BBL X1C", [("CAP1", 1)]),
     Plate("plate-4-support-pad", "TPU 95A", "Bambu TPU 95A HF @BBL P1S", "0.20mm Standard @BBL X1C", [("PAD1", 1)]),
     Plate("plate-5-assembly-nest", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Standard @BBL X1C", [("FIX1", 1), ("FIX2", 1)]),
-    # Printed before the shells, with the shells' settings: plug fit at the rear openings and the two long bridges.
-    Plate("plate-6-test-sections", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Strength @BBL X1C", [("TST1", 1), ("TST2", 1), ("TST3", 1)]),
+    # Printed before the shells, with the shells' settings: plug fit at the rear openings, the thumb-dish bridge
+    # and the cutoff pocket; the validation cover prints with the battery cover's settings as well.
+    Plate("plate-6-test-sections", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Strength @BBL X1C", [("TST1", 1), ("TST2", 1), ("TST3", 1), ("FIX3", 1)]),
 ]
 PLATE_SPACING = 6.0
 

@@ -19,6 +19,7 @@ from pathlib import Path
 from build123d import (
     Align,
     Axis,
+    Box,
     Circle,
     Cone,
     Face,
@@ -108,17 +109,15 @@ CELL_REAR_STOP = (8.3, 9.5, 12.0)  # x range and inner |y| of the ribs behind th
 LEDGE_INNER_Y = contract.COVER[3] + SPLIT_CLEARANCE  # inner edge of the bottom-wall strip beside the cover
 
 # Battery cover
-COVER_PAD_DIAMETER = 7.6  # clears the rear wall by 0.2 and the cell's rear end at x 9.5
-COVER_PAD_TOP_Z = contract.WALL_BOTTOM + 1.5
-COVER_BOSS_BOTTOM_Z = COVER_PAD_TOP_Z
-COVER_COUNTERBORE_DEPTH = 2.3  # ISO 7045 M2.5 head 2.1 high sits flush
-COVER_CAPTIVE_RING = (2.2, 0.6)  # hole and thickness of the ring the screw threads through once
+COVER_BOSS_BOTTOM_Z = contract.COVER_BOSS_BOTTOM_Z
+COVER_BOSS_RIB_BOTTOM_Z = contract.COVER_BOSS_RIB_BOTTOM_Z
+COVER_CAPTIVE_RING = (2.2, 0.6)  # hole and thickness of the ring the screw threads through once, at the inner face
 COVER_TAB_Y = (10.5, 16.5)  # |y| range of the two front hook tabs, beside the adapter flange
 COVER_TAB_FOOT = 0.6  # vertical front face of a tab above the underside
 COVER_TAB_REACH = 1.4  # tab tip in front of the cover edge
 COVER_TAB_HEADROOM = 0.35  # space above the tabs so the cover can swing out about their lower edge
 COVER_COLUMN_NOTCH_RADIUS = (contract.ADAPTER_COLUMN_DIAMETER + 0.4) / 2 + 1.2 + SPLIT_CLEARANCE
-COVER_LABEL = (39.0, 22.0, 0.2, 43.0)  # recess for a 38.1 × 21.2 label: length, width, depth, centre x; in front of the cutoff cup
+COVER_LABEL = (30.6, 20.8, 0.2, 47.1)  # recess for a 30 × 20 label: length, width, depth, centre x; in front of the cutoff pocket
 COVER_NAIL_NOTCH = (1.8, 8.0, 0.8, 5.0)  # depth in x from the rear face, width, height, centre y
 # The cover forms the rear R3 edge up to the bottom-wall top, so the rear wall of the bottom shell
 # over the cover ends 1.2 or more thick instead of in a feather edge. Where these y ranges cross the
@@ -127,8 +126,8 @@ COVER_NAIL_NOTCH = (1.8, 8.0, 0.8, 5.0)  # depth in x from the rear face, width,
 # feet keep the cell plug, the cover-screw pad and the support tubes of the rear bosses free.
 COVER_REAR_FEET_Y = ((-19.5, -16.3), (-7.7, 0.5), (9.45, 11.1), (17.9, 19.5))
 # Front end of each foot; the foot under the cell connector stays under the rear wall, so the plug
-# comes out downwards past it.
-COVER_REAR_FEET_FRONT_X = (4.5, 2.0, 4.5, 4.5)
+# comes out downwards past it, and the foot beside the cutoff's lead room stays as short.
+COVER_REAR_FEET_FRONT_X = (4.5, 2.0, 2.0, 4.5)
 # Between the two left feet the rounded rear corner of the cavity leaves the wall thicker than the
 # 1.5 rear wall above the cover; below 45° from the rear-wall face that extra wall is removed, so it
 # does not hang over the cover opening when printed.
@@ -689,8 +688,8 @@ def bottom_shell() -> Part:
     shell += cylinder_z(h1_x, h1_y, contract.BOSS_DIAMETER, H1_BOSS_BOTTOM_Z, contract.PCB_BOTTOM_Z)
     shell += rear_boss_ribs(h1_x, h1_y, H1_BOSS_BOTTOM_Z, flat_until=2.8)
     cover_x, cover_y = contract.COVER_SCREW
-    shell += cylinder_z(cover_x, cover_y, contract.BOSS_DIAMETER, COVER_BOSS_BOTTOM_Z, contract.PCB_BOTTOM_Z)
-    shell += rear_boss_ribs(cover_x, cover_y, COVER_BOSS_BOTTOM_Z, flat_until=COVER_PAD_DIAMETER / 2 + 0.4)
+    shell += cylinder_z(cover_x, cover_y, contract.BOSS_DIAMETER, COVER_BOSS_RIB_BOTTOM_Z, contract.PCB_BOTTOM_Z)
+    shell += rear_boss_ribs(cover_x, cover_y, COVER_BOSS_RIB_BOTTOM_Z, flat_until=contract.COVER_SCREW_BOSS_DIAMETER / 2 + 0.4)
     for reference in ("H2", "H3", "H4", "H5"):
         hole_x, hole_y = contract.MOUNTING_HOLES[reference]
         shell += cylinder_z(hole_x, hole_y, contract.BOSS_DIAMETER, contract.WALL_BOTTOM - 0.5, contract.PCB_BOTTOM_Z)
@@ -701,6 +700,10 @@ def bottom_shell() -> Part:
         shell += cylinder_z(insert_x, insert_y, 5.8, contract.WALL_BOTTOM - 0.5, contract.WALL_BOTTOM + 5.0)
 
     shell -= cover_cut_for_bottom_shell()
+    # Below the bottom-wall top: the boss down to the cover's flat inner face, and the rear wall over the cover's rear edge.
+    shell += cylinder_z(cover_x, cover_y, contract.BOSS_DIAMETER, COVER_BOSS_BOTTOM_Z, COVER_BOSS_RIB_BOTTOM_Z + 0.01)
+    rear_strip = box(-1, contract.WALL_REAR, contract.COVER[2] - 1, contract.COVER[3] + 1, contract.CELL_SEAT_Z + SPLIT_CLEARANCE, contract.WALL_BOTTOM + SPLIT_CLEARANCE + 0.01)
+    shell += (outer_body() - inner_cavity()) & rear_strip
     relief_bottom = contract.WALL_BOTTOM + SPLIT_CLEARANCE
     relief_x_min, relief_x_max = contract.WALL_REAR, contract.WALL_REAR + 3.0
     shell -= prism_from_xz(
@@ -711,7 +714,7 @@ def bottom_shell() -> Part:
         shell -= cylinder_z(hole_x, hole_y, SCREW_CLEARANCE_M2_5, -1, contract.PCB_BOTTOM_Z + 1)
         if reference != "H1":
             shell -= cylinder_z(hole_x, hole_y, SCREW_HEAD_RECESS_M2_5, -1, COUNTERBORE_TOP_Z)
-    shell -= cylinder_z(cover_x, cover_y, INSERT_HOLE_M2_5, contract.WALL_BOTTOM, COVER_BOSS_BOTTOM_Z + INSERT_HOLE_DEPTH_M2_5)
+    shell -= cylinder_z(cover_x, cover_y, INSERT_HOLE_M2_5, COVER_BOSS_BOTTOM_Z - 1.0, COVER_BOSS_BOTTOM_Z + INSERT_HOLE_DEPTH_M2_5)
     shell -= cone_z(cover_x, cover_y, INSERT_HOLE_M2_5 + 2 * LEAD_IN_CHAMFER, INSERT_HOLE_M2_5, COVER_BOSS_BOTTOM_Z - 0.01, COVER_BOSS_BOTTOM_Z + LEAD_IN_CHAMFER)
     shell -= cylinder_z(*contract.ACOUSTIC_HOLE, contract.ADAPTER_COLUMN_DIAMETER + 0.4, -1, contract.WALL_BOTTOM + 1)
     for insert_x, insert_y in contract.ADAPTER_INSERTS:
@@ -737,46 +740,45 @@ def bottom_shell() -> Part:
     )
 
 
-def battery_cover() -> Part:
+def battery_cover_solid(markings: bool = MARKINGS) -> Solid:
+    """The battery cover: a plate with a flat inner face at the cell seat, and on its outer face the boss
+    around the screw head and the pocket of the cell cutoff, printed in one piece."""
     cover = outer_body() & battery_cover_shape()
+    cover -= box(-2, contract.COVER[1] + 3, contract.COVER[2] - 2, contract.COVER[3] + 2, contract.CELL_SEAT_Z, contract.WALL_BOTTOM + 2)
     cover_x, cover_y = contract.COVER_SCREW
-    cover += cylinder_z(cover_x, cover_y, COVER_PAD_DIAMETER, contract.WALL_BOTTOM - 0.1, COVER_PAD_TOP_Z)
+    boss_face = -contract.COVER_SCREW_BOSS_PROUD
+    boss_diameter = contract.COVER_SCREW_BOSS_DIAMETER
+    cover += cylinder_z(cover_x, cover_y, boss_diameter, boss_face + EDGE_CHAMFER, 0.01)
+    cover += cone_z(cover_x, cover_y, boss_diameter - 2 * EDGE_CHAMFER, boss_diameter, boss_face, boss_face + EDGE_CHAMFER + 0.01)
+    cover += contract.cutoff_pocket()
     ring_hole, ring_thickness = COVER_CAPTIVE_RING
-    cover -= cylinder_z(cover_x, cover_y, SCREW_HEAD_RECESS_M2_5, -1, COVER_COUNTERBORE_DEPTH)
-    cover -= cone_z(cover_x, cover_y, SCREW_HEAD_RECESS_M2_5 + 2 * EDGE_CHAMFER + 0.04, SCREW_HEAD_RECESS_M2_5 - 0.04, -0.02, EDGE_CHAMFER + 0.02)
-    cover -= cylinder_z(cover_x, cover_y, SCREW_CLEARANCE_M2_5, -1, COVER_PAD_TOP_Z - ring_thickness)
-    cover -= cylinder_z(cover_x, cover_y, ring_hole, -1, COVER_PAD_TOP_Z + 1)
+    head_seat = contract.COVER_HEAD_SEAT_Z
+    cover -= cylinder_z(cover_x, cover_y, SCREW_HEAD_RECESS_M2_5, boss_face - 1, head_seat)
+    cover -= cone_z(cover_x, cover_y, SCREW_HEAD_RECESS_M2_5 + 2 * EDGE_CHAMFER + 0.04, SCREW_HEAD_RECESS_M2_5 - 0.04, boss_face - 0.02, boss_face + EDGE_CHAMFER + 0.02)
+    cover -= cylinder_z(cover_x, cover_y, SCREW_CLEARANCE_M2_5, boss_face - 1, contract.CELL_SEAT_Z - ring_thickness)
+    cover -= cylinder_z(cover_x, cover_y, ring_hole, boss_face - 1, contract.CELL_SEAT_Z + 1)
     notch_depth, notch_width, notch_height, notch_y = COVER_NAIL_NOTCH
     cover -= box(-1, notch_depth, notch_y - notch_width / 2, notch_y + notch_width / 2, -1, notch_height)
     label_length, label_width, label_depth, label_x = COVER_LABEL
     cover -= box(label_x - label_length / 2, label_x + label_length / 2, -label_width / 2, label_width / 2, -1, label_depth)
-    pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max = contract.CELL_POCKET
-    cover -= box(pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max, contract.CELL_SEAT_Z, contract.WALL_BOTTOM + 1)
-    cover -= contract.cutoff_cover_opening()
+    cover -= contract.cutoff_pocket_cavity()
     inner = contract.CELL_SEAT_Z
-    # The marks lie outside the label recess, so 1.3 of cover remains under them.
-    if MARKINGS:
+    # The marks lie beside the pocket and the label recess, so 1.3 of cover remains under them.
+    if markings:
         cover -= deboss(text_sketch("CELL LEADS", 3.0), surface_plane((50.0, 14.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
-        cover -= deboss(arrow_sketch(9.0, 1.2), surface_plane((26.0, 14.0, inner), (1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+        cover -= deboss(arrow_sketch(9.0, 1.2), surface_plane((26.0, 14.6, inner), (1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
         cover -= deboss(text_sketch(f"DS BC1 REV {REVISION}", 2.5), surface_plane((40.0, -14.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+    return cover
+
+
+def battery_cover() -> Part:
     return Part(
         "BC1",
         "Battery cover",
-        cover,
-        material="PETG",
-        print_note="outer face on the plate; the two hook tabs print as 45° faces, the label recess as one bridged layer",
-    )
-
-
-def cutoff_cup() -> Part:
-    """The cup under the cell cutoff, its brim bonded to the battery cover's outer face."""
-    return Part(
-        "CUP1",
-        "Cutoff cup",
-        contract.cutoff_cup(),
+        battery_cover_solid(),
         material="PETG",
         print_rotation=(180.0, 0.0, 0.0),
-        print_note="brim and wall tops on the plate, floor up as a bridge",
+        print_note="inner face on the plate; the screw boss and the cutoff pocket stand up, the pocket's ceilings bridged",
     )
 
 
@@ -976,8 +978,61 @@ def gel_gauge() -> Part:
     )
 
 
+# Validation cover: the battery cover with an exit for the wires of the charge cut-off validation through
+# its plate behind the cell, beside the cell connector, and a groove in its inner face for the two
+# thermocouples on the cell's underside, so that the cell lies flat on them.
+VALIDATION_SLOT = (3.5, 6.5, -7.0, -2.0)  # x and y ranges
+VALIDATION_GROOVE = (0.4, 1.4)  # depth, width
+VALIDATION_GROOVE_PATH = ((34.0, 0.0), (31.8, -3.0), (5.0, -3.0))
+VALIDATION_THERMOCOUPLE_TIPS = {"cell, under the middle of the cover": (34.0, 0.0), "cell, beside the cutoff": (21.0, -3.0)}
+VALIDATION_THERMOCOUPLE_WIRE = 0.36  # one PFA-insulated type K pair laid flat, as it lies in the groove
+
+
+def validation_wires() -> list[tuple[str, list[tuple[float, float, float]], float, tuple[str, ...]]]:
+    """Paths of the validation's wires from where they start to below the validation cover: label, centre
+    line, diameter and the parts they start on. Those from the board come down behind the cell between the
+    rear wall and J3; those on the cell's underside lie in the cover's groove."""
+    pad_x, pad_y = contract.RT2_WIRE_PADS[0]
+    below = -3.0
+    board = contract.PCB_BOTTOM_Z
+    wires = [
+        ("TS wire from RT2's wire pad 1", [(pad_x, pad_y, board - 0.6), (3.0, 2.0, 12.0), (3.0, 0.3, 6.0), (3.0, 0.0, 2.6), (4.0, -2.7, 2.1), (4.0, -2.7, below)], 0.8, ("PCB",)),
+        ("CE wire from TP37", [(87.7, 8.0, board - 0.6), (66.0, 8.0, 12.9), (14.0, 8.0, 12.9), (3.3, 0.7, 12.5), (3.3, 0.7, 2.6), (4.8, -2.7, 2.1), (4.8, -2.7, below)], 0.8, ("PCB",)),
+        ("thermocouple on the PCB bottom beside U14", [(53.2, -2.0, board - 0.4), (51.0, -2.0, 13.1), (12.0, -0.4, 13.1), (3.6, -0.4, 13.0), (3.6, -0.4, 2.6), (5.6, -2.7, 2.1), (5.6, -2.7, below)], 0.4, ("PCB", "U14")),
+        ("adapter lead at J3, positive wire", [(6.0, -2.93, 5.7), (5.0, -3.6, 3.0), (5.0, -3.6, below)], 0.8, ("J3",)),
+        ("adapter lead at J3, negative wire", [(6.0, -4.93, 5.7), (5.0, -5.0, 3.0), (5.0, -5.0, below)], 0.8, ("J3",)),
+        ("cell leads to the adapter's header below the cover", [(9.6, -4.0, 4.5), (4.2, -5.6, 2.2), (4.2, -5.6, below)], 1.3, ("BT1",)),
+    ]
+    groove_depth, _ = VALIDATION_GROOVE
+    lying = contract.CELL_SEAT_Z - groove_depth / 2
+    for label, (tip_x, tip_y) in VALIDATION_THERMOCOUPLE_TIPS.items():
+        path = [(tip_x, tip_y, lying)] + [(x, y, lying) for x, y in VALIDATION_GROOVE_PATH if x < tip_x] + [(VALIDATION_GROOVE_PATH[-1][0] + 1.0, -3.0, below)]
+        wires.append((f"thermocouple on the {label}", path, VALIDATION_THERMOCOUPLE_WIRE, ("BT1",)))
+    return wires
+
+
+def validation_cover() -> Part:
+    cover = battery_cover_solid(markings=False)
+    slot_x_min, slot_x_max, slot_y_min, slot_y_max = VALIDATION_SLOT
+    cover -= box(slot_x_min, slot_x_max, slot_y_min, slot_y_max, -3, contract.WALL_BOTTOM + 1)
+    depth, width = VALIDATION_GROOVE
+    for (start_x, start_y), (end_x, end_y) in zip(VALIDATION_GROOVE_PATH, VALIDATION_GROOVE_PATH[1:]):
+        length = math.hypot(end_x - start_x, end_y - start_y)
+        angle = math.degrees(math.atan2(end_y - start_y, end_x - start_x))
+        groove = Pos((start_x + end_x) / 2, (start_y + end_y) / 2, contract.CELL_SEAT_Z) * Rot(0, 0, angle) * Box(length + width, width, 2 * depth)
+        cover -= groove
+    return Part(
+        "FIX3",
+        "Validation cover",
+        cover,
+        material="PETG",
+        print_rotation=(180.0, 0.0, 0.0),
+        print_note="as the battery cover, with its settings",
+    )
+
+
 def fixture_parts() -> list[Part]:
-    return [assembly_nest(), gel_gauge()]
+    return [assembly_nest(), gel_gauge(), validation_cover()]
 
 
 # Test sections: small prints of the housing details that a print must confirm before the shells.
@@ -1034,12 +1089,12 @@ def bridge_test_section(solid: Solid, region: tuple[float, ...], reference: str,
 def test_section_parts(top_shell_solid: Solid, bottom_shell_solid: Solid, cover_solid: Solid) -> list[Part]:
     axis_x, _ = contract.CHESTPIECE_AXIS
     dish_region = (axis_x - 13.0, axis_x + 13.0, -13.0, 13.0, contract.INNER_Z_MAX - 0.01, contract.BODY_HEIGHT + 1)
-    label_length, label_width, _, label_x = COVER_LABEL
-    label_region = (label_x - label_length / 2 - 3.0, label_x + label_length / 2 + 3.0, -label_width / 2 - 3.0, label_width / 2 + 3.0, -1, contract.WALL_BOTTOM + 1)
+    pocket = contract.cutoff_pocket().bounding_box()
+    pocket_region = (pocket.min.X - 0.4, pocket.max.X + 0.8, pocket.min.Y - 0.8, pocket.max.Y + 0.8, pocket.min.Z - 1, contract.WALL_BOTTOM + 1)
     return [
         plug_fit_test_section(top_shell_solid, bottom_shell_solid),
         bridge_test_section(top_shell_solid, dish_region, "TST2", "Thumb dish bridge test section", (180.0, 0.0, 0.0)),
-        bridge_test_section(cover_solid, label_region, "TST3", "Label recess bridge test section", (0.0, 0.0, 0.0)),
+        bridge_test_section(cover_solid, pocket_region, "TST3", "Cutoff pocket test section", (180.0, 0.0, 0.0)),
     ]
 
 
@@ -1156,7 +1211,7 @@ def display_frame() -> Part:
 
 
 def housing_parts() -> list[Part]:
-    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_frame(), cutoff_cup()]
+    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_frame()]
 
 
 def adapter_parts(parameters: dict[str, float] | None = None) -> list[Part]:

@@ -23,7 +23,7 @@ DEFAULT_BAMBU_STUDIO = Path("C:/Program Files/Bambu Studio/bambu-studio.exe")
 MACHINE_PROFILE = "Bambu Lab P1S 0.4 nozzle"
 
 # Designed supports are part of the models; the slicer adds none. Elephant-foot compensation keeps
-# the first layer to size at the plate faces; thick bridges carry the thumb dish and the label recess.
+# the first layer to size at the plate faces; thick bridges carry the thumb dish and the ceilings of the cutoff pocket.
 PROCESS_OVERRIDES = {
     "enable_support": "0",
     "elefant_foot_compensation": "0.15",
