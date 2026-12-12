@@ -36,7 +36,8 @@ import design  # noqa: E402
 
 LTSPICE_CANDIDATES = [pathlib.Path(r"C:\Program Files\ADI\LTspice\LTspice.exe"),
                       pathlib.Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "ADI" / "LTspice" / "LTspice.exe"]
-NETLISTS = ["cell_temperature_monte_carlo.net", "cell_temperature_corners.net", "cell_temperature_faults.net",
+NETLISTS = ["cell_temperature_monte_carlo.net", "cell_temperature_corners.net", "cell_temperature_cutoff.net",
+            "cell_temperature_faults.net",
             "cell_temperature_hot_switch.net", "converter_enable.net", "power_latch.net", "reverse_cell.net",
             "reverse_cell_hot_plug.net", "reverse_cell_corners.net", "microphone_lines.net",
             "headphone_frequency_response.net", "headphone_turn_on.net"]
@@ -58,6 +59,7 @@ XNOR_IN_LTSPICE = "{{IF((V(A) > {VTHRESH}) != (V(B) > {VTHRESH}),{VSS},{VDD})}}"
 #   AO3401A   Alpha and Omega Semiconductor, AO3401A data sheet, Rev 3.1, December 2023
 #   GRM31     Murata, GRM31CR60J227ME11 characteristic data, DC bias at 25 C
 #   CELL      Jauch, LP103450JH+PCM data sheet, MATD 246520
+#   AIRPAX6700 Sensata, Airpax 6700 Series TO-220 subminiature bimetal disc thermostat data sheet, Rev. 05/14/2025
 #   USB2      USB Implementers Forum, Universal Serial Bus Specification Revision 2.0, VBUS at the receptacle
 #   DESIGN    Product/hardware/design-notes.md (documented design targets and derivations)
 DATASHEET_FIGURES = {
@@ -72,6 +74,7 @@ DATASHEET_FIGURES = {
     "vhot_exit_typical": (0.135, "BQ25185 §5.5 VHOT_EXIT 0.125 / 0.135 / 0.145 V"),
     "vhot_exit_tolerance": (0.01 / 0.135, "BQ25185 §5.5 VHOT_EXIT"),
     "resistor_tolerance": (0.01, "1 % resistors of design.py (0402WGF...)"),
+    "cutoff_closed_maximum": (0.2, "AIRPAX6700 contact resistance 50 mohm max plus 0.15 ohm for the added AWG 30 lead"),
     "ferrite_bead_resistance": (0.34, "BLM15AX601SN1D (FB3, FB4) DC resistance 0.34 ohm maximum"),
     "ntc_r25": (10e3, "MURATA R25 = 10 kohm"),
     "tmp390_trip_typical": (38.0, "TMP390 Table 7-1, R41 = 1.87 kohm"),
@@ -205,6 +208,14 @@ CHECKS = [
     Check("1 Cell temperature", "TS reads a button press (90 mV), RT2, corners", "cell_temperature_corners.net",
           "button_ts", {"sensor": 1}, 50.0, None, "C",
           "BQ25185 §6.3.8: charging also stops while TS is below 90 mV; this lies above the hot trip"),
+    Check("1 Cell temperature", "cold cut-off, RT2 with the closed cell cutoff, 512 corners", "cell_temperature_cutoff.net",
+          "cold_cutoff", {}, 0.0, 6.4, "C", "low: CELL charge 0 C; high: DESIGN cold limit 1.9 to 6.3 C, unchanged by the cutoff"),
+    Check("1 Cell temperature", "charging resumes after cold, RT2 with the closed cell cutoff", "cell_temperature_cutoff.net",
+          "cold_resume", {}, 0.0, None, "C", "CELL charge 0 C (resume must not lie below)"),
+    Check("1 Cell temperature", "TS hot trip, RT2 with the closed cell cutoff, 512 corners", "cell_temperature_cutoff.net",
+          "hot_cutoff_ts", {}, 50.0, 60.0, "C", "DESIGN third hot limit 50 to 60 C, unchanged by the cutoff"),
+    Check("1 Cell temperature", "TS reads a button press (90 mV), RT2 with the closed cell cutoff", "cell_temperature_cutoff.net",
+          "button_ts", {}, 50.0, None, "C", "BQ25185 §6.3.8: lies above the hot trip; the open cutoff drives TS the other way"),
     Check("1 Cell temperature", "shorted NTC: TS voltage, 4 corners", "cell_temperature_faults.net",
           "shorted_ntc_ts", {}, None, 0.090, "V",
           "BQ25185 §6.3.8, §6.3.9: below VTSMR 90 mV, read as a button press: charging suspended"),
