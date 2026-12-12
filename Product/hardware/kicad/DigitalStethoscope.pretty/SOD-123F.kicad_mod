@@ -1,4 +1,4 @@
-(footprint "SMF12A_SOD-123F"
+(footprint "SOD-123F"
 	(layer F.Cu)
 	(tedit 5DC5F6A4)
 	(attr smd)

@@ -58,7 +58,7 @@ SYMBOLS = {
     "BAT54C": ("easyeda", "BAT54C,215"),
     "SRV05-4": ("easyeda", "SRV05-4-P-T7"),
     "TPD1E10B06": ("easyeda", "TPD1E10B06DPYR"),
-    "SMF12A": ("easyeda", "SMF12A-C123800"),
+    "TVS_SMF": ("easyeda", "SMF12A-C123800"),
     "TestPoint": ("Connector", "TestPoint"),
     "MountingHole": ("Mechanical", "MountingHole"),
     "Conn_02x03": ("Connector_Generic", "Conn_02x03_Odd_Even"),
@@ -100,7 +100,7 @@ FOOTPRINTS = {
     "MMBT3904_SOT-23": ("easyeda", "SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BR", "SOT-23-3P_L2.9-W1.3-H1.0-LS2.4-P0.95"),
     "SRV05-4_SOT-23-6": ("easyeda", "SOT-23-6_L2.9-W1.6-P0.95-LS2.8-BR", "SOT-23-6_L2.9-W1.6-H1.5-LS2.8-P0.95"),
     "TPD1E10B06_X1SON-2": ("easyeda", "X1SON-2_L1.0-W0.6-P0.65-BI-1", "X1SON-2_L1.0-W0.6-P0.65-BI-1"),
-    "SMF12A_SOD-123F": ("easyeda", "SOD-123F_L2.8-W1.8-LS3.7-RD", "SOD-123FL_L2.8-W1.8-LS3.7-RD-1"),
+    "SOD-123F": ("easyeda", "SOD-123F_L2.8-W1.8-LS3.7-RD", "SOD-123FL_L2.8-W1.8-LS3.7-RD-1"),
     "TestPoint_D1.0": ("kicad", "TestPoint.pretty/TestPoint_Pad_D1.0mm", None),
     "TC2030-IDC-NL": ("kicad", "Connector.pretty/Tag-Connect_TC2030-IDC-NL_2x03_P1.27mm_Vertical", None),
     "Fiducial_1.0": ("kicad", "Fiducial.pretty/Fiducial_1mm_Mask2mm", None),
@@ -141,6 +141,9 @@ COURTYARD = {
 # takes the thermal vias, so no paste lies over a via hole.
 EXPOSED_PAD_PASTE = {
     "TLV320DAC3100_VQFN-32": ("33", [(x, y, 1.4, 1.4) for x in (-1.0, 1.0) for y in (-1.0, 1.0)]),
+    # The expander's 2.5 mm pad takes Texas Instruments' RTW0024B stencil example: four 1.08 mm squares at
+    # 0.64 mm from the centre.
+    "TCA6416A_WQFN-24": ("25", [(x, y, 1.08, 1.08) for x in (-0.64, 0.64) for y in (-0.64, 0.64)]),
 }
 
 
@@ -323,7 +326,7 @@ def mic_footprint() -> str:
 
 
 def display_wire_pads_footprint() -> str:
-    """Eight 1.3 x 0.9 mm wire pads at 1.5 mm pitch in one row for the 30 AWG display harness. Surface
+    """Eight 1.3 x 0.9 mm wire pads at 1.5 mm pitch in one row for the 28 AWG display harness. Surface
     pads keep the cell bay below free of leads. The 3D body stands for the soldered wire ends."""
     lines = [
         '(footprint "Display_WirePads" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
@@ -358,7 +361,7 @@ def ntc_wire_pads_footprint() -> str:
 
 
 def tl1240_footprint() -> str:
-    """E-Switch TL1240 P.C. mounting: switch Ø1.0 on 4.5 × 6.5, LED Ø0.7 at ±2.7 on the centre line."""
+    """E-Switch TL1240 P.C. mounting: switch Ø1.0 on 4.5 × 6.5, LED Ø0.75 at ±2.7 on the centre line."""
     lines = [
         '(footprint "TL1240" (version 20241229) (generator "digital_stethoscope_library") (layer "F.Cu")',
         '\t(descr "E-Switch TL1240 illuminated tact switch, through hole, catalogue p. 42 P.C. mounting")',
@@ -373,8 +376,8 @@ def tl1240_footprint() -> str:
     for number, x, y in (("1", 2.25, -3.25), ("2", 2.25, 3.25), ("3", -2.25, -3.25), ("4", -2.25, 3.25)):
         shape = "rect" if number == "1" else "circle"
         lines.append(f'\t(pad "{number}" thru_hole {shape} (at {x} {y}) (size 1.7 1.7) (drill 1.0) (layers "*.Cu" "*.Mask"))')
-    lines.append('\t(pad "5" thru_hole rect (at 2.7 0) (size 1.3 1.3) (drill 0.7) (layers "*.Cu" "*.Mask"))')
-    lines.append('\t(pad "6" thru_hole circle (at -2.7 0) (size 1.3 1.3) (drill 0.7) (layers "*.Cu" "*.Mask"))')
+    lines.append('\t(pad "5" thru_hole rect (at 2.7 0) (size 1.3 1.3) (drill 0.75) (layers "*.Cu" "*.Mask"))')
+    lines.append('\t(pad "6" thru_hole circle (at -2.7 0) (size 1.3 1.3) (drill 0.75) (layers "*.Cu" "*.Mask"))')
     lines.append('\t(model "${KIPRJMOD}/3dmodels/TL1240.step" (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))')
     lines.append(")")
     return "\n".join(lines)

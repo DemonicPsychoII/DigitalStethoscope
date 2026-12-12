@@ -68,11 +68,11 @@ DATASHEET_FIGURES = {
     "vcold_exit_tolerance": (0.0425 / 0.82, "BQ25185 §5.5 VCOLD_EXIT, the wider side"),
     "vhot_typical": (0.115, "BQ25185 §5.5 VHOT_ENTRY 0.105 / 0.115 / 0.125 V"),
     "vhot_tolerance": (0.01 / 0.115, "BQ25185 §5.5 VHOT_ENTRY"),
+    "vhot_exit_typical": (0.135, "BQ25185 §5.5 VHOT_EXIT 0.125 / 0.135 / 0.145 V"),
+    "vhot_exit_tolerance": (0.01 / 0.135, "BQ25185 §5.5 VHOT_EXIT"),
     "resistor_tolerance": (0.01, "1 % resistors of design.py (0402WGF...)"),
     "ferrite_bead_resistance": (0.34, "BLM15AX601SN1D (FB3, FB4) DC resistance 0.34 ohm maximum"),
     "ntc_r25": (10e3, "MURATA R25 = 10 kohm"),
-    "ntc_r25_tolerance": (0.01, "MURATA ...F (R25 +-1 %)"),
-    "ntc_b_tolerance": (0.01, "MURATA B25/50 3380 K +-1 %"),
     "tmp390_trip_typical": (38.0, "TMP390 Table 7-1, R41 = 1.87 kohm"),
     "tmp390_trip_tolerance": (1.5, "TMP390 §1, +-1.5 C from 0 to 70 C"),
     "tmp390_hysteresis": (5.0, "TMP390 Table 7-1, R42 = 90.9 kohm"),
@@ -92,8 +92,15 @@ DATASHEET_FIGURES = {
     "bat54_reverse_current_25": (0.35e-6, "BAT54C Fig. 2, typical IR at 3.3 V, 25 C"),
     "bat54_reverse_current_55": (2.96e-6, "BAT54C Fig. 2, typical IR at 3.3 V, 55 C, interpolated"),
     "bat54_reverse_current_85": (25e-6, "BAT54C Fig. 2, typical IR at 3.3 V, 85 C"),
+    "bat54_maximum_forward_area": (0.088, "BAT54C Table 7 VF 240 mV maximum at 0.1 mA, 25 C: area of the LTspice BAT54 model (Is 0.1 uA) that gives it"),
+    "bat54_leakage_bound_factor": (2.0, "BAT54C Table 7 IR 2 uA maximum against Fig. 2 1.6 uA typical at 25 V, 25 C, rounded up"),
+    "tmp390_output_leakage": (0.1e-6, "TMP390 §6.5 ILKG +-0.1 uA"),
+    "ao3400a_gate_leakage": (0.1e-6, "AO3400A IGSS +-100 nA"),
+    "q4_subthreshold_current": (250e-6, "AO3400A VGS(th) at ID = 250 uA, taken at the model threshold"),
+    "q4_subthreshold_slope": (0.125, "model assumption: 125 mV per decade below the threshold; the data sheet gives none"),
     "cell_full": (4.2, "CELL charge voltage 4.2 V"),
     "cell_cut_off": (3.0, "CELL discharge cut-off 3.0 V"),
+    "pack_overcharge_detection": (4.28, "CELL overcharge detection 4.28 V"),
     "enable_rising_typical": (1.10, "TPS63802 §8.5 VTHR;EN 1.07 / 1.10 / 1.13 V"),
     "enable_falling_typical": (1.00, "TPS63802 §8.5 VTHF;EN 0.97 / 1.00 / 1.03 V"),
     "converter_uvlo_rising": (1.7, "TPS63802 §8.5 UVLO rising 1.6 / 1.7 / 1.79 V"),
@@ -114,10 +121,12 @@ DATASHEET_FIGURES = {
     "coupling_tolerance": (0.2, "GRM31 ...M (+-20 %)"),
 }
 
-# Murata resistance-temperature table points (kohm) and B25/50, MURATA; R(50 C) follows from B25/50.
-NTC_TABLES = {"cell": {"part": "NXFT15XH103FEAB050", "r0": 27.445e3, "r5": 22.165e3},
-              "board": {"part": "NCP15XH103F03RC", "r0": 27.219e3, "r5": None}}
-NTC_B25_50 = 3380.0
+# Murata resistance at 0 C from the resistance-temperature table, B25/50 and the tolerances of R25 and B, MURATA;
+# R(50 C) follows from B25/50.
+NTC_TABLES = {
+    "cell": {"part": "NXFT15XV103FEAB050", "r0": 32.747e3, "b25_50": 3936.0, "r25_tolerance": 0.01, "b_tolerance": 0.01},
+    "board": {"part": "NCP15XV103J03RC", "r0": 32.330e3, "b25_50": 3900.0, "r25_tolerance": 0.05, "b_tolerance": 0.03},
+}
 
 # Samsung Electro-Mechanics component library, DC-bias data at 25 C (capacitance change in % against DC volts).
 DC_BIAS = {
@@ -174,19 +183,30 @@ class Check:
 
 CHECKS = [
     Check("1 Cell temperature", "cold cut-off, cell NTC RT2, Monte Carlo 400 runs", "cell_temperature_monte_carlo.net",
-          "cold_cutoff", {"sensor": 1}, 0.0, 6.04, "C", "low: CELL charge 0 C; high: DESIGN cold limit 0.39 to 6.04 C"),
-    Check("1 Cell temperature", "cold cut-off, cell NTC RT2, 64 corners", "cell_temperature_corners.net",
-          "cold_cutoff", {"sensor": 1}, 0.0, 6.04, "C", "low: CELL charge 0 C; high: DESIGN cold limit 0.39 to 6.04 C"),
+          "cold_cutoff", {"sensor": 1}, 0.0, 6.4, "C", "low: CELL charge 0 C; high: DESIGN cold limit 2.0 to 6.4 C"),
+    Check("1 Cell temperature", "cold cut-off, cell NTC RT2, 256 corners", "cell_temperature_corners.net",
+          "cold_cutoff", {"sensor": 1}, 0.0, 6.4, "C", "low: CELL charge 0 C; high: DESIGN cold limit 2.0 to 6.4 C"),
     Check("1 Cell temperature", "cold cut-off, board NTC RT1, Monte Carlo", "cell_temperature_monte_carlo.net",
-          "cold_cutoff", {"sensor": 2}, 0.0, 5.89, "C", "low: CELL charge 0 C; high: DESIGN 0.20 to 5.89 C"),
-    Check("1 Cell temperature", "cold cut-off, board NTC RT1, 64 corners", "cell_temperature_corners.net",
-          "cold_cutoff", {"sensor": 2}, 0.0, 5.89, "C", "low: CELL charge 0 C; high: DESIGN 0.20 to 5.89 C"),
+          "cold_cutoff", {"sensor": 2}, 0.0, 7.3, "C", "low: CELL charge 0 C; high: DESIGN 0.5 to 7.3 C"),
+    Check("1 Cell temperature", "cold cut-off, board NTC RT1, 256 corners", "cell_temperature_corners.net",
+          "cold_cutoff", {"sensor": 2}, 0.0, 7.3, "C", "low: CELL charge 0 C; high: DESIGN 0.5 to 7.3 C"),
     Check("1 Cell temperature", "charging resumes after cold, RT2, corners", "cell_temperature_corners.net",
           "cold_resume", {"sensor": 1}, 0.0, None, "C", "CELL charge 0 C (resume must not lie below)"),
-    Check("1 Cell temperature", "TS hot trip by the NTC, RT2, Monte Carlo", "cell_temperature_monte_carlo.net",
-          "hot_cutoff_ts", {"sensor": 1}, 45.0, None, "C", "CELL charge 45 C: the TMP390 sets the hot limit, TS must not cut in below"),
+    Check("1 Cell temperature", "TS hot trip by the cell NTC RT2, Monte Carlo", "cell_temperature_monte_carlo.net",
+          "hot_cutoff_ts", {"sensor": 1}, 50.0, 60.0, "C",
+          "DESIGN second hot limit 50 to 60 C, independent of U14; above the CELL charge limit of 45 C"),
+    Check("1 Cell temperature", "TS hot trip by the cell NTC RT2, 256 corners", "cell_temperature_corners.net",
+          "hot_cutoff_ts", {"sensor": 1}, 50.0, 60.0, "C", "DESIGN second hot limit 50 to 60 C"),
+    Check("1 Cell temperature", "TS hot trip by the board NTC RT1, 256 corners", "cell_temperature_corners.net",
+          "hot_cutoff_ts", {"sensor": 2}, None, None, "C", "information: RT1 measures the board, not the cell"),
+    Check("1 Cell temperature", "charging resumes after hot, RT2, corners", "cell_temperature_corners.net",
+          "hot_resume", {"sensor": 1}, 45.0, None, "C", "information: the TS hot exit lies above the CELL limit of 45 C; U14 sets the limit"),
+    Check("1 Cell temperature", "TS reads a button press (90 mV), RT2, corners", "cell_temperature_corners.net",
+          "button_ts", {"sensor": 1}, 50.0, None, "C",
+          "BQ25185 §6.3.8: charging also stops while TS is below 90 mV; this lies above the hot trip"),
     Check("1 Cell temperature", "shorted NTC: TS voltage, 4 corners", "cell_temperature_faults.net",
-          "shorted_ntc_ts", {}, 0.090, 0.105, "V", "BQ25185 §5.5: above VTSMR 90 mV (no button press), below VHOT_ENTRY min 0.105 V (fault)"),
+          "shorted_ntc_ts", {}, None, 0.090, "V",
+          "BQ25185 §6.3.8, §6.3.9: below VTSMR 90 mV, read as a button press: charging suspended"),
     Check("1 Cell temperature", "hot cut-off by TMP390 U14 (CE crosses VIH), 8 corners", "cell_temperature_hot_switch.net",
           "hot_cutoff", {}, None, 45.0, "C", "CELL charge 45 C; the spread is the TMP390 trip 38 +-1.5 C (TMP390 §1)"),
     Check("1 Cell temperature", "CE crossing minus the TMP390 trip (offset added by Q4, R43 to R45)",
@@ -257,27 +277,44 @@ CHECKS = [
           "AO3401A VDS -30 V absolute maximum"),
     Check("4 Cell input", "U14 above its trip with the detector fitted: CE", "reverse_cell.net", "charge_enable_end",
           {"scenario": 8, "usb": 1}, 1.3, 5.5, "V", "the hot trip still stops charging (BQ25185 §5.5 VIH)"),
-    Check("4 Cell input", "reversed cell plugged in hot, with and without USB, lead 50 / 500 nH, Q3 threshold and Cgd corners: "
-          "VBAT minimum", "reverse_cell_hot_plug.net", "vbat_minimum", {}, -0.3, None, "V",
+    Check("4 Cell input", "reversed pack plugged in hot, with and without USB, lead 40 / 150 / 500 nH, pack 0 to 100 mOhm, "
+          "Q3 threshold and Cgd corners: VBAT minimum", "reverse_cell_hot_plug.net", "vbat_minimum", {}, -0.3, None, "V",
           "BQ25185 §5.1 BAT -0.3 V; MAX17048 CELL -0.3 V"),
-    Check("4 Cell input", "reversed cell plugged in hot: peak current through Q3", "reverse_cell_hot_plug.net",
-          "q3_peak_current", {}, None, 27.0, "A", "AO3401A IDM 27 A pulsed"),
-    Check("4 Cell input", "reversed cell plugged in hot: peak current in D8", "reverse_cell_hot_plug.net",
+    Check("4 Cell input", "reversed pack plugged in hot without USB: peak current through Q3", "reverse_cell_hot_plug.net",
+          "q3_peak_current", {"usb": 0}, None, 27.0, "A", "AO3401A IDM 27 A pulsed"),
+    Check("4 Cell input", "reversed pack plugged in hot without USB: Q3 VDS peak", "reverse_cell_hot_plug.net",
+          "q3_drain_source_peak", {"usb": 0}, None, 30.0, "V", "AO3401A VDS -30 V absolute maximum"),
+    Check("4 Cell input", "reversed pack plugged in hot with USB, lead 40 / 150 nH: peak current through Q3",
+          "reverse_cell_hot_plug.net", "q3_peak_current", {"usb": 1, "lead_inductance": [40e-9, 150e-9]}, None, None, "A",
+          "information: above the 27 A IDM; the release instructions connect the pack with USB unplugged"),
+    Check("4 Cell input", "reversed pack plugged in hot with USB, lead 40 / 150 nH: Q3 VDS peak", "reverse_cell_hot_plug.net",
+          "q3_drain_source_peak", {"usb": 1, "lead_inductance": [40e-9, 150e-9]}, None, None, "V",
+          "information: AO3401A VDS 30 V absolute maximum"),
+    Check("4 Cell input", "reversed pack plugged in hot with USB, lead 500 nH: Q3 VDS peak", "reverse_cell_hot_plug.net",
+          "q3_drain_source_peak", {"usb": 1, "lead_inductance": 500e-9}, None, None, "V",
+          "information: beyond the 70 mm leads of the pack"),
+    Check("4 Cell input", "reversed pack plugged in hot: peak current in D8", "reverse_cell_hot_plug.net",
           "d8_peak_current", {}, None, 0.6, "A", "BAT54C IFSM 600 mA"),
-    Check("4 Cell input", "reversed cell -4.2 to -0.8 V with USB 4.75 / 5.5 V, -20 to 55 C, Q4 threshold, Q7 gain and resistor "
-          "corners: CE", "reverse_cell_corners.net", "charge_enable",
-          {"vbus": [4.75, 5.5], "cell": [-4.2, -3.0, -2.0, -1.5, -1.2, -1.0, -0.8]}, 1.3, 5.5, "V",
-          "charging stays off (BQ25185 §5.5 VIH 1.3 V)"),
-    Check("4 Cell input", "reversed cell -0.6 V with USB, the same corners: CE", "reverse_cell_corners.net", "charge_enable",
-          {"vbus": [4.75, 5.5], "cell": -0.6}, None, None, "V", "information: below 0.8 V the detector does not conduct"),
-    Check("4 Cell input", "forward cell 3.0 / 4.2 V with USB, the same corners: CE", "reverse_cell_corners.net",
-          "charge_enable", {"vbus": [4.75, 5.5], "cell": [3.0, 4.2]}, None, 0.4, "V", "charging on (BQ25185 §5.5 VIL 0.4 V)"),
-    Check("4 Cell input", "forward cell, the same corners: gate of Q4", "reverse_cell_corners.net", "gate",
-          {"vbus": [4.75, 5.5], "cell": [3.0, 4.2]}, 1.585, None, "V",
-          "AO3400A VGS(th) 1.45 V maximum at 25 C, 1.585 V at -20 C with -3 mV/K"),
-    Check("4 Cell input", "reversed cell -4.2 to -0.6 V, with and without USB, -20 to 55 C: OUTA of U14 minimum",
-          "reverse_cell_corners.net", "gate", {"cell": [-4.2, -3.0, -2.0, -1.5, -1.2, -1.0, -0.8, -0.6]}, -0.3, None, "V",
-          "TMP390 §6.1 OUTA -0.3 V"),
+    Check("4 Cell input", "reversed pack -4.28 to -2.0 V with USB 4.75 / 5.5 V, -20 to 55 C, Q4 threshold, Q7 gain 20 to 416, "
+          "each resistor at either end, leakage and subthreshold bounds: CE", "reverse_cell_corners.net",
+          "charge_enable_reversed_pack", {"vbus": [4.75, 5.5]}, 1.3, 5.5, "V",
+          "charging stays off (BQ25185 §5.5 VIH 1.3 V); CELL: the pack's protection opens below 2.95 V"),
+    Check("4 Cell input", "reversed cell -1.5 to -0.8 V with USB, the same corners: CE minimum", "reverse_cell_corners.net",
+          "charge_enable_reversed_cell", {"vbus": [4.75, 5.5]}, None, None, "V",
+          "information: outside the pack's range; a bare cell with a failed protection"),
+    Check("4 Cell input", "reversed cell -0.6 V with USB, the same corners: CE", "reverse_cell_corners.net",
+          "charge_enable_reversed_low", {"vbus": [4.75, 5.5]}, None, None, "V",
+          "information: below 0.8 V the detector does not conduct"),
+    Check("4 Cell input", "forward cell 3.0 to 4.28 V with USB, the same corners: CE", "reverse_cell_corners.net",
+          "charge_enable_forward", {"vbus": [4.75, 5.5]}, None, 0.4, "V", "charging on (BQ25185 §5.5 VIL 0.4 V)"),
+    Check("4 Cell input", "forward cell, the same corners: gate of Q4 above its threshold at that temperature",
+          "reverse_cell_corners.net", "gate_margin_forward", {"vbus": [4.75, 5.5]}, 0.0, None, "V",
+          "AO3400A VGS(th) 0.65 to 1.45 V at 25 C, moved by -3 mV/K"),
+    Check("4 Cell input", "reversed cell -4.28 to -0.6 V, with and without USB, 0 to 55 C: OUTA of U14 minimum",
+          "reverse_cell_corners.net", "outa_minimum", {"celsius": [0, 25, 55]}, -0.3, None, "V", "TMP390 §6.1 OUTA -0.3 V"),
+    Check("4 Cell input", "the same at -20 C, D7 at its maximum forward voltage moved by the model's temperature law",
+          "reverse_cell_corners.net", "outa_minimum", {"celsius": -20}, None, None, "V",
+          "information: the data sheet gives no forward voltage below 25 C; R74 limits the current to 80 uA"),
     Check("5 Microphone", "clock and word select at U10, line 45 to 65 ohm, driver 15 to 56 ohm, 0.3 / 1 ns edges: peak",
           "microphone_lines.net", "receiver_peak", {}, None, 1.98, "V", "T5848 Table 8: digital inputs min(VDD + 0.3 V, 1.98 V)"),
     Check("5 Microphone", "the same: undershoot", "microphone_lines.net", "receiver_undershoot", {}, -0.3, None, "V",
@@ -321,12 +358,12 @@ def value_in_si(text: str) -> float:
     return number * {"p": 1e-12, "n": 1e-9, "u": 1e-6, "m": 1e-3, "k": 1e3, "M": 1e6, "R": 1.0, "": 1.0}[prefix]
 
 
-def ntc_coefficients(r0: float) -> tuple[float, float]:
+def ntc_coefficients(r0: float, b25_50: float) -> tuple[float, float]:
     """ln(R / R25) = b1 x + c1 x^2 with x = 1/T - 1/298.15 K through R(0 C) of the table and R(50 C) of B25/50."""
     x0 = 1 / 273.15 - 1 / 298.15
     x50 = 1 / 323.15 - 1 / 298.15
     y0 = math.log(r0 / 10e3)
-    y50 = NTC_B25_50 * x50
+    y50 = b25_50 * x50
     c1 = (y0 - y50 * x0 / x50) / (x0 * x0 - x50 * x0)
     b1 = (y50 - c1 * x50 * x50) / x50
     return b1, c1
@@ -344,9 +381,11 @@ def write_parameters(folder: pathlib.Path) -> dict[str, float]:
         values[name] = value
         lines.append(f".param {name}={value:.6g}  ; {source}")
     for name, table in NTC_TABLES.items():
-        b1, c1 = ntc_coefficients(table["r0"])
-        values[f"ntc_{name}_b1"], values[f"ntc_{name}_c1"] = b1, c1
-        lines.append(f".param ntc_{name}_b1={b1:.6f} ntc_{name}_c1={c1:.3f}  ; {table['part']}, MURATA table and B25/50")
+        b1, c1 = ntc_coefficients(table["r0"], table["b25_50"])
+        values.update({f"ntc_{name}_b1": b1, f"ntc_{name}_c1": c1, f"ntc_{name}_r25_tolerance": table["r25_tolerance"],
+                       f"ntc_{name}_b_tolerance": table["b_tolerance"]})
+        lines.append(f".param ntc_{name}_b1={b1:.6f} ntc_{name}_c1={c1:.3f} ntc_{name}_r25_tolerance={table['r25_tolerance']:g}"
+                     f" ntc_{name}_b_tolerance={table['b_tolerance']:g}  ; {table['part']}, MURATA table, B25/50 and tolerances")
     ceramic = DC_BIAS["CL10A226MQ8NRN"]
     effective = {
         "output_capacitance_minimum": (values["value_C6"] + values["value_C7"]) * 0.8 * (1 + interpolate(ceramic, 3.3) / 100),

@@ -36,7 +36,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | PCBA type | Standard |
 | Assembly side | top only; the one bottom-side SMT part, U14, is soldered by hand (below) |
 | Tooling holes | added by JLCPCB on the rails |
-| Confirm parts placement | yes, check D2 (side-view LED, lens towards the rear edge), U10 (T5848 microphone, sound port over the 0.6 mm hole, pin 1 at the lower left), U15 (UQFN-16 translator), U16 (WQFN-24 expander), U17 (SON-6 timer), U20 (SOT-23-5 regulator, LCSC's TSOT-23-5 footprint), SW2 (terminal 1 towards the rear edge), E1 and E2, and the SOT-23 parts, Q7 among them, in the placement preview |
+| Confirm parts placement | yes, check D2 (side-view LED, lens towards the rear edge), D4 (SMF6.0A, cathode band towards VBUS), U10 (T5848 microphone, sound port over the 0.6 mm hole, pin 1 at the lower left), U15 (UQFN-16 translator), U16 (WQFN-24 expander), U17 (SON-6 timer), U20 (SOT-23-5 regulator, LCSC's TSOT-23-5 footprint), SW2 (terminal 1 towards the rear edge), E1 and E2, and the SOT-23 parts, Q7 among them, in the placement preview |
 | Mark on PCB | Remove Mark: no order number, date code or barcode; the silkscreen has no field for them |
 
 ## Parts JLCPCB does not place
@@ -44,9 +44,9 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Designator | Part | Supply | Assembly |
 |---|---|---|---|
 | SW1 | E-Switch TL1240RQ illuminated tact switch (not in the JLCPCB library) | Mouser 612-TL1240RQ | solder by hand after assembly; the anode pad is marked "+" |
-| E1, E2 | Alps Alpine EC05E1220401 encoder | Mouser 688-EC05E1220401 (no LCSC stock) | consign to JLCPCB, which places them from the CPL, or solder by hand |
+| C29 to C32 | 10 nF footprints at the encoders | none | do not place; the BOM lists them as DO NOT PLACE |
 | J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | JST distributors (no LCSC stock of this part number) | solder by hand after assembly from the top side |
-| RT2 | Murata NXFT15XH103FEAB050 leaded NTC, 10 kΩ, B25/50 3380 K | Murata distributors (no LCSC stock) | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
+| RT2 | Murata NXFT15XV103FEAB050 leaded NTC, 10 kΩ ±1 %, B25/50 3936 K ±1 %, 50 mm | Murata distributors (no LCSC stock); the XH part with B 3380 K does not fit | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side (LCSC C5219772) | order five and spares with the LCSC parts | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | J4 | Wire pads of the display cable | cable of the Waveshare 1.28inch LCD Module | solder the eight wires by hand (below) |
 
@@ -54,8 +54,21 @@ JP1, JP2, JP3 and JP4 are bridged solder jumpers and take no part; JP4 stays bri
 connects RT2 on the cell to the charger's TS input. In the JLCPCB BOM step the lines without
 an LCSC part show no part; set them to "do not place".
 
-JLCPCB lists nine TPS3420DDRYR (U17, LCSC C1848416) on 2026-12-03, enough for two boards; confirm
-that JLCPCB allocates them before the order.
+## Before the order
+
+- U17, TPS3420DDRYR (LCSC C1848416): JLCPCB listed five on 2026-12-12 and LCSC none. Confirm that JLCPCB
+  allocates one per board plus its attrition spares, or consign the part; U17 is the forced switch-off and
+  must be fitted.
+- Encoders E1 and E2 (LCSC C116648, Extended, 7,468 in stock on 2026-12-12) and C98099 (RT1, 223 in stock):
+  confirm the allocation.
+- Confirm with JLCPCB in writing: the 0.20 mm lands of U3 (BQ25185) and U15 (SN74AXC4T774) below the
+  published 0.25 mm minimum, the U10 paste apertures as drawn (four arcs around the sound hole, 0.12 mm
+  stencil), and Epoxy Filled & Capped vias in the exposed pads.
+- Order the parts of the table above, the display screws (M2 × 6 ultra-low-head, 0.5 mm head) and a thermal
+  gap pad: Bergquist GAP PAD TGP 1000VOUS (Henkel), 1.0 mm (0.040 in), Shore 00 5, 1.0 W/(m·K), 6 kV
+  dielectric breakdown (Henkel, *Technical Data Sheet BERGQUIST GAP PAD TGP 1000VOUS*, July 2020,
+  https://www.mouser.com/datasheet/2/48/TGP_1000VOUS_EN-1534519.pdf, accessed 2026-12-12).
+- Check the placement preview as listed under "Confirm parts placement".
 
 ## After assembly
 
@@ -64,12 +77,18 @@ that JLCPCB allocates them before the order.
 - Cut the leads of SW1 after hand soldering to ≤ 1.5 mm.
 - Solder J3 from the top side; its pins end on the top side, its body and the plug sit below the
   board.
+- Solder the four shell stakes of J2 (USB4105) from the bottom side before a plug is inserted for the
+  first time; a top-side SMT order leaves them unsoldered, and the plug forces then load the signal pads.
 - Solder the display harness (3M 3365/08 ribbon, 28 AWG) to the J4 pads with the board face up beside
   the top shell; the iron reaches the pads from the +u side, where the harness rise keeps 4.6 mm free.
   Connect by the module's former connector pins, not by wire colour: J4 pad 1 to module J1 pin 8 (VCC),
   pad 2 to pin 7 (GND), pad 3 to pin 6 (DIN), pad 4 to pin 5 (CLK), pad 5 to pin 4 (CS), pad 6 to pin 3
   (DC), pad 7 to pin 2 (RST), pad 8 to pin 1 (BL) (Waveshare, *1.28inch LCD Module* schematic,
   https://files.waveshare.com/upload/b/b4/1.28inch_LCD_Module_SchDoc.pdf, accessed 2026-12-03).
+  Relieve the joints: fix the ribbon to the board beside the pads with a drop of neutral-cure silicone or a
+  strip of polyimide tape, so that bending the harness does not pull on the pads.
+- Cut a 4 × 4 mm piece of the gap pad and press it onto U14 on the bottom side; the cell presses it against
+  U14 across the 0.70 to 1.0 mm between them, so that U14 follows the cell's face.
 - Tape RT2 to the rear face of the cell beside its leads and solder its leads to the wire pads on the
   bottom side under the housing's wire channel; keep JP4 bridged 1-2.
 - Trip test of the charge temperature switch, every board: with USB connected and the cell charging (green
@@ -86,7 +105,35 @@ that JLCPCB allocates them before the order.
 - Check the USB-C receptacle J2 by hand: twenty plug cycles and a sideways push on the inserted plug in
   each direction; J2 must not move on the board and its shell joints must not crack.
 - Crimp the cell plug (JST PHR-2 with two SPH-002T-P0.5S) so that the red wire lands on pin 1,
-  marked "+" on the bottom silkscreen next to J3.
+  marked "+" on the bottom silkscreen next to J3. Measure the polarity at the plug before the first
+  insertion.
+- Plug in or swap the cell only with USB unplugged. With USB connected the charger holds 4.2 V on the
+  board's cell capacitor C3; a pack plugged in reversed then discharges it through Q3 with more current
+  than Q3 is rated for.
+
+## Bring-up
+
+Each check names the board state; a board that fails one is set aside.
+
+1. Before the first power: the polarity of the cell plug, RT2 to the TS input (TP36 to GND about 10 kΩ at
+   25 °C), JP4 bridged 1-2.
+2. USB only, no cell: VBUS (TP1) 4.75 to 5.5 V; VSYS (TP2) about 4.5 V; 3V3 (TP5) 3.2 to 3.4 V;
+   STAT2 (TP34) at most 5.0 V when high, measured with the source used for the lot.
+3. Charge: with a cell at 3.6 to 4.0 V, the charge current through cut JP1 or a current probe in the cell
+   lead, and the charge light. Then the U14 trip test and, on one board, the validation in the enclosure
+   (above). Observe CE at TP37 in both.
+4. TS limits on one board: warm RT2 with a hot-air tool at low flow beside a thermocouple; charging stops
+   between 51 and 59 °C (TP34 high) and resumes below 54 °C. A short across RT2 stops charging.
+5. Input current before the module configures USB: measure the VBUS current with the device off and on;
+   the board draws up to the 500 mA input limit as soon as VBUS is present. Program and charge from a
+   powered hub or a charger, not from a port that enforces the 100 mA of an unconfigured device.
+6. Headphones: a click in the left earpiece when the plug goes in with the driver running is expected from
+   the tip bleed; check the level with the firmware's ramp.
+7. Expander: with 3V3 removed (JP2 cut on one board only) and USB present, CHARGER_FAULT (TP33) and the
+   charge light still follow the charger; the expander inputs must not hold them.
+8. Status light: green and blue at full duty from 3.3 V; a dim channel is a high forward-voltage bin.
+9. Microphone: capture audio in standard I2S at a T5848 clock rate (for example 32 kHz × 64 = 2.048 MHz)
+   and check the 20 Hz end of the acoustic assembly in the housing.
 
 ---
 

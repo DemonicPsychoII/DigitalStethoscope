@@ -99,6 +99,23 @@ def load_footprint(name: str):
     return footprint
 
 
+def apply_assembly(footprint, item):
+    """Assembly field and the BOM, placement and do-not-populate attributes of the assembly class."""
+    set_field(footprint, "Assembly", item.assembly)
+    attributes = footprint.GetAttributes() & ~(pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_DNP)
+    if item.assembly == design.NONE:
+        attributes |= pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
+    elif item.assembly == design.DNP:
+        attributes |= pcbnew.FP_DNP | pcbnew.FP_EXCLUDE_FROM_POS_FILES
+        # The stencil carries no paste for a part that is not placed; a footprint refresh restores it.
+        for pad in footprint.Pads():
+            layers = pad.GetLayerSet()
+            layers.RemoveLayer(pcbnew.F_Paste)
+            layers.RemoveLayer(pcbnew.B_Paste)
+            pad.SetLayerSet(layers)
+    footprint.SetAttributes(attributes)
+
+
 def place_parts(board):
     for item in design.PARTS:
         footprint = load_footprint(item.footprint)
@@ -121,11 +138,7 @@ def place_parts(board):
         set_field(footprint, "LCSC", item.lcsc)
         set_field(footprint, "MPN", item.manufacturer_part)
         set_field(footprint, "Manufacturer", item.manufacturer)
-        set_field(footprint, "Assembly", item.assembly)
-        attributes = footprint.GetAttributes()
-        if item.assembly == design.NONE:
-            attributes |= pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
-        footprint.SetAttributes(attributes)
+        apply_assembly(footprint, item)
         for pad in footprint.Pads():
             number = pad.GetNumber()
             if number == "":

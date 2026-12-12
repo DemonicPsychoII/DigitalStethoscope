@@ -10938,7 +10938,7 @@
 			)
 		)
 	)
-	(symbol "SMF12A"
+	(symbol "TVS_SMF"
 		(in_bom yes)
 		(on_board yes)
 		(property "Reference" "D"
@@ -10950,7 +10950,7 @@
 				)
 			)
 		)
-		(property "Value" "SMF12A-C123800"
+		(property "Value" "SMF6.0A"
 			(id 1)
 			(at 0 -5.08 0)
 			(effects
@@ -10969,7 +10969,7 @@
 				hide
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/TVS_SMF12A_C123800.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C123790.html"
 			(id 3)
 			(at 0 -10.16 0)
 			(effects
@@ -10989,7 +10989,7 @@
 				hide
 			)
 		)
-		(property "MPN" "SMF12A"
+		(property "MPN" "SMF6.0A"
 			(id 5)
 			(at 0 -15.24 0)
 			(effects
@@ -11019,7 +11019,7 @@
 				hide
 			)
 		)
-		(symbol "SMF12A_0_1"
+		(symbol "TVS_SMF_0_1"
 			(polyline
 				(pts
 					(xy 1.27 -1.52)

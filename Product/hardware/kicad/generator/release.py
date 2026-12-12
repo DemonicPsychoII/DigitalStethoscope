@@ -65,9 +65,9 @@ def bom_and_placement(folder: pathlib.Path):
         if item is None or item.assembly == design.NONE:
             continue
         footprint_name = footprint.GetFPID().GetLibItemName().wx_str()
-        if item.assembly in (design.HAND, design.CONSIGNED):
+        if item.assembly in (design.HAND, design.CONSIGNED, design.DNP):
             hand.append((reference, item))
-        if item.assembly == design.HAND:
+        if item.assembly in (design.HAND, design.DNP):
             continue
         # Consigned parts are placed by JLCPCB from the parts the customer supplies, so they need placement rows.
         if item.assembly != design.CONSIGNED:
@@ -92,6 +92,8 @@ def bom_and_placement(folder: pathlib.Path):
         for reference, item in hand:
             if item.assembly == design.HAND:
                 writer.writerow([f"HAND SOLDER - not placed by JLCPCB: {item.manufacturer_part}", reference, item.footprint, "", ""])
+            elif item.assembly == design.DNP:
+                writer.writerow([f"DO NOT PLACE - footprint only: {item.manufacturer_part}", reference, item.footprint, "", ""])
             else:
                 writer.writerow([f"CONSIGNED - supplied by the customer, placed by JLCPCB: {item.manufacturer_part}",
                                  reference, item.footprint, item.lcsc, "Consigned"])
@@ -206,7 +208,7 @@ def main():
     cli("sch", "export", "pdf", "-o", str(RELEASE / f"{NAME}-schematic.pdf"), str(SCHEMATIC))
     assembly_drawings(RELEASE)
     groups, hand = bom_and_placement(RELEASE)
-    print(f"{len(groups)} BOM lines, {len(hand)} hand-soldered or consigned parts")
+    print(f"{len(groups)} BOM lines, {len(hand)} hand-soldered, consigned or not placed parts")
     check_gerbers(gerber)
 
 

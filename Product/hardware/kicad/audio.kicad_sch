@@ -7545,7 +7545,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.2k"
 			(at 383.54 43.18 0)
 			(effects
 				(font
@@ -7581,7 +7581,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25900"
+		(property "LCSC" "C25879"
 			(at 381 41.91 0)
 			(effects
 				(font
@@ -7590,7 +7590,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF4701TCE"
+		(property "MPN" "0402WGF2201TCE"
 			(at 381 41.91 0)
 			(effects
 				(font
@@ -7714,7 +7714,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.2k"
 			(at 22.86 137.16 0)
 			(effects
 				(font
@@ -7750,7 +7750,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25900"
+		(property "LCSC" "C25879"
 			(at 20.32 135.89 0)
 			(effects
 				(font
@@ -7759,7 +7759,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF4701TCE"
+		(property "MPN" "0402WGF2201TCE"
 			(at 20.32 135.89 0)
 			(effects
 				(font

@@ -7,7 +7,8 @@ Each job is {"nets": [...], "box": [u0, v0, u1, v1]} in board coordinates (u, v)
 {"nets": [...]} alone, which reconnects open islands of those nets without ripping anything. A job
 may add planned copper ("tracks", "vias") after the rip and before the routing, such as the
 fan-out of a fine-pitch part, which a greedy router would otherwise wall in, may delete single
-tracks or vias by the start of their UUID ("remove"), may move parts by (du, dv) ("move") and may
+tracks or vias by the start of their UUID ("remove"), may move tracks and vias to another net ("renet"),
+may move parts by (du, dv) ("move") and may
 limit the routing to some copper layers ("layers"). The
 script removes the job's tracks and vias that touch the box, then joins the remaining copper
 islands of each net one by one on F.Cu, In2.Cu and B.Cu. Obstacles are the other nets' pads,
@@ -791,6 +792,12 @@ def main():
     print(f"removed {remove_by_uuid(board_file, uuids)} tracks and vias")
     board = pcbnew.LoadBoard(str(board_file))
     for job in jobs:
+        # "renet": [[uuid prefix, net], ...] moves existing tracks and vias to another net, such as a stub
+        # whose pad changed its net.
+        for prefix, net_name in job.get("renet", []):
+            for track in board.GetTracks():
+                if track.m_Uuid.AsString().startswith(prefix):
+                    track.SetNet(board.FindNet(net_name))
         for reference, du, dv in job.get("move", []):
             board.FindFootprintByReference(reference).Move(pcbnew.VECTOR2I(pcbnew.FromMM(du), pcbnew.FromMM(-dv)))
         add_fixed_copper(board, job)

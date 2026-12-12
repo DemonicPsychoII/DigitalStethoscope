@@ -55,6 +55,7 @@ R_10K = ("R", "R_0402", "10k", "C25744", "0402WGF1002TCE", "UNI-ROYAL")
 R_100K = ("R", "R_0402", "100k", "C25741", "0402WGF1003TCE", "UNI-ROYAL")
 R_5K1 = ("R", "R_0402", "5.1k", "C25905", "0402WGF5101TCE", "UNI-ROYAL")
 R_4K7 = ("R", "R_0402", "4.7k", "C25900", "0402WGF4701TCE", "UNI-ROYAL")
+R_2K2 = ("R", "R_0402", "2.2k", "C25879", "0402WGF2201TCE", "UNI-ROYAL")
 R_1K = ("R", "R_0402", "1k", "C11702", "0402WGF1001TCE", "UNI-ROYAL")
 R_18K = ("R", "R_0402", "18k", "C25762", "0402WGF1802TCE", "UNI-ROYAL")
 R_15K = ("R", "R_0402", "15k", "C25756", "0402WGF1502TCE", "UNI-ROYAL")
@@ -65,7 +66,6 @@ R_33 = ("R", "R_0402", "33", "C25105", "0402WGF330JTCE", "UNI-ROYAL")
 R_511K = ("R", "R_0402", "511k", "C64042", "0402WGF5113TCE", "UNI-ROYAL")
 R_91K = ("R", "R_0402", "91k", "C4147", "0402WGF9102TCE", "UNI-ROYAL")
 R_680 = ("R", "R_0402", "680", "C25130", "0402WGF6800TCE", "UNI-ROYAL")
-R_2K55 = ("R", "R_0402", "2.55k", "C95596", "0402WGF2551TCE", "UNI-ROYAL")
 R_0 = ("R", "R_0402", "0", "C17168", "0402WGF0000TCE", "UNI-ROYAL")
 R_1K87 = ("R", "R_0402", "1.87k", "C270633", "0402WGF1871TCE", "UNI-ROYAL")
 R_90K9 = ("R", "R_0402", "90.9k", "C26989", "0402WGF9092TCE", "UNI-ROYAL")
@@ -88,10 +88,10 @@ FERRITE = ("FerriteBead", "L_0603", "120R@100MHz", "C14709", "BLM18PG121SN1D", "
 FERRITE_0402 = ("FerriteBead", "R_0402", "600R@100MHz", "C76886", "BLM15AX601SN1D", "Murata")
 
 
-def passive(reference, kind, net_1, net_2, sheet, place, description=""):
+def passive(reference, kind, net_1, net_2, sheet, place, description="", assembly=SMT):
     symbol, footprint, value, lcsc, manufacturer_part, manufacturer = kind
     part(reference, symbol, footprint, value, {"1": net_1, "2": net_2}, sheet, lcsc, manufacturer_part,
-         manufacturer, SMT, place, description=description)
+         manufacturer, assembly, place, description=description)
 
 
 def test_point(reference, net, place, bottom=False):
@@ -119,8 +119,9 @@ part("U2", "USBLC6-2SC6", "USBLC6_SOT-23-6", "USBLC6-2SC6",
      {"1": "USB_DATA_MINUS", "6": "USB_DATA_MINUS", "3": "USB_DATA_PLUS", "4": "USB_DATA_PLUS", "2": GND, "5": "VBUS"},
      "power", "C2969755", "USBLC6-2SC6Y", "STMicroelectronics", place=(10.4, 23.5, -90),
      description="USBLC6-2SC6Y, the AEC-Q101 grade of the USBLC6-2SC6 in the same SOT-23-6L package and pinout")
-part("D4", "SMF12A", "SMF12A_SOD-123F", "SMF12A", {"1": "VBUS", "2": GND},
-     "power", "C123800", "SMF12A", "MDD", place=(10.3, 30.0, 0))
+part("D4", "TVS_SMF", "SOD-123F", "SMF6.0A", {"1": "VBUS", "2": GND},
+     "power", "C123790", "SMF6.0A", "MDD", place=(10.3, 30.0, 0),
+     description="VBUS surge clamp: 6.0 V stand-off, 10.3 V at 19.4 A; carries the surge current next to U2's VBUS clamp")
 part("U3", "BQ25185", "BQ25185_WSON-10", "BQ25185DLHR",
      {"10": "VBUS", "1": "VSYS", "2": "VBAT", "3": "CHARGER_STATUS", "4": "CHARGE_ENABLE", "5": GND,
       "6": "BATTERY_TEMPERATURE", "7": "CHARGER_INPUT_LIMIT", "8": "CHARGER_CURRENT_SET", "9": "CHARGER_FAULT", "11": GND},
@@ -130,20 +131,20 @@ passive("C2", C_10U_25V, "VSYS", GND, "power", (14.25, 26.29, 90))
 passive("C3", C_10U_25V, "VBAT", GND, "power", (20.6, 27.6, 90))
 passive("R3", R_18K, "CHARGER_INPUT_LIMIT", GND, "power", (15.0, 23.4, -90))
 passive("R4", R_680, "CHARGER_CURRENT_SET", GND, "power", (16.4, 23.4, -90))
-passive("R5", R_100K, "CHARGER_FAULT", "VBUS", "power", (17.8, 23.4, 90),
-        description="Pull-up of STAT1 from VBUS, so that Q6 and the charge light work without 3V3")
-part("RT1", "Thermistor_NTC", "R_0402", "10k B3435",
-     {"1": "BATTERY_TEMPERATURE_BOARD", "2": GND}, "power", "C77131", "NCP15XH103F03RC", "Murata",
+passive("R5", R_100K, "CHARGER_FAULT", "VSYS", "power", (17.8, 23.4, 90),
+        description="Pull-up of STAT1 from VSYS, so that Q6 and the charge light work without 3V3")
+part("RT1", "Thermistor_NTC", "R_0402", "10k B3900",
+     {"1": "BATTERY_TEMPERATURE_BOARD", "2": GND}, "power", "C98099", "NCP15XV103J03RC", "Murata",
      place=(42.3, 17.1, 90), description="Board NTC, fallback for the charger TS input when JP4 is bridged 2-3")
 part("JP4", "SolderJumper_3_Bridged12", "SolderJumper_3", "Jumper",
      {"1": "BATTERY_TEMPERATURE_CELL", "2": "BATTERY_TEMPERATURE_NTC", "3": "BATTERY_TEMPERATURE_BOARD"},
      "power", assembly=NONE, place=(39.0, 16.0, 90),
      description="TS sensor select: bridged 1-2 for the NTC on the cell (RT2), cut and bridge 2-3 for RT1")
-part("RT2", "Thermistor_NTC", "NTC_WirePads", "10k B3380 leaded", {"1": "BATTERY_TEMPERATURE_CELL", "2": GND},
-     "power", "C17314387", "NXFT15XH103FEAB050", "Murata", assembly=HAND, place=(4.55, 23.5, 90), bottom=True,
+part("RT2", "Thermistor_NTC", "NTC_WirePads", "10k B3936 leaded", {"1": "BATTERY_TEMPERATURE_CELL", "2": GND},
+     "power", "", "NXFT15XV103FEAB050", "Murata", assembly=HAND, place=(4.55, 23.5, 90), bottom=True,
      description="Leaded NTC taped to the rear face of the cell, its leads soldered to these pads")
-passive("R40", R_2K55, "BATTERY_TEMPERATURE", "BATTERY_TEMPERATURE_NTC", "power", (40.81, 12.13, 90),
-        description="Raises the TS network for the cold cutoff; alone on TS it still reads hot")
+passive("R40", R_0, "BATTERY_TEMPERATURE", "BATTERY_TEMPERATURE_NTC", "power", (40.81, 12.13, 90),
+        description="Connects the selected NTC to TS; the footprint takes a series resistor that shifts both TS limits")
 part("U14", "TMP390", "TMP390_SOT-563", "TMP390A2DRLR",
      {"1": "CHARGE_HOT_SET", "2": "CHARGE_COLD_SET", "3": GND, "4": None, "5": "VSYS", "6": "CHARGE_TEMPERATURE_OK"},
      "power", "C5219772", "TMP390A2DRLR", "Texas Instruments", assembly=HAND, place=(51.5, 6.5, 0), bottom=True,
@@ -196,7 +197,7 @@ passive("R73", R_47K, "CELL_REVERSED_BASE", GND, "power", (38.65, 7.7, 0),
         description="Base current of Q7 from a reversed cell")
 passive("R74", R_51K, "CHARGE_TEMPERATURE_OK", "CELL_REVERSED", "power", (56.95, 8.3, 180),
         description="Pulls the gate of Q4 below its threshold while Q7 conducts")
-part("D7", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": GND, "3": "CHARGE_TEMPERATURE_OK"},
+part("D7", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": None, "3": "CHARGE_TEMPERATURE_OK"},
      "power", "C37704", "BAT54C,215", "Nexperia", place=(53.05, 8.6, 90),
      description="Holds the gate of Q4 and OUTA of U14 above -0.3 V while R74 pulls towards a reversed cell")
 part("D8", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": None, "3": "VBAT"},
@@ -293,7 +294,9 @@ part("Y1", "Crystal", "FC-135_3215", "32.768kHz 12.5pF", {"1": "XTAL_32K_N", "2"
      description="RTC crystal 32.768 kHz, CL 12.5 pF, ESR at most 70 kOhm")
 passive("C33", C_18P, "XTAL_32K_N", GND, "mcu", (102.05, 32.4, 90))
 passive("C34", C_18P, "XTAL_32K_P", GND, "mcu", (104.55, 32.4, 90))
-passive("C13", C_1U_25V, "MODULE_ENABLE", GND, "mcu", (110.2, 29.0, 90))
+passive("R78", R_1K, "MODULE_ENABLE", "MODULE_ENABLE_DELAY", "mcu", (110.2, 29.0, 90),
+        description="Limits the current of C13 into the power-good output of U5 and into S4")
+passive("C13", C_1U_25V, "MODULE_ENABLE_DELAY", GND, "mcu", (110.2, 30.9, 90))
 passive("R14", R_10K, "3V3", "BOOT", "mcu", (101.0, 7.0, 90))
 part("S3", "TS-1187A", "TS-1187A", "TS-1187A-B-A-B", {"1": "BOOT", "2": "BOOT", "3": GND, "4": GND},
      "mcu", "C318884", "TS-1187A-B-A-B", "XKB Connection", place=(26.3, 5.0, 0))
@@ -349,8 +352,8 @@ passive("R38", R_15K, "HEADPHONE_SWITCH", "HEADPHONE_DETECT", "audio", (23.67, 9
 part("D5", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": None, "3": "HEADPHONE_DETECT"},
      "audio", "C37704", "BAT54C,215", "Nexperia", place=(20.25, 4.74, 180),
      description="Clamps GPIO11 above -0.3 V while the headphone signal swings below ground; diode 2 is not connected")
-passive("R23", R_4K7, "3V3", "I2C_DATA", "audio", (32.6, 10.0, 0))
-passive("R24", R_4K7, "3V3", "I2C_CLOCK", "audio", (34.15, 25.6, 0))
+passive("R23", R_2K2, "3V3", "I2C_DATA", "audio", (32.6, 10.0, 0))
+passive("R24", R_2K2, "3V3", "I2C_CLOCK", "audio", (34.15, 25.6, 0))
 # Microphone block: T5848 on its own 1.8 V regulator, behind a fixed-direction translator
 part("U10", "T5848", "T5848", "MMICT5848-00-012",
      {"1": "MICROPHONE_WORD_SELECT_1V8", "2": "MICROPHONE_CHANNEL_SELECT", "3": GND, "4": None, "5": None,
@@ -418,18 +421,18 @@ part("U12", "SRV05-4", "SRV05-4_SOT-23-6", "SRV05-4",
      "interface", "C85364", "SRV05-4-P-T7", "ProTek Devices", place=(49.37, 25.14, 0))
 part("E1", "EC05E1220401", "EC05E1220401", "EC05E1220401",
      {"A": "VOLUME_LEFT_A", "B": "VOLUME_LEFT_B", "C": GND, "4": GND, "5": GND},
-     "interface", "C116648", "EC05E1220401", "Alps Alpine", assembly=CONSIGNED, place=(82.3, 31.43, 0))
+     "interface", "C116648", "EC05E1220401", "Alps Alpine", place=(82.3, 31.43, 0))
 part("E2", "EC05E1220401", "EC05E1220401", "EC05E1220401",
      {"A": "VOLUME_RIGHT_A", "B": "VOLUME_RIGHT_B", "C": GND, "4": GND, "5": GND},
-     "interface", "C116648", "EC05E1220401", "Alps Alpine", assembly=CONSIGNED, place=(82.3, 4.57, 180))
+     "interface", "C116648", "EC05E1220401", "Alps Alpine", place=(82.3, 4.57, 180))
 passive("R34", R_10K, "3V3", "VOLUME_LEFT_A", "interface", (79.0, 25.4, 90))
 passive("R35", R_10K, "3V3", "VOLUME_LEFT_B", "interface", (85.6, 25.4, 90))
-passive("C29", C_10N, "VOLUME_LEFT_A", GND, "interface", (80.2, 25.4, 90))
-passive("C30", C_10N, "VOLUME_LEFT_B", GND, "interface", (84.4, 25.4, 90))
+passive("C29", C_10N, "VOLUME_LEFT_A", GND, "interface", (80.2, 25.4, 90), assembly=DNP)
+passive("C30", C_10N, "VOLUME_LEFT_B", GND, "interface", (84.4, 25.4, 90), assembly=DNP)
 passive("R36", R_10K, "3V3", "VOLUME_RIGHT_A", "interface", (85.6, 10.6, 90))
 passive("R37", R_10K, "3V3", "VOLUME_RIGHT_B", "interface", (79.0, 10.6, 90))
-passive("C31", C_10N, "VOLUME_RIGHT_A", GND, "interface", (84.4, 10.6, 90))
-passive("C32", C_10N, "VOLUME_RIGHT_B", GND, "interface", (80.2, 10.6, 90))
+passive("C31", C_10N, "VOLUME_RIGHT_A", GND, "interface", (84.4, 10.6, 90), assembly=DNP)
+passive("C32", C_10N, "VOLUME_RIGHT_B", GND, "interface", (80.2, 10.6, 90), assembly=DNP)
 part("U16", "TCA6416A", "TCA6416A_WQFN-24", "TCA6416ARTWR",
      {"1": "FILTER_BPM", "2": "HEADPHONE_DETECT", "3": "FUEL_GAUGE_ALERT", "4": "CHARGER_FAULT", "5": "CHARGER_STATUS",
       "6": "USB_POWER_SENSE", "7": "DISPLAY_RESET", "8": "DISPLAY_CHIP_SELECT", "9": GND, "10": None,
@@ -480,8 +483,8 @@ for reference, net, place, *bottom in [
     ("TP17", "DAC_WORD_CLOCK", (92.0, 11.5), True), ("TP18", "DAC_DATA", (89.5, 14.4), True),
     ("TP19", "DAC_MASTER_CLOCK", (92.0, 14.5), True), ("TP22", "MODULE_ENABLE", (47.5, 31.0)),
     ("TP23", "BOOT", (50.0, 31.0)), ("TP24", "UART_TRANSMIT", (45.19, 31.24)), ("TP25", "UART_RECEIVE", (52.25, 31.24)),
-    ("TP27", "HEADPHONE_LEFT", (83.0, 10.0), True),
-    ("TP28", "HEADPHONE_RIGHT", (86.0, 10.0), True), ("TP29", GND, (101.0, 2.0)),
+    ("TP27", "HEADPHONE_LEFT_COUPLED", (83.0, 10.0), True),
+    ("TP28", "HEADPHONE_RIGHT_COUPLED", (86.0, 10.0), True), ("TP29", GND, (101.0, 2.0)),
     ("TP30", "BUCK_ENABLE", (45.0, 10.5)), ("TP31", "POWER_BUTTON_GATE", (89.0, 10.0), True),
     ("TP32", "POWER_HOLD", (74.0, 26.0), True), ("TP33", "CHARGER_FAULT", (77.0, 26.0), True),
     ("TP34", "CHARGER_STATUS", (80.0, 26.0), True), ("TP35", "CHARGE_HOT_SET", (57.28, 13.95)),

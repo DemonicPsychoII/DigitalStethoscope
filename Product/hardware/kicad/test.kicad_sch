@@ -3232,7 +3232,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "HEADPHONE_LEFT"
+		(property "Value" "HEADPHONE_LEFT_COUPLED"
 			(at 160.02 31.75 0)
 			(effects
 				(font
@@ -3327,7 +3327,7 @@
 		)
 		(uuid "47c23f86-574b-522a-80d5-c327882c06f9")
 	)
-	(global_label "HEADPHONE_LEFT"
+	(global_label "HEADPHONE_LEFT_COUPLED"
 		(shape passive)
 		(at 157.48 33.02 270)
 		(fields_autoplaced yes)
@@ -3366,7 +3366,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "HEADPHONE_RIGHT"
+		(property "Value" "HEADPHONE_RIGHT_COUPLED"
 			(at 166.37 31.75 0)
 			(effects
 				(font
@@ -3461,7 +3461,7 @@
 		)
 		(uuid "4a71cd63-4675-513f-b5ec-b20c19ae8fed")
 	)
-	(global_label "HEADPHONE_RIGHT"
+	(global_label "HEADPHONE_RIGHT_COUPLED"
 		(shape passive)
 		(at 163.83 33.02 270)
 		(fields_autoplaced yes)

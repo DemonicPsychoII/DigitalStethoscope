@@ -1,10 +1,15 @@
 * Cell input: a cell plugged in reversed while the board runs, Q3 with its capacitances.
 * Before the plug: with USB the charger holds VBAT at VBATREG and Q3 conducts, so J3 pin 1 carries VBAT; without
-* USB VBAT sits at 0 V. At 10 us the reversed cell (-4.2 V behind its internal resistance) meets J3 through the lead
-* inductance. Q3 (AO3401A_DYNAMIC) carries its gate resistance, gate-source and gate-drain capacitance; the
-* gate-drain step pulls the gate below ground and holds Q3 on until R17 brings the gate back.
-* Steps: usb 0/1, lead inductance 50 / 500 nH, Q3 threshold -0.5 / -1.3 V, maximum gate-drain capacitance
-* 170 / 450 pF. U3 BAT and U4 VBAT clamp through their input structures, modelled as silicon diodes to GND.
+* USB VBAT sits at 0 V. At 10 us the reversed pack (-4.28 V, its overcharge detection, behind its resistance) meets
+* J3 through its two 70 mm AWG24 leads: 9.2 mOhm, the copper resistance of 2 x 65 mm at -20 C, and a loop inductance
+* of 40 nH (leads side by side) to 150 nH (leads 20 mm apart, with the board's cell line); 500 nH bounds a longer lead.
+* The pack's resistance is not specified: 0, 50 and 100 mOhm. Q3 (AO3401A_DYNAMIC) carries its gate resistance,
+* gate-source and gate-drain capacitance; the gate-drain step pulls the gate below ground and holds Q3 on until R17
+* brings the gate back.
+* Steps: usb 0/1, lead inductance, pack resistance, Q3 threshold -0.5 / -1.3 V, maximum gate-drain capacitance
+* 170 / 450 pF. The square-law model of Q3 carries less current at a given gate voltage than the AO3401A's typical
+* transfer curve, so its peak current with USB is a lower bound. U3 BAT and U4 VBAT clamp through their input
+* structures, modelled as silicon diodes to GND.
 .include params.inc
 .include models/datasheet_models.lib
 .lib standard.dio
@@ -12,14 +17,15 @@
 .options tnom=25
 .param n_channel_threshold=n_channel_threshold_typical
 .step param usb list 0 1
-.step param lead_inductance list 50n 500n
+.step param lead_inductance list 40n 150n 500n
+.step param pack_resistance list 0 50m 100m
 .step param p_channel_threshold list -0.5 -1.3
 .step param q3_cgd_max list 170p 450p
 .param vbat_start={usb*vbatreg}
 * Reversed cell behind its internal resistance and lead inductance, connected at 10 us
-Vcell cell_source 0 {-cell_full}
-Rcell cell_source cell_lead 0.1
-Lcell cell_lead cell_plug {lead_inductance} Rser=10m
+Vcell cell_source 0 {-pack_overcharge_detection}
+Rcell cell_source cell_lead {max(pack_resistance,1u)}
+Lcell cell_lead cell_plug {lead_inductance} Rser=9.2m
 Splug cell_plug cell_positive plug_control 0 CELL_CONTACT
 Vplug plug_control 0 PWL(0 0 10u 0 10.01u 1)
 .model CELL_CONTACT SW(Ron=5m Roff=1e9 Vt=0.5 Vh=0.1)
@@ -55,6 +61,7 @@ Bcharger 0 vbat I=usb*if(V(charge_enable)<ce_input_high,1,0)*if(V(vbat)<vbatsc_t
 .meas tran d8_peak_current MAX I(Vd8_sense) FROM 10u TO 1m
 .meas tran bat_pin_peak_current MAX I(Du3_bat) FROM 10u TO 1m
 .meas tran q3_peak_current MAX I(Vq3_sense) FROM 10u TO 1m
+.meas tran q3_drain_source_peak MAX V(vbat)-V(cell_positive) FROM 10u TO 1m
 .meas tran q3_gate_minimum MIN V(cell_protection_gate) FROM 10u TO 1m
 .meas tran vbat_end FIND V(vbat) AT 0.99m
 .end

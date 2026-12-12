@@ -133,3 +133,45 @@ R56 and R57 are 0 Ω links for a level-limiting resistor.
 **Reasons.** Nico: hand soldering of J3 is fine, through-hole preferred; encoders outward; headphones
 ≥ 32 Ω. Murata's DC-bias curve gives −28 % at the 1.65 V common mode, so 317 µF per channel:
 15.7 Hz at 32 Ω, 19.6 Hz at the −20 % tolerance.
+
+## Review round 3 (PR #264 at 64268ff7, Sol re-review and Neon full review, 2026-12-12)
+
+Nico asked the agent to decide on each item; the reasoning is recorded here, the product text lives in
+`Product/hardware/design-notes.md` and the release README.
+
+**Second hot limit through TS (Neon H3).** R40 = 0 Ω (was 2.55 kΩ), RT2 = NXFT15XV103FEAB050 (B25/50
+3936 K, was the XH part with 3380 K), RT1 = NCP15XV103J03RC (C98099). Reasons: with R40 = 2.55 kΩ the TS hot
+trip lay above 100 °C (reproduced: R_NTC ≤ 0.108 to 0.875 kΩ). A 3380 K NTC cannot hold a cold limit above
+0 °C and a hot limit below 60 °C (R(0)/R(60) = 9.1 against 10.9 needed). With the XV material: cold 2.0 to
+6.4 °C, hot 50.8 to 58.8 °C (256 corners). The shorted-NTC window of the old R40 gives way: a short now reads
+as a button press, which stops charging too, and arms factory mode on USB removal (fail-safe). The cold
+limit stays above 0 °C as Nico asked. The CE toggle by U14 restarts the safety timer at each release;
+the timer then bounds each period between trips, the TS limit bounds the cell temperature. A 1.0 mm
+Bergquist TGP 1000VOUS gap pad couples U14 to the cell (assembly item; housing check open).
+
+**D4 = SMF6.0A (Neon H2).** U2's VBUS clamp breaks down from 6.0 V; the SMF12A (13.3 V) left the surge to
+U2. The "9 V-capable chargers" statement was wrong (U5 EN reaches 7.9 V at 9 V).
+
+**Reversed pack hot plug with USB (Sol 1).** Bounded with the Jauch data (AWG24, 70 mm; no impedance or
+PCM delay given): 16 to 31 A in Q3 and up to 25 V (150 nH) / 37 V (500 nH). No C3 value from 1 to 10 µF
+holds both 27 A and 30 V over 40 to 150 nH and 0 to 50 mΩ; the Q3 model also under-predicts the AO3401A's
+transfer curve. Decision: no board change for the lot; the pack is plugged with USB unplugged (release
+instructions); a polarity-controlled cell path is a follow-up issue.
+
+**Q4/Q7 corners (Sol 2).** Sweep bounded with D7 at maximum VF / minimum and twice-typical leakage, OUTA and
+gate leakage, a Q4 subthreshold bound, Q7 gain 20, independent resistor ends. The pack range −2.95 to
+−4.28 V holds CE at 4.5 V; R74 = 100 kΩ was tried and loses the inhibit at 55 °C. OUTA reaches −0.31 V at
+−20 °C with the worst diode (model temperature law) — recorded as an issue.
+
+**R5 to VSYS, R49 stays on VBUS (Neon H9, Sol 3).** R5 moved by a local job. R49.1 sits between the VBUS
+via of R50, the USB D+ pair and CHARGER_STATUS; the router found no VSYS path and no 0402 place on
+CHARGER_STATUS inside the VSYS region. STAT2 above 5.0 V stays a bring-up check (#267 open for R49).
+
+**Other values.** R23/R24 = 2.2 kΩ (H11); C29–C32 not placed (H6, contacts 0.55 mA); E1/E2 SMT (stock);
+D7 pin 2 open (H18); R78 = 1 kΩ in series with C13 (H10, PG sinks 1 mA), C13 moved to v 30.9; TP27/TP28 on
+the coupled headphone nets, joined at C23 and C26 (H4); J1.3 → U9 → R21 → FB4 on the top layer; U16 paste
+as TI's RTW0024B example (H8); SW1 LED holes Ø0.75 (H15).
+
+**Converter ground (Neon H5): not reproduced.** The F.Cu ground pour joins pin 8 with C5, C6 and C7 through
+a channel at least 0.69 mm wide between the pin rows (measured on the board); no change. C7 cannot join C6
+on F.Cu without moving POWER_HOLD past the BOOT via; C6 alone keeps 7.7 µF.

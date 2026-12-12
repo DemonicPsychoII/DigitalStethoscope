@@ -6354,7 +6354,7 @@
 				(hide yes)
 			)
 		)
-		(property "Assembly" "consigned"
+		(property "Assembly" "smt"
 			(at 287.02 48.26 0)
 			(effects
 				(font
@@ -6626,7 +6626,7 @@
 				(hide yes)
 			)
 		)
-		(property "Assembly" "consigned"
+		(property "Assembly" "smt"
 			(at 298.45 48.26 0)
 			(effects
 				(font
@@ -7164,7 +7164,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "31e18ec7-87ce-5b34-80fd-7785370bf646")
 		(property "Reference" "C29"
 			(at 321.31 50.8 0)
@@ -7238,7 +7238,7 @@
 				(hide yes)
 			)
 		)
-		(property "Assembly" "smt"
+		(property "Assembly" "dnp"
 			(at 318.77 52.07 0)
 			(effects
 				(font
@@ -7333,7 +7333,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "96c1d824-6e12-5386-8917-b26e405ec8d0")
 		(property "Reference" "C30"
 			(at 327.66 50.8 0)
@@ -7407,7 +7407,7 @@
 				(hide yes)
 			)
 		)
-		(property "Assembly" "smt"
+		(property "Assembly" "dnp"
 			(at 325.12 52.07 0)
 			(effects
 				(font
@@ -7840,7 +7840,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "183eb35a-af02-506e-9ac8-8a22682df1db")
 		(property "Reference" "C31"
 			(at 345.44 50.8 0)
@@ -7914,7 +7914,7 @@
 				(hide yes)
 			)
 		)
-		(property "Assembly" "smt"
+		(property "Assembly" "dnp"
 			(at 342.9 52.07 0)
 			(effects
 				(font
@@ -8009,7 +8009,7 @@
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "7035df0a-4e61-5f93-aaa3-bb9b5747984b")
 		(property "Reference" "C32"
 			(at 351.79 50.8 0)
@@ -8083,7 +8083,7 @@
 				(hide yes)
 			)
 		)
-		(property "Assembly" "smt"
+		(property "Assembly" "dnp"
 			(at 349.25 52.07 0)
 			(effects
 				(font

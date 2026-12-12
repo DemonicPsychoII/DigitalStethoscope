@@ -2570,156 +2570,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "DigitalStethoscope:SMF12A"
-			(in_bom yes)
-			(on_board yes)
-			(property "Reference" "D"
-				(id 0)
-				(at 0 5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "SMF12A-C123800"
-				(id 1)
-				(at 0 -5.08 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(id 2)
-				(at 0 -7.62 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "Datasheet" "https://lcsc.com/product-detail/TVS_SMF12A_C123800.html"
-				(id 3)
-				(at 0 -10.16 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "Manufacturer" "MDD(辰达半导体)"
-				(id 4)
-				(at 0 -12.70 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "MPN" "SMF12A"
-				(id 5)
-				(at 0 -15.24 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "LCSC Part" "C123800"
-				(id 6)
-				(at 0 -17.78 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(property "ki_keywords" "TVS"
-				(id 8)
-				(at 0 -20.32 0)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					hide
-				)
-			)
-			(symbol "SMF12A_0_1"
-				(polyline
-					(pts
-						(xy 1.27 -1.52)
-						(xy -1.27 -0.00)
-						(xy 1.27 1.78)
-						(xy 1.27 -1.52)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type background)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.29 2.29)
-						(xy -1.27 1.27)
-						(xy -1.27 -1.27)
-						(xy -0.25 -2.29)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(pin passive line
-					(at -5.08 -0.00 0)
-					(length 3.81)
-					(name "C"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 -0.00 180)
-					(length 3.81)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-		)
 		(symbol "DigitalStethoscope:SolderJumper_2_Bridged"
 			(pin_numbers
 				(hide yes)
@@ -4251,6 +4101,156 @@
 						)
 					)
 					(number "10"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+		)
+		(symbol "DigitalStethoscope:TVS_SMF"
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "D"
+				(id 0)
+				(at 0 5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "SMF6.0A"
+				(id 1)
+				(at 0 -5.08 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(id 2)
+				(at 0 -7.62 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Datasheet" "https://www.lcsc.com/product-detail/C123790.html"
+				(id 3)
+				(at 0 -10.16 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "Manufacturer" "MDD(辰达半导体)"
+				(id 4)
+				(at 0 -12.70 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "MPN" "SMF6.0A"
+				(id 5)
+				(at 0 -15.24 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "LCSC Part" "C123800"
+				(id 6)
+				(at 0 -17.78 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(property "ki_keywords" "TVS"
+				(id 8)
+				(at 0 -20.32 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					hide
+				)
+			)
+			(symbol "TVS_SMF_0_1"
+				(polyline
+					(pts
+						(xy 1.27 -1.52)
+						(xy -1.27 -0.00)
+						(xy 1.27 1.78)
+						(xy 1.27 -1.52)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+				(polyline
+					(pts
+						(xy -2.29 2.29)
+						(xy -1.27 1.27)
+						(xy -1.27 -1.27)
+						(xy -0.25 -2.29)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 -0.00 0)
+					(length 3.81)
+					(name "C"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 -0.00 180)
+					(length 3.81)
+					(name "A"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -7231,7 +7231,7 @@
 		)
 	)
 	(symbol
-		(lib_id "DigitalStethoscope:SMF12A")
+		(lib_id "DigitalStethoscope:TVS_SMF")
 		(at 262.89 30.48 0)
 		(unit 1)
 		(exclude_from_sim no)
@@ -7247,7 +7247,7 @@
 				)
 			)
 		)
-		(property "Value" "SMF12A"
+		(property "Value" "SMF6.0A"
 			(at 262.89 27.78 0)
 			(effects
 				(font
@@ -7255,7 +7255,7 @@
 				)
 			)
 		)
-		(property "Footprint" "DigitalStethoscope:SMF12A_SOD-123F"
+		(property "Footprint" "DigitalStethoscope:SOD-123F"
 			(at 262.89 30.48 0)
 			(effects
 				(font
@@ -7273,7 +7273,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "VBUS surge clamp: 6.0 V stand-off, 10.3 V at 19.4 A; carries the surge current next to U2's VBUS clamp"
 			(at 262.89 30.48 0)
 			(effects
 				(font
@@ -7282,7 +7282,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C123800"
+		(property "LCSC" "C123790"
 			(at 262.89 30.48 0)
 			(effects
 				(font
@@ -7291,7 +7291,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "SMF12A"
+		(property "MPN" "SMF6.0A"
 			(at 262.89 30.48 0)
 			(effects
 				(font
@@ -8769,7 +8769,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Pull-up of STAT1 from VBUS, so that Q6 and the charge light work without 3V3"
+		(property "Description" "Pull-up of STAT1 from VSYS, so that Q6 and the charge light work without 3V3"
 			(at 394.97 52.07 0)
 			(effects
 				(font
@@ -8872,7 +8872,7 @@
 		)
 		(uuid "dc855c09-c4ee-5764-82f3-77b624b6c65e")
 	)
-	(global_label "VBUS"
+	(global_label "VSYS"
 		(shape passive)
 		(at 394.97 58.42 270)
 		(fields_autoplaced yes)
@@ -8911,7 +8911,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k B3435"
+		(property "Value" "10k B3900"
 			(at 402.59 64.77 0)
 			(effects
 				(font
@@ -8947,7 +8947,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C77131"
+		(property "LCSC" "C98099"
 			(at 400.05 63.5 0)
 			(effects
 				(font
@@ -8956,7 +8956,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "NCP15XH103F03RC"
+		(property "MPN" "NCP15XV103J03RC"
 			(at 400.05 63.5 0)
 			(effects
 				(font
@@ -9282,7 +9282,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k B3380 leaded"
+		(property "Value" "10k B3936 leaded"
 			(at 482.6 63.5 0)
 			(effects
 				(font
@@ -9318,7 +9318,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C17314387"
+		(property "LCSC" ""
 			(at 480.06 62.23 0)
 			(effects
 				(font
@@ -9327,7 +9327,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "NXFT15XH103FEAB050"
+		(property "MPN" "NXFT15XV103FEAB050"
 			(at 480.06 62.23 0)
 			(effects
 				(font
@@ -9451,7 +9451,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "2.55k"
+		(property "Value" "0"
 			(at 488.95 58.42 0)
 			(effects
 				(font
@@ -9478,7 +9478,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Raises the TS network for the cold cutoff; alone on TS it still reads hot"
+		(property "Description" "Connects the selected NTC to TS; the footprint takes a series resistor that shifts both TS limits"
 			(at 486.41 57.15 0)
 			(effects
 				(font
@@ -9487,7 +9487,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C95596"
+		(property "LCSC" "C17168"
 			(at 486.41 57.15 0)
 			(effects
 				(font
@@ -9496,7 +9496,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF2551TCE"
+		(property "MPN" "0402WGF0000TCE"
 			(at 486.41 57.15 0)
 			(effects
 				(font
@@ -13529,37 +13529,9 @@
 			)
 		)
 	)
-	(wire
-		(pts
-			(xy 415.29 104.14)
-			(xy 412.75 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "aa1cbce9-d19f-5ec3-95cf-a1c1281e85fb")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 412.75 104.14 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "6954b137-a14c-5d35-818c-b37143ecb2ad")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 412.75 104.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
+	(no_connect
+		(at 415.29 104.14)
+		(uuid "0ee75ee7-5e4a-5e2a-9194-e12c944234ba")
 	)
 	(wire
 		(pts

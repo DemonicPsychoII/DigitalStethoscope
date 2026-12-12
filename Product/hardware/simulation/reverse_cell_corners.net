@@ -1,42 +1,54 @@
 * Charge permission with a reversed cell at its corners: the reversed-cell detector Q7 (R73 to R75) must hold the
 * gate of Q4 below its threshold, so that R45 lifts CE and charging stays off, and a forward cell must leave Q4 on.
-* Steps: cell -4.2 V to -0.6 V reversed and 3.0 / 4.2 V forward; VBUS 0 / 4.75 / 5.5 V; -20 / 0 / 25 / 55 C
-* (parameter celsius, the device temperature of Q7 and D7); the
-* threshold of Q4 at its data-sheet minimum and maximum, moved by -3 mV/K from 25 C; the gain of Q7 at its
-* data-sheet minimum (hFE 40) and the LTspice 2N3904; the 1 % resistors all at the end that raises the gate of Q4
-* (tolerance +1) or lowers it (-1). D7 adds its reverse current of 55 C. Without USB the reversed cell pulls the
-* gate of Q4, which is also OUTA of U14, below GND until D7 clamps it.
+* The cell voltage sweeps from -4.3 V to 4.3 V. Steps: VBUS 0 / 4.75 / 5.5 V; -20 / 0 / 25 / 55 C
+* (parameter celsius, the device temperature of Q7, D7 and Q4); the threshold of Q4 at its data-sheet minimum for
+* bound 0 and maximum for bound 1, moved by -3 mV/K from 25 C; the gain of Q7 at the LTspice 2N3904, at 40 and at 20; each of the 1 %
+* resistors R43, R44, R73, R74 and R75 at either end on its own (32 combinations).
+* bound 0 holds the gate of Q4 as high as the parts allow, the worst case for a reversed cell: D7 scaled to the
+* maximum forward voltage of the data sheet, 240 mV at 0.1 mA and 25 C, which also cuts its reverse current, the leakage of OUTA and of the gate of
+* Q4 into the gate, and a subthreshold current of Q4 of 250 uA at its threshold falling by a decade per 125 mV.
+* bound 1 pulls the gate as low as the parts allow, the worst case for a forward cell: D7 with twice its typical
+* reverse current on top of the model's, the leakage of OUTA and of the gate of Q4 out of the gate, no subthreshold
+* current. Without USB the reversed cell pulls the gate of Q4, which is also OUTA of U14, below GND until D7 clamps.
 .include params.inc
 .include models/datasheet_models.lib
 .lib standard.dio
 .lib standard.bjt
 .options tnom=25
 .step param vbus list 0 4.75 5.5
-.step param cell list -4.2 -3.0 -2.0 -1.5 -1.2 -1.0 -0.8 -0.6 3.0 4.2
 .step param celsius list -20 0 25 55
-.step param threshold_corner list 0 1
-.step param q7_gain_corner list 0 1
-.step param tolerance list -1 1
-.param n_channel_threshold={if(threshold_corner,n_channel_threshold_maximum,n_channel_threshold_minimum)-3m*(celsius-25)}
+.step param q7_gain list 416.4 40 20
+.step param resistor_corner 0 31 1
+.step param bound list 0 1
+.func corner_sign(index,bit) {2*(floor(index/2**bit)-2*floor(index/2**(bit+1)))-1}
+.param n_channel_threshold={if(bound,n_channel_threshold_maximum,n_channel_threshold_minimum)-3m*(celsius-25)}
 .param p_channel_threshold=p_channel_threshold_typical
-* Raising the gate of Q4: R43 low, R44 high, R73 to R75 high
-.param r43={value_R43*(1-0.01*tolerance)} r44={value_R44*(1+0.01*tolerance)}
-.param r73={value_R73*(1+0.01*tolerance)} r74={value_R74*(1+0.01*tolerance)} r75={value_R75*(1+0.01*tolerance)}
-Vcell cell_positive 0 {cell}
+.param r43={value_R43*(1+0.01*corner_sign(resistor_corner,0))} r44={value_R44*(1+0.01*corner_sign(resistor_corner,1))}
+.param r73={value_R73*(1+0.01*corner_sign(resistor_corner,2))} r74={value_R74*(1+0.01*corner_sign(resistor_corner,3))}
+.param r75={value_R75*(1+0.01*corner_sign(resistor_corner,4))}
+.param d7_typical_leakage={bat54_reverse_current_25*pwr(bat54_reverse_current_55/bat54_reverse_current_25,(celsius-25)/30)}
+.param gate_leakage={tmp390_output_leakage+ao3400a_gate_leakage}
+Vcell cell_positive 0 0
 Q7 cell_reversed cell_reversed_base cell_reversed_emitter DETECTOR temp={celsius}
-.model DETECTOR ako:2N3904 NPN(BF={if(q7_gain_corner,40,416.4)})
+.model DETECTOR ako:2N3904 NPN(BF={q7_gain})
 R75 cell_positive cell_reversed_emitter {r75}
 R73 cell_reversed_base 0 {r73}
 R74 charge_temperature_ok cell_reversed {r74}
-D7 0 charge_temperature_ok BAT54 temp={celsius}
-Id7_leakage charge_temperature_ok 0 {if(celsius>40,bat54_reverse_current_55,0)}
+D7 0 charge_temperature_ok BAT54 {if(bound,1,bat54_maximum_forward_area)} temp={celsius}
+Id7_leakage charge_temperature_ok 0 {if(bound,bat54_leakage_bound_factor*d7_typical_leakage,0)}
+Igate_leakage charge_temperature_ok 0 {if(bound,gate_leakage,-gate_leakage)}
 Vbus vbus 0 {vbus}
-Vsys vsys 0 {if(vbus>0,vsys_regulation,max(cell,0))}
+Bvsys vsys 0 V={if(vbus>0,vsys_regulation,max(V(cell_positive),0))}
 R43 vbus charge_temperature_ok {r43}
 R44 charge_temperature_ok 0 {r44}
 MQ4 charge_enable charge_temperature_ok 0 0 AO3400A_SWITCH
+Bq4_subthreshold charge_enable 0 I={if(bound,0,q4_subthreshold_current*pwr(10,min(V(charge_temperature_ok)-n_channel_threshold,0)/q4_subthreshold_slope))*V(charge_enable)/(V(charge_enable)+10m)}
 R45 vsys charge_enable {value_R45}
-.tran 0 1m 0 10u
-.meas tran gate FIND V(charge_temperature_ok) AT 0.9m
-.meas tran charge_enable FIND V(charge_enable) AT 0.9m
+.dc Vcell -4.3 4.3 0.01
+.meas dc charge_enable_reversed_pack MIN V(charge_enable) FROM -4.28 TO -2.0
+.meas dc charge_enable_reversed_cell MIN V(charge_enable) FROM -1.5 TO -0.8
+.meas dc charge_enable_reversed_low FIND V(charge_enable) AT -0.6
+.meas dc charge_enable_forward MAX V(charge_enable) FROM 3.0 TO 4.28
+.meas dc gate_margin_forward MIN V(charge_temperature_ok)-n_channel_threshold FROM 3.0 TO 4.28
+.meas dc outa_minimum MIN V(charge_temperature_ok) FROM -4.28 TO -0.6
 .end
