@@ -31,7 +31,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | Surface finish | ENIG (flat pads for the 0.4 mm pitch parts and the microphone land); boards of six or more layers do not take HASL at JLCPCB (*PCB capabilities*, accessed 2026-12-04) |
 | Outer and inner copper | 1 oz / 0.5 oz |
 | Minimum hole | 0.3 mm |
-| Display screw holes | four plain NPTH Ø2.2 at H6–H9 in the drill file, no countersink and no extra machining; the display screws are M2 × 6 ultra-low-head screws (head Ø4.0 × 0.5 mm: Misumi CBSTSE2-6, or NBK SETS-M2-6), from the bottom |
+| Display screw holes | four plain NPTH Ø2.2 at H6–H9 in the drill file, no countersink and no extra machining; the display screws are M2 × 6 ultra-low-head screws with a Torx T4 drive (head Ø4.0 × 0.5 mm: Misumi CBSTSE2-6), from the bottom, each chosen or filed after measuring the module's standoffs (mechanics README, Display) |
 | Build time | 7–8 days; do not select a faster build (from $132) |
 | Expected board price | $52.80 for 5 boards with ENIG, before assembly (JLCPCB quote, 2026-12-04) |
 | Board outline tolerance | ±0.2 mm (regular) |
@@ -59,7 +59,7 @@ with spares; `Product/production/ordering-list.md` names the sources.
 | RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life); a part with B25/50 3380 K (Murata NXFT15XH103) does not fit | 4 | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side | 6 | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | U17 | TI TPS3420DDRYR push-button timer, SON-6, top side; only when it is not placed by JLCPCB ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 0, route 2) | 6 | hot air and flux under a microscope, as in the guide; then the forced switch-off, Bring-up item 12 |
-| J4 | Wire pads of the display cable | eight single wires per board (below) | solder the eight wires by hand (below) |
+| J4 | Wire pads of the display harness | 8 wires per display | eight 30 AWG silicone wires, Ø0.8, cut to the mechanics length table and soldered by hand (below) |
 
 JP1, JP2, JP3 and JP4 are bridged solder jumpers and take no part; JP4 stays bridged 1-2, which
 connects RT2 on the cell to the charger's TS input. In the JLCPCB BOM step the lines without
@@ -77,9 +77,9 @@ an LCSC part show no part; set them to "do not place".
 - Confirm with JLCPCB in writing: the 0.20 mm lands of U3 (BQ25185) and U15 (SN74AXC4T774) below the
   published 0.25 mm minimum, the U10 paste apertures as drawn (four arcs around the sound hole, 0.12 mm
   stencil), and Epoxy Filled & Capped vias in the exposed pads.
-- Order the parts of the table above, the display screws (Misumi CBSTSE2-6: M2 × 6, head Ø4.0 × 0.5 mm, length
-  +0/−0.4 mm; or NBK SETS-M2-6 from a lot whose screws measure at most 6.0 mm under the head) and the thermal gel
-  for U14 (below); `Product/production/ordering-list.md` names the sources.
+- Order the parts of the table above, the display screws (Misumi CBSTSE2-6: M2 × 6, head Ø4.0 × 0.5 mm,
+  Torx T4, length +0/−0.4 mm), the display wire and the thermal gel for U14 (below);
+  `Product/production/ordering-list.md` names the sources.
 - Check the placement preview as listed under "Confirm parts placement".
 
 ## After assembly
@@ -91,42 +91,42 @@ an LCSC part show no part; set them to "do not place".
   board.
 - Solder the four shell stakes of J2 (USB4105) from the bottom side before a plug is inserted for the
   first time; a top-side SMT order leaves them unsoldered, and the plug forces then load the signal pads.
-- Mount the display on the board before the housing. Solder the eight single wires Cooner AS155-30 (30 AWG
-  silicone), each 23.0 ± 0.3 mm between its joints, to the module's former connector pins. Screw the module
-  onto the board top with the printed guide DSPG and spacers DSPF and four display screws from the bottom
-  through H6–H9. Gather the wires behind the module board and solder them to the J4 pads, which stay reachable
-  there. Connect by the module's former connector pins, not by wire colour: J4 pad 1 to module J1 pin 8 (VCC),
-  pad 2 to pin 7 (GND), pad 3 to pin 6 (DIN), pad 4 to pin 5 (CLK), pad 5 to pin 4 (CS), pad 6 to pin 3 (DC),
-  pad 7 to pin 2 (RST), pad 8 to pin 1 (BL) (Waveshare, *1.28inch LCD Module* schematic,
+- Mount the display on the board before the housing, as the mechanics README (Display) and the
+  electromechanical interface (section 12, step 6) describe: unsolder the module's PH2.0 connector;
+  measure the position of its pad row and cut the eight 30 AWG silicone wires to the lengths of the table for
+  it; solder them to the module pads and tape them flat to the module back; measure the standoff bores, the
+  board beside H6–H9, the columns of the printed spacer frame DSPF and the screws, and choose or file each
+  screw by the rule given there, so that no screw bottoms in a standoff; screw the module onto the board top
+  on DSPF with the four screws from the bottom (Torx T4, until the heads sit); gather the wires behind the
+  module board and solder them to the J4 pads, which stay reachable there. Connect by the module's pins,
+  not by wire colour: J4 pad 1 to module J1 pin 8 (VCC), pad 2 to pin 7 (GND), pad 3 to pin 6 (DIN), pad 4
+  to pin 5 (CLK), pad 5 to pin 4 (CS), pad 6 to pin 3 (DC), pad 7 to pin 2 (RST), pad 8 to pin 1 (BL)
+  (Waveshare, *1.28inch LCD Module* schematic,
   https://files.waveshare.com/upload/b/b4/1.28inch_LCD_Module_SchDoc.pdf, accessed 2026-12-03). Relieve the
   joints: fix the wires to the board beside the pads with a strip of the polyimide tape (CELLCON PA-N163).
-- Dispense a blob of thermal gel, Parker Chomerics THERM-A-GAP GEL 35VT (10 cc syringe 65-00-GEL35VT-0010,
-  fully cured, 3.5 W/(m·K), 8 kV/mm; Parker Chomerics, *THERM-A-GAP GEL 35VT*, data sheet CHODS1061, November
-  2026,
+- Couple U14 to the cell with thermal gel, Parker Chomerics THERM-A-GAP GEL 35VT (10 cc syringe
+  65-00-GEL35VT-0010, fully cured, 3.5 W/(m·K), 8 kV/mm; Parker Chomerics, *THERM-A-GAP GEL 35VT*, data sheet
+  CHODS1061, November 2026,
   https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf,
-  accessed 2026-12-12), Ø4.5 × 2.6 mm (about 30 mm³), onto U14 on the bottom side. Between U14
-  and the cell lie 0.40 to 2.20 mm over the cell's thickness and the housing tolerances; the blob is taller than
-  the widest gap, so the cell meets it, and the gel flows aside as the gap closes, so that U14 follows the
-  cell's face without loading it.
+  accessed 2026-12-12), when the housing is closed, as the mechanics README (Cell temperature) and the
+  electromechanical interface (section 12, U14 gel) describe: measure the cell (9.0 to 10.0 mm), dose the gel
+  onto U14 with the printed gauge FIX2, close the device once as a trial and check the cell's flat imprint on
+  the gel over U14 (Ø3.0 mm or more) before the final closing. A new cell needs a new dose.
 - Tape RT2 to the rear face of the cell beside its leads and solder its leads to the wire pads on the
   bottom side under the housing's wire channel; keep JP4 bridged 1-2. The TDK bead is Ø2.41 × 6.5 mm (the
   Murata bead Ø1.2 mm); tape it flat in the same place. Shorten the 6 mm bare ends of the AWG 30 leads to
   about 3 mm, the length of the wire pads. Solder each lead with the iron at most 360 °C for at most 2 s, at
-  least 6 mm from the bead (TDK Electronics, *NTC thermistors for temperature measurement, miniature sensors with
-  bendable wires, series B57861S*, data sheet, March 2013, mounting instructions 1.1, p. 8,
-  https://datasheet.lcsc.com/datasheet/pdf/019cc693d8ab4bd6c74585e1a0610348.pdf?productCode=C209896, accessed
-  2026-12-12).
+  least 6 mm from the bead (TDK Electronics, *NTC thermistors for temperature measurement, Miniature sensors
+  with bendable wires, Series B57861S*, data sheet, January 2018, mounting instructions, p. 7,
+  https://www.tdk-electronics.tdk.com/inf/50/db/ntc/NTC_Mini_sensors_S861.pdf, accessed 2026-12-12).
 - Trip test of the charge temperature switch, every board: with USB connected and the cell charging (green
   charge light on), connect TP35 (SETA of U14) to TP2 (VSYS) with a test lead. U14 trips when SETA lies above
   0.8 × its supply, which is VSYS at 4.41 to 4.59 V (TI TMP390, SBOS904A, §7.3.2; TI BQ25185, SLUSF65B,
   §5.5); 3.3 V from TP5 lies below that and does not trip it. Charging must stop: the charge light goes off
   and TP34 goes high. Remove the lead and charging resumes. A board that keeps charging has U14, Q4 or R45
   faulty and must not charge a cell.
-- Validation of the cut-off at the cell, on one board in its housing: a thermocouple on the cell's face over
-  U14 and one on the face near the charger; charge from about 3.6 V in an enclosure that warms from 25 °C by at
-  most 1 K per minute. Charging must stop (TP34 high) before either thermocouple reads 45 °C, the cell's
-  charge limit (Jauch, MATD 246520). Record both readings and the board temperature beside U14 when charging
-  stops.
+- Validation of the cut-off with the cell warmer than the board, on one device in its housing: "Charge
+  cut-off at the cell" below.
 - Check the USB-C receptacle J2 by hand: twenty plug cycles and a sideways push on the inserted plug in
   each direction; J2 must not move on the board and its shell joints must not crack.
 - Crimp the cell plug (JST PHR-2 with two SPH-002T-P0.5S) so that the red wire lands on pin 1,
@@ -135,6 +135,76 @@ an LCSC part show no part; set them to "do not place".
 - Plug in or swap the cell only with USB unplugged. With USB connected the charger holds 4.2 V on the
   board's cell capacitor C3; a pack plugged in reversed then discharges it through Q3 with more current
   than Q3 is rated for.
+
+## Charge cut-off at the cell
+
+**Protection concept.** Two sensors stop charging, each on its own path. RT2, taped to the cell, measures the
+cell itself; through the charger's TS input it stops charging below 1.9 to 6.3 °C and above 50.8 to 58.8 °C
+([design notes](../../design-notes.md), charge temperature window). U14 acts on CE through Q4, without RT2 or the
+TS input, and trips at 38 ± 1.5 °C (TI, *TMP390*, SBOS904A, §6.5, Table 7-1). Of the two, only U14 acts below the
+cell's charge limit of 45 °C (Jauch, MATD 246520); RT2's hot limit lies above it.
+
+**What U14 reads.** U14 is soldered into the board's bottom-side GND copper, which runs on under and around it
+on the bottom layer, with the ground planes L2 and L4 above it; the cell reaches U14 only through the top of its
+package and the gel. U14 reads T_board + w × (T_cell − T_board), with w = R_board / (R_board + R_top + R_gel):
+
+| Term | Value | Basis |
+|---|---|---|
+| R_board | 111.6 K/W | junction to board, SBOS904A §6.4, on TI's JEDEC test board |
+| R_top | 103.4 K/W | junction to package top, SBOS904A §6.4 |
+| R_gel | 16 K/W to 461 K/W | gap / (3.5 W/(m·K) × area): 0.40 mm over the Ø3.0 mm imprint gives 16 K/W; 3.1 mm over Ø3.0 mm gives 125 K/W, and over only the 1.6 × 1.2 mm package top 461 K/W. The gap runs from 0.40 mm after cycling to 3.70 mm between the board and a 9.0 mm cell less the 0.6 mm of U14 (mechanics README, Cell temperature; SBOS904A, DRL outline) |
+| w | 0.48, 0.33, 0.17 | for the three R_gel values; at most 111.6 / 215 = 0.52 for a gel joint without resistance |
+
+**Margin of the 38 °C trip.** Charging stops when the cell reaches T_board + (T_trip − T_board) / w. With the
+board at 35 °C, as in the validation below:
+
+| w | U14 trips at 36.5 °C | at 38.0 °C | at 39.5 °C |
+|---|---|---|---|
+| 0.48 | 38.1 °C | 41.2 °C | 44.4 °C |
+| 0.33 | 39.5 °C | 44.1 °C | 48.6 °C |
+| 0.17 | 43.8 °C | 52.6 °C | 61.5 °C; RT2 stops charging at 50.8 to 58.8 °C |
+
+Charging stops below 45 °C if w ≥ (T_trip − 35 °C) / 10 K: 0.15, 0.30 or 0.45 over U14's tolerance. A thin gel
+joint (a thick cell, an imprint wider than Ø3.0 mm) passes with any U14; the thickest joint (a 9.0 mm cell)
+passes with a U14 at or below its nominal trip and can fail with one near the top of its tolerance.
+
+The worst case for U14 is a cell hotter than the board while charging: heat that reaches the cell through the
+battery cover, from a warm surface or the sun, while the board stays cooler. The charger itself warms the board
+with about 0.4 W ([design notes](../../design-notes.md)). At U14's nominal trip, the cell stays below 45 °C only
+while the board is at (38 °C − 45 °C × w) / (1 − w) or warmer: 31.5 °C for w = 0.48, 34.6 °C for w = 0.33. With a
+cooler board, an externally heated cell charges until RT2 stops it at 50.8 to 58.8 °C.
+
+**Validation**, on one device in its housing with the gel dosed:
+
+1. Fit fine-wire type K thermocouples (wires 0.1 mm or thinner): one taped to the cell's face 10 mm from U14 and
+   one to the board's bottom side beside the gel. Lead both wires out under the edge of the battery cover.
+2. Keep the device in an enclosure at 35 °C until the cell thermocouple reads 35 ± 0.5 °C, with USB connected
+   and the cell charging (charge light on).
+3. Warm the battery cover from outside with a hot-air tool at low flow, the cell thermocouple rising by at most
+   1 K per minute, while the enclosure stays at 35 °C.
+4. Charging must stop (charge light off) before the cell thermocouple reads 45 °C. Record both readings when it
+   stops.
+5. Control run on the same device before the gel is dosed: charging goes on up to 45 °C at the cell, where the
+   warming stops. If the control run also stops charging below 45 °C, the board has been warmed as well; the
+   board thermocouple then reads 36.5 °C or more. Repeat both runs with slower warming.
+
+**If the validation fails**, these are the measures on the existing board:
+
+1. Dose the gel again and check the imprint. A wider flat imprint and a thinner joint lower R_gel; w reaches
+   0.48 at 0.40 mm.
+2. Fit a strip of insulated graphite or copper foil from the cell's face to U14. It replaces only the gel's
+   resistance, so w stays below the same 0.52. As a conductor in the cell bay it counts in the
+   patient-protection distances (mechanics README, Patient protection).
+3. Lower U14's trip with R41: 1.62 kΩ gives 36 °C, 1.40 kΩ 34 °C (SBOS904A, Table 7-1).
+   - At 36 °C and w = 0.33, the validation stops charging at 38.0 °C at the cell, or 42.6 °C at the top of
+     the tolerance.
+   - Charging then also stops whenever the board itself reaches 34.5 to 37.5 °C, in a warm room or from the
+     charger's heat, and resumes 5 °C lower.
+   - R41 is a part value of this release, so its BOM changes.
+4. Keep RT2 and the charger's own limits without a 45 °C cut-off. An externally heated cell then charges up
+   to RT2's 50.8 to 58.8 °C, outside the cell's charge range of 0 to 45 °C. The charger still bounds the
+   voltage at 4.2 V and each charging period at 360 min ([design notes](../../design-notes.md)). This accepts
+   a risk outside the cell's specification; it does not pass the validation.
 
 ## Bring-up
 
@@ -145,8 +215,8 @@ Each check names the board state; a board that fails one is set aside.
 2. USB only, no cell: VBUS (TP1) 4.75 to 5.5 V; VSYS (TP2) about 4.5 V; 3V3 (TP5) 3.2 to 3.4 V;
    STAT2 (TP34) at most 5.0 V when high, measured with the source used for the lot.
 3. Charge: with a cell at 3.6 to 4.0 V, the charge current through cut JP1 or a current probe in the cell
-   lead, and the charge light. Then the U14 trip test and, on one board, the validation in the enclosure
-   (above). Observe CE at TP37 in both.
+   lead, and the charge light. Then the U14 trip test and, on one board, the validation with the cell warmer
+   than the board (above). Observe CE at TP37 in both.
 4. TS limits on one board: warm RT2 with a hot-air tool at low flow beside a thermocouple; charging stops
    between 51 and 59 °C (TP34 high) and resumes below 54 °C. A short across RT2 stops charging.
 5. Input current before the module configures USB: measure the VBUS current with the device off and on;
