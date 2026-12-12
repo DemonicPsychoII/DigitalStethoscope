@@ -392,8 +392,10 @@ NET_CLASSES = {
     "Default": {"track_width": 0.15, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
     "Power": {"track_width": 0.25, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
     "Supply": {"track_width": 0.5, "clearance": 0.2, "via_diameter": 0.6, "via_drill": 0.3},
-    "USB": {"track_width": 0.3, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3,
-            "diff_pair_width": 0.3, "diff_pair_gap": 0.15},
+    # The module's USB runs at full speed: its 4 to 20 ns edges make the 95 mm pair electrically short, so the
+    # pair needs no controlled impedance; route_usb_pair.py lays it 0.2 mm wide with a 0.2 mm gap.
+    "USB": {"track_width": 0.2, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3,
+            "diff_pair_width": 0.2, "diff_pair_gap": 0.2},
     "Audio": {"track_width": 0.25, "clearance": 0.15, "via_diameter": 0.6, "via_drill": 0.3},
 }
 NET_CLASS_PATTERNS = {

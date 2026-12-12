@@ -253,7 +253,7 @@ Job 31 then lays VBAT on L3 at u 12.45 past these vias.
 
 ### 6.3 USB pair
 
-`KP route_usb_pair.py`: J2 → U2 → R15/R16 on L1 only, 0.30 mm, coupled, lengths within 1 mm. In the
+`KP route_usb_pair.py`: J2 → U2 → R15/R16 on L1 only, 0.20 mm with a 0.20 mm gap (net class USB, 11.5), coupled, lengths within 1 mm. In the
 trial on this placement it laid D+ 95.5 mm and D− 94.6 mm. *Check:* DRC; the script's length report.
 
 ### 6.4 Microphone 1.8 V island: job 40, verified
@@ -802,9 +802,14 @@ Known deviations of the routed board:
   1.7 mm gap for the 1.5 × 1.7 mm text box; with a 3.5 mm reach the search puts it beside pin 2, the
   wrong pin. Shorter wording or per-pin labels at J4 are the owner's decision. No pin-1 dot fits at
   D1, U18, U19, U4, U8.
-- Power-class pieces of 0.15 mm longer than 1 mm in the planner's jobs 40/41 (U16 3V3, U15 3V3/GND/
-  1V8_MICROPHONE, U7 3V3, 1V8) and the USB pair at 0.2 mm (design notes) against 0.30 mm in the rule
-  table: rule-table questions, not DRC errors.
+- Rule table and board agree (design notes, row Rules; `board.py` NET_CLASSES and the project file): net class
+  USB is 0.2 mm with a 0.2 mm gap, as `route_usb_pair.py` lays the pair (full speed: 4…20 ns edges against
+  0.6 ns along 95 mm; about 76 Ω differential on the 0.0994 mm prepreg). Power-class pieces: job 40's five
+  0.15 mm pieces at U15 (GND, 3V3, 1V8_MICROPHONE) and job 47's 0.2 mm tie C4 → U4 pin 4 are 0.25 mm now;
+  the rule allows the two escapes with no room: U16's 3V3 pins 21 and 23 past EXPANDER_INTERRUPT's via
+  (0.13 mm at 0.25 mm) and U7's 3V3 and 1V8 between C14 and C16 (0.14 mm at 0.25 mm). Altium's width rules
+  exempt locked construction copper, so that check agrees. The DSN that `route.py export` writes now gives
+  the USB class 0.2 mm; the committed session comes from the earlier DSN and is imported unchanged.
 - DRC parity warning on RT2 ("Exclude from bill of materials" differs between footprint and symbol),
   present since 831296f5.
 
