@@ -737,12 +737,9 @@ away). `long_signal_return_vias.py`
 tested the board edge against the outline's bounding box and put a via into the edge notch at
 (1.09, 15.33); it now tests against the outline.
 
-`board_checks.py`: 7 findings, all on three board texts that `silkscreen.py` finds no free place for:
-'USB-C: charge, flash, debug' (on a via), the display pin row '1 VCC GND DIN CLK CS DC RST BL 8' (on a
-mask opening, a via, under a part, over C6's reference) and the cell '+' (on a mask opening, under a part).
-No pin-1 mark fits at D1, U18, U19, U4 and U8. No angle finding.
+`board_checks.py`: 0 findings (11.5, silkscreen). No angle finding.
 
-Check sequence on this state (commit 4e429ac2):
+Check sequence on the final state (each commit since runs it; the head's results):
 
 | Check | Result |
 | --- | --- |
@@ -750,10 +747,10 @@ Check sequence on this state (commit 4e429ac2):
 | KiCad DRC with schematic parity | 0 errors, 0 unconnected; 1 parity warning: RT2 "Exclude from bill of materials" differs between footprint and symbol, already on the bare board 831296f5 |
 | `plane_checks.py` | 0 violations |
 | `decoupling_checks.py` | 0 violations (worst U17.4 VSYS 2.48 mm of 2.5) |
-| `board_checks.py` | 7 findings, all on the three board texts above |
-| `jlcpcb_parts.py` | 63 LCSC numbers, 0 problems (the stock file is not committed) |
-| `check_interface.py features` | runs; all 221 parts at their 831296f5 positions (the check step needs the release STEP) |
-| `simulation/run_simulations.py` | 55 pass, 7 not run (TPS63802 vendor model absent), 7 information, 1 fail: the documented row "charge current ICHG against the input limit" (ICHG up to 485 mA against the 450 mA minimum input limit) |
+| `board_checks.py` | 0 findings |
+| `jlcpcb_parts.py` | 64 LCSC numbers, 0 problems |
+| `check_interface.py features` | runs; all 221 parts at their 831296f5 positions, FB3/FB4 where R56/R57 stood (the check step needs the release STEP) |
+| `simulation/run_simulations.py` | 55 pass (headphone corner into 32 Ω 13.1 / 15.7 / 19.6 Hz with FB3), 7 not run (TPS63802 vendor model absent), 7 information, 1 fail: the documented row "charge current ICHG against the input limit" (ICHG up to 485 mA against the 450 mA minimum input limit) |
 | `local_ci.py run static` | passed |
 
 Long signals: 1162 mm, 74 % on L3; 123 mm on L1 and 178 mm on L6, mostly the DAC lines east of u 77
@@ -799,17 +796,28 @@ Known deviations of the routed board:
   The DAC lines run on L6 east of job 48's lanes (u 77): DAC_BIT_CLOCK 29 mm, DAC_DATA 31 mm.
 - U3: CHARGER_STATUS keeps 0.145 mm to the VBAT via and 0.13 mm to CHARGE_ENABLE under the
   fine-pitch rule (0.1 mm in U3's courtyard), see 11.3.
+- U3's heat: the charger dissipates (VBUS − VBAT) × ICHG ≈ (5.0 − 3.6) V × 0.44 A ≈ 0.6 W (0.9 W from an
+  empty cell) through an exposed pad of 0.9 × 1.5 mm with two vias, three ground vias within 3 mm and 30 of
+  64 mm² of top ground pour around it; its thermal regulation lowers the charge current when hot, so
+  charging takes longer, nothing fails. Not changed.
+- DAC lines on L6 east of u 77 change their reference from L4 ground to the L5 3V3 plane at vias whose
+  nearest 3V3–ground capacitor lies 8…18 mm away (C42, C11): a modest emission source, no function risk.
+  Firmware can clock the DAC's PLL from BCLK and leave MCLK off; R72 (33 Ω at the module) slows MCLK's
+  edges if needed. Not changed: moving them to L3 needs a Freerouting run (run 11 moved other long signals
+  onto the outer layers instead).
+- Detours of the router on slow nets: CELL_PROTECTION_GATE 32.5 mm for a 3.8 mm span, CHARGE_LED_CATHODE
+  51 mm for 20 mm, BOOT 157 mm for 100 mm. No electrical effect (static or slow lines). Not changed.
 - U3's two exposed-pad vias lie in the paste opening, and U7's five in the gaps of its paste windows; the
   order fills and caps them (ordering note above).
-- Silkscreen, `board_checks.py` 7 findings on three board texts that find no free place:
-  'USB-C: charge, flash, debug' (bottom) needs a 27 mm band, the longest free one within 15 mm of J2 is
-  21 mm (14 mm away) and within 6 mm 15.8 mm (14 characters); the display pin row
-  '1 VCC GND DIN CLK CS DC RST BL 8' (top) needs 32 mm, the longest free band within 6 mm of J4 is 8 mm;
-  the cell '+' has no free place within 3 mm of J3 pin 1 on the bottom: J3's body covers its
-  surroundings, and east of the body the vias at (7.4, 15.85), (8.68, 14.4) and (9.1, 16.9) leave a
-  1.7 mm gap for the 1.5 × 1.7 mm text box; with a 3.5 mm reach the search puts it beside pin 2, the
-  wrong pin. Shorter wording or per-pin labels at J4 are the owner's decision. No pin-1 dot fits at
-  D1, U18, U19, U4, U8.
+- Silkscreen (`board_checks.py` 0 findings): the bottom label is "USB-C"; J4 carries VCC at pin 1 and BL at
+  pin 8 on the silkscreen, while GND, DIN, CLK, CS, DC and RST find no place: KiCad's box of a 1.0 mm text is
+  1.70 mm high, above the 1.5 mm pitch of J4's pads, and the rows of pins 2 to 7 hold the display-line,
+  VSYS and DISPLAY_SUPPLY vias, so no 3.04 × 1.70 mm (or 2.04 mm for two letters) place lies within 14 mm on
+  either side with the label up to 0.3 mm off its row; these six stay on the fabrication layer at their pads,
+  so the assembly drawing names all eight. The cell "+" is drawn as two 0.8 mm strokes at (8.35, 15.5)
+  beside J3's body at pin 1's height: a text "+" takes KiCad's 1.48 × 1.70 mm box and finds no place
+  between the vias at (7.4, 15.85), (8.68, 14.4) and (9.1, 16.9); `board_checks.py` checks the drawn mark.
+  No pin-1 dot fits at D1, U18, U19, U4, U8.
 - Rule table and board agree (design notes, row Rules; `board.py` NET_CLASSES and the project file): net class
   USB is 0.2 mm with a 0.2 mm gap, as `route_usb_pair.py` lays the pair (full speed: 4…20 ns edges against
   0.6 ns along 95 mm; about 76 Ω differential on the 0.0994 mm prepreg). Power-class pieces: job 40's five

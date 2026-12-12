@@ -287,6 +287,7 @@ def silkscreen_text(board, text, u, v, size=1.0, layer=pcbnew.F_SilkS, rotation=
     item.SetTextAngleDegrees(rotation)
     item.SetMirrored(layer == pcbnew.B_SilkS)
     board.Add(item)
+    return item
 
 
 def silkscreen(board):

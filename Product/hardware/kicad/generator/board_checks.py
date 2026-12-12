@@ -83,6 +83,11 @@ def silkscreen_violations(board):
                     silkscreen.text_box(first), silkscreen.text_box(second)):
                 violations.append(f"silkscreen texts {first.GetShownText(False)!r} and "
                                   f"{second.GetShownText(False)!r} overlap")
+    if board.FindFootprintByReference("J3") is not None:
+        if len(silkscreen.cell_mark_strokes(board)) != 2:
+            violations.append("the cell polarity mark (+ at J3 pin 1) is missing")
+        elif layout.blocked(pcbnew.B_SilkS, silkscreen.cell_mark_box()):
+            violations.append("the cell polarity mark (+ at J3 pin 1) lies on a pad, a via, a part or the edge")
     for footprint in board.GetFootprints():
         for item in footprint.GraphicalItems():
             if silkscreen.is_pin_one_dot(item) and item.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):

@@ -528,7 +528,7 @@ SILKSCREEN_LABELS = [
     (f"DigitalStethoscope rev {REVISION}", 34.0, 18.0, 1.0, False, (), BOTTOM_SIDE),
     ("S/N", 44.0, 1.9, 1.0, False, (), TOP_SIDE),
     ("USB-C", 3.0, 29.5, 1.0, False, ("J2",), TOP_SIDE),
-    ("USB-C: charge, flash, debug", 19.0, 32.2, 1.0, False, ("J2",), BOTTOM_SIDE),
+    ("USB-C", 19.0, 32.2, 1.0, False, ("J2",), BOTTOM_SIDE),
     ("BOOT", 26.3, 1.4, 1.0, False, ("S3",), TOP_SIDE),
     ("RESET", 34.3, 1.4, 1.0, False, ("S4",), TOP_SIDE),
     ("UART0", 104.1, 1.3, 1.0, False, ("J5",), TOP_SIDE),
@@ -536,8 +536,9 @@ SILKSCREEN_LABELS = [
     ("IO0", 50.0, 29.5, 1.0, False, ("TP23",), TOP_SIDE),
     ("TX", 52.5, 29.5, 1.0, False, ("TP24",), TOP_SIDE),
     ("RX", 55.0, 29.5, 1.0, False, ("TP25",), TOP_SIDE),
-    ("1 VCC GND DIN CLK CS DC RST BL 8", 33.3, 25.0, 1.0, False, ("J4",), TOP_SIDE),
 ]
+# Short labels level with the pads of a part, per reference and pad number: the display cable's wire pads.
+PIN_LABELS = {"J4": {"1": "VCC", "2": "GND", "3": "DIN", "4": "CLK", "5": "CS", "6": "DC", "7": "RST", "8": "BL"}}
 SERIAL_NUMBER_BOX = (45.5, 1.0, 58.0, 2.8)  # (u0, v0, u1, v1) of the field the serial number is written into
 
 SHEETS = {
