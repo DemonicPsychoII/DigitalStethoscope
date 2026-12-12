@@ -1,8 +1,9 @@
 # DigitalStethoscope: ordering list
 
 Everything to buy for one device besides the assembled main board. JLCPCB assembles the 6-layer
-PCB of revision B and buys every part it places through LCSC; the release bill of materials lists
-those parts. This list carries the board parts that JLCPCB does not place, the display, the cell,
+PCB of revision B and buys the parts it places through LCSC, U17 through its global sourcing or from
+consigned stock (order guide of the board release, step 0); the release bill of materials lists those
+parts. This list carries the board parts that JLCPCB does not place, the display, the cell,
 the housing hardware, the chestpiece, the filament and the tools.
 
 **Per device** is what one device takes. **Buy** is the quantity or pack to order. The board
@@ -23,6 +24,7 @@ means Mouser's data through the Part-DB supplier search.
 | Cell temperature sensor RT2: leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 %, bead Ø2.41 × 6.5 mm, AWG 30 leads 50 mm | TDK B57861S0103F040 | 1 | 4 | [DigiKey 495-2142-ND](https://www.digikey.de/en/products/detail/tdk/B57861S0103F040/739889), [LCSC C209896](https://www.lcsc.com/product-detail/C209896.html) | DigiKey 1.81 € net each, 10,492 in stock; LCSC US$0.48, 10,607 in stock | 2026-12-12, browser |
 | Temperature switch U14, SOT-563, bottom side | TI TMP390A2DRLR | 1 | 6 | [DigiKey 296-TMP390A2DRLRCT-ND](https://www.digikey.de/de/products/result?keywords=TMP390A2DRLR), [LCSC C5219772](https://www.lcsc.com/product-detail/C5219772.html) | DigiKey 0.692 € net each from 5, 7,590 in stock; LCSC US$0.42 | 2026-12-12, browser |
 | Timer U17 for the forced switch-off, SON-6: only when the board is ordered by the fallback of the order guide, step 0, which solders U17 by hand | TI TPS3420DDRYR | 1 (JLCPCB places it otherwise) | 6, conditional | [DigiKey 296-TPS3420DDRYRCT-ND](https://www.digikey.de/en/products/detail/texas-instruments/TPS3420DDRYR/4134658) | 1.50 € net each (1.091 € from 10), 2,644 in stock | 2026-12-12, browser |
+| Cell cutoff in RT2's lead: bimetal thermostat, TO-220-2 with copper bracket, normally closed, opens on rise at 40 ± 5 °C | Sensata Airpax 67L040 | 1 | 3 | [DigiKey 67L040](https://www.digikey.de/en/products/detail/sensata-airpax/67L040/5082088) | 10.67 € net each (9.662 € from 5) | 2026-12-12, browser |
 
 - RT2 sets the charger's temperature limits on its TS input. TDK's characteristic 8016 gives
   R(0 °C) / R25 = 3.265, R(50 °C) / R25 = 0.3603 and R(60 °C) / R25 = 0.2488 (TDK, *NTC thermistors for
@@ -33,6 +35,15 @@ means Mouser's data through the Part-DB supplier search.
   2 s, at least 6 mm from the bead (same data sheet, mounting instructions, p. 7). The Murata
   NXFT15XV103FEAB050 follows the same curve; Murata ended its production. NTCs with B25/50 = 3380 K
   (Murata NXFT15XH103) do not fit.
+- The cell cutoff (board release README, "Charge cut-off at the cell") takes RT2 off the charger's TS
+  input above 35 to 45 °C at the cell. Three cover the two boards of the order and one spare: every part
+  goes through the part check on arrival, which takes only a part that opens at 35.0 to 45.0 °C and closes
+  again at 26 °C or above. Sensata specifies the opening at 40 ± 5 °C, so the opening check rejects only a
+  part outside its own data sheet; the reset at 26 °C or above is narrower than Sensata's "at least 4 °C
+  below the opening and not below 20 °C" and can reject a part that opens low. When fewer than two pass,
+  more are ordered before the second board is built; the first device needs one. The smaller Airpax 66L040
+  (8-DIP, 10.16 × 6.35 × 3.30) would fit on the cell's rear face, but DigiKey has none in stock and its
+  marketplace sells it only from 100 pieces (11.98 € each, 2026-12-12).
 - SW1 is not in JLCPCB's part library, and the capped variant TL1240RQ1JCLR has no stock; the
   assemblable TL1240GQ has a green LED.
 - U14 is the one surface-mount part on the bottom side and is soldered by hand, so that the order
@@ -90,9 +101,9 @@ means Mouser's data through the Part-DB supplier search.
 | Pan head screw, cross recess H, M2 × 6, stainless A2: chestpiece adapter | ISO 7045 M2×6 A2 | 2 | 1 pack | [Schraubenhimmel S2-704502006K](https://www.schraubenhimmel.de/schrauben/linsenkopf/metrisch-kreuzschlitz/87286/iso-7045-edelstahl-a2-m-2x6-linsenschrauben-metrisch-mit-kreuzschlitz-h-kleinpaket) | 4.72 € gross per 200 | 2026-12-01, browser |
 | Heat-set insert M2.5, 5.7 mm | ruthex RX-M2.5x5.7 | 6 | 1 pack of 70 | [ruthex](https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-5-70-stuck-rx-m2-5x5-7-messing-gewindebuchsen), [3DJake](https://www.3djake.de/ruthex/gewindeeinsatz-m25-70-stueck) | 8.99 € gross per 70 | 2026-12-01, browser |
 | Heat-set insert M2, 4 mm | ruthex RX-M2x4 | 2 | 1 pack of 70 | [ruthex](https://www.ruthex.de/en/products/ruthex-gewindeeinsatz-m2-70-stuck-rx-m2x4-messing-gewindebuchsen), [3DJake](https://www.3djake.de/ruthex/gewindeeinsatz-m2-70-stueck) | 8.99 € gross per 70 | 2026-12-01, browser |
-| Instant adhesive, ethyl cyanoacrylate, 20 g: gasket into the adapter, support pad onto the housing | Loctite 406 | a drop each | 1 bottle | [Reichelt LOCTITE 406 20GR](https://www.reichelt.com/de/en/shop/product/loctite_406_instant_adhesive_20_g_for_plastics-94944) | 29.99 € gross | 2026-12-01, browser |
+| Instant adhesive, ethyl cyanoacrylate, 20 g: gasket into the adapter, support pad onto the housing, cutoff cup onto the battery cover | Loctite 406 | a drop each | 1 bottle | [Reichelt LOCTITE 406 20GR](https://www.reichelt.com/de/en/shop/product/loctite_406_instant_adhesive_20_g_for_plastics-94944) | 29.99 € gross | 2026-12-01, browser |
 | Primer for instant adhesives on low-energy surfaces, 10 g: the silicone gasket | Loctite SF 770 | a film | 1 bottle | [RS 208-6163](https://de.rs-online.com/web/p/primer-aktivatoren-debonder/2086163) | 69.69 € net | 2026-12-01, browser |
-| Polyimide film tape, 18 mm × 33 m: display harness, NTC on the cell, pull tab under the cell | CELLCON PA-N163 | three strips | 1 roll | [Reichelt PMB 18-33](https://www.reichelt.com/de/en/shop/product/polyimide_film_tape_one-sided_18_mm_33_m-152967) | 28.90 € gross | 2026-12-01, browser |
+| Polyimide film tape, 18 mm × 33 m: display harness, NTC and cutoff on the cell and their joints, pull tab under the cell | CELLCON PA-N163 | three strips | 1 roll | [Reichelt PMB 18-33](https://www.reichelt.com/de/en/shop/product/polyimide_film_tape_one-sided_18_mm_33_m-152967) | 28.90 € gross | 2026-12-01, browser |
 
 - Fastenright lists the PA66 M2.5 × 16 (PNFS14) on enquiry only, with minimum order quantities.
 - Loctite 406 bonds the TPU pad and the PETG directly; the silicone gasket takes the SF 770 primer
@@ -113,7 +124,7 @@ means Mouser's data through the Part-DB supplier search.
 
 | Item | MPN | Per device | Buy | Shop link | Price | Checked |
 |---|---|---|---|---|---|---|
-| PETG filament, 1.75 mm, gray, 1 kg: shells, cover, wheels, knob, adapter, display spacer frame, assembly nest, gel gauge | Bambu Lab PETG Basic Gray (30107) | plates 1, 2 and 5 | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/petg-basic?id=703100873995440170), [3DJake](https://www.3djake.de/bambu-lab/petg-basic-gray-1) | 18.99 € gross | 2026-12-01, browser |
+| PETG filament, 1.75 mm, gray, 1 kg: shells, cover, wheels, knob, adapter, display spacer frame, cutoff cup, assembly nest, gel gauge | Bambu Lab PETG Basic Gray (30107) | plates 1, 2 and 5 | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/petg-basic?id=703100873995440170), [3DJake](https://www.3djake.de/bambu-lab/petg-basic-gray-1) | 18.99 € gross | 2026-12-01, browser |
 | PETG filament, 1.75 mm, translucent, 1 kg: Start/Stop cap | Bambu Lab PETG Translucent | plate 3 | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/petg-translucent) | 16.99 € | 2026-12-01, browser |
 | TPU filament, 95A, 1.75 mm, 1 kg: chestpiece support pad | Bambu Lab TPU 95A HF | plate 4 | 1 spool | [Bambu Lab EU Store](https://eu.store.bambulab.com/products/tpu-95a-hf) | 20.99 € | 2026-12-01, browser |
 
@@ -128,29 +139,29 @@ means Mouser's data through the Part-DB supplier search.
 | Digital caliper, 150 mm, outside, inside and depth, reading to within 0.03: pad row, standoff bores, screws, frame, cell | Toolland 3472B | – | 1, only if none is at hand | [Reichelt VEL 3472B](https://www.reichelt.de/de/de/shop/produkt/messschieber_analog_digital_150_mm_edelstahl-295641) | 33.69 € gross | 2026-12-01, browser |
 | Precision screwdriver Torx T4 (TX 4 × 40 mm): display screws | Wera 2067 Kraftform Micro TX 4, 05118180001 | – | 1 | [Amazon.de](https://www.amazon.de/dp/B003ES5M4E) | 12.61 € gross | 2026-12-12, browser |
 | Needle file, flat blunt, 160 mm, cut 2: shortening a display screw | Glardon Vallorbe 244200.3 | – | 1 | [feines-werkzeug.de](https://www.feines-werkzeug.de/nadelfeile-flachstumpf/244200.3) | 8.31 € gross | 2026-12-12, browser |
-| Two-channel thermometer, type K (two probes included): cell and board temperature in the validation | UNI-T UT320D | – | 1, needed; buy only if none is at hand | [Reichelt UT 320D](https://www.reichelt.com/de/de/shop/produkt/digital-thermometer_-40_bis_260_c_2_kanal-228124) | 19.99 € gross | 2026-12-12, browser; its sockets taking the miniature type K plug is inferred from a UNI-T accessory listing, not stated by Reichelt or UNI-T |
-| Fine-wire thermocouple, type K, Ø0.076 mm wire, welded exposed tip, PFA, 1 m: taped to the cell and to the board in the validation | RS PRO, RS 397-1589 | – | 2, needed; buy only if none is at hand | [RS 397-1589](https://de.rs-online.com/web/p/thermoelemente/3971589) | 26.28 € net (31.27 € gross) each | 2026-12-12, search listing (page blocked) |
-| Miniature type K plug for the fine-wire thermocouple | RS PRO, RS 455-9764 | – | 2, with the thermocouples | [RS 455-9764](https://de.rs-online.com/web/p/sensor-zubehor/4559764) | 4.72 € net each | 2026-12-12, search listing (page blocked) |
-| Plug-in thermostat with probe, heating differential from 0.3 °C, setting −50 to 99 °C: holds the box at 35 °C | Inkbird ITC-308 | – | 1, needed; buy only if none is at hand | [eBay.de, Inkbird shop](https://www.ebay.de/p/27030427521) | 32.99 € gross, free shipping | 2026-12-12, search listing (page blocked) |
-| Heat mat 28 W, 53 × 28 cm, under the device in the box | Terra Exotica Heizmatte Standard, TE1001151 | – | 1, needed; buy only if a 20 to 30 W mat is not at hand | [terrarientechnik.de](https://www.terrarientechnik.de/) | 25.90 € gross | 2026-12-12, search listing; Terra Exotica's own shop lists it as no longer available, so any 20 to 30 W heat mat serves |
-| Box, about 30 × 20 × 15 cm inside, polystyrene or cardboard with a lid, a slot for the USB cable and the thermocouple wires | – | – | at hand | – | – | – |
-| Hair dryer with a low heat setting: warms the battery cover in the validation and RT2 in bring-up item 4 | – | – | at hand | – | – | – |
+| Two-channel thermometer, type K, two probes included: the cutoff's part check, bring-up item 4, the validation (three channels in all) | UNI-T UT320D | – | 2, needed; buy only if not at hand | [Reichelt UT 320D](https://www.reichelt.com/de/de/shop/produkt/digital-thermometer_-40_bis_260_c_2_kanal-228124) | 19.99 € gross each | 2026-12-12, browser; that its sockets take the miniature type K plug is inferred from a UNI-T accessory listing, not stated by Reichelt or UNI-T |
+| Fine-wire thermocouple, type K, Ø0.076 mm wire, welded exposed tip, PFA, 1 m: the three thermocouples of the validation | RS PRO, RS 397-1589 | – | 3, needed; buy only if not at hand | [RS 397-1589](https://de.rs-online.com/web/p/thermoelemente/3971589) | 26.28 € net (31.27 € gross) each | 2026-12-12, search listing (page blocked) |
+| Miniature type K plug for the fine-wire thermocouple | RS PRO, RS 455-9764 | – | 3, with the thermocouples | [RS 455-9764](https://de.rs-online.com/web/p/sensor-zubehor/4559764) | 4.72 € net (5.62 € gross) each | 2026-12-12, search listing (page blocked) |
+| Inline USB current meter, USB-C plug in and socket out, 0.05 to 5 A at 0.01 A: the input current in the validation | UNI-T UT658D (UT658DUAL) | – | 1, needed; buy only if not at hand | [Reichelt UT 658D](https://www.reichelt.com/de/en/shop/product/usb_measuring_device_usb_type-a_c-263184) | 14.95 € gross | 2026-12-12, browser |
+| Aluminium flat bar 20 × 5 mm, 1 m: a 20 mm piece as the thermal mass of the cutoff's part check | Hornbach 6069565 | – | 1, needed; buy only if a small aluminium block is not at hand | [Hornbach](https://www.hornbach.de/shop/Flachstange-Aluminium-silber-20x5-mm-1-m/6069565/artikel.html) | 7.95 € gross | 2026-12-12, browser |
+| Hair dryer: warms the cutoff in its part check and in bring-up item 4, and the battery cover in the validation | – | – | at hand | – | – | – |
+| Ice water in a sealed bag: RT2's cold limit in bring-up item 4 | – | – | at hand | – | – | – |
+| Hot-air rework station, 150 to 500 °C, adjustable air flow: U17 soldered by hand on a board ordered by the order guide's step 0, route 2; RT2's hot limit in bring-up item 4 where the hair dryer does not bring the bead to 60 °C | ZHONGDI ZD-939L | – | 1, conditional; buy only if needed and none is at hand | [Reichelt STATION ZD-939L](https://www.reichelt.com/de/en/shop/product/digital_hot_air_smd_rework_station_320w_esd-161632) | 64.99 € gross | 2026-12-12, browser |
 | HSS twist drill Ø1.0 mm, three: its shank is the depth pin for the standoff bores | HELLER 17790 | – | 1 pack | [Reichelt BOHRER S1,0MM](https://www.reichelt.com/de/en/hss-steel-drill-bit-din-338rn-1-0-mm-three-piece-set-bohrer-s1-0mm-p44061.html) | 1.85 € gross | 2026-12-12, browser |
 | USB 2.0 cable, USB-A to USB-C, 1 m | Delock 83600 | – | 1 | [Reichelt DELOCK 83600](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_kabel_c_stecker_auf_a_stecker_1_m-155778) | 4.49 € gross | 2026-12-01, browser |
 | USB 2.0 cable, USB-C to USB-C, 1 m: checks the CC pull-downs | StarTech USB2CC1M | – | 1 | [Reichelt ST USB2CC1M](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_kabel_usb-c_auf_usb-c_1_m-280354) | 16.00 € gross | 2026-12-01, browser |
 | Closed headphones, 32 Ω, 3.5 mm plug | Sennheiser HD 200 PRO (507182) | – | 1 | [Thomann 467697](https://www.thomann.de/de/sennheiser_hd_200_pro.htm) | 65 € gross | 2026-12-01, browser |
 
-- The validation of the charge cut-off (board release README, "Charge cut-off at the cell") needs the
-  two-channel thermometer, the two fine-wire thermocouples with their plugs, a box held at 35 °C by the
-  thermostat and the heat mat, and a hair dryer; it runs on one device of a build. The device lies on two
-  wooden strips above the mat, the thermostat's probe beside it. Bought new, the items above and the drill
-  come to 154.51 € gross (19.99 + 2 × 31.27 + 2 × 5.62 + 32.99 + 25.90 + 1.85, the RS plugs 4.72 € net
-  each), before the shipping of RS, Reichelt and the mat's shop. The UT320D's own probes are not
-  fine-wire; the board README asks for wires of 0.1 mm or thinner. A 7 W terrarium mat (36 °C, 40 °C
-  with insulation, by its own listing) does not hold the box at 35 °C with margin.
-- The hair dryer warms the battery cover from 30 cm or more on its lowest heat; the cover stays below
-  60 °C, under the 68 °C heat deflection temperature of PETG Basic (Bambu Lab, *PETG Basic Technical Data
-  Sheet* V3.0, ISO 75 at 1.8 MPa,
+- The cutoff's part check, bring-up item 4 and the validation of one device (board release README,
+  "Charge cut-off at the cell") need the two thermometers, the three fine-wire thermocouples with their
+  plugs, the USB current meter, the aluminium piece, a hair dryer and ice water; the validation runs in a
+  room at 20 to 25 °C. Bought new, these and the drill come to 175.40 € gross (2 × 19.99 + 3 × 31.27 +
+  3 × 5.62 + 14.95 + 7.95 + 1.85), before the shipping of RS and Reichelt; the hot-air station adds
+  64.99 € only where it is needed and not at hand. The UT320D's own probes serve the part check and item
+  4; the validation asks for wires of 0.1 mm or thinner.
+- The hair dryer warms the battery cover in the validation from a distance at most 1 K per minute at the
+  cell; the cover stays below 60 °C, under the 68 °C heat deflection temperature of PETG Basic (Bambu
+  Lab, *PETG Basic Technical Data Sheet* V3.0, ISO 75 at 1.8 MPa,
   https://store.bblcdn.com/s1/default/cb94589bf7994fdcbfa833badefae9cd/Bambu_PETG_Basic_Technical_Data_Sheet.pdf,
   accessed 2026-12-12).
 - A JST PH crimp tool for 28–30 AWG, such as the JST WC-240

@@ -15,6 +15,7 @@ slicing in [../plates/](../plates/). The single parts in print orientation are i
 | Filter knob extender | KNOB1 | 1 | [plate-2-small-parts](plate-2-small-parts.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.12mm Fine @BBL X1C, 3 mm brim |
 | Chestpiece adapter | AD1 | 1 | [plate-2-small-parts](plate-2-small-parts.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.12mm Fine @BBL X1C, 3 mm brim |
 | Display spacer frame | DSPF | 1 | [plate-2-small-parts](plate-2-small-parts.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.12mm Fine @BBL X1C, 3 mm brim |
+| Cutoff cup, bonded to the battery cover | CUP1 | 1 | [plate-2-small-parts](plate-2-small-parts.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.12mm Fine @BBL X1C, 3 mm brim |
 | Start/Stop cap | CAP1 | 1 | [plate-3-start-stop-cap](plate-3-start-stop-cap.gcode.3mf) | PETG translucent, Bambu PETG Translucent @BBL X1C | 0.12mm Fine @BBL X1C |
 | Chestpiece support pad | PAD1 | 1 | [plate-4-support-pad](plate-4-support-pad.gcode.3mf) | TPU 95A, Bambu TPU 95A HF @BBL P1S, external spool holder | 0.20mm Standard @BBL X1C |
 | Assembly nest (fixture) | FIX1 | 1 | [plate-5-assembly-nest](plate-5-assembly-nest.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.20mm Standard @BBL X1C |

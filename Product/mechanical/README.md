@@ -24,6 +24,7 @@ and the print files are generated from it. Fusion opens the STEP files and the `
 | KNOB1 | Filter knob extender | PETG | socket opening on the plate | 2 |
 | AD1 | Chestpiece adapter | PETG | standing on its rear face, stem bore vertical | 2 |
 | DSPF | Display spacer frame: four spacer columns joined by bars | PETG | column tops and bars on the plate | 2 |
+| CUP1 | Cutoff cup, bonded to the battery cover | PETG | brim on the plate, floor up as a bridge | 2 |
 | CAP1 | Start/Stop cap | PETG translucent | standing on its socket walls, touch face up | 3 |
 | PAD1 | Chestpiece support pad | TPU 95A | bonded face on the plate, half ring up | 4 |
 | GASKET1 | Acoustic seal ring Ø6.0 / Ø2.5 | silicone sheet 1.0, Shore 40A | cut, not printed | — |
@@ -39,7 +40,7 @@ CBSTSE2-6 and an M2 nut for filing them, 6 × ruthex RX-M2.5x5.7, 2 × ruthex RX
 and PLP2-100-D light pipes, Loctite 406 instant adhesive with Loctite SF 770 primer, polyimide tape,
 the Waveshare 1.28inch LCD Module (SKU 19192) with eight 30 AWG silicone wires of 17.5 to 27.0 for its
 harness, a Ø36.0 × 1.0 mineral watch glass as lens and a ring of 3M 467MP for it, the leaded NTC TDK
-B57861S0103F040, and Parker Chomerics THERM-A-GAP GEL 35VT (10 cc syringe) for U14. The
+B57861S0103F040 with the cell cutoff Sensata Airpax 67L040 in its lead, and Parker Chomerics THERM-A-GAP GEL 35VT (10 cc syringe) for U14. The
 [ordering list](../production/ordering-list.md) names the shops, the
 [print file index](exports/rev-B/print/README.md) the printed parts.
 
@@ -161,6 +162,10 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   into the gap under U14 and the wider one under the PCB, stays 1.0 or more from every part under
   the PCB but U14 and the display screw heads; the gauge lies on the PCB bottom clear of U14 and the
   screw heads; the microphone sound hole, measured on the PCB, is Ø0.6 inside the gasket bore;
+- the cell cutoff at its largest 0.4 or more from its cup with the cup and the seat printed at their
+  worst, the cup below the cell seat at every printed height, the cutoff's bracket on the cell's
+  underside inside its outline, and the cell with its cutoff out through the cover opening; the
+  battery cover swings out with its cup;
 - a region of a check that a board leaves empty passes only for the J3 body, which a board may place
   elsewhere; every other empty region fails;
 - the assembly nest: the top shell rests on it, no other part enters it, and the cap, the knob in
@@ -253,13 +258,15 @@ https://www.3djake.com/ruthex/threaded-insert-m25-70-pieces, accessed 2026-12-03
 
 ## Cell temperature
 
-Two sensors stop charging, each on its own path. RT2, a leaded NTC taped to the cell, stops charging
-through the charger's TS input below 1.9 to 6.3 °C and above 50.8 to 58.8 °C, above the cell's 45 °C
-limit. U14 stops it through the charger's enable at 38 ± 1.5 °C and is the only limit below 45 °C. U14
-sits on the PCB bottom over the cell at x 53.2, y −11.5, inside a zone the interface keeps for it
-(x 20…55, y ±15, at most 0.7 below the PCB); soldered to the board, it reads at most about half of the
-cell's temperature through the gel. The board release README ("Charge cut-off at the cell") derives
-this and gives the validation, its criteria and the measures if it fails. Parker Chomerics THERM-A-GAP GEL 35VT [11] joins U14 to the face of the
+Four limits stop charging, each on its own path; the board release README ("Charge cut-off at the
+cell") derives them, and gives the checks and the measures if one fails. The cell's charge range is 0 to
+45 °C. At the cell, the cell cutoff in RT2's lead, a Sensata Airpax 67L040 bimetal thermostat, normally
+closed, opens at 40 ± 5 °C and closes again at least 4 °C lower and not below 20 °C [14]; open, it takes
+RT2 off the charger's TS input, and charging stops. RT2, a leaded NTC taped to the cell, stops charging
+below 1.9 to 6.3 °C and above 50.8 to 58.8 °C. On the board, U14 stops it through the charger's enable
+at 38 ± 1.5 °C; it sits on the PCB bottom over the cell at x 53.2, y −11.5, inside a zone the interface
+keeps for it (x 20…55, y ±15, at most 0.7 below the PCB), and, soldered to the board, it reads at most
+about half of the cell's temperature through the gel. Parker Chomerics THERM-A-GAP GEL 35VT [11] joins U14 to the face of the
 cell. Its data sheet calls the gel "fully cured", with "no secondary curing required"; it is tacky, insulating (8 kV/mm), conducts
 3.5 W/(m·K), resists slump in vertical application and is reworkable. The printed gauge FIX2 sets
 its dose: it lies on the PCB bottom in the open cell bay, its holes over the two display screw heads
@@ -280,10 +287,34 @@ in the same place, where the gel joins again. A new cell needs a new dose: the g
 old cell and U14 when the cell comes out, so it is wiped off U14 and the PCB with a lint-free swab
 and dosed again with the gauge, followed by the trial closing.
 
-On one device of a build, a control run without gel before the gel is dosed and the validation after
-the final closing, both from the board release README, show whether U14 stops charging before the cell
-reaches 45 °C; until one device has passed, no device charges unattended. Condition of use: do not
-charge in direct sun or on a warm surface.
+What the U14 tests show: its electrical trip test on the open board shows that U14, Q4 and R45 stop
+charging; the trial closing shows that the gel touches the cell over U14. No test of this assembly
+shows how closely U14 follows the cell; the cell cutoff and RT2 set the limits at the cell.
+
+On one device of a build, the validation of the board release README, after the final closing in a
+room at 20 to 25 °C, shows that charging stops before the hotter cell thermocouple reads 45 °C when the
+battery cover is warmed from outside. A device that has not passed runs in bench mode, with R3 off the
+board, which stops charging. Conditions of use: charge at room temperature, not in direct sun or on a
+warm surface; no unattended charging of a build until one device has passed; no use on a patient while
+USB-C is connected until the assembled device has passed the dielectric-strength and leakage tests.
+
+**The cell cutoff.** Its TO-220 package, 10.16 ± 0.13 wide, 4.70 ± 0.25 thick and 15.24 long from the
+end of its copper bracket to its leads [14], does not fit on the cell's rear face beside J3, nor
+between the cell and the PCB or the bay walls. It lies under the cell: its bracket taped flat with
+polyimide tape to the cell's underside at the rear end, x 10.5…20.7, y −0.6…14.6, leads towards −y,
+through an opening of the battery cover, in a printed cup, CUP1, whose 1.0 × 1.2 brim is bonded with
+Loctite 406 to the cover's outer face around the opening. Opening and cup leave 0.4 around the largest
+part, 10.42 × 15.98 × 4.95, two printed heights and 0.1 more, and the cup stays below the cover's
+outer face, so the cell rests on the cover's seat all round the opening and nothing presses the cutoff
+against the pouch: the cell touches only its flat
+bracket face, at every cell thickness, since swelling moves the cell's top face, not its underside.
+The cup's floor stands 5.0 below the cover's outer face, at the rear end of the cover. The underside
+is the face that a warm surface or the sun on the battery cover heats first, the case in which the
+cell runs hotter than the board and U14 lags; the validation measures how much hotter the face under
+the middle of the cover runs. The cutoff's wires leave the cup through a channel behind the cell's
+rear face and run with RT2's leads up the wire channel to the pads. As a conductor in the cell bay it
+counts in the patient-protection distances, which it keeps by its place at the rear end. The cell
+cutoff moves to a new cell with the NTC.
 
 The leaded NTC TDK B57861S0103F040 (bead Ø2.41 × 6.5, 50 mm AWG 30 leads [12]) is soldered to two
 wire pads on the PCB bottom and taped upright to the rear face of the cell beside its leads, leads
@@ -300,6 +331,10 @@ wires, Series B57861S*, data sheet, January 2018, mounting instructions p. 7,
 https://www.tdk-electronics.tdk.com/inf/50/db/ntc/NTC_Mini_sensors_S861.pdf;
 bead and leads as listed by Mouser for B57861S0103F040,
 https://www.mouser.com/ProductDetail/EPCOS-TDK/B57861S0103F040; both accessed 2026-12-12.
+[14] Sensata, *Airpax 6700 Series, TO-220 Subminiature Bimetal Disc Thermostat*, data sheet, Rev.
+05/14/2025, pp. 2–4 (dimensions p. 3).
+https://www.sensata.com/sites/default/files/a/sensata-6700-series-subminiature-bimetal-disc-thermostats-datasheet.pdf,
+accessed 2026-12-12.
 
 ## Display
 
@@ -415,13 +450,16 @@ force of the shell screws would go into the TL1240RQ's end stop (0.25 travel) an
 actuator. A foam mat at least 3 thick serves when no nest is at hand.
 
 0. Measure the bought parts before any of them is changed: the display module's pad row and
-   standoff bores (Display), the cell's thickness and the lens. A module, cell or lens outside its range
-   stays unchanged and goes back for replacement.
-1. Solder SW1, J3, U14, the J2 stakes and RT2 by hand (RT2's bead stays loose), flash the firmware
-   over USB-C and run the bring-up of the board release README on the open board, where BOOT, RESET
-   and the top-side test points are still reachable. With RT2 fitted, the charger's TS input is in
-   range from a room temperature of about 10 °C up; a jumper cut for a bring-up check is bridged again
-   before the board goes into the housing.
+   standoff bores (Display), the cell's thickness, the lens, and each cell cutoff in the part check of
+   the board release README (opens at 35.0 to 45.0 °C, closes again at 26 °C or above, two cycles). A
+   module, cell, lens or cutoff outside its range stays unchanged and goes back.
+1. Solder SW1, J3, U14, the J2 stakes, RT2 and the cell cutoff in RT2's lead by hand (RT2's bead and
+   the cutoff stay loose), flash the firmware over USB-C and run the bring-up of the board release
+   README on the open board, where BOOT, RESET and the test points of both sides are still reachable.
+   With RT2 and the cutoff fitted, the charger's TS input is in range from a room temperature of about
+   10 °C up; a jumper cut for a bring-up check is bridged again before the board goes into the housing.
+   Bond the cutoff cup CUP1 to the battery cover's outer face, its brim around the opening and its
+   cavity in line with the opening, with Loctite 406.
 2. Break off the two support tubes under the rear bosses of the bottom shell first: the H1 tube's
    Ø3.6 bore would stop the Ø5.0 head of the H1 screw. Then press the heat-set inserts: five
    RX-M2.5x5.7 into the top-shell bosses; into the loose bottom shell one RX-M2.5x5.7 into the
@@ -447,7 +485,7 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    board, solder them to the J4 pads and tape them flat beside the pads. Check: the display shows its
    test pattern. Set the filter slide to its middle position and lay the PCB in face down; turn each
    wheel until its hex enters the encoder.
-7. Lead RT2 with its bead out through the cell-bay opening of the bottom shell and lay the shell on,
+7. Lead RT2 and the cutoff out through the cell-bay opening of the bottom shell and lay the shell on,
    its tongues into the jack notch and the wheel slots; fasten the five
    M2.5 × 16 screws from the underside: steel at H1, polyamide 66 at H2 to H5.
 8. USB check: connect a USB-C cable. The device runs, and Start/Stop, the filter knob in its three
@@ -459,28 +497,27 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     M2 × 6.
 11. Bond the support pad under the front end with Loctite 406; press the chestpiece stem into the
     adapter with the diaphragm down.
-12. Tape the leaded NTC, soldered to its two pads on the PCB bottom, upright to the rear face of the
-    cell beside its leads with polyimide tape, leads up. On the one device that is validated, first
-    fit the two thermocouples (assembly plan, V0: one on the PCB bottom at x 53.2, y −2.0, one on the
-    cell's top face at x 43.2, y −8.0, both wires out under the cover's edges), lay the cell in, close
-    the cover and make the control run without gel of the board release README; then cover and cell out
-    again, the NTC and the cell thermocouple staying on the cell and the board thermocouple on the PCB.
-    Lay the gel gauge FIX2 on the PCB bottom in the open bay, its holes over the two display screw heads
-    at y −13.35; dispense THERM-A-GAP GEL 35VT onto U14 inside the window, clear of its wall, until the
-    dome stands above the gauge, draw a straight edge along the gauge top and lift the gauge straight
-    off. Plug the cell and lay it into the bay with its leads to the rear, on the polyimide pull tab.
+12. Measure the cell's voltage at its plug (3.6 to 3.9 V on the validated device). Lay the gel gauge
+    FIX2 on the PCB bottom in the open bay, its holes over the two display screw heads at y −13.35;
+    dispense THERM-A-GAP GEL 35VT onto U14 inside the window, clear of its wall, until the dome stands
+    above the gauge, draw a straight edge along the gauge top and lift the gauge straight off. Tape the
+    cutoff's bracket flat to the cell's underside at its rear end and the leaded NTC upright to the
+    rear face of the cell beside its leads, leads up, both with polyimide tape. On the validated device,
+    fit the three thermocouples of the board release README (assembly plan, M15). Plug the cell and lay
+    it into the bay with its leads to the rear, on the polyimide pull tab, the cutoff into its cup.
 13. Trial closing: hook the cover in at the front, swing it up and fasten the screw; then take the
     cover and the cell out again. The gel shows a flat imprint of the cell, Ø3.0 or more, over U14;
     with less, add gel with the gauge and repeat. Put the same cell back in the same place, hook the
     cover in, swing it up and fasten the screw. Cell check: without the USB-C cable the device starts
     from the cell; with the cable the charge light comes on. On the validated device, the validation of
-    the board release README follows.
+    the board release README follows (assembly plan, V1).
 
 Loctite 406 bonds the TPU pad and the PETG directly; the silicone gasket gets the SF 770 primer,
 which for Loctite 401 on silicone rubber raises the shear strength about threefold (Henkel, *Design Guide for Bonding Rubber and
 Thermoplastic Elastomers*, LT-2662A, 2011, pp. 62–63). A spare cell is a service part with its
-PHR-2 plug already crimped on. Changing the cell takes the cover screwdriver, the NTC moved over to
-the new cell, and a new gel dose with the gauge FIX2 and its trial closing (Cell temperature).
+PHR-2 plug already crimped on. Changing the cell takes the cover screwdriver, the NTC and the cell
+cutoff moved over to the new cell, and a new gel dose with the gauge FIX2 and its trial closing (Cell
+temperature).
 
 ## Print settings
 
@@ -493,12 +530,12 @@ their designed supports. Elephant-foot compensation 0.15; thick bridges on. The 
 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
-| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 47 min | 43.8 g |
-| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1, DSPF | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 39 min | 4.8 g |
+| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 47 min | 43.3 g |
+| [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1, DSPF, CUP1 | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 41 min | 6.0 g |
 | [plate-3-start-stop-cap](exports/rev-B/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 7 min | 0.6 g |
 | [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.6 g |
 | [plate-5-assembly-nest](exports/rev-B/print/plate-5-assembly-nest.gcode.3mf) | FIX1, FIX2 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 33 min | 20.5 g |
-| [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 20 min | 6.3 g |
+| [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 20 min | 6.2 g |
 
 Times and weights are the slicer's estimates in the sliced files. TPU prints from the external
 spool holder, not through the AMS. The plate models without slicing are in
