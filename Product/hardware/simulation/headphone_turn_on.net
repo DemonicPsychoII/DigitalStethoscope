@@ -9,7 +9,7 @@
 Vdriver headphone_left_driver 0 PWL(0 0 {ramp_time} {common_mode})
 C23 headphone_left_driver headphone_left_coupled {value_C23*coupling_retention}
 C24 headphone_left_driver headphone_left_coupled {value_C24*coupling_retention}
-R56 headphone_left_coupled headphone_left {max(value_R56,1m)}
+RFB3 headphone_left_coupled headphone_left {ferrite_bead_resistance}
 R20 headphone_left 0 {value_R20}
 Rheadphone headphone_left 0 {load}
 .tran 0 3 0 0.2m uic

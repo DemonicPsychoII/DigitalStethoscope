@@ -68,6 +68,7 @@ DATASHEET_FIGURES = {
     "vhot_typical": (0.115, "BQ25185 §5.5 VHOT_ENTRY 0.105 / 0.115 / 0.125 V"),
     "vhot_tolerance": (0.01 / 0.115, "BQ25185 §5.5 VHOT_ENTRY"),
     "resistor_tolerance": (0.01, "1 % resistors of design.py (0402WGF...)"),
+    "ferrite_bead_resistance": (0.34, "BLM15AX601SN1D (FB3, FB4) DC resistance 0.34 ohm maximum"),
     "ntc_r25": (10e3, "MURATA R25 = 10 kohm"),
     "ntc_r25_tolerance": (0.01, "MURATA ...F (R25 +-1 %)"),
     "ntc_b_tolerance": (0.01, "MURATA B25/50 3380 K +-1 %"),
@@ -147,7 +148,7 @@ def cubic_fit(points):
     return [right[i] / normal[i][i] for i in range(3)]
 
 DESIGN_REFERENCES = ["R3", "R4", "R8", "R9", "R10", "R11", "R12", "R17", "R20", "R39", "R40", "R41", "R42",
-                     "R43", "R44", "R45", "R46", "R47", "R48", "R50", "R51", "R56", "R27", "R22", "R73", "R74", "R75", "C11", "C3", "C5", "C6", "C7",
+                     "R43", "R44", "R45", "R46", "R47", "R48", "R50", "R51", "R27", "R22", "R73", "R74", "R75", "C11", "C3", "C5", "C6", "C7",
                      "C8", "C23", "C24", "L1", "R1", "R2"]
 
 

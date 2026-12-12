@@ -1,5 +1,5 @@
 * Headphone output, left channel: TLV320DAC3100 driver (ideal voltage source), C23 and C24 in parallel,
-* the 0 ohm link R56, the 1 kohm tip bleed R20 and the headphone. The right channel has the 10 kohm bleed R21
+* the ferrite bead FB3 (its DC resistance; its impedance rises far above the audio band), the bleed R20 and the headphone. The right channel has the 10 kohm bleed R21
 * and is less loaded. Capacitance: nominal x DC-bias retention at the common mode x tolerance limit.
 .include params.inc
 .options tnom=25
@@ -9,7 +9,7 @@
 Vdriver headphone_left_driver 0 AC 1
 C23 headphone_left_driver headphone_left_coupled {value_C23*capacitance_factor}
 C24 headphone_left_driver headphone_left_coupled {value_C24*capacitance_factor}
-R56 headphone_left_coupled headphone_left {max(value_R56,1m)}
+RFB3 headphone_left_coupled headphone_left {ferrite_bead_resistance}
 R20 headphone_left 0 {value_R20}
 Rheadphone headphone_left 0 {load}
 .ac dec 200 1 100k

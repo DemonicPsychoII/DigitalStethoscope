@@ -69,7 +69,8 @@ defaults; pointing `APPDATA` at a copy of `generator/freerouting-home` uses the 
 the nets of the class `Priority` first, no via in or touching a pad. Freerouting's optimiser has no time limit,
 and on this board it runs for hours without writing a session. The router needs about 14 GB of Java heap on this
 board (`-Xmx14g`). For a given `board.dsn` its result is reproducible; `routing/board.ses` is the session the
-board is built from.
+board is built from. The session's placement section names every part; a reference renamed in `design.py`
+is renamed there as well, because KiCad's session import stops at a part the board does not hold.
 
 `library.py` and `models.py` rebuild the project library from the LCSC parts (easyeda2kicad
 output) and KiCad's library; the library is committed, so they run only when a part changes.

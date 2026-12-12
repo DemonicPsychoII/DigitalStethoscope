@@ -775,6 +775,14 @@ and raised the long signals' outer-layer length from 301 to 326 mm. Job 53 is dr
 `finish.py` kept its stitching vias clear of other nets only and put one onto the module's GND pad U1.40 at
 (113.40, 9.50); it now keeps every stitching via 0.05 mm off all SMD pads, as `plane_vias.py` does.
 
+Headphone outputs: R56 and R57 (0 Ω) are ferrite beads FB3 and FB4 (project designators FBn), Murata
+BLM15AX601SN1D, LCSC C76886 (Extended; JLCPCB's Basic library has no 0402 bead, only C14709 in 0603):
+600 Ω ± 25 % at 100 MHz, 0.34 Ω DC resistance, 500 mA, on the same R_0402 land; the cheapest qualifying
+in-stock part (USD 0.0059, 6,610 in stock, JLCPCB API 2026-12-12 01:09; others 0.0084…0.0435). The
+headphone simulations model each bead by its 0.34 Ω (corner 15.7 Hz into 32 Ω, level −0.09 dB). The
+session `routing/board.ses` names every part in its placement section; its two lines for R56 and R57 now
+name FB3 and FB4, because KiCad's SES import stops at a part the board does not hold.
+
 Ordering note: the via covering of the order is "Epoxy Filled & Capped" (JLCPCB's default for six and more
 layers, via diameters 0.15…0.55 mm). It is required: U3's two exposed-pad vias lie in its paste opening and
 U7's five in the gaps of its paste windows; only filled and capped vias keep the solder under these pads.

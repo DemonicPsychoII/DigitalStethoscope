@@ -82,6 +82,8 @@ C_18P = ("C", "C_0402", "18pF C0G", "C1549", "0402CG180J500NT", "FH")
 C_10U_25V = ("C", "C_0805", "10uF 25V", "C15850", "CL21A106KAYNNNE", "Samsung")
 C_220U = ("C", "C_1206", "220uF 6.3V", "C412252", "GRM31CR60J227ME11L", "Murata")
 FERRITE = ("FerriteBead", "L_0603", "120R@100MHz", "C14709", "BLM18PG121SN1D", "Murata")
+# A 1005 (0402) bead takes the same land as an 0402 resistor; JLCPCB's Basic library holds no 0402 bead.
+FERRITE_0402 = ("FerriteBead", "R_0402", "600R@100MHz", "C76886", "BLM15AX601SN1D", "Murata")
 
 
 def passive(reference, kind, net_1, net_2, sheet, place, description=""):
@@ -324,10 +326,10 @@ passive("C23", C_220U, "HEADPHONE_LEFT_DRIVER", "HEADPHONE_LEFT_COUPLED", "audio
 passive("C24", C_220U, "HEADPHONE_LEFT_DRIVER", "HEADPHONE_LEFT_COUPLED", "audio", (20.78, 12.4, 180))
 passive("C25", C_220U, "HEADPHONE_RIGHT_DRIVER", "HEADPHONE_RIGHT_COUPLED", "audio", (25.57, 11.9, 180))
 passive("C26", C_220U, "HEADPHONE_RIGHT_DRIVER", "HEADPHONE_RIGHT_COUPLED", "audio", (27.12, 9.29, 180))
-passive("R56", R_0, "HEADPHONE_LEFT_COUPLED", "HEADPHONE_LEFT", "audio", (15.03, 1.08, 180),
-        description="Series link of the left output; a resistor here limits the headphone level")
-passive("R57", R_0, "HEADPHONE_RIGHT_COUPLED", "HEADPHONE_RIGHT", "audio", (13.4, 14.0, 90),
-        description="Series link of the right output; a resistor here limits the headphone level")
+passive("FB3", FERRITE_0402, "HEADPHONE_LEFT_COUPLED", "HEADPHONE_LEFT", "audio", (15.03, 1.08, 180),
+        description="Ferrite bead in the left output: keeps clock harmonics on the output off the headphone cable")
+passive("FB4", FERRITE_0402, "HEADPHONE_RIGHT_COUPLED", "HEADPHONE_RIGHT", "audio", (13.4, 14.0, 90),
+        description="Ferrite bead in the right output: keeps clock harmonics on the output off the headphone cable")
 passive("R20", R_3K3, "HEADPHONE_LEFT", GND, "audio", (19.52, 7.43, -90))
 passive("R21", R_10K, "HEADPHONE_RIGHT", GND, "audio", (10.0, 12.8, 0))
 part("U8", "TPD1E10B06", "TPD1E10B06_X1SON-2", "TPD1E10B06DPYR", {"1": "HEADPHONE_LEFT", "2": GND},

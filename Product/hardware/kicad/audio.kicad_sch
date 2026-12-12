@@ -380,6 +380,161 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "DigitalStethoscope:FerriteBead"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "FB"
+				(at -3.81 0.635 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "FerriteBead"
+				(at 3.81 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Datasheet" "~"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "Description" "Ferrite bead"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_keywords" "L ferrite bead inductor filter"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(property "ki_fp_filters" "Inductor_* L_* *Ferrite*"
+				(at 0 0 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(hide yes)
+				)
+			)
+			(symbol "FerriteBead_0_1"
+				(polyline
+					(pts
+						(xy -2.7686 0.4064)
+						(xy -1.7018 2.2606)
+						(xy 2.7686 -0.3048)
+						(xy 1.6764 -2.159)
+						(xy -2.7686 0.4064)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 1.27)
+						(xy 0 1.2954)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 -1.27)
+						(xy 0 -1.2192)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "FerriteBead_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 2.54)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 2.54)
+					(name "~"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "DigitalStethoscope:R"
 			(pin_numbers
 				(hide yes)
@@ -5614,15 +5769,15 @@
 		)
 	)
 	(symbol
-		(lib_id "DigitalStethoscope:R")
+		(lib_id "DigitalStethoscope:FerriteBead")
 		(at 181.61 59.69 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0c53c318-6d03-55e3-a3c8-21fe1100196b")
-		(property "Reference" "R56"
+		(uuid "56c5bf1e-50c7-5ccb-b779-959b7ca7c979")
+		(property "Reference" "FB3"
 			(at 184.15 58.42 0)
 			(effects
 				(font
@@ -5631,7 +5786,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "600R@100MHz"
 			(at 184.15 60.96 0)
 			(effects
 				(font
@@ -5658,7 +5813,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Series link of the left output; a resistor here limits the headphone level"
+		(property "Description" "Ferrite bead in the left output: keeps clock harmonics on the output off the headphone cable"
 			(at 181.61 59.69 0)
 			(effects
 				(font
@@ -5667,7 +5822,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C76886"
 			(at 181.61 59.69 0)
 			(effects
 				(font
@@ -5676,7 +5831,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF0000TCE"
+		(property "MPN" "BLM15AX601SN1D"
 			(at 181.61 59.69 0)
 			(effects
 				(font
@@ -5685,7 +5840,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "Murata"
 			(at 181.61 59.69 0)
 			(effects
 				(font
@@ -5704,15 +5859,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "e24a5f70-4a96-59d8-b619-23576dbe7449")
+			(uuid "943b758d-26eb-5456-a5e1-48e9b892e35c")
 		)
 		(pin "2"
-			(uuid "6ef5501c-913a-564d-91c5-e94068e89591")
+			(uuid "7235b0c9-f4d1-55e3-a781-59f8e6893c73")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
-					(reference "R56")
+					(reference "FB3")
 					(unit 1)
 				)
 			)
@@ -5727,7 +5882,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7c9983bf-5201-53d2-a862-674ee407ea43")
+		(uuid "dec9dd1e-77b9-5357-b7cc-e063f8691646")
 	)
 	(global_label "HEADPHONE_LEFT_COUPLED"
 		(shape passive)
@@ -5739,7 +5894,7 @@
 			)
 			(justify left)
 		)
-		(uuid "6e21fc7b-7cd9-5771-8336-5fa487ae792a")
+		(uuid "e3e0bb38-3b55-581e-b6d1-bdfc65723124")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 181.61 53.34 0)
 			(effects
@@ -5759,7 +5914,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bf9268fe-ed4c-598c-b3ee-596399f32049")
+		(uuid "219b4832-ab76-5338-85a1-0c3204f3925f")
 	)
 	(global_label "HEADPHONE_LEFT"
 		(shape passive)
@@ -5771,7 +5926,7 @@
 			)
 			(justify right)
 		)
-		(uuid "3e8411a1-9db3-5fe5-b24d-c62d4c849626")
+		(uuid "ca2e7ab4-02bc-584e-8b70-da9043687438")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 181.61 66.04 0)
 			(effects
@@ -5783,15 +5938,15 @@
 		)
 	)
 	(symbol
-		(lib_id "DigitalStethoscope:R")
+		(lib_id "DigitalStethoscope:FerriteBead")
 		(at 187.96 60.96 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "29e7a53b-1974-5843-81ec-b1ee9d09777e")
-		(property "Reference" "R57"
+		(uuid "e9b07618-1faf-55d8-bf27-7ae21c17f09c")
+		(property "Reference" "FB4"
 			(at 190.5 59.69 0)
 			(effects
 				(font
@@ -5800,7 +5955,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0"
+		(property "Value" "600R@100MHz"
 			(at 190.5 62.23 0)
 			(effects
 				(font
@@ -5827,7 +5982,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Series link of the right output; a resistor here limits the headphone level"
+		(property "Description" "Ferrite bead in the right output: keeps clock harmonics on the output off the headphone cable"
 			(at 187.96 60.96 0)
 			(effects
 				(font
@@ -5836,7 +5991,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C17168"
+		(property "LCSC" "C76886"
 			(at 187.96 60.96 0)
 			(effects
 				(font
@@ -5845,7 +6000,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF0000TCE"
+		(property "MPN" "BLM15AX601SN1D"
 			(at 187.96 60.96 0)
 			(effects
 				(font
@@ -5854,7 +6009,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "UNI-ROYAL"
+		(property "Manufacturer" "Murata"
 			(at 187.96 60.96 0)
 			(effects
 				(font
@@ -5873,15 +6028,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "ce30cc49-3b74-52b3-9083-bd575f6e842d")
+			(uuid "541b152a-464e-526c-82b9-4e6bfeeebe53")
 		)
 		(pin "2"
-			(uuid "e4bf358e-d700-5e31-936e-3646a92d545e")
+			(uuid "5e4bb0a6-eeff-565b-a16a-e1928a920785")
 		)
 		(instances
 			(project "DigitalStethoscope"
 				(path "/19740c61-54f0-57e8-8483-62f35dc83370/ea321045-54c7-5972-b880-098187f6839a"
-					(reference "R57")
+					(reference "FB4")
 					(unit 1)
 				)
 			)
@@ -5896,7 +6051,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3e91bb30-ca5a-5293-9b70-c12519b42304")
+		(uuid "553bb807-0399-5810-a2e5-bbb437820515")
 	)
 	(global_label "HEADPHONE_RIGHT_COUPLED"
 		(shape passive)
@@ -5908,7 +6063,7 @@
 			)
 			(justify left)
 		)
-		(uuid "448c60a9-ef85-5500-8edd-e09db2a0eea9")
+		(uuid "e47d1062-cdc2-5e74-8dca-4fab3fcd4cc6")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 187.96 54.61 0)
 			(effects
@@ -5928,7 +6083,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9d5b1ce6-c21d-5e30-b73a-76f8910fdb7f")
+		(uuid "4e1613a0-28c4-576c-8851-a3bef3863f5c")
 	)
 	(global_label "HEADPHONE_RIGHT"
 		(shape passive)
@@ -5940,7 +6095,7 @@
 			)
 			(justify right)
 		)
-		(uuid "20779529-59d3-56ed-8c1a-cb5b76e4081d")
+		(uuid "a2ef94a9-4fde-5c05-8fd5-2c02c086e8b7")
 		(property "Intersheetrefs" "${INTERSHEET_REFS}"
 			(at 187.96 67.31 0)
 			(effects
