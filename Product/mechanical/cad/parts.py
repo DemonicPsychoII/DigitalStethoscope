@@ -118,7 +118,7 @@ COVER_TAB_FOOT = 0.6  # vertical front face of a tab above the underside
 COVER_TAB_REACH = 1.4  # tab tip in front of the cover edge
 COVER_TAB_HEADROOM = 0.35  # space above the tabs so the cover can swing out about their lower edge
 COVER_COLUMN_NOTCH_RADIUS = (contract.ADAPTER_COLUMN_DIAMETER + 0.4) / 2 + 1.2 + SPLIT_CLEARANCE
-COVER_LABEL = (39.0, 22.0, 0.2, 38.0)  # recess for a 38.1 × 21.2 label: length, width, depth, centre x
+COVER_LABEL = (39.0, 22.0, 0.2, 43.0)  # recess for a 38.1 × 21.2 label: length, width, depth, centre x; in front of the cutoff cup
 COVER_NAIL_NOTCH = (1.8, 8.0, 0.8, 5.0)  # depth in x from the rear face, width, height, centre y
 # The cover forms the rear R3 edge up to the bottom-wall top, so the rear wall of the bottom shell
 # over the cover ends 1.2 or more thick instead of in a feather edge. Where these y ranges cross the
@@ -752,11 +752,12 @@ def battery_cover() -> Part:
     cover -= box(label_x - label_length / 2, label_x + label_length / 2, -label_width / 2, label_width / 2, -1, label_depth)
     pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max = contract.CELL_POCKET
     cover -= box(pocket_x_min, pocket_x_max, pocket_y_min, pocket_y_max, contract.CELL_SEAT_Z, contract.WALL_BOTTOM + 1)
+    cover -= contract.cutoff_cover_opening()
     inner = contract.CELL_SEAT_Z
     # The marks lie outside the label recess, so 1.3 of cover remains under them.
     if MARKINGS:
-        cover -= deboss(text_sketch("CELL LEADS", 3.0), surface_plane((40.0, 14.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
-        cover -= deboss(arrow_sketch(9.0, 1.2), surface_plane((12.0, 14.0, inner), (1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+        cover -= deboss(text_sketch("CELL LEADS", 3.0), surface_plane((50.0, 14.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
+        cover -= deboss(arrow_sketch(9.0, 1.2), surface_plane((26.0, 14.0, inner), (1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
         cover -= deboss(text_sketch(f"DS BC1 REV {REVISION}", 2.5), surface_plane((40.0, -14.0, inner), (-1, 0, 0), (0, 0, 1)), MARK_DEPTH_INSIDE)
     return Part(
         "BC1",
@@ -764,6 +765,18 @@ def battery_cover() -> Part:
         cover,
         material="PETG",
         print_note="outer face on the plate; the two hook tabs print as 45° faces, the label recess as one bridged layer",
+    )
+
+
+def cutoff_cup() -> Part:
+    """The cup under the cell cutoff, its brim bonded to the battery cover's outer face."""
+    return Part(
+        "CUP1",
+        "Cutoff cup",
+        contract.cutoff_cup(),
+        material="PETG",
+        print_rotation=(180.0, 0.0, 0.0),
+        print_note="brim and wall tops on the plate, floor up as a bridge",
     )
 
 
@@ -1143,7 +1156,7 @@ def display_frame() -> Part:
 
 
 def housing_parts() -> list[Part]:
-    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_frame()]
+    return [top_shell(), bottom_shell(), battery_cover(), volume_wheel(1), volume_wheel(-1), button_cap(), knob_extender(), support_pad(), display_frame(), cutoff_cup()]
 
 
 def adapter_parts(parameters: dict[str, float] | None = None) -> list[Part]:

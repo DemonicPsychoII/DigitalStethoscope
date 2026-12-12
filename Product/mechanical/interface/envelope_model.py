@@ -126,6 +126,25 @@ U14_GEL_CONTACT_DIAMETER = 3.0  # smallest flat imprint of the cell on the gel o
 # accepts cells within this range.
 CELL_THICKNESS_ACCEPTED = (9.0, CELL_THICKNESS_DELIVERED)
 NTC_WIRE_CHANNEL = (2.5, 10.0, 3.0, 8.0)  # x range, y range; from the cover up to the PCB bottom
+# Cell cutoff in RT2's lead: Sensata Airpax 67L040, a bimetal thermostat in a TO-220-2 package with a
+# nickel-plated copper bracket, normally closed, open on rise at 40 ± 5 °C. Body and bracket 10.16 ± 0.13
+# wide, 4.70 ± 0.25 thick, 15.24 long from the bracket end to the lead exit (29.59 ± 0.74 overall less the
+# 14.35 leads); leads 0.76 × 0.33 at 5.08 pitch, 2.79 from the bracket face, cut to about 5. Too tall for
+# the rear face of the cell beside J3, it lies with its bracket taped flat to the cell's underside at the
+# rear end, the face that a warm surface or the sun on the battery cover heats first. A printed cup, CUP1,
+# under an opening of the battery cover, its brim bonded to the cover's outer face, holds it free: the cell rests on the cover's seat around
+# the opening, and nothing presses the part against the pouch. Its leads point to −y, and its wires run in
+# the cup's channel behind the cell's rear face up into the rear zone and along RT2's leads.
+CELL_CUTOFF_SIZE = (10.16, 15.24, 4.70)  # x (width), y (bracket end to lead exit), z (thickness)
+CELL_CUTOFF_TOLERANCE = (0.13, 0.74, 0.25)
+CELL_CUTOFF_ORIGIN = (10.5, -0.6)  # x of its −x side, y of its lead end
+CELL_CUTOFF_TAPE = 0.06  # polyimide tape between the bracket and the cell
+CELL_CUTOFF_LEAD = (5.08, 0.76, 0.33, 2.79, 5.0)  # pitch, width, thickness, offset from the bracket face, length
+CUTOFF_CUP_CLEARANCE = 0.4  # around the largest part, inside the cup: two printed heights and 0.1
+CUTOFF_CUP_WALL = 1.2
+CUTOFF_CUP_LEAD_ROOM = 5.8  # beyond the lead end, for the leads and their joints
+CUTOFF_CUP_CHANNEL = (8.6, -6.0, -3.0, -1.0)  # wire channel behind the cell's rear face: x min, y range, floor z
+CUTOFF_CUP_BRIM = (1.0, 1.2)  # width around the cup's walls, thickness; bonded to the cover's outer face
 CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
 CELL_TO_BAY_PARTS_WORST_MINIMUM = 0.4  # cell after cycling to U14 under the PCB, the same
 COVER = (0.0, 64.0, -19.0, 19.0)  # the cover forms the rear R3 edge below the bottom-wall top
@@ -507,8 +526,8 @@ ASSEMBLY_SEQUENCE = (
     AssemblyStep("two M2 x 6 adapter screws driven in from below", ("SCR-AD1", "SCR-AD2"), (0.0, 0.0, -1.0), 12.0),
     AssemblyStep("support pad bonded under the front end", ("PAD1",), (0.0, 0.0, -1.0), 3.0),
     AssemblyStep("chestpiece stem pushed into the adapter", ("CP1", "CP1-STEM"), (1.0, 0.0, 0.0), 15.0),
-    AssemblyStep("cell plugged in and laid into the bay", ("BT1",), (0.0, 0.0, -1.0), 16.0),
-    AssemblyStep("battery cover laid on", ("BC1",), (0.0, 0.0, -1.0), 6.0),
+    AssemblyStep("cell plugged in and laid into the bay, the cutoff taped to its underside", ("BT1", "CUT1"), (0.0, 0.0, -1.0), 16.0),
+    AssemblyStep("battery cover laid on, its cutoff cup bonded on", ("BC1", "CUP1"), (0.0, 0.0, -1.0), 6.0),
     AssemblyStep("battery cover screw driven in", ("SCR-BC",), (0.0, 0.0, -1.0), 12.0),
 )
 
@@ -673,6 +692,7 @@ def housing_parts() -> list[Part]:
     cover -= cylinder_z(*COVER_SCREW, 5.6, -1.0, COVER_COUNTERBORE_DEPTH)
     cover -= cylinder_z(*COVER_SCREW, 2.8, -1.0, COVER_PAD_TOP_Z + 1.0)
     cover -= box(CELL_POCKET[0], CELL_POCKET[1], CELL_POCKET[2], CELL_POCKET[3], CELL_SEAT_Z, WALL_BOTTOM + 0.01)
+    cover -= cutoff_cover_opening()
     body = shell - cover_region
     top_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, SHELL_SPLIT_Z, BODY_HEIGHT + 1)
     bottom_shell = body & box(-1, BODY_LENGTH + 1, -BODY_WIDTH, BODY_WIDTH, -1, SHELL_SPLIT_Z - SPLIT_GAP)
@@ -786,6 +806,7 @@ def housing_parts() -> list[Part]:
         Part("HSG-T", "Top shell", "housing", top_shell, source="contract §2"),
         Part("HSG-B", "Bottom shell", "housing", bottom_shell, source="contract §2"),
         Part("BC1", "Battery cover", "housing", cover, source="contract §8"),
+        Part("CUP1", "Cutoff cup, bonded to the battery cover", "housing", cutoff_cup(), source="contract §8"),
     ] + parts
 
 
@@ -1047,6 +1068,17 @@ def component_parts() -> list[Part]:
             source="JST PH catalogue TSSC017.01, pp. 1-2",
         ),
         Part(
+            "CUT1",
+            "Cell cutoff Sensata Airpax 67L040, bracket taped to the cell's underside, in RT2's lead",
+            "component",
+            cell_cutoff(),
+            side="cell",
+            orientation="bracket up against the cell, leads towards -y; below the housing's underside inside its cup",
+            source="Sensata, Airpax 6700 Series data sheet, Rev. 05/14/2025, p. 3",
+            metal=True,
+            protrudes=True,
+        ),
+        Part(
             "BT1",
             "Cell Jauch LP103450JH+PCM+PTC",
             "component",
@@ -1254,6 +1286,65 @@ def display_harness() -> Solid:
     drop = box(*DISPLAY_HARNESS_DROP, PCB_TOP_Z, board_bottom)
     fan = box(DISPLAY_CONNECTOR[0], DISPLAY_HARNESS_DROP[0] + 0.01, DISPLAY_CONNECTOR[2], DISPLAY_CONNECTOR[3], PCB_TOP_Z + DISPLAY_CONNECTOR[4], board_bottom)
     return along + drop + fan
+
+
+def cell_cutoff() -> Solid:
+    """The cell cutoff at its nominal size, bracket up against the cell's underside, with its two leads."""
+    width, length, thickness = CELL_CUTOFF_SIZE
+    x_min, lead_end_y = CELL_CUTOFF_ORIGIN
+    top = CELL_SEAT_Z - CELL_CUTOFF_TAPE
+    part = box(x_min, x_min + width, lead_end_y, lead_end_y + length, top - thickness, top)
+    pitch, lead_width, lead_thickness, offset, lead_length = CELL_CUTOFF_LEAD
+    centre_x = x_min + width / 2
+    for side in (-1, 1):
+        lead_x = centre_x + side * pitch / 2
+        part += box(lead_x - lead_width / 2, lead_x + lead_width / 2, lead_end_y - lead_length, lead_end_y + 0.01,
+                    top - offset - lead_thickness / 2, top - offset + lead_thickness / 2)
+    return part
+
+
+def cutoff_cup_cavity() -> Solid:
+    """Inside of the cutoff cup: the largest part with the clearance, the room for the leads and their
+    joints, and the wire channel behind the cell's rear face."""
+    width, length, thickness = CELL_CUTOFF_SIZE
+    tolerance_width, tolerance_length, tolerance_thickness = CELL_CUTOFF_TOLERANCE
+    x_min, lead_end_y = CELL_CUTOFF_ORIGIN
+    clearance = CUTOFF_CUP_CLEARANCE
+    top = CELL_SEAT_Z - CELL_CUTOFF_TAPE
+    floor = top - thickness - tolerance_thickness - clearance
+    cavity = box(x_min - tolerance_width - clearance, x_min + width + tolerance_width + clearance,
+                 lead_end_y - CUTOFF_CUP_LEAD_ROOM, lead_end_y + length + tolerance_length + clearance, floor, WALL_BOTTOM + 1)
+    channel_x, channel_y_min, channel_y_max, channel_floor = CUTOFF_CUP_CHANNEL
+    cavity += box(channel_x, x_min, channel_y_min, channel_y_max, channel_floor, WALL_BOTTOM + 1)
+    return cavity
+
+
+def cutoff_cup_outline(growth: float) -> Solid:
+    """Plan outline of the cup grown by ``growth``, as a prism through the cover."""
+    width, length, _ = CELL_CUTOFF_SIZE
+    tolerance_width, tolerance_length, _ = CELL_CUTOFF_TOLERANCE
+    x_min, lead_end_y = CELL_CUTOFF_ORIGIN
+    clearance = CUTOFF_CUP_CLEARANCE
+    channel_x, channel_y_min, channel_y_max, _ = CUTOFF_CUP_CHANNEL
+    main = box(x_min - tolerance_width - clearance - growth, x_min + width + tolerance_width + clearance + growth,
+               lead_end_y - CUTOFF_CUP_LEAD_ROOM - growth, lead_end_y + length + tolerance_length + clearance + growth, -10, WALL_BOTTOM + 1)
+    return main + box(channel_x - growth, x_min, channel_y_min - growth, channel_y_max + growth, -10, WALL_BOTTOM + 1)
+
+
+def cutoff_cup() -> Solid:
+    """The printed cup under the cover's opening: walls and floor below the cover's outer face, and a brim
+    around them that is bonded to the outer face, so that the cup stands at its height."""
+    cavity = cutoff_cup_cavity()
+    floor = cavity.bounding_box().min.Z
+    brim_width, brim_thickness = CUTOFF_CUP_BRIM
+    body = cutoff_cup_outline(CUTOFF_CUP_WALL) & box(-10, 130, -30, 30, floor - CUTOFF_CUP_WALL, 0.0)
+    body += cutoff_cup_outline(CUTOFF_CUP_WALL + brim_width) & box(-10, 130, -30, 30, -brim_thickness, 0.0)
+    return body - cavity
+
+
+def cutoff_cover_opening() -> Solid:
+    """What the battery cover gives up for the cutoff: the cup's inner outline, through the cover."""
+    return cutoff_cup_outline(0.0) & box(-10, 130, -30, 30, -1, WALL_BOTTOM + 1)
 
 
 def cell_connector() -> Solid:

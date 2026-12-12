@@ -226,6 +226,12 @@ def empty_jack_nose_region() -> list[checks.Result]:
     return fit_results(run)
 
 
+def cutoff_cup_without_printing_margin() -> list[checks.Result]:
+    with patched(CUTOFF_CUP_CLEARANCE=0.1):
+        parts = model.all_parts()
+    return fit_results(lambda fit_check, report: fit_check.check_cell_cutoff(report, by_reference(parts)))
+
+
 CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("J3 at y +1.0…+8.95 under the USB-C stake pads", j3_under_usb_stakes),
     ("U14 reaching out of its zone over the cell bay", u14_outside_its_zone),
@@ -244,6 +250,7 @@ CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("the display harness drop of the previous route, x 32.1…36.2", display_harness_drop_of_the_previous_route),
     ("a display screw rule without margin for the caliper readings", display_screw_rule_without_measurement_margin),
     ("an empty jack-nose region in the clearance check", empty_jack_nose_region),
+    ("a cutoff cup with 0.1 around the largest cutoff", cutoff_cup_without_printing_margin),
 ]
 
 

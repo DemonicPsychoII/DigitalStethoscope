@@ -33,6 +33,7 @@ HOUSING_PARTS = [
     "AD1_chestpiece-adapter",
     "GASKET1_acoustic-gasket",
     "DSPF_display-spacer-frame",
+    "CUP1_cutoff-cup",
 ]
 
 # Fixed interface of electromechanical-interface.md, in millimetres

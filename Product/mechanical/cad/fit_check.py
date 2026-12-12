@@ -32,7 +32,7 @@ import shutil
 import sys
 import tempfile
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 
 import manifold3d
@@ -373,6 +373,49 @@ def check_gap_filler(report: Report, by_reference: dict[str, Part]) -> None:
                 and bounding_box_gap(gauge, part.solid) < 1.0 and (gap := clearance(gauge, part.solid)) < 0.1]
     report.record(not blockers, "cell temperature", "U14 gel gauge lies on the PCB bottom clear of U14 and the display screw heads (≥ 0.1)",
                   "clear" if not blockers else "; ".join(blockers))
+
+
+CUTOFF_FREE = 0.1  # between the largest cutoff and the cup, and between the cup and the cell, at the worst printed heights
+
+
+def check_cell_cutoff(report: Report, by_reference: dict[str, Part]) -> None:
+    """The cell cutoff on the cell's underside in its cup: the largest part clears the cup with the cup and
+    the cover's seat printed at their worst; the cup stays below the seat, so the cell rests on the
+    cover and nothing presses the cutoff against the pouch; the bracket lies on the cell's underside
+    inside its outline; the leads stay inside the cup."""
+    if "CUT1" not in by_reference or "CUP1" not in by_reference:
+        report.record(False, "cell temperature", "cell cutoff and its cup in the assembly", "missing")
+        return
+    cutoff = by_reference["CUT1"].solid
+    cup = by_reference["CUP1"].solid
+    width, length, thickness = contract.CELL_CUTOFF_SIZE
+    tolerance_width, tolerance_length, tolerance_thickness = contract.CELL_CUTOFF_TOLERANCE
+    x_min, lead_end = contract.CELL_CUTOFF_ORIGIN
+    top = contract.CELL_SEAT_Z - contract.CELL_CUTOFF_TAPE
+    largest = parts.box(x_min - tolerance_width, x_min + width + tolerance_width, lead_end, lead_end + length + tolerance_length,
+                        top - thickness - tolerance_thickness, top)
+    printed = contract.PRINTED_HEIGHT_TOLERANCE
+    gap = clearance(largest, cup)
+    required = 2 * printed + CUTOFF_FREE
+    report.record(gap >= required - 1e-6, "cell temperature", "cell cutoff at its largest clears its cup and the cell seat printed at their worst",
+                  f"{gap:.2f} mm (≥ {required:.2f}: two printed heights of {printed} and {CUTOFF_FREE}); part {width + 2 * tolerance_width:.2f} × {length + tolerance_length:.2f} × {thickness + tolerance_thickness:.2f}")
+    cover_gap = clearance(largest, by_reference["BC1"].solid)
+    report.record(cover_gap >= printed + CUTOFF_FREE - 1e-6, "cell temperature", "cell cutoff at its largest clears the opening of the battery cover, the opening printed at its worst",
+                  f"{cover_gap:.2f} mm (≥ {printed + CUTOFF_FREE:.2f})")
+    cup_top = cup.bounding_box().max.Z
+    seat_gap = (contract.CELL_SEAT_Z - printed) - (cup_top + printed)
+    report.record(seat_gap >= CUTOFF_FREE - 1e-6, "cell temperature", "cutoff cup below the cell seat at every printed height: the cell rests on the cover around the opening",
+                  f"cup top {cup_top:.2f}, seat {contract.CELL_SEAT_Z:.2f}; {seat_gap:.2f} mm with both {printed} off (≥ {CUTOFF_FREE})")
+    cell = by_reference["BT1"].solid.bounding_box()
+    face = cutoff.bounding_box()
+    bracket = parts.box(x_min, x_min + width, lead_end, lead_end + length, top - 0.01, top)
+    inside = cell.min.X <= x_min and x_min + width <= cell.max.X and cell.min.Y <= lead_end and lead_end + length <= cell.max.Y
+    report.record(inside and abs(cell.min.Z - face.max.Z - contract.CELL_CUTOFF_TAPE) < 1e-3 and clearance(bracket, by_reference["BT1"].solid) <= contract.CELL_CUTOFF_TAPE + 1e-3,
+                  "cell temperature", "cutoff bracket flat on the cell's underside, inside its outline, under the polyimide tape",
+                  f"bracket x {x_min:.1f}…{x_min + width:.1f}, y {lead_end:.1f}…{lead_end + length:.1f}, {contract.CELL_CUTOFF_TAPE} below the cell")
+    lead_gap = clearance(cutoff, cup)
+    report.record(lead_gap >= CUTOFF_FREE + printed - 1e-6, "cell temperature", "cutoff and its leads inside the cup, with the cup printed at its worst",
+                  f"{lead_gap:.2f} mm (≥ {CUTOFF_FREE + printed:.2f})")
 
 
 def check_sound_hole(report: Report, by_reference: dict[str, Part]) -> None:
@@ -1183,8 +1226,8 @@ def check_assembly_order(report: Report, bodies_by_reference: dict[str, Body], p
         if pcb_from_step and "PCB" in step.references:
             # Every component of the board STEP moves with the PCB, the passives included.
             moving += [body for body in board_step_bodies(bodies_by_reference) if body not in moving]
-        if step.references == ("BC1",):
-            # The cover hooks in at the front and swings up; check_cover_swing follows that path.
+        if "BC1" in step.references:
+            # The cover, with its cutoff cup, hooks in at the front and swings up; check_cover_swing follows that path.
             report.record(True, "assembly order", f"step {number}: {step.action}", "hooked in and swung up, see the battery cover path")
             placed += moving
             continue
@@ -1204,7 +1247,7 @@ def check_paths(report: Report, bodies_by_reference: dict[str, Body], pcb_from_s
     plug = Part("J3~plug", "Cell plug PHR-2 in the header envelope", contract.cell_connector() & plug_region, printed=False)
     bodies_by_reference = dict(bodies_by_reference, **{"J3~plug": Body(plug)})
     paths = [
-        ("cell out through the cover opening", ["BT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB"], (0, 0, -1), 16.0),
+        ("cell out through the cover opening, the cutoff taped to it", ["BT1", "CUT1"], ["HSG-B", "HSG-T", "AD1", "J3", "PCB"], (0, 0, -1), 16.0),
         ("cell plug pulled down", ["J3~plug"], ["HSG-B", "BT1"], (0, 0, -1), 10.0),
     ]
     for label, moving_references, static_references, direction, distance in paths:
@@ -1638,6 +1681,7 @@ def main() -> int:
     check_support_pad(report, by_reference["PAD1"])
     check_cell_ntc(report, by_reference)
     check_gap_filler(report, by_reference)
+    check_cell_cutoff(report, by_reference)
     check_sound_hole(report, by_reference)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"], by_reference.get("DSP1"))
     check_display(report, by_reference, arguments.pcb_step is not None)
@@ -1646,7 +1690,9 @@ def main() -> int:
     check_assembly_nest(report, fixtures[0], bodies_by_reference)
     check_assembly_order(report, bodies_by_reference, arguments.pcb_step is not None)
     check_paths(report, bodies_by_reference, arguments.pcb_step is not None)
-    check_cover_swing(report, bodies_by_reference["BC1"], bodies_by_reference["HSG-B"])
+    # The cutoff cup is bonded into the cover and swings with it.
+    cover_with_cup = replace(by_reference["BC1"], solid=by_reference["BC1"].solid + by_reference["CUP1"].solid) if "CUP1" in by_reference else by_reference["BC1"]
+    check_cover_swing(report, Body(cover_with_cup), bodies_by_reference["HSG-B"])
     check_acoustic_channel(report, by_reference["AD1"], by_reference["GASKET1"])
     check_plugs(report, by_reference)
     if arguments.pcb_step is None:

@@ -313,7 +313,7 @@ def check_removal_paths(parts: list[model.Part]) -> list[Result]:
         part.reference
         for part in parts
         if part.category in ("housing", "component")
-        and part.reference not in ("J3", "BC1", "SCR-BC")
+        and part.reference not in ("J3", "BC1", "CUP1", "SCR-BC")  # the cup is bonded into the cover and leaves with it
         and volume(part.solid & path) > INTERFERENCE_TOLERANCE
     ]
     results = [(not blockers, "cell plug out downwards", "free" if not blockers else "blocked by " + ", ".join(blockers))]
