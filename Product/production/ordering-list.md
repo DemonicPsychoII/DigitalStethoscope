@@ -42,18 +42,21 @@ means Mouser's data through the Part-DB supplier search.
 
 | Item | MPN | Per device | Buy | Shop link | Price | Checked |
 |---|---|---|---|---|---|---|
-| Display: 1.28 inch round LCD module, 240 × 240, GC9A01A; its PH2.0 connector is unsoldered | Waveshare 1.28inch LCD Module (SKU 19192) | 1 | 1 | [Welectron WS3-019192](https://www.welectron.com/Waveshare-19192-128inch-LCD-Module_1), [Waveshare](https://www.waveshare.com/1.28inch-lcd-module.htm) | Welectron 15.90 € gross, in stock; Waveshare US$14.99 plus shipping and import VAT | 2026-12-12, browser |
+| Display: 1.28 inch round LCD module, 240 × 240, GC9A01 controller; its PH2.0 connector is unsoldered | Waveshare 1.28inch LCD Module (SKU 19192) | 1 | 1 | [Welectron WS3-019192](https://www.welectron.com/Waveshare-19192-128inch-LCD-Module_1), [Waveshare](https://www.waveshare.com/1.28inch-lcd-module.htm) | Welectron 15.90 € gross, in stock; Waveshare US$14.99 plus shipping and import VAT | 2026-12-12, browser |
 | Wire 30 AWG, 11 × 0.08 mm tinned copper, silicone, Ø0.8, 600 V: the eight harness wires, 17.5 to 27.0 mm each | LightingWill 30 AWG silicone set, 8 colours × 10 m (ASIN B0DMSP9RR1) | about 175 mm | 1 set | [Amazon.de](https://www.amazon.de/dp/B0DMSP9RR1) | 22.99 € gross | 2026-12-12, browser |
 | Display screw M2 × 6, ultra-low head Ø4.0 × 0.5, hexalobular socket No. 4 (Torx T4), stainless, length +0/−0.4 | MISUMI CBSTSE2-6 | 4 | 8 | [MISUMI DE](https://de.misumi-ec.com/vona2/detail/110300244240/?HissuCode=CBSTSE2-6) | 0.66 € net each from 1 piece, ships the same day | 2026-12-12, browser |
 | Hex nut M2, stainless A2: holds the thread while a display screw is filed | ISO 4032 / DIN 934 M2 A2 | 1 | 1 pack of 100 | [Der Schraubenladen SW11410.10](https://shop.der-schraubenladen.de/DIN-934-ISO-4032-Sechskantmutter-Edelstahl-A2/SW11410.10) | 6.08 € gross per 100 | 2026-12-12, browser |
 | Cover lens: flat mineral watch glass Ø36.00 ± 0.1 mm × 1 mm | Master Watch Parts mineral glass 1 mm, variant 36.00 | 1 | 2 | [Master Watch Parts](https://master-watch-parts.com/produkt/mineralglas-fuer-armbanduhren-1mm/) | 3.99 € gross each, 5 in stock | 2026-12-12, browser |
-| Transfer adhesive 0.06, 12 mm × 55 m: the ring under the lens | 3M 467MP | one ring | 1 roll | [SKS 24287](https://www.shop-sks.com/en/3M-Transfer-adhesive-tape-467MP-transparent-12-mm-x-55-m-0.05-mm) | 7.54 € (6.34 € net) | 2026-12-12, browser |
+| Transfer adhesive 0.06 (2.3 mil, 3M data sheet; the shop lists it as 0.05), 12 mm × 55 m: the ring under the lens | 3M 467MP | one ring | 1 roll | [SKS 24287](https://www.shop-sks.com/en/3M-Transfer-adhesive-tape-467MP-transparent-12-mm-x-55-m-0.05-mm) | 7.54 € (6.34 € net) | 2026-12-12, browser |
 
 - The eight wires are cut to the lengths of the table in the mechanics README (Display) for the
   measured pad row of the module. Cooner Wire AS155-30 (41 × 46 AWG, Ø0.81) fits the same route; Cooner
   sells it on quotation only (https://www.coonerwire.com/silicone-wire-as/).
 - The screws are chosen or filed after measuring the standoffs; the eight include longer screws to
-  choose from and spares.
+  choose from and spares. MISUMI's length table gives +0/−0.4 for M2 and M2.6 up to 10 mm long; its
+  general note "less than 20 mm: 0–0.6 mm" covers the larger sizes.
+- 3M gives 467MP as 0.06 mm (2.3 mil) thick (3M, *Adhesive Transfer Tape 467MP*, technical data sheet,
+  June 2024); the CAD uses that value.
 
 ## Power
 
@@ -125,11 +128,22 @@ means Mouser's data through the Part-DB supplier search.
 | Digital caliper, 150 mm, outside, inside and depth, reading to within 0.03: pad row, standoff bores, screws, frame, cell | Toolland 3472B | – | 1, only if none is at hand | [Reichelt VEL 3472B](https://www.reichelt.de/de/de/shop/produkt/messschieber_analog_digital_150_mm_edelstahl-295641) | 33.69 € gross | 2026-12-01, browser |
 | Precision screwdriver Torx T4 (TX 4 × 40 mm): display screws | Wera 2067 Kraftform Micro TX 4, 05118180001 | – | 1 | [Amazon.de](https://www.amazon.de/dp/B003ES5M4E) | 12.61 € gross | 2026-12-12, browser |
 | Needle file, flat blunt, 160 mm, cut 2: shortening a display screw | Glardon Vallorbe 244200.3 | – | 1 | [feines-werkzeug.de](https://www.feines-werkzeug.de/nadelfeile-flachstumpf/244200.3) | 8.31 € gross | 2026-12-12, browser |
-| Digital thermometer, type K, with bead probe: cell temperature validation | PeakTech 5110 | – | 1 | [Reichelt](https://www.reichelt.de/de/de/shop/produkt/digital-thermometer_-50_bis_1300_c-54736) | 47.10 € gross | 2026-12-12, browser |
+| Two-channel thermometer, type K (two probes included): cell and board temperature in the validation | UNI-T UT320D | – | 1, needed; buy only if none is at hand | [Reichelt UT 320D](https://www.reichelt.com/de/de/shop/produkt/digital-thermometer_-40_bis_260_c_2_kanal-228124) | 19.99 € gross | 2026-12-12, browser |
+| Fine-wire thermocouple, type K, Ø0.076 mm wire, welded exposed tip, PFA, 1 m: taped to the cell and to the board in the validation | RS PRO, RS 397-1589 | – | 2, needed; buy only if none is at hand | [RS 397-1589](https://de.rs-online.com/web/p/thermoelemente/3971589) | 26.28 € net (31.27 € gross) each | 2026-12-12, search listing (page blocked) |
+| Miniature type K plug for the fine-wire thermocouple | RS PRO, RS 455-9764 | – | 2, with the thermocouples | [RS 455-9764](https://de.rs-online.com/web/p/sensor-zubehor/4559764) | 4.72 € net each | 2026-12-12, search listing (page blocked) |
+| Heat mat 7 W with plug-in thermostat (setting −55 to 110 °C): holds a closed box at 35 °C for the validation | Adelid terrarium heat mat with thermostat, EAN 5900378993889 | – | 1, needed; buy only if a 35 °C enclosure is not at hand | [Kaufland 500298784](https://www.kaufland.de/product/500298784/) | from 18.77 € | 2025-11-30 price of a search listing (page blocked) |
+| Hot-air rework station, 150 to 500 °C, adjustable air flow up to 22 l/min: low-flow warming in the validation and the TS-limit check of the board release | ZHONGDI ZD-939L | – | 1, needed; buy only if none is at hand | [Reichelt STATION ZD-939L](https://www.reichelt.com/de/en/shop/product/digital_hot_air_smd_rework_station_320w_esd-161632) | 64.99 € gross | 2026-12-12, browser |
+| HSS twist drill Ø1.0 mm, three: its shank is the depth pin for the standoff bores | HELLER 17790 | – | 1 pack | [Reichelt BOHRER S1,0MM](https://www.reichelt.com/de/en/hss-steel-drill-bit-din-338rn-1-0-mm-three-piece-set-bohrer-s1-0mm-p44061.html) | 1.85 € gross | 2026-12-12, browser |
 | USB 2.0 cable, USB-A to USB-C, 1 m | Delock 83600 | – | 1 | [Reichelt DELOCK 83600](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_kabel_c_stecker_auf_a_stecker_1_m-155778) | 4.49 € gross | 2026-12-01, browser |
 | USB 2.0 cable, USB-C to USB-C, 1 m: checks the CC pull-downs | StarTech USB2CC1M | – | 1 | [Reichelt ST USB2CC1M](https://www.reichelt.de/de/de/shop/produkt/usb_2_0_kabel_usb-c_auf_usb-c_1_m-280354) | 16.00 € gross | 2026-12-01, browser |
 | Closed headphones, 32 Ω, 3.5 mm plug | Sennheiser HD 200 PRO (507182) | – | 1 | [Thomann 467697](https://www.thomann.de/de/sennheiser_hd_200_pro.htm) | 65 € gross | 2026-12-01, browser |
 
+- The validation of the charge cut-off (board release README, "Charge cut-off at the cell") needs the
+  two-channel thermometer, the two fine-wire thermocouples with their plugs, a closed box held at 35 °C
+  and the hot-air station; it runs on one device of a build. Bought new, these and the drill come to
+  about 179 € gross before shipping (19.99 + 2 × 31.27 + 2 × 5.62 + 18.77 + 64.99 + 1.85), 114 € when
+  a hot-air station is at hand; Reichelt, RS and Kaufland each charge their own shipping. The two
+  probes of the UT320D are not fine-wire; the board README asks for wires of 0.1 mm or thinner.
 - A JST PH crimp tool for 28–30 AWG, such as the JST WC-240
   ([RS 688-0877](https://uk.rs-online.com/web/p/crimp-tools/6880877)), crimps the cell plug; its price
   was not read.

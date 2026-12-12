@@ -31,6 +31,12 @@ screws (used as they are, filed or exchanged), the lengths of the display wires 
 
 The acoustic gasket GASKET1 is cut from silicone sheet, not printed.
 
+The fit-check reports beside this folder come from `cad/fit_check.py`: against the contract envelope,
+and with `--pcb-step` against the board STEP of the release. For the board run, point `--pcb-step` at
+`DigitalStethoscope-revB-board.step.zip` inside a checkout of the board release, where the `gerber/`
+folder lies beside it; without that folder the copper check reports the copper as unknown and fails
+(mechanics README, Regenerate).
+
 ---
 
 Written by Claude-Opus-5.5 on behalf of Nico Friedrich running in T3 Code through Claude Code.

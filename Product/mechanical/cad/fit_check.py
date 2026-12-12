@@ -16,6 +16,8 @@ Checks, in the coordinate system of electromechanical-interface.md:
     python fit_check.py                         # against the contract envelope of the PCB
     python fit_check.py --pcb-step board.step   # against a board STEP in PCB coordinates, one part per reference designator
     python fit_check.py --pcb-step ../../hardware/releases/rev-B/DigitalStethoscope-revB-board.step.zip   # the board release, zipped
+        # The copper for the patient-protection check comes from the gerber/ folder beside the STEP;
+        # run it inside a board release checkout, where both lie side by side.
     python fit_check.py --report fit-check.md   # also writes the results as Markdown
 
 Exit code 1 if a check fails.

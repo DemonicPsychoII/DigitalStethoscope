@@ -62,8 +62,12 @@ cd cad
 ```
 
 `fit_check.py --pcb-step` checks against a board STEP in PCB coordinates (u, v, board bottom at
-z 0) instead of the envelope PCB; it takes the zipped STEP of the board release directly. Then run the Fusion script (below) to refresh the
-`.f3d` archives.
+z 0) instead of the envelope PCB; it takes the zipped STEP of the board release directly. It reads
+the copper of the patient-protection check from the release's `gerber/` folder beside the STEP: run
+it on the STEP inside a checkout of the board release (`Product/hardware/releases/rev-B/`, with
+`DigitalStethoscope-revB-board.step.zip` and `gerber/` side by side), not on a copy of the zip alone,
+which reports the copper as unknown and fails that check. Then run the Fusion script (below) to
+refresh the `.f3d` archives.
 
 ```sh
 ~/venvs/build123d/Scripts/python fit_check.py --pcb-step ../../hardware/releases/rev-B/DigitalStethoscope-revB-board.step.zip --report ../exports/rev-B/fit-check-board.md
@@ -249,9 +253,13 @@ https://www.3djake.com/ruthex/threaded-insert-m25-70-pieces, accessed 2026-12-03
 
 ## Cell temperature
 
-The charge-temperature sensors RT1 and U14 measure the board: RT1 on the PCB top, U14 on the PCB
-bottom over the cell at x 53.2, y −11.5, inside a zone the interface keeps for it (x 20…55, y ±15, at
-most 0.7 below the PCB). Parker Chomerics THERM-A-GAP GEL 35VT [11] joins U14 to the face of the
+Two sensors stop charging, each on its own path. RT2, a leaded NTC taped to the cell, stops charging
+through the charger's TS input below 1.9 to 6.3 °C and above 50.8 to 58.8 °C, above the cell's 45 °C
+limit. U14 stops it through the charger's enable at 38 ± 1.5 °C and is the only limit below 45 °C. U14
+sits on the PCB bottom over the cell at x 53.2, y −11.5, inside a zone the interface keeps for it
+(x 20…55, y ±15, at most 0.7 below the PCB); soldered to the board, it reads at most about half of the
+cell's temperature through the gel. The board release README ("Charge cut-off at the cell") derives
+this and gives the validation, its criteria and the measures if it fails. Parker Chomerics THERM-A-GAP GEL 35VT [11] joins U14 to the face of the
 cell. The gel is pre-cured and does not cure further; it is tacky, insulating (8 kV/mm), conducts
 3.5 W/(m·K), resists slump in vertical application and is reworkable. The printed gauge FIX2 sets
 its dose: it lies on the PCB bottom in the open cell bay, its holes over the two display screw heads
@@ -271,6 +279,11 @@ again, the cell leaves a flat imprint, Ø3.0 or more, on the gel over U14. The s
 in the same place, where the gel joins again. A new cell needs a new dose: the gel parts between the
 old cell and U14 when the cell comes out, so it is wiped off U14 and the PCB with a lint-free swab
 and dosed again with the gauge, followed by the trial closing.
+
+On one device of a build, a control run without gel before the gel is dosed and the validation after
+the final closing, both from the board release README, show whether U14 stops charging before the cell
+reaches 45 °C; until one device has passed, no device charges unattended. Condition of use: do not
+charge in direct sun or on a warm surface.
 
 The leaded NTC TDK B57861S0103F040 (bead Ø2.41 × 6.5, 50 mm AWG 30 leads [12]) is soldered to two
 wire pads on the PCB bottom and taped upright to the rear face of the cell beside its leads, leads
@@ -342,9 +355,11 @@ board with a tab to 21.7, the Ø35.5 × 2.0 display glass in front of it and fou
   and fan out onto the pads (no bend radius is published for these wires; 1.8 is about 2.2 times the
   wire diameter, and each wire is bent once, at assembly). Waveshare gives no position for the
   connector pads; scaled from its dimensioned back view [6] they lie at x 46.0 to 49.0, and the harness
-  space covers x 45.5 to 49.5. Measure, on the module back, the distance from the axis of the two
-  standoffs next to the pads to the middle of the pads, add 41.7, and cut each wire to the length of
-  the table row nearest to that x, joint centre to joint centre, ± 0.3. Each wire then keeps 1.5 to 3.5
+  space covers x 45.5 to 49.5. Before the connector comes off, measure on the module back the
+  distance from the axis of the two standoffs next to the connector to the middle of its solder joints
+  and add 41.7; outside x 45.5 to 49.5 after a second reading, the module stays unchanged and goes back
+  for replacement. After the connector is off, measure again on the bare pads, and cut each wire to the
+  length of the table row nearest to that x, joint centre to joint centre, ± 0.3. Each wire then keeps 1.5 to 3.5
   beyond its route, stored as a sideways bow in the drop, and with the screws out the module tilts up
   37° or more about the rear edge of its board. Because module and PCB go into the housing together,
   closing the shells puts no load on the joints. The wires and joints count as conductors in the
@@ -399,9 +414,12 @@ sit on their switches; on a flat bench the
 force of the shell screws would go into the TL1240RQ's end stop (0.25 travel) and push the slide
 actuator. A foam mat at least 3 thick serves when no nest is at hand.
 
-1. Flash the firmware over USB-C and run the function test on the open board, where BOOT and
-   RESET are still reachable: status light, Start/Stop, the filter switch in its three positions,
-   both encoders, headphone output, microphone, and charging with a cell plugged in.
+0. Measure the bought parts before any of them is changed: the display module's pad row and
+   standoff bores (Display), the cell's thickness and the lens. A module, cell or lens outside its range
+   stays unchanged and goes back for replacement.
+1. Solder SW1, J3, U14, the J2 stakes and RT2 by hand (RT2's bead stays loose), flash the firmware
+   over USB-C and run the bring-up of the board release README on the open board, where BOOT, RESET
+   and the top-side test points are still reachable.
 2. Break off the two support tubes under the rear bosses of the bottom shell first: the H1 tube's
    Ø3.6 bore would stop the Ø5.0 head of the H1 screw. Then press the heat-set inserts: five
    RX-M2.5x5.7 into the top-shell bosses; into the loose bottom shell one RX-M2.5x5.7 into the
@@ -415,17 +433,20 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    inside.
 5. Lay the wheels, hex shaft up, onto their bearing collars; the rims drop into the slots from
    the open split side.
-6. Mount the display on the PCB (Display): unsolder the PH2.0 connector from the module; measure
-   the pad row and cut the eight wires to the lengths of its table row; solder them to the module
-   pads, the wire for J4 pad k to module pin 9 − k (pad 1 to pin 8, VCC; pad 8 to pin 1, BL), and tape
-   the band flat to the module back with polyimide tape. Measure the four standoff bores, the PCB
-   beside H6 to H9, the four frame columns and the screws, and choose or file each screw by the rule.
-   Set the spacer frame on the PCB over H6 to H9, lay the module on it and drive the screws in from the
-   PCB bottom with the Torx T4 driver until the heads sit on the board. Gather the wires behind the
-   module board, solder them to the J4 pads and tape them flat beside the pads. Check: the display
-   shows its test pattern. Set the filter slide to its middle position and lay the PCB in face down;
-   turn each wheel until its hex enters the encoder.
-7. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
+6. Mount the display on the PCB (Display): test-fit the spacer frame on the module with four screws
+   through its columns; it lies on all four without force or is reprinted. Measure the PCB beside H6 to
+   H9, the four frame columns and the screws, and choose or file each screw by the rule, with the bores
+   measured in step 0. Unsolder the PH2.0 connector from the module, cut the eight wires to the lengths
+   of the table row for the pad row, solder them to the module pads, the wire for J4 pad k to module pin
+   9 − k (pad 1 to pin 8, VCC; pad 8 to pin 1, BL), and tape the band flat to the module back with
+   polyimide tape. Set the spacer frame on the PCB over H6 to H9, lay the module on it and drive the
+   screws in from the PCB bottom with the Torx T4 driver until the heads sit on the board; a screw that
+   stops before its head sits comes out again and is not forced. Gather the wires behind the module
+   board, solder them to the J4 pads and tape them flat beside the pads. Check: the display shows its
+   test pattern. Set the filter slide to its middle position and lay the PCB in face down; turn each
+   wheel until its hex enters the encoder.
+7. Lead RT2 with its bead out through the cell-bay opening of the bottom shell and lay the shell on,
+   its tongues into the jack notch and the wheel slots; fasten the five
    M2.5 × 16 screws from the underside: steel at H1, polyamide 66 at H2 to H5.
 8. USB check: connect a USB-C cable. The device runs, and Start/Stop, the filter knob in its three
    positions and both wheels act through the housing.
@@ -436,8 +457,8 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     M2 × 6.
 11. Bond the support pad under the front end with Loctite 406; press the chestpiece stem into the
     adapter with the diaphragm down.
-12. Measure the cell at its middle with the caliper, the jaws closed until they touch: 9.0 to 10.0.
-    Lay the gel gauge FIX2 on the PCB bottom in the open bay, its holes over the two display screw
+12. On the one device that is validated, first the control run without gel of the board release
+    README, with the cell in and the cover closed; then cover and cell out again. Lay the gel gauge FIX2 on the PCB bottom in the open bay, its holes over the two display screw
     heads at y −13.35; dispense THERM-A-GAP GEL 35VT onto U14 inside the window, clear of its wall,
     until the dome stands above the gauge, draw a straight edge along the gauge top and lift the gauge
     straight off. Tape the leaded NTC, soldered to its two pads on the PCB bottom, upright to the rear
@@ -447,7 +468,8 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     cover and the cell out again. The gel shows a flat imprint of the cell, Ø3.0 or more, over U14;
     with less, add gel with the gauge and repeat. Put the same cell back in the same place, hook the
     cover in, swing it up and fasten the screw. Cell check: without the USB-C cable the device starts
-    from the cell; with the cable the charge light comes on.
+    from the cell; with the cable the charge light comes on. On the validated device, the validation of
+    the board release README follows.
 
 Loctite 406 bonds the TPU pad and the PETG directly; the silicone gasket gets the SF 770 primer,
 which for Loctite 401 on silicone rubber raises the shear strength about threefold (Henkel, *Design Guide for Bonding Rubber and

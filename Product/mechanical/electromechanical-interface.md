@@ -394,7 +394,7 @@ least 3 thick serves when no nest is at hand.
 
 | Step | Parts | Path (housing coordinates) |
 |---|---|---|
-| 0 | PCB with its parts, before the housing: firmware flashed over USB-C and the function test passed on the open board, where BOOT and RESET are reachable | — |
+| 0 | PCB with its parts, before the housing: SW1, J3, U14, the J2 stakes and RT2 soldered by hand (RT2's bead stays loose); firmware flashed over USB-C and the bring-up of the board release README passed on the open board, where BOOT, RESET and the top-side test points are reachable (its item 1 with RT2 fitted, the U14 trip test and the forced switch-off on every board) | — |
 | 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±10.5 | — |
 | 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up; the support ring broken out of the lens pocket, a ring of 3M 467MP laid on the pocket floor around the window and the lens LENS1 pressed onto it | along −z |
 | 3 | Top shell laid face down into the assembly nest | — |
@@ -407,7 +407,7 @@ least 3 thick serves when no nest is at hand.
 | 10 | Gasket bonded into the seal rim of the chestpiece adapter AD1; AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
 | 11 | Support pad PAD1 bonded under the front end | along +z |
 | 12 | Chestpiece stem pushed into the adapter | along −x |
-| 13 | Cell measured and U14 gel dosed with the gauge FIX2 (U14 gel, below). Leaded NTC TDK B57861S0103F040, soldered to its two pads on the PCB bottom, taped upright with polyimide tape to the rear face of the cell beside its leads, leads up; cell plugged into J3 and laid into the bay. Steps 14 and 15 as a trial closing, the cover and the cell out again for the imprint check, the cell back in the same place; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
+| 13 | U14 gel dosed with the gauge FIX2 (U14 gel, below). Leaded NTC TDK B57861S0103F040, soldered to its two pads on the PCB bottom in step 0 and led out through the cell-bay opening in step 7, taped upright with polyimide tape to the rear face of the cell beside its leads, leads up; cell plugged into J3 and laid into the bay. Steps 14 and 15 as a trial closing, the cover and the cell out again for the imprint check, the cell back in the same place; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
 | 14 | Battery cover hooked in at the front and swung up | along +z |
 | 15 | Battery cover screw ISO 7045 M2.5 × 6 | along +z |
 
@@ -419,8 +419,10 @@ plug crimped on, so that changing the cell needs no crimping tool.
 **Display wires.** Waveshare gives no position for the pads of the removed PH2.0 connector; scaled from
 its dimensioned back view of the module they lie at x 46.0 to 49.0 [31], and the harness space covers
 a pad row anywhere at x 45.5 to 49.5. Measure, with the caliper on the module
-back, the distance from the axis of the two standoffs next to the pads to the middle of the pads, and
-add 41.7: the row of the table nearest to that x gives each wire's length between its joint centres,
+back before the connector comes off, the distance from the axis of the two standoffs next to the
+connector to the middle of its solder joints, and add 41.7; outside x 45.5 to 49.5 after a second
+reading, the module stays unchanged and goes back for replacement. Measure again on the bare pads
+after the connector is off: the row of the table nearest to that x gives each wire's length between its joint centres,
 cut to ± 0.3. Over the whole range, with the measurement within ± 0.2, every wire then keeps 1.5 to 3.5
 beyond its route, which the drop stores as a sideways bow, and with the screws out the module tilts up
 37° or more about the rear edge of its board.
@@ -444,16 +446,16 @@ of each frame column; the length L under the head of each screw. The screw goes 
 
 | Measured | Screw |
 |---|---|
-| i < 1.12 | a longer screw of the lot, measured again |
+| i < 1.12 | a longer screw of the lot, measured again; when no screw of the lot gives 1.12, a further pack |
 | 1.12 ≤ i ≤ b − 0.32 | as it is |
 | i > b − 0.32 | filed to t + s + b − 0.42, measured 0.1 shorter at most: an M2 nut screwed on past the cut, the tip filed flat and chamfered 0.3 × 45°, the nut unscrewed over the new end |
-| b < 1.64 | none fits: the module is not used |
+| b < 1.64 | none fits: the module stays unchanged and goes back for replacement (measured before any part is changed, below) |
 
 With every reading 0.03 off, its tip then stays 0.2 or more short of the bore bottom, and it goes in
 1.0 or more: the one-pitch lead-in and 1.5 pitches of full thread.
 
-**U14 gel.** Measure the cell at its middle with the caliper, the jaws closed until they touch: 9.0 to
-10.0. With the housing upside down and the cover off, lay the gauge FIX2 on the PCB bottom in the bay,
+**U14 gel.** The cell measures 9.0 to 10.0 at its middle, the caliper jaws closed until they touch
+(measured before any part is changed, below). With the housing upside down and the cover off, lay the gauge FIX2 on the PCB bottom in the bay,
 its two holes over the display screw heads at y −13.35. Dispense the gel onto U14 inside the window,
 clear of its wall, until the dome stands above the gauge; draw a straight edge along the gauge top to
 take it off flat, and lift the gauge straight off. Close the device with the cell (steps 13 to 15),
@@ -462,6 +464,24 @@ over U14, and the cell a matching mark. With a smaller imprint or none, add gel 
 repeat. Put the same cell back in the same place; the gel joins again. When the cell is changed, the
 gel parts between the cell and U14: for a new cell, wipe the gel off U14 and the PCB with a lint-free
 swab, dose it again with the gauge and repeat the trial closing.
+
+**Measured before any part is changed.** On arrival, before the display connector comes off, the cell
+leads are cut or the lens is bonded: the pad row and the four standoff bores of the display module
+(display wires and display screws, above), the thickness of the cell (U14 gel, below) and the lens
+(Ø35.9 to 36.1). A module whose pad row lies outside x 45.5 to 49.5 after a second reading, or one of
+whose bores is below 1.64, a cell outside 9.0 to 10.0 and a lens outside its diameter stay unchanged
+and go back to the seller for replacement: the wire table, the screw rule and the gel dose do not cover
+them.
+
+**Charge cut-off validation.** U14 is the only charge limit below the cell's 45 °C: RT2 on the cell stops
+charging through the charger's TS input only at 50.8 to 58.8 °C, and U14 reads at most about half of the
+cell's temperature through the gel. On one device of a build, the board release README ("Charge cut-off
+at the cell") gives the procedure and the criteria: a control run without gel after step 12 and before
+the gel is dosed, and the validation after the final closing. Until one device has passed, no device
+charges unattended.
+
+**Condition of use.** Do not charge in direct sun or on a warm surface (board release README, Conditions
+of use).
 
 ## 13. PCB layout requirements
 
