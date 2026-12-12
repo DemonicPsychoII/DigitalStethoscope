@@ -113,16 +113,16 @@
       "stl": "stl/CAP1_start-stop-cap.stl",
       "3mf": "3mf/CAP1_start-stop-cap.3mf",
       "print_rotation_degrees": [
-        180.0,
+        0.0,
         0.0,
         0.0
       ],
-      "print_note": "touch face on the plate; the conical flange prints as a 40° overhang",
+      "print_note": "standing on its socket walls, touch face up; the cone under the flange prints at 45°",
       "designed_supports": 0,
       "print_size": [
         13.0,
         13.0,
-        6.24
+        6.34
       ]
     },
     {
@@ -170,45 +170,23 @@
       ]
     },
     {
-      "reference": "DSPG",
-      "name": "Display harness guide with the two rear spacers",
-      "material": "PETG",
-      "printed": true,
-      "step": "step/DSPG_display-harness-guide.step",
-      "copies": 1,
-      "stl": "stl/DSPG_display-harness-guide.stl",
-      "3mf": "3mf/DSPG_display-harness-guide.3mf",
-      "print_rotation_degrees": [
-        180.0,
-        0.0,
-        0.0
-      ],
-      "print_note": "spacer tops and cross bar on the plate, spacers up",
-      "designed_supports": 0,
-      "print_size": [
-        4.6,
-        31.3,
-        2.59
-      ]
-    },
-    {
       "reference": "DSPF",
-      "name": "Display spacers, two",
+      "name": "Display spacer frame",
       "material": "PETG",
       "printed": true,
-      "step": "step/DSPF_display-spacers.step",
+      "step": "step/DSPF_display-spacer-frame.step",
       "copies": 1,
-      "stl": "stl/DSPF_display-spacers.stl",
-      "3mf": "3mf/DSPF_display-spacers.3mf",
+      "stl": "stl/DSPF_display-spacer-frame.stl",
+      "3mf": "3mf/DSPF_display-spacer-frame.3mf",
       "print_rotation_degrees": [
         180.0,
         0.0,
         0.0
       ],
-      "print_note": "top face on the plate, relieved foot up",
+      "print_note": "column tops and bars on the plate, columns up",
       "designed_supports": 0,
       "print_size": [
-        4.6,
+        23.2,
         31.3,
         2.59
       ]
@@ -263,6 +241,28 @@
         130.8,
         49.8,
         8.5
+      ]
+    },
+    {
+      "reference": "FIX2",
+      "name": "U14 gel gauge",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/FIX2_u14-gel-gauge.step",
+      "copies": 1,
+      "stl": "stl/FIX2_u14-gel-gauge.stl",
+      "3mf": "3mf/FIX2_u14-gel-gauge.3mf",
+      "print_rotation_degrees": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "flat on the plate",
+      "designed_supports": 0,
+      "print_size": [
+        24.2,
+        11.85,
+        4.3
       ]
     },
     {
@@ -354,7 +354,6 @@
         "W1 × 2",
         "KNOB1 × 1",
         "AD1 × 1",
-        "DSPG × 1",
         "DSPF × 1"
       ],
       "model": "plates/plate-2-small-parts.3mf"
@@ -385,7 +384,8 @@
       "filament_profile": "Bambu PETG Basic @BBL X1C",
       "process_profile": "0.20mm Standard @BBL X1C",
       "parts": [
-        "FIX1 × 1"
+        "FIX1 × 1",
+        "FIX2 × 1"
       ],
       "model": "plates/plate-5-assembly-nest.3mf"
     },

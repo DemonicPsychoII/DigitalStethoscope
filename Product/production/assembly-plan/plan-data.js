@@ -462,9 +462,9 @@ const PRECHECK = {
   verdict: "Sound, with one open point",
   summary: "Every part reaches its place along its path, every screw and insert is reachable when it is needed, and the housing opens for service. The display screws, the display wires, the cell and the U14 gel are measured or checked at the step that uses them. The cell comes out with one screw and a plug; a new cell needs a new gel dose with the gauge FIX2 (open point C1).",
   runs: [
-    { script: "check_envelope.py", head: "product/mechanics-rev-b-round-3 HEAD_PLACEHOLDER", model: "interface envelope", result: "ENVELOPE_RESULT", detail: "all 16 assembly steps free; the cell plug comes out downwards" },
-    { script: "fit_check.py", head: "product/mechanics-rev-b-round-3 HEAD_PLACEHOLDER", model: "CAD parts, envelope PCB", result: "FIT_ENVELOPE_RESULT", detail: "every assembly-order step and path passes" },
-    { script: "fit_check.py --pcb-step", head: "product/mechanics-rev-b-round-3 HEAD_PLACEHOLDER, board STEP 2780fe1c", model: "CAD parts, board STEP, one part per designator", result: "FIT_BOARD_RESULT", detail: "spacer frame shifted 0.49 and printed 0.15 low against every part within reach; cap at its high corner clear of the shell wherever it sits sideways; every assembly-order step and path passes" },
+    { script: "check_envelope.py", head: "product/mechanics-rev-b-round-3 0e8d952a", model: "interface envelope", result: "69 of 69 passed", detail: "all 16 assembly steps free; the cell plug comes out downwards" },
+    { script: "fit_check.py", head: "product/mechanics-rev-b-round-3 0e8d952a", model: "CAD parts, envelope PCB", result: "188 of 188 passed", detail: "every assembly-order step and path passes" },
+    { script: "fit_check.py --pcb-step", head: "product/mechanics-rev-b-round-3 0e8d952a, board STEP 2780fe1c", model: "CAD parts, board STEP, one part per designator", result: "190 of 190 passed", detail: "spacer frame shifted 0.49 and printed 0.15 low against every part within reach; cap at its high corner clear of the shell wherever it sits sideways; every assembly-order step and path passes" },
   ],
   sweep: [
     ["1", "status light pipe from outside, before the shell lies face down", "free"],
