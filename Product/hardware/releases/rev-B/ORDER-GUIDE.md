@@ -100,9 +100,12 @@ first and go on to Hong Kong only after the approval:
    Kong and the count at the warehouse. JLCPCB's pages give no total.
 
 **When to order the board.** Each way ends in your parts library in Parts Manager. "Sourced parts must reach our
-warehouse and enter your library before the SMT order can pick them up" (*Global Sourcing Parts*). Place the board
-order only when the library lists U17 with at least 2 pieces available; while the parts are under review, being
-purchased or on their way, wait.
+warehouse and enter your library before the SMT order can pick them up" (*Global Sourcing Parts*). Before you buy or
+forward parts for 1b or 1c, have JLCPCB confirm in writing the package it accepts (a cut-tape strip or loose parts),
+its loss allowance for U17 and the quantity it needs for 2 boards. Place the board order only when the library lists
+that quantity available, and pay for the boards only when the quote allocates it to U17: 2 placed pieces plus
+JLCPCB's loss allowance, not only 2 pieces in the library. While the parts are under review, being purchased or on
+their way, wait.
 
 **Matching rule.** Every BOM line is matched to the LCSC number the BOM names, with one exception: U17 is matched to
 the item of your library whose manufacturer part number is exactly **TPS3420DDRYR** (Texas Instruments). After 1a
@@ -116,8 +119,8 @@ SBVS211B, April 2015, https://www.ti.com/lit/ds/symlink/tps3420.pdf).
 Take it only when route 1 has not put U17 into the library by the time the board must be ordered.
 
 - **Order:** in Step 5, set U17 to "do not place"; C36 beside it is still placed. The matching screen then shows
-  61 matched lines (29 Basic, 32 Extended) and nine lines not placed (SW1, J3, RT2, U14, U17 and C29 to C32), and
-  JLCPCB places 155 parts per board with 518 SMD pads. Buy 6 TPS3420DDRYR at DigiKey for delivery to you
+  60 matched lines (29 Basic, 31 Extended) and ten lines not placed (SW1, J3, RT2, U14, U17, R3 and C29 to C32),
+  and JLCPCB places 154 parts per board with 516 SMD pads. Buy 6 TPS3420DDRYR at DigiKey for delivery to you
   (€1.50 each, €9.00; page above); the four spares cover parts lost in placing. U17's Extended feeder fee of
   $1.53 drops out of the assembly price.
 - **How hard it is:** U17 is a SON-6 (DRY) of 1.45 × 1.00 mm with 0.5 mm pitch and no leads; its six pads, about
@@ -166,7 +169,8 @@ The quantities are for this order: two assembled boards and spares.
 | J3 | JST B2B-PH-K-S(LF)(SN) | 4 | 2 boards, 2 spares; where a shop sells only larger packs, buy the pack |
 | RT2 | TDK B57861S0103F040 | 4 | 2 boards, 2 spares for a lead damaged while taping or soldering |
 | U14 | TI TMP390A2DRLR | 6 | 2 boards, 4 spares: a SOT-563 soldered by hand on the bottom side |
-| Cell cutoff in RT2's lead | Sensata Airpax 67L040 (second source Airpax 66L040) | 3 | 2 boards, 1 spare; the part check takes only parts that open at 35.0 to 45.0 °C and close again at 26 °C or above, and a part that fails goes back and is reordered before that board's bring-up (README, "Charge cut-off at the cell") |
+| Cell cutoff in RT2's lead | Sensata Airpax 67L040 (second source Airpax 66L040) | 5 | the part check accepts readings of 35.0 to 39.5 °C opening and 26 °C or above reset, about four parts in ten; five give one accepted part for the first device with a probability of about 0.9 (€48.31 at DigiKey's price for 5, €9.662 each, 2026-12-12); the second board is built after the first device has passed, so its part is bought then if none of the five is left (README, "Charge cut-off at the cell") |
+| R3 | 18.0 kΩ 1 % 0402, UNI-ROYAL 0402WGF1802TCE (LCSC C25762) | the shop's smallest pack | JLCPCB does not place R3, so the boards arrive with charging disabled; it is soldered by hand at Bring-up item 3 (README, "Release states") |
 | U17 | TI TPS3420DDRYR | 6, route 2 only | Step 0 |
 
 Add the display module, its wires, the display screws, the thermal gel for U14 and the cell plug, which README
@@ -256,24 +260,26 @@ Switch on **PCB Assembly** under the PCB options.
 | Confirm parts placement | Yes | README: the placement preview is checked (Step 6) |
 
 Fees for this order from JLCPCB's public price table (*PCB Prototype Assembly Service*, accessed 2026-12-12):
-Standard setup $25.56, stencil $8.21, $0.0016 per solder joint (2 boards × 524 joints ≈ $1.68; 518 on route 2), and $1.53 per
-extended part line for loading its feeder (33 lines ≈ $50.49; 32 lines, $48.96, when U17 takes route 2). The
+Standard setup $25.56, stencil $8.21, $0.0016 per solder joint (2 boards × 522 joints ≈ $1.67; 516 on route 2), and $1.53 per
+extended part line for loading its feeder (32 lines ≈ $48.96 with R3 not placed; 31 lines, $47.43, when U17 takes
+route 2). The
 parts themselves come on top, U17 by its route (Step 0), and the bare boards: $52.80 for 5 with ENIG in the quote
 of 2026-12-04 (README).
 
 ## Step 4: BOM and placement files
 
 - BOM: **`DigitalStethoscope-revB-BOM-JLCPCB.csv`** (70 lines).
-- Placement (CPL): **`DigitalStethoscope-revB-CPL-JLCPCB.csv`** (156 parts, top side, coordinates from the
+- Placement (CPL): **`DigitalStethoscope-revB-CPL-JLCPCB.csv`** (156 parts, top side; JLCPCB places 155 of them with R3 not placed, coordinates from the
   lower left corner of the outline, rotations in JLCPCB's own convention).
 
 Do not use the Altium BOM or pick-and-place; the two CSV files are the order set.
 
 ## Step 5: Parts matching
 
-The matching screen must show **62 lines matched to their LCSC numbers**: 29 Basic and 33 Extended parts,
-5 of the Extended ones in JLCPCB's preferred list (C25762 R3, C25130 R4, C37704 D3/D5–D8, C25118 R76/R77,
-C85364 U11/U12). Eight lines carry no LCSC number and are not placed:
+The BOM carries **62 lines with LCSC numbers**: 29 Basic and 33 Extended parts, 5 of the Extended ones in JLCPCB's
+preferred list (C25762 R3, C25130 R4, C37704 D3/D5–D8, C25118 R76/R77, C85364 U11/U12). R3 is set to "do not place",
+so that every board arrives with charging disabled (README, "Release states"); the matching screen then shows
+**61 matched lines**, 29 Basic and 32 Extended. Eight lines carry no LCSC number and are not placed either:
 
 | Line | Why | Later |
 |---|---|---|
@@ -283,11 +289,11 @@ C85364 U11/U12). Eight lines carry no LCSC number and are not placed:
 | U14 TMP390A2DRLR | the only bottom-side SMT part | soldered by hand on the bottom side |
 | C29, C30, C31, C32 | footprints only ("DO NOT PLACE") | stay empty |
 
-Set these eight to "do not place" where the screen asks. Check on the screen:
+Set these eight and R3 to "do not place" where the screen asks. Check on the screen:
 
 - **U17 (C1848416)** follows its route of Step 0. Route 1: it shows U17 from your parts library, matched by the
   rule of Step 0 to TPS3420DDRYR, and not "out of stock" or "not placed". Route 2: set U17 to "do not place" as
-  well; the screen then shows 61 matched lines, 32 of them Extended, and nine lines not placed.
+  well; the screen then shows 60 matched lines, 31 of them Extended, and ten lines not placed.
 - The lines with little stock still have enough for 2 boards plus loss: RT1 C98099 (223), U7 C179677 (558),
   J1 C20182907 (839), U10 C20344623 (1,116), L1 C703140 (1,148), J2 C5184243 (1,335; minimum purchase 8),
   SW2 C2799350 (1,612), U2 C2969755 (1,701). FB3/FB4 C76886 (6,478) has a minimum purchase of 1,962; at
@@ -316,7 +322,7 @@ correction. In the preview, compare each part below with the assembly drawing
 | U11, U12 SRV05-4 | pin 1 at (89.45, 19.35) and (50.72, 24.19) |
 | U15 SN74AXC4T774 | pin 1 at (69.90, 22.72) |
 | U16 TCA6416A | pin 1 at (54.94, 19.79) |
-| U17 TPS3420 | pin 1 at (40.48, 22.92) |
+| U17 TPS3420 | route 1: pin 1 at (40.48, 22.92); route 2: the site stays empty |
 | U20 TPS7A2018 | LCSC's TSOT-23-5 footprint, pins 1 to 3 on the north side, pin 1 at (62.95, 15.15) |
 | U8, U9, U13, U18, U19 TPD1E10B06 | pin 1 (the protected line) at (13.45, 1.21), (7.10, 12.80), (82.50, 21.60), (7.47, 29.03), (10.51, 19.98) |
 | Q1, Q3 AO3401A; Q2, Q4, Q6 AO3400A | pin 1 (gate) at (42.82, 27.16), (9.83, 14.03), (25.68, 23.00), (54.70, 12.33), (21.01, 25.02) |
@@ -340,14 +346,14 @@ Paste into the order remark the text for U17's route.
 Route 1:
 
 > 6-layer PCBA, top side only. Please keep the process rails on the two long edges only, as in the panel drawing confirmed by
-> your support in writing before this order. Parts SW1, J3, RT2, U14 and C29–C32 are deliberately not placed.
+> your support in writing before this order. Parts SW1, J3, RT2, U14, R3 and C29–C32 are deliberately not placed.
 > U17 is TPS3420DDRYR from my parts library; please do not substitute it. Please do not change lands, paste
 > apertures or the via process (Epoxy Filled & Capped) without asking.
 
 Route 2:
 
 > 6-layer PCBA, top side only. Please keep the process rails on the two long edges only, as in the panel drawing confirmed by
-> your support in writing before this order. Parts SW1, J3, RT2, U14, U17 and C29–C32 are deliberately not
+> your support in writing before this order. Parts SW1, J3, RT2, U14, U17, R3 and C29–C32 are deliberately not
 > placed. Please do not change lands, paste apertures or the via process (Epoxy Filled & Capped) without
 > asking.
 
@@ -363,7 +369,7 @@ JLCPCB's engineers check the files and may hold the order with a question. Answe
 | Vias in or beside the pads of U3 and U7 | Keep them; Epoxy Filled & Capped as ordered. |
 | The 0.6 mm hole at U10 is non-plated inside a copper ring / no paste over it | Correct: non-plated, ring and paste arcs as drawn. |
 | The board is smaller than 70 × 70 mm, rails are needed | Yes, on the two long edges only, as in the confirmed panel drawing. |
-| Parts not placed (SW1, J3, RT2, U14, C29–C32; U17 on route 2) | Correct; they stay unplaced. |
+| Parts not placed (SW1, J3, RT2, U14, R3, C29–C32; U17 on route 2) | Correct; they stay unplaced. |
 | U17 shortage, substitute proposed | No substitute. Route 1: use TPS3420DDRYR from my parts library. Route 2: U17 is not placed. |
 | Polarity or rotation of a part | Compare with Step 6 and the assembly drawing; give the pin-1 position. |
 | Silkscreen over pads or too small | Clip it where needed; the silkscreen has no function. |
@@ -381,19 +387,21 @@ them as bare boards (check in the cart that the order reads 5 PCBs, 2 assembled)
 without power:
 
 1. Count the boards and compare each assembled board with the assembly drawing: every part of the CPL
-   placed, no part on C29–C32, SW1, J3, RT2 or U14, and none on U17 on route 2.
+   placed, no part on C29–C32, R3, SW1, J3, RT2 or U14, and none on U17 on route 2.
 2. Look at U3, U15, U16, U10 and, on route 1, U17 under magnification for bridges and lifted pins; the
    microphone port hole must be free of solder and flux.
 3. Measure with the board unpowered: VBUS (TP1), VSYS (TP2), VBAT (TP3) and 3V3 (TP5) against GND (TP29)
    must not read a short.
 Then the hand work of README "After assembly", in its order: on route 2 U17 (Step 0), J3, the four shell stakes
-of J2, RT2 with the cell cutoff, SW1 and the cell plug. A USB plug goes into J2 only after its stakes are soldered,
-so the first power comes after the hand work: README "Bring-up", item 1, then item 2 (USB only, no cell), and
-the rest of the bring-up, including the TS paths of item 4 and the forced switch-off of item 12.
+of J2, U14 on the bottom side, RT2 with the cell cutoff, SW1 and the cell plug. A USB plug goes into J2 only after
+its stakes are soldered, so the first power comes after the hand work, with R3 still not fitted: the boards are in
+the bench state of README "Release states". README "Bring-up" item 1, then item 2 (USB only, no cell, and the proof
+that no current flows into a cell), item 3 with R3 soldered, the TS paths of item 4 and the rest, including the
+forced switch-off of item 12.
 
 ## Stock on 2026-12-12
 
-Stock of the 62 lines JLCPCB places, from JLCPCB's parts data and LCSC's product data on 2026-12-12. "Need" is
+Stock of the 62 lines with LCSC numbers; JLCPCB places 61 of them, R3 not, from JLCPCB's parts data and LCSC's product data on 2026-12-12. "Need" is
 for 2 boards.
 
 | LCSC | Part | Designators | Need | Library | JLCPCB | LCSC |
@@ -406,7 +414,7 @@ for 2 boards.
 | C19725033 | BQ25185DLHR | U3 | 2 | Extended | 5,591 | 5,367 |
 | C52923 | CL05A105KA5NQNC | C1, C9, C10, C13, C28, C41 | 12 | Basic | 12,324,082 | 3,730,200 |
 | C15850 | CL21A106KAYNNNE | C2, C3 | 4 | Basic | 8,974,952 | 1,805,680 |
-| C25762 | 0402WGF1802TCE | R3 | 2 | Extended (preferred) | 435,216 | 259,000 |
+| C25762 | 0402WGF1802TCE | R3 (not placed) | 0 | Extended (preferred) | 435,216 | 259,000 |
 | C25130 | 0402WGF6800TCE | R4 | 2 | Extended (preferred) | 723,463 | 519,200 |
 | C25741 | 0402WGF1003TCE | R5, R11, R12, R19, R45, R49, R65, R66, R67 | 18 | Basic | 14,366,269 | 6,504,400 |
 | C98099 | NCP15XV103J03RC | RT1 | 2 | Extended | 223 | 200 |
