@@ -96,4 +96,4 @@ housing interface. When a part changes its footprint or position in `design.py`,
 `replace_parts.py <reference> …` updates the routed board (`--refresh` after a library footprint changed) and
 `repair_routes.py` reconnects it with a job file under `repairs/`.
 The housing fit check takes the unzipped board STEP:
-`uv run --python 3.12 --with build123d --with trimesh --with manifold3d --with scipy --with shapely --with networkx --with rtree --with pillow python ../mechanical/cad/fit_check.py --pcb-step <board.step>`.
+`uv run --python 3.12 --with build123d --with trimesh --with manifold3d --with scipy --with shapely --with networkx --with rtree --with pillow --with gerbonara python ../mechanical/cad/fit_check.py --pcb-step <board.step>`.
