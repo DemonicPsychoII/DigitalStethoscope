@@ -28,7 +28,7 @@ Rpack_closed cell_positive cell_terminal {if(dead_pack,1e12,1m)}
 MQ3 cell_positive cell_protection_gate q3_source q3_source AO3401A_SWITCH
 Vq3_sense vbat q3_source 0
 Bq3_leakage vbat cell_positive I={ao3401a_drain_leakage_55}*max(0,V(vbat,cell_positive))/4.2
-R17 cell_protection_gate 0 {value_R17}
+R17 cell_protection_gate 0 {max(value_R17,1m)}
 C3 vbat 0 {value_C3}
 D8 0 vbat BAT54
 * Reversed-cell detector

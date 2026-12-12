@@ -432,10 +432,6 @@ def write_project():
     project_file.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     (PROJECT / f"{NAME}.kicad_dru").write_text(
         "(version 1)\n"
-        "# TDK's T5848 land pattern puts the GND ring 0.11 mm from the 0.8 mm sound hole (DS-000479 Fig. 37).\n"
-        "(rule \"Microphone sound hole\"\n"
-        "  (condition \"A.Parent == 'U10' || B.Parent == 'U10'\")\n"
-        "  (constraint hole_clearance (min 0.1mm)))\n"
         "# The 0.4 mm pitch UQFN of U15 leaves 0.1975 mm between its corner pads, below the Supply class clearance.\n"
         "(rule \"Translator pads\"\n"
         "  (condition \"A.Parent == 'U15' && B.Parent == 'U15'\")\n"

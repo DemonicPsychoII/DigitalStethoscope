@@ -1,0 +1,42 @@
+* Charge permission with a reversed cell at its corners: the reversed-cell detector Q7 (R73 to R75) must hold the
+* gate of Q4 below its threshold, so that R45 lifts CE and charging stays off, and a forward cell must leave Q4 on.
+* Steps: cell -4.2 V to -0.6 V reversed and 3.0 / 4.2 V forward; VBUS 0 / 4.75 / 5.5 V; -20 / 0 / 25 / 55 C
+* (parameter celsius, the device temperature of Q7 and D7); the
+* threshold of Q4 at its data-sheet minimum and maximum, moved by -3 mV/K from 25 C; the gain of Q7 at its
+* data-sheet minimum (hFE 40) and the LTspice 2N3904; the 1 % resistors all at the end that raises the gate of Q4
+* (tolerance +1) or lowers it (-1). D7 adds its reverse current of 55 C. Without USB the reversed cell pulls the
+* gate of Q4, which is also OUTA of U14, below GND until D7 clamps it.
+.include params.inc
+.include models/datasheet_models.lib
+.lib standard.dio
+.lib standard.bjt
+.options tnom=25
+.step param vbus list 0 4.75 5.5
+.step param cell list -4.2 -3.0 -2.0 -1.5 -1.2 -1.0 -0.8 -0.6 3.0 4.2
+.step param celsius list -20 0 25 55
+.step param threshold_corner list 0 1
+.step param q7_gain_corner list 0 1
+.step param tolerance list -1 1
+.param n_channel_threshold={if(threshold_corner,n_channel_threshold_maximum,n_channel_threshold_minimum)-3m*(celsius-25)}
+.param p_channel_threshold=p_channel_threshold_typical
+* Raising the gate of Q4: R43 low, R44 high, R73 to R75 high
+.param r43={value_R43*(1-0.01*tolerance)} r44={value_R44*(1+0.01*tolerance)}
+.param r73={value_R73*(1+0.01*tolerance)} r74={value_R74*(1+0.01*tolerance)} r75={value_R75*(1+0.01*tolerance)}
+Vcell cell_positive 0 {cell}
+Q7 cell_reversed cell_reversed_base cell_reversed_emitter DETECTOR temp={celsius}
+.model DETECTOR ako:2N3904 NPN(BF={if(q7_gain_corner,40,416.4)})
+R75 cell_positive cell_reversed_emitter {r75}
+R73 cell_reversed_base 0 {r73}
+R74 charge_temperature_ok cell_reversed {r74}
+D7 0 charge_temperature_ok BAT54 temp={celsius}
+Id7_leakage charge_temperature_ok 0 {if(celsius>40,bat54_reverse_current_55,0)}
+Vbus vbus 0 {vbus}
+Vsys vsys 0 {if(vbus>0,vsys_regulation,max(cell,0))}
+R43 vbus charge_temperature_ok {r43}
+R44 charge_temperature_ok 0 {r44}
+MQ4 charge_enable charge_temperature_ok 0 0 AO3400A_SWITCH
+R45 vsys charge_enable {value_R45}
+.tran 0 1m 0 10u
+.meas tran gate FIND V(charge_temperature_ok) AT 0.9m
+.meas tran charge_enable FIND V(charge_enable) AT 0.9m
+.end

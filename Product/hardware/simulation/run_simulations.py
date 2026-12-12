@@ -38,6 +38,7 @@ LTSPICE_CANDIDATES = [pathlib.Path(r"C:\Program Files\ADI\LTspice\LTspice.exe"),
                       pathlib.Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "ADI" / "LTspice" / "LTspice.exe"]
 NETLISTS = ["cell_temperature_monte_carlo.net", "cell_temperature_corners.net", "cell_temperature_faults.net",
             "cell_temperature_hot_switch.net", "converter_enable.net", "power_latch.net", "reverse_cell.net",
+            "reverse_cell_hot_plug.net", "reverse_cell_corners.net", "microphone_lines.net",
             "headphone_frequency_response.net", "headphone_turn_on.net"]
 VENDOR_NETLISTS = {"converter_startup.net": "TPS63802_TRANS.LIB", "converter_load_step.net": "TPS63802_TRANS.LIB"}
 VENDOR_SCENARIO_STEP = ".step param scenario 1 6 1"
@@ -87,7 +88,9 @@ DATASHEET_FIGURES = {
     "p_channel_threshold_maximum": (-1.3, "AO3401A VGS(th) maximum magnitude"),
     "ao3401a_drain_leakage_25": (1e-6, "AO3401A IDSS 1 uA at 25 C"),
     "ao3401a_drain_leakage_55": (5e-6, "AO3401A IDSS 5 uA at TJ = 55 C"),
+    "q3_cgd_max": (450e-12, "AO3401A gate-drain capacitance towards VDS = 0, upper estimate (Crss 55 pF at -15 V)"),
     "bat54_reverse_current_25": (0.35e-6, "BAT54C Fig. 2, typical IR at 3.3 V, 25 C"),
+    "bat54_reverse_current_55": (2.96e-6, "BAT54C Fig. 2, typical IR at 3.3 V, 55 C, interpolated"),
     "bat54_reverse_current_85": (25e-6, "BAT54C Fig. 2, typical IR at 3.3 V, 85 C"),
     "cell_full": (4.2, "CELL charge voltage 4.2 V"),
     "cell_cut_off": (3.0, "CELL discharge cut-off 3.0 V"),
@@ -148,7 +151,7 @@ def cubic_fit(points):
     return [right[i] / normal[i][i] for i in range(3)]
 
 DESIGN_REFERENCES = ["R3", "R4", "R8", "R9", "R10", "R11", "R12", "R17", "R20", "R39", "R40", "R41", "R42",
-                     "R43", "R44", "R45", "R46", "R47", "R48", "R50", "R51", "R27", "R22", "R73", "R74", "R75", "C11", "C3", "C5", "C6", "C7",
+                     "R43", "R44", "R45", "R46", "R47", "R48", "R50", "R51", "R27", "R22", "R73", "R74", "R75", "R76", "C11", "C3", "C5", "C6", "C7",
                      "C8", "C23", "C24", "L1", "R1", "R2"]
 
 
@@ -254,6 +257,31 @@ CHECKS = [
           "AO3401A VDS -30 V absolute maximum"),
     Check("4 Cell input", "U14 above its trip with the detector fitted: CE", "reverse_cell.net", "charge_enable_end",
           {"scenario": 8, "usb": 1}, 1.3, 5.5, "V", "the hot trip still stops charging (BQ25185 §5.5 VIH)"),
+    Check("4 Cell input", "reversed cell plugged in hot, with and without USB, lead 50 / 500 nH, Q3 threshold and Cgd corners: "
+          "VBAT minimum", "reverse_cell_hot_plug.net", "vbat_minimum", {}, -0.3, None, "V",
+          "BQ25185 §5.1 BAT -0.3 V; MAX17048 CELL -0.3 V"),
+    Check("4 Cell input", "reversed cell plugged in hot: peak current through Q3", "reverse_cell_hot_plug.net",
+          "q3_peak_current", {}, None, 27.0, "A", "AO3401A IDM 27 A pulsed"),
+    Check("4 Cell input", "reversed cell plugged in hot: peak current in D8", "reverse_cell_hot_plug.net",
+          "d8_peak_current", {}, None, 0.6, "A", "BAT54C IFSM 600 mA"),
+    Check("4 Cell input", "reversed cell -4.2 to -0.8 V with USB 4.75 / 5.5 V, -20 to 55 C, Q4 threshold, Q7 gain and resistor "
+          "corners: CE", "reverse_cell_corners.net", "charge_enable",
+          {"vbus": [4.75, 5.5], "cell": [-4.2, -3.0, -2.0, -1.5, -1.2, -1.0, -0.8]}, 1.3, 5.5, "V",
+          "charging stays off (BQ25185 §5.5 VIH 1.3 V)"),
+    Check("4 Cell input", "reversed cell -0.6 V with USB, the same corners: CE", "reverse_cell_corners.net", "charge_enable",
+          {"vbus": [4.75, 5.5], "cell": -0.6}, None, None, "V", "information: below 0.8 V the detector does not conduct"),
+    Check("4 Cell input", "forward cell 3.0 / 4.2 V with USB, the same corners: CE", "reverse_cell_corners.net",
+          "charge_enable", {"vbus": [4.75, 5.5], "cell": [3.0, 4.2]}, None, 0.4, "V", "charging on (BQ25185 §5.5 VIL 0.4 V)"),
+    Check("4 Cell input", "forward cell, the same corners: gate of Q4", "reverse_cell_corners.net", "gate",
+          {"vbus": [4.75, 5.5], "cell": [3.0, 4.2]}, 1.585, None, "V",
+          "AO3400A VGS(th) 1.45 V maximum at 25 C, 1.585 V at -20 C with -3 mV/K"),
+    Check("4 Cell input", "reversed cell -4.2 to -0.6 V, with and without USB, -20 to 55 C: OUTA of U14 minimum",
+          "reverse_cell_corners.net", "gate", {"cell": [-4.2, -3.0, -2.0, -1.5, -1.2, -1.0, -0.8, -0.6]}, -0.3, None, "V",
+          "TMP390 §6.1 OUTA -0.3 V"),
+    Check("5 Microphone", "clock and word select at U10, line 45 to 65 ohm, driver 15 to 56 ohm, 0.3 / 1 ns edges: peak",
+          "microphone_lines.net", "receiver_peak", {}, None, 1.98, "V", "T5848 Table 8: digital inputs min(VDD + 0.3 V, 1.98 V)"),
+    Check("5 Microphone", "the same: undershoot", "microphone_lines.net", "receiver_undershoot", {}, -0.3, None, "V",
+          "T5848 Table 8: digital inputs -0.3 V"),
     Check("5 Headphone", "corner frequency into 32 ohm, capacitance -20 % / nominal / +20 %",
           "headphone_frequency_response.net", "corner", {"load": 32}, None, 20.0, "Hz",
           "DESIGN: heart sounds from 20 Hz; headphones of at least 32 ohm"),

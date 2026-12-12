@@ -66,12 +66,14 @@ R_511K = ("R", "R_0402", "511k", "C64042", "0402WGF5113TCE", "UNI-ROYAL")
 R_91K = ("R", "R_0402", "91k", "C4147", "0402WGF9102TCE", "UNI-ROYAL")
 R_680 = ("R", "R_0402", "680", "C25130", "0402WGF6800TCE", "UNI-ROYAL")
 R_2K55 = ("R", "R_0402", "2.55k", "C95596", "0402WGF2551TCE", "UNI-ROYAL")
-R_150K = ("R", "R_0402", "150k", "C25755", "0402WGF1503TCE", "UNI-ROYAL")
 R_0 = ("R", "R_0402", "0", "C17168", "0402WGF0000TCE", "UNI-ROYAL")
 R_1K87 = ("R", "R_0402", "1.87k", "C270633", "0402WGF1871TCE", "UNI-ROYAL")
 R_90K9 = ("R", "R_0402", "90.9k", "C26989", "0402WGF9092TCE", "UNI-ROYAL")
 R_47K = ("R", "R_0402", "47k", "C25792", "0402WGF4702TCE", "UNI-ROYAL")
 R_3K3 = ("R", "R_0402", "3.3k", "C25890", "0402WGF3301TCE", "UNI-ROYAL")
+R_200K = ("R", "R_0402", "200k", "C25764", "0402WGF2003TCE", "UNI-ROYAL")
+R_51K = ("R", "R_0402", "51k", "C25794", "0402WGF5102TCE", "UNI-ROYAL")
+R_47 = ("R", "R_0402", "47", "C25118", "0402WGF470JTCE", "UNI-ROYAL")
 C_100N = ("C", "C_0402", "100nF", "C1525", "CL05B104KO5NNNC", "Samsung")
 C_10N = ("C", "C_0402", "10nF", "C15195", "CL05B103KB5NNNC", "Samsung")
 C_1U_25V = ("C", "C_0402", "1uF 25V", "C52923", "CL05A105KA5NQNC", "Samsung")
@@ -151,10 +153,10 @@ passive("R41", R_1K87, "CHARGE_HOT_SET", GND, "power", (55.4, 8.33, 90),
 passive("R42", R_90K9, "CHARGE_COLD_SET", GND, "power", (56.4, 12.2, 0),
         description="TMP390 hysteresis 5 degrees C; channel B at -50 degrees C, unused")
 passive("C35", C_100N, "VSYS", GND, "power", (50.7, 8.3, 90))
-passive("R43", R_100K, "VBUS", "CHARGE_TEMPERATURE_OK", "power", (60.4, 8.4, 0),
+passive("R43", R_200K, "VBUS", "CHARGE_TEMPERATURE_OK", "power", (60.4, 8.4, 0),
         description="Pull-up of the TMP390 output from VBUS: no current from the cell without USB")
-passive("R44", R_150K, "CHARGE_TEMPERATURE_OK", GND, "power", (60.99, 7.27, 0),
-        description="Keeps the TMP390 output at or below 3.3 V and holds Q4 off when R43 is open")
+passive("R44", R_200K, "CHARGE_TEMPERATURE_OK", GND, "power", (60.99, 7.27, 0),
+        description="Keeps the TMP390 output at or below 2.75 V and holds Q4 off when R43 is open")
 part("Q4", "AO3400A", "AO3400A_SOT-23", "AO3400A",
      {"3": "CHARGE_ENABLE", "2": GND, "1": "CHARGE_TEMPERATURE_OK"},
      "power", "C20917", "AO3400A", "Alpha & Omega", place=(53.7, 13.28, 0),
@@ -182,21 +184,22 @@ part("Q3", "AO3401A", "AO3401A_SOT-23", "AO3401A",
      {"3": "CELL_POSITIVE", "2": "VBAT_PROTECTED", "1": "CELL_PROTECTION_GATE"},
      "power", "C15127", "AO3401A", "Alpha & Omega", place=(8.68, 14.98, 0),
      description="Reverse-polarity protection of the cell input")
-passive("R17", R_100K, "CELL_PROTECTION_GATE", GND, "power", (8.83, 18.24, 90))
+passive("R17", R_0, "CELL_PROTECTION_GATE", GND, "power", (8.83, 18.24, 90),
+        description="Ties the gate of Q3 to GND, so that a reversed cell plugged in cannot pull the gate below GND")
 part("Q7", "MMBT3904", "MMBT3904_SOT-23", "MMBT3904",
      {"1": "CELL_REVERSED_BASE", "2": "CELL_REVERSED_EMITTER", "3": "CELL_REVERSED"},
-     "power", "C20526", "MMBT3904", "Jiangsu Changjing", place=(36.95, 10.45, 90),
+     "power", "C20526", "MMBT3904", "Jiangsu Changjing", place=(36.95, 10.45, 270),
      description="Conducts while the cell is plugged in reversed and then holds Q4, and with it charging, off")
 passive("R75", R_4K7, "CELL_POSITIVE", "CELL_REVERSED_EMITTER", "power", (10.1, 11.7, 0),
         description="Connects the emitter of Q7 to the cell input; limits the current a reversed cell drives into the detector")
-passive("R73", R_100K, "CELL_REVERSED_BASE", GND, "power", (38.65, 7.7, 0),
+passive("R73", R_47K, "CELL_REVERSED_BASE", GND, "power", (38.65, 7.7, 0),
         description="Base current of Q7 from a reversed cell")
-passive("R74", R_47K, "CHARGE_TEMPERATURE_OK", "CELL_REVERSED", "power", (56.95, 8.3, 180),
+passive("R74", R_51K, "CHARGE_TEMPERATURE_OK", "CELL_REVERSED", "power", (56.95, 8.3, 180),
         description="Pulls the gate of Q4 below its threshold while Q7 conducts")
 part("D7", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": GND, "3": "CHARGE_TEMPERATURE_OK"},
      "power", "C37704", "BAT54C,215", "Nexperia", place=(53.05, 8.6, 90),
      description="Holds the gate of Q4 and OUTA of U14 above -0.3 V while R74 pulls towards a reversed cell")
-part("D8", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": GND, "3": "VBAT"},
+part("D8", "BAT54C", "BAT54C_SOT-23", "BAT54C", {"1": GND, "2": None, "3": "VBAT"},
      "power", "C37704", "BAT54C,215", "Nexperia", place=(17.1, 32.3, 0),
      description="Holds VBAT above -0.3 V against the drain leakage of Q3 from a reversed cell")
 part("JP1", "SolderJumper_2_Bridged", "SolderJumper_2", "Jumper", {"1": "VBAT_PROTECTED", "2": "VBAT"},
@@ -358,24 +361,28 @@ passive("R71", R_0, "MICROPHONE_CHANNEL_SELECT", GND, "audio", (66.05, 15.5, -90
         description="LR strap: left slot; moved to 1V8_MICROPHONE for the right slot")
 passive("C27", C_100N, "1V8_MICROPHONE", GND, "audio", (63.42, 19.2, 180),
         description="X7R decoupling at microphone pin 7")
-part("U20", "TPS7A20", "TLV75518_SOT-23-5", "TPS7A2018PDBVR",
+part("U20", "TPS7A20", "TPS7A2018_SOT-23-5", "TPS7A2018PDBVR",
      {"1": "3V3_MICROPHONE", "2": GND, "3": "3V3_MICROPHONE", "4": None, "5": "1V8_MICROPHONE"},
-     "audio", "C963430", "TPS7A2018PDBVR", "Texas Instruments", place=(62.0, 14.0, 90),
+     "audio", "C963430", "TPS7A2018PDBVR", "Texas Instruments", place=(62.0, 14.0, 180),
      description="Low-noise 1.8 V supply of the microphone and the A side of U15")
 passive("C28", C_1U_25V, "3V3_MICROPHONE", GND, "audio", (62.5, 16.4, 180))
 passive("C41", C_1U_25V, "1V8_MICROPHONE", GND, "audio", (64.3, 12.4, 90))
-passive("R25", R_100K, "MICROPHONE_DATA_1V8", GND, "audio", (60.4, 23.0, 90),
+passive("R25", R_10K, "MICROPHONE_DATA_1V8", GND, "audio", (60.4, 23.0, 90),
         description="Discharges SD while the microphone tristates it")
 part("U15", "SN74AXC4T774", "SN74AXC4T774_UQFN-16", "SN74AXC4T774RSVR",
      {"14": "1V8_MICROPHONE", "13": "3V3", "8": GND, "7": GND,
-      "12": "MICROPHONE_CLOCK_TRANSLATOR", "1": "MICROPHONE_CLOCK_1V8", "15": GND,
-      "11": "MICROPHONE_WORD_SELECT_TRANSLATOR", "2": "MICROPHONE_WORD_SELECT_1V8", "16": GND,
+      "12": "MICROPHONE_CLOCK_TRANSLATOR", "1": "MICROPHONE_CLOCK_1V8_DRIVER", "15": GND,
+      "11": "MICROPHONE_WORD_SELECT_TRANSLATOR", "2": "MICROPHONE_WORD_SELECT_1V8_DRIVER", "16": GND,
       "3": "MICROPHONE_DATA_1V8", "10": "MICROPHONE_DATA_TRANSLATOR", "5": "1V8_MICROPHONE",
       "9": GND, "4": None, "6": GND},
      "audio", "C1849454", "SN74AXC4T774RSVR", "Texas Instruments", place=(70.5, 23.5, 0),
      description="SCK and WS from 3.3 V down to 1.8 V, SD up; channel 4 input B4 tied low")
 passive("C37", C_100N, "1V8_MICROPHONE", GND, "audio", (67.95, 23.5, -90))
 passive("C38", C_100N, "3V3", GND, "audio", (67.26, 25.45, 90))
+passive("R76", R_47, "MICROPHONE_CLOCK_1V8", "MICROPHONE_CLOCK_1V8_DRIVER", "audio", (68.95, 21.75, 0),
+        description="Series termination of the 1.8 V microphone clock at U15: keeps the overshoot at U10 inside its 1.98 V rating")
+passive("R77", R_47, "MICROPHONE_WORD_SELECT_1V8_DRIVER", "MICROPHONE_WORD_SELECT_1V8", "audio", (70.5, 21.0, 270),
+        description="Series termination of the 1.8 V word select at U15: keeps the overshoot at U10 inside its 1.98 V rating")
 passive("R68", R_33, "MICROPHONE_CLOCK", "MICROPHONE_CLOCK_TRANSLATOR", "audio", (75.8, 25.12, 180),
         description="Series link of SCK on the 3.3 V side")
 passive("R69", R_33, "MICROPHONE_WORD_SELECT", "MICROPHONE_WORD_SELECT_TRANSLATOR", "audio", (75.65, 23.99, 180),
@@ -540,7 +547,7 @@ SILKSCREEN_LABELS = [
 ]
 # Short labels level with the pads of a part, per reference and pad number: the display cable's wire pads.
 PIN_LABELS = {"J4": {"1": "VCC", "2": "GND", "3": "DIN", "4": "CLK", "5": "CS", "6": "DC", "7": "RST", "8": "BL"}}
-SERIAL_NUMBER_BOX = (45.5, 1.0, 58.0, 2.8)  # (u0, v0, u1, v1) of the field the serial number is written into
+SERIAL_NUMBER_BOX = (48.8, 1.0, 58.0, 2.0)  # (u0, v0, u1, v1) of the field the serial number is written into
 
 SHEETS = {
     "power": "Power: USB-C, charger, cell, fuel gauge, 3.3 V and 1.8 V",

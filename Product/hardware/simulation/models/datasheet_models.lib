@@ -10,3 +10,9 @@
 * VGS = -4.5 V (AO3401A data sheet, Rev 3.1, December 2023). Kp = 1 / (60 mOhm x (4.5 V - 0.9 V)) = 4.63 A/V^2.
 * The threshold comes from the parameter p_channel_threshold of the netlist (negative).
 .model AO3401A_SWITCH VDMOS(pchan Vto={p_channel_threshold} Kp=4.63 Is=1e-12 N=1.1)
+*
+* AO3401A with its capacitances for switching transients (Q3 hot-plug): Ciss 645 pF, Coss 80 pF, Crss 55 pF at
+* VDS = -15 V, gate resistance 7.8 ohm typical; the gate-drain capacitance rises towards VDS = 0, at most to the
+* value of the parameter q3_cgd_max (Qgd 2.5 nC over 15 V averages 170 pF).
+.model AO3401A_DYNAMIC VDMOS(pchan Vto={p_channel_threshold} Kp=4.63 Is=1e-12 N=1.1 Rg=7.8 Cgs=590p
++ Cgdmax={q3_cgd_max} Cgdmin=55p a=0.3 Cjo=25p)

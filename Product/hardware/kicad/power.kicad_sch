@@ -10406,7 +10406,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "200k"
 			(at 114.3 113.03 0)
 			(effects
 				(font
@@ -10442,7 +10442,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C25764"
 			(at 111.76 111.76 0)
 			(effects
 				(font
@@ -10451,7 +10451,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1003TCE"
+		(property "MPN" "0402WGF2003TCE"
 			(at 111.76 111.76 0)
 			(effects
 				(font
@@ -10575,7 +10575,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "150k"
+		(property "Value" "200k"
 			(at 120.65 129.54 0)
 			(effects
 				(font
@@ -10602,7 +10602,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" "Keeps the TMP390 output at or below 3.3 V and holds Q4 off when R43 is open"
+		(property "Description" "Keeps the TMP390 output at or below 2.75 V and holds Q4 off when R43 is open"
 			(at 118.11 128.27 0)
 			(effects
 				(font
@@ -10611,7 +10611,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25755"
+		(property "LCSC" "C25764"
 			(at 118.11 128.27 0)
 			(effects
 				(font
@@ -10620,7 +10620,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1503TCE"
+		(property "MPN" "0402WGF2003TCE"
 			(at 118.11 128.27 0)
 			(effects
 				(font
@@ -12531,7 +12531,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "0"
 			(at 349.25 128.27 0)
 			(effects
 				(font
@@ -12558,7 +12558,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "Ties the gate of Q3 to GND, so that a reversed cell plugged in cannot pull the gate below GND"
 			(at 346.71 127 0)
 			(effects
 				(font
@@ -12567,7 +12567,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C17168"
 			(at 346.71 127 0)
 			(effects
 				(font
@@ -12576,7 +12576,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1003TCE"
+		(property "MPN" "0402WGF0000TCE"
 			(at 346.71 127 0)
 			(effects
 				(font
@@ -13071,7 +13071,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
+		(property "Value" "47k"
 			(at 397.51 127 0)
 			(effects
 				(font
@@ -13107,7 +13107,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25741"
+		(property "LCSC" "C25792"
 			(at 394.97 125.73 0)
 			(effects
 				(font
@@ -13116,7 +13116,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF1003TCE"
+		(property "MPN" "0402WGF4702TCE"
 			(at 394.97 125.73 0)
 			(effects
 				(font
@@ -13240,7 +13240,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "47k"
+		(property "Value" "51k"
 			(at 403.86 129.54 0)
 			(effects
 				(font
@@ -13276,7 +13276,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C25792"
+		(property "LCSC" "C25794"
 			(at 401.32 128.27 0)
 			(effects
 				(font
@@ -13285,7 +13285,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "0402WGF4702TCE"
+		(property "MPN" "0402WGF5102TCE"
 			(at 401.32 128.27 0)
 			(effects
 				(font
@@ -13731,37 +13731,9 @@
 			)
 		)
 	)
-	(wire
-		(pts
-			(xy 468.63 104.14)
-			(xy 466.09 104.14)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "331b6fa1-c3e3-523a-9e35-d7a0331db3bc")
-	)
-	(global_label "GND"
-		(shape passive)
-		(at 466.09 104.14 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "f2529087-4b5e-5a7a-ba55-dd411e1cf8fc")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 466.09 104.14 0)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(hide yes)
-			)
-		)
+	(no_connect
+		(at 468.63 104.14)
+		(uuid "6a556092-4ff9-55ae-b3d7-8344c5a1de9b")
 	)
 	(wire
 		(pts

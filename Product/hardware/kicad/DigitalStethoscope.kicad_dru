@@ -1,8 +1,4 @@
 (version 1)
-# TDK's T5848 land pattern puts the GND ring 0.11 mm from the 0.8 mm sound hole (DS-000479 Fig. 37).
-(rule "Microphone sound hole"
-  (condition "A.Parent == 'U10' || B.Parent == 'U10'")
-  (constraint hole_clearance (min 0.1mm)))
 # The 0.4 mm pitch UQFN of U15 leaves 0.1975 mm between its corner pads, below the Supply class clearance.
 (rule "Translator pads"
   (condition "A.Parent == 'U15' && B.Parent == 'U15'")
