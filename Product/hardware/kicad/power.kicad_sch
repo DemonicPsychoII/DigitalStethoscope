@@ -9282,7 +9282,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "10k B3936 leaded"
+		(property "Value" "10k B3988 leaded"
 			(at 482.6 63.5 0)
 			(effects
 				(font
@@ -9318,7 +9318,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" ""
+		(property "LCSC" "C209896"
 			(at 480.06 62.23 0)
 			(effects
 				(font
@@ -9327,7 +9327,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "NXFT15XV103FEAB050"
+		(property "MPN" "B57861S0103F040"
 			(at 480.06 62.23 0)
 			(effects
 				(font
@@ -9336,7 +9336,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer" "Murata"
+		(property "Manufacturer" "TDK"
 			(at 480.06 62.23 0)
 			(effects
 				(font

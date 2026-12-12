@@ -46,7 +46,7 @@ Coordinates of the CPL and the Gerber files start at the lower left corner of th
 | SW1 | E-Switch TL1240RQ illuminated tact switch (not in the JLCPCB library) | Mouser 612-TL1240RQ | solder by hand after assembly; the anode pad is marked "+" |
 | C29 to C32 | 10 nF footprints at the encoders | none | do not place; the BOM lists them as DO NOT PLACE |
 | J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | JST distributors (no LCSC stock of this part number) | solder by hand after assembly from the top side |
-| RT2 | leaded NTC, 10 kΩ ±1 %, B ±1 %, B25/50 3936 K curve, 50 mm: TDK B57861S0103F040, or Murata NXFT15XV103FEAB050 (the BOM's part number; Murata ended its production) | TDK: LCSC C209896 with the LCSC parts, or DigiKey/Mouser; Murata: remaining distributor stock. A part with B25/50 3380 K (Murata NXFT15XH103) does not fit | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
+| RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life) | TDK: LCSC C209896 with the LCSC parts, or DigiKey/Mouser; Murata: remaining distributor stock. A part with B25/50 3380 K (Murata NXFT15XH103) does not fit | tape to the rear face of the cell; solder its leads to the bottom-side wire pads after assembly |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side (LCSC C5219772) | order five and spares with the LCSC parts | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | J4 | Wire pads of the display cable | cable of the Waveshare 1.28inch LCD Module | solder the eight wires by hand (below) |
 
@@ -90,8 +90,9 @@ an LCSC part show no part; set them to "do not place".
 - Cut a 4 × 4 mm piece of the gap pad and press it onto U14 on the bottom side; the cell presses it against
   U14 across the 0.70 to 1.0 mm between them, so that U14 follows the cell's face.
 - Tape RT2 to the rear face of the cell beside its leads and solder its leads to the wire pads on the
-  bottom side under the housing's wire channel; keep JP4 bridged 1-2. The TDK bead is Ø2.41 × 6.5 mm, the
-  Murata bead Ø1.2 mm; tape it flat in the same place.
+  bottom side under the housing's wire channel; keep JP4 bridged 1-2. The TDK bead is Ø2.41 × 6.5 mm (the
+  Murata bead Ø1.2 mm); tape it flat in the same place. Shorten the 6 mm bare ends of the AWG 30 leads to
+  about 3 mm, the length of the wire pads.
 - Trip test of the charge temperature switch, every board: with USB connected and the cell charging (green
   charge light on), connect TP35 (SETA of U14) to TP2 (VSYS) with a test lead. U14 trips when SETA lies above
   0.8 × its supply, which is VSYS at 4.41 to 4.59 V (TI TMP390, SBOS904A, §7.3.2; TI BQ25185, SLUSF65B,

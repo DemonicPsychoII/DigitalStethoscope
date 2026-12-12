@@ -141,8 +141,8 @@ everything else.
   50.8 and 58.8 °C with the Murata part. NTCs with B25/50 = 3380 K (Murata NXFT15XH103) move the limits to −1.7…3.3 °C and 55.4…65.0 °C and do not fit.
 - The TDK bead is Ø2.41 × 6.5 mm, twice the Murata bead's diameter; it is taped flat to the cell in
   the same place. Its AWG 30 leads end in 6 ± 1 mm stripped wire, which the 1.5 × 3.0 mm wire pads take
-  as they take the Murata leads. The BOM's hand-solder line names the Murata part number; the TDK part
-  replaces it one for one.
+  as they take the Murata leads; the bare ends are shortened to the 3 mm of the pads. The BOM names the TDK
+  part; the Murata part replaces it one for one.
 - SW1 is not in JLCPCB's part library (LCSC C6881018), and the capped variant TL1240RQ1JCLR (C6284896)
   has no stock. The assemblable TL1240GQ (C6284894) has a green LED and changes the button colour.
 - U14 is the one surface-mount part on the bottom side; it is soldered by hand so that the order needs

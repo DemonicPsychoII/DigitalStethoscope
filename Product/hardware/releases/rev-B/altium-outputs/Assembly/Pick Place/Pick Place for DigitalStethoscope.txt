@@ -5,14 +5,14 @@ Product\hardware\releases\rev-B\altium-outputs\Assembly\Pick Place\Pick Place fo
 File Design Information:
 
 Date:       12.12.26
-Time:       10:06
+Time:       11:06
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
 
 Center-X(mil) Center-Y(mil) Comment                    Description Designator Footprint             Layer       Rotation 
 3503.987      393.701       POWER_BUTTON_GATE          ""          TP31       TestPoint_D1.0        BottomLayer 0        
-179.134       925.197       "10k B3936 leaded"         ""          RT2        NTC_WirePads          BottomLayer 270      
+179.134       925.197       "10k B3988 leaded"         ""          RT2        NTC_WirePads          BottomLayer 270      
 3503.987      1141.732      MICROPHONE_DATA_1V8        ""          TP45       TestPoint_D1.0        BottomLayer 0        
 3149.657      1023.622      CHARGER_STATUS             ""          TP34       TestPoint_D1.0        BottomLayer 0        
 3385.877      393.701       HEADPHONE_RIGHT_COUPLED    ""          TP28       TestPoint_D1.0        BottomLayer 0        

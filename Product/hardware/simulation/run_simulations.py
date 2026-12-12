@@ -51,7 +51,8 @@ XNOR_IN_LTSPICE = "{{IF((V(A) > {VTHRESH}) != (V(B) > {VTHRESH}),{VSS},{VDD})}}"
 #   TPS63802  Texas Instruments, TPS63802 data sheet, SLVSEU9D, revised January 2021
 #   TPS3420   Texas Instruments, TPS342x data sheet, SBVS211B, revised April 2015
 #   TMP390    Texas Instruments, TMP390 data sheet, SBOS904A, revised August 2020
-#   MURATA    Murata, NTC Thermistors, Cat. No. R44E-15 (resistance-temperature tables)
+#   MURATA    Murata, NTC Thermistors, Cat. No. R44C-6 (resistance-temperature tables)
+#   TDK       TDK, B57861S data sheet, March 2013 (R/T characteristic 8016)
 #   BAT54C    Nexperia, BAT54C data sheet, 2022-07-01
 #   AO3400A   Alpha and Omega Semiconductor, AO3400A data sheet, Rev 3.1, July 2023
 #   AO3401A   Alpha and Omega Semiconductor, AO3401A data sheet, Rev 3.1, December 2023
@@ -121,10 +122,10 @@ DATASHEET_FIGURES = {
     "coupling_tolerance": (0.2, "GRM31 ...M (+-20 %)"),
 }
 
-# Murata resistance at 0 C from the resistance-temperature table, B25/50 and the tolerances of R25 and B, MURATA;
-# R(50 C) follows from B25/50.
+# Resistance at 0 C from the resistance-temperature table, B25/50 from the table's R(50 C) and the tolerances of R25
+# and B: RT2 from TDK's characteristic 8016 (TDK), RT1 from Murata's NCP15XV103 table (MURATA).
 NTC_TABLES = {
-    "cell": {"part": "NXFT15XV103FEAB050", "r0": 32.747e3, "b25_50": 3936.0, "r25_tolerance": 0.01, "b_tolerance": 0.01},
+    "cell": {"part": "B57861S0103F040", "r0": 32.65e3, "b25_50": 3934.0, "r25_tolerance": 0.01, "b_tolerance": 0.01},
     "board": {"part": "NCP15XV103J03RC", "r0": 32.330e3, "b25_50": 3900.0, "r25_tolerance": 0.05, "b_tolerance": 0.03},
 }
 
@@ -183,9 +184,9 @@ class Check:
 
 CHECKS = [
     Check("1 Cell temperature", "cold cut-off, cell NTC RT2, Monte Carlo 400 runs", "cell_temperature_monte_carlo.net",
-          "cold_cutoff", {"sensor": 1}, 0.0, 6.4, "C", "low: CELL charge 0 C; high: DESIGN cold limit 2.0 to 6.4 C"),
+          "cold_cutoff", {"sensor": 1}, 0.0, 6.4, "C", "low: CELL charge 0 C; high: DESIGN cold limit 1.9 to 6.3 C (TDK), 2.0 to 6.4 C (Murata second source)"),
     Check("1 Cell temperature", "cold cut-off, cell NTC RT2, 256 corners", "cell_temperature_corners.net",
-          "cold_cutoff", {"sensor": 1}, 0.0, 6.4, "C", "low: CELL charge 0 C; high: DESIGN cold limit 2.0 to 6.4 C"),
+          "cold_cutoff", {"sensor": 1}, 0.0, 6.4, "C", "low: CELL charge 0 C; high: DESIGN cold limit 1.9 to 6.3 C (TDK), 2.0 to 6.4 C (Murata second source)"),
     Check("1 Cell temperature", "cold cut-off, board NTC RT1, Monte Carlo", "cell_temperature_monte_carlo.net",
           "cold_cutoff", {"sensor": 2}, 0.0, 7.3, "C", "low: CELL charge 0 C; high: DESIGN 0.5 to 7.3 C"),
     Check("1 Cell temperature", "cold cut-off, board NTC RT1, 256 corners", "cell_temperature_corners.net",

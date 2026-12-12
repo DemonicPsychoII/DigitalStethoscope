@@ -140,8 +140,8 @@ part("JP4", "SolderJumper_3_Bridged12", "SolderJumper_3", "Jumper",
      {"1": "BATTERY_TEMPERATURE_CELL", "2": "BATTERY_TEMPERATURE_NTC", "3": "BATTERY_TEMPERATURE_BOARD"},
      "power", assembly=NONE, place=(39.0, 16.0, 90),
      description="TS sensor select: bridged 1-2 for the NTC on the cell (RT2), cut and bridge 2-3 for RT1")
-part("RT2", "Thermistor_NTC", "NTC_WirePads", "10k B3936 leaded", {"1": "BATTERY_TEMPERATURE_CELL", "2": GND},
-     "power", "", "NXFT15XV103FEAB050", "Murata", assembly=HAND, place=(4.55, 23.5, 90), bottom=True,
+part("RT2", "Thermistor_NTC", "NTC_WirePads", "10k B3988 leaded", {"1": "BATTERY_TEMPERATURE_CELL", "2": GND},
+     "power", "C209896", "B57861S0103F040", "TDK", assembly=HAND, place=(4.55, 23.5, 90), bottom=True,
      description="Leaded NTC taped to the rear face of the cell, its leads soldered to these pads")
 passive("R40", R_0, "BATTERY_TEMPERATURE", "BATTERY_TEMPERATURE_NTC", "power", (40.81, 12.13, 90),
         description="Connects the selected NTC to TS; the footprint takes a series resistor that shifts both TS limits")
