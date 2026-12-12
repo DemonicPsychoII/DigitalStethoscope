@@ -431,6 +431,9 @@ def stage_board(board, added_nets: list[tuple[str, str]], work: pathlib.Path, bo
         if sibling.is_file() and sibling.suffix in (".kicad_pro", ".kicad_dru", ".kicad_sch", ".kicad_sym") \
                 or sibling.name in ("fp-lib-table", "sym-lib-table"):
             shutil.copyfile(sibling, stage / sibling.name)
+        elif sibling.is_dir() and sibling.suffix == ".pretty":
+            # The footprint library, so that the DRC compares the footprints with the same library.
+            shutil.copytree(sibling, stage / sibling.name)
     staged = stage / board_file.name
     pcbnew.SaveBoard(str(staged), board)
     nets = {item.m_Uuid.AsString(): item.GetNetname() for item in pcbnew.LoadBoard(str(staged)).GetTracks()}

@@ -1,12 +1,12 @@
 %TF.GenerationSoftware,KiCad,Pcbnew,9.0.8*%
-%TF.CreationDate,2026-12-12T03:51:06+01:00*%
+%TF.CreationDate,2026-12-12T06:03:54+01:00*%
 %TF.ProjectId,DigitalStethoscope,44696769-7461-46c5-9374-6574686f7363,B*%
 %TF.SameCoordinates,Original*%
 %TF.FileFunction,Copper,L6,Bot*%
 %TF.FilePolarity,Positive*%
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 9.0.8) date 2026-12-12 03:51:06*
+G04 Created by KiCad (PCBNEW 9.0.8) date 2026-12-12 06:03:54*
 %MOMM*%
 %LPD*%
 G01*
@@ -147,7 +147,6 @@ X106000000Y2615000D03*
 X92746415Y35100000D03*
 X10510000Y21630001D03*
 X102746415Y35100000D03*
-X18997609Y32592391D03*
 X47050000Y29480000D03*
 X48725466Y6949534D03*
 X42970000Y4170000D03*
