@@ -45,7 +45,7 @@ def start_stop_switch() -> Part:
     top = contract.PCB_TOP_Z
     plunger_x, plunger_y = START_STOP_PLUNGER
     body = box(center_x - 3.0, center_x + 3.0, -3.0, 3.0, top, top + START_STOP_BODY_HEIGHT)
-    plunger = box(center_x - plunger_x / 2, center_x + plunger_x / 2, -plunger_y / 2, plunger_y / 2, top + START_STOP_BODY_HEIGHT - 0.1, top + 7.2)
+    plunger = box(center_x - plunger_x / 2, center_x + plunger_x / 2, -plunger_y / 2, plunger_y / 2, top + START_STOP_BODY_HEIGHT - 0.1, top + contract.START_STOP_PLUNGER_HEIGHT)
     return Part("SW1", "Start/Stop TL1240RQ (body and plunger)", body + plunger, printed=False, tags={"SW1"})
 
 
@@ -133,6 +133,8 @@ def pcb_from_step(path: Path, offset: tuple[float, float, float]) -> list[Part]:
     for index in range(1, components.Length() + 1):
         component = components.Value(index)
         reference = label_name(component)
+        if reference in contract.PCB_PARTS_NOT_FITTED:
+            continue
         referred = TDF_Label()
         shape_tool.GetReferredShape_s(component, referred)
         solid = Pos(*offset) * Compound(Shape.cast(shape_tool.GetShape_s(component)).solids())

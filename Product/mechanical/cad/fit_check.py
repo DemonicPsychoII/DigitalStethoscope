@@ -37,6 +37,7 @@ import numpy as np
 import shapely
 import trimesh
 from build123d import Axis, Compound, Pos, Rot, Shape, Solid, Vector
+from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from PIL import Image, ImageDraw
 from scipy import ndimage
 
@@ -306,7 +307,76 @@ def check_cell_ntc(report: Report, by_reference: dict[str, Part]) -> None:
         report.record(not blockers, "cell temperature", label, "free" if not blockers else "blocked: " + "; ".join(blockers))
 
 
+def check_gap_pad(report: Report, by_reference: dict[str, Part]) -> None:
+    """The gap pad between U14 and the cell: its deflection over the cell's life and the printed heights,
+    and the pressure the pad's modulus gives at the largest deflection."""
+    if "U14" not in by_reference:
+        report.record(True, "cell temperature", "U14 gap pad", "U14 not on this board")
+        return
+    sensor_face = by_reference["U14"].solid.bounding_box().min.Z
+    width, depth, thickness = contract.U14_GAP_PAD
+    tolerance = 2 * contract.PRINTED_HEIGHT_TOLERANCE  # boss height and battery cover
+    fresh = sensor_face - (contract.CELL_SEAT_Z + contract.CELL_THICKNESS_DELIVERED)
+    cycled = sensor_face - contract.CELL_SWOLLEN_TOP_Z
+
+    def deflection(gap: float) -> float:
+        return max(0.0, (thickness - gap) / thickness)
+
+    widest, narrowest = fresh + tolerance, cycled - tolerance
+    pressure = contract.U14_GAP_PAD_MODULUS * deflection(narrowest)  # kPa, the datasheet's linear modulus
+    force = pressure * width * depth / 1000.0
+    report.record(fresh < thickness and narrowest > 0, "cell temperature", f"U14 gap pad {width} × {depth} × {thickness} touches a new cell at the nominal heights and every cell after cycling",
+                  f"gap {fresh:.2f} mm with a new cell, {cycled:.2f} mm after cycling, ±{tolerance}; deflection "
+                  f"{deflection(fresh):.0%} new (at the widest heights {deflection(widest):.0%}, {max(0.0, widest - thickness):.2f} mm of air), "
+                  f"{deflection(cycled):.0%} to {deflection(narrowest):.0%} after cycling")
+    report.record(force <= 1.0, "cell temperature", "U14 gap pad loads the cell and U14 lightly",
+                  f"{pressure:.0f} kPa, {force:.2f} N at the largest deflection (modulus {contract.U14_GAP_PAD_MODULUS:.0f} kPa, ≤ 1.0 N)")
+
+
+def check_sound_hole(report: Report, by_reference: dict[str, Part]) -> None:
+    """The microphone sound hole in the PCB: its diameter, measured on the PCB, inside the gasket bore."""
+    pcb = by_reference["PCB"].solid
+    hole_x, hole_y = contract.ACOUSTIC_HOLE
+    middle = (contract.PCB_BOTTOM_Z + contract.PCB_TOP_Z) / 2
+    radius = 0.0
+    for step in range(1, 100):
+        candidate = step * 0.01
+        if any(pcb.is_inside(Vector(hole_x + candidate * math.cos(angle), hole_y + candidate * math.sin(angle), middle))
+               for angle in np.linspace(0, 2 * math.pi, 12, endpoint=False)):
+            break
+        radius = candidate
+    diameter = 2 * radius
+    bore = parts.load_chestpiece_parameters()["gasket_inner_diameter"]
+    report.record(abs(diameter - contract.ACOUSTIC_HOLE_DIAMETER) <= 0.03 and 0.5 <= diameter <= 1.0 and diameter < bore, "acoustic",
+                  "sound hole in the PCB at the acoustic hole, within the 0.5 to 1 TDK recommends",
+                  f"Ø{diameter:.2f} measured (Ø{contract.ACOUSTIC_HOLE_DIAMETER} in the interface), inside the Ø{bore} gasket bore")
+
+
 DISPLAY_CLEARANCE = 0.3
+
+
+def bounding_box_gap(first: Shape, second: Shape) -> float:
+    a, b = first.bounding_box(), second.bounding_box()
+    return max(a.min.X - b.max.X, b.min.X - a.max.X, a.min.Y - b.max.Y, b.min.Y - a.max.Y, a.min.Z - b.max.Z, b.min.Z - a.max.Z, 0.0)
+
+
+def clearance(first: Shape, second: Shape, exact_within: float = 2.0) -> float:
+    """Distance between two shapes.
+
+    Beyond ``exact_within`` the gap between the bounding boxes, a lower bound, answers. Closer pairs go
+    to OCCT's distance, whose result counts only when it is done; OCCT reports 0 for some board-part
+    models whose boxes lie apart, so a zero between separate boxes falls back to the box gap.
+    """
+    gap = bounding_box_gap(first, second)
+    if gap >= exact_within:
+        return gap
+    extrema = BRepExtrema_DistShapeShape(first.wrapped, second.wrapped)
+    if not extrema.IsDone():
+        return gap
+    distance = extrema.Value()
+    if distance < 1e-6 and gap > 1e-6:
+        return gap
+    return distance
 
 
 def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: bool) -> None:
@@ -322,7 +392,7 @@ def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: 
     report.record(gap - tolerance >= 0.05, "display", "display glass below the top wall at every tolerance, no contact",
                   f"{gap:.2f} mm nominal, {gap - tolerance:.2f} mm with the top boss and the spacers ±{contract.PRINTED_HEIGHT_TOLERANCE} "
                   f"and the module stack ±{contract.DISPLAY_STACK_TOLERANCE}")
-    distance = display.distance_to(top_shell)
+    distance = clearance(display, top_shell)
     report.record(distance >= DISPLAY_CLEARANCE - 1e-3, "display", "display module to the top shell", f"{distance:.2f} mm (≥ {DISPLAY_CLEARANCE})")
     # The module sits on the PCB; the PCB sits in the shell with its hole play, the screws in their holes
     # with theirs, and the window is printed.
@@ -332,13 +402,13 @@ def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: 
                   f"{margin:.2f} mm per side around the Ø32.4 active area, offset up to {lateral:.2f} mm")
     for reference in ("CAP1", "W1", "W2", "LP1", "KNOB1"):
         if reference in by_reference:
-            clearance = display.distance_to(by_reference[reference].solid)
-            report.record(clearance >= DISPLAY_CLEARANCE - 1e-3, "display", f"display module to {reference}", f"{clearance:.2f} mm (≥ {DISPLAY_CLEARANCE})")
+            gap = clearance(display, by_reference[reference].solid)
+            report.record(gap >= DISPLAY_CLEARANCE - 1e-3, "display", f"display module to {reference}", f"{gap:.2f} mm (≥ {DISPLAY_CLEARANCE})")
     if pcb_from_step:
         board_parts = [part for part in by_reference.values() if assembly.BOARD_STEP_TAG in part.tags and part.reference != "PCB"]
     else:
         board_parts = [by_reference[reference] for reference in contract.PCB_MOUNTED_PARTS if reference in by_reference]
-    offenders = [f"{part.reference} {gap:.2f}" for part in board_parts if (gap := display.distance_to(part.solid)) < DISPLAY_CLEARANCE]
+    offenders = [f"{part.reference} {gap:.2f}" for part in board_parts if (gap := clearance(display, part.solid)) < DISPLAY_CLEARANCE]
     report.record(not offenders, "display", f"display module to every part on the PCB (≥ {DISPLAY_CLEARANCE})", "clear" if not offenders else "; ".join(offenders))
     screws = [by_reference[f"DSPS{index}"] for index in range(1, 5) if f"DSPS{index}" in by_reference]
     for reference in ("DSPG", "DSPF", "HRN1") + tuple(screw.reference for screw in screws):
@@ -347,33 +417,32 @@ def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: 
             report.record(False, "display", f"{reference} in the assembly", "missing")
             continue
         others = [other for other in board_parts if other.reference != "J4"]
-        offenders = [f"{other.reference} {gap:.2f}" for other in others if (gap := part.solid.distance_to(other.solid)) < 0.2]
+        offenders = [f"{other.reference} {gap:.2f}" for other in others if (gap := clearance(part.solid, other.solid)) < 0.2]
         report.record(not offenders, "display", f"{reference} to the parts on the PCB (≥ 0.2)", "clear" if not offenders else "; ".join(offenders))
     # Spacers between the PCB and the standoff ends, and the screws in the standoffs.
     pcb = by_reference["PCB"].solid
     spacers = [by_reference[reference].solid for reference in ("DSPG", "DSPF") if reference in by_reference]
     # A board STEP brings its own board thickness; the spacers then stand within that tolerance of it.
-    seated = [max(spacer.distance_to(display), spacer.distance_to(pcb)) for spacer in spacers]
+    seated = [max(clearance(spacer, display), clearance(spacer, pcb)) for spacer in spacers]
     allowed = contract.PCB_THICKNESS_TOLERANCE if pcb_from_step else 0.01
     report.record(len(spacers) == 2 and max(seated) <= allowed, "display", "spacers stand on the PCB and carry the standoffs",
                   ", ".join(f"{value:.2f} mm" for value in seated) + f" (≤ {allowed})")
     _, board_bottom, post_bottom = contract.display_heights()
-    terms, engagement, spread, head_top = display_screw_budget()
+    terms, engagement, shortest, longest = display_screw_budget()
     limit = contract.DISPLAY_STANDOFF_BORE - 0.1
-    report.record(engagement - spread >= contract.DISPLAY_ENGAGEMENT_MINIMUM and engagement + spread <= limit, "display",
+    report.record(shortest >= contract.DISPLAY_ENGAGEMENT_MINIMUM and longest <= limit, "display",
                   "display screws engage the standoffs and end short of the module board, every tolerance at its worst",
-                  f"{engagement:.2f} mm nominal, {engagement - spread:.2f} to {engagement + spread:.2f} mm (≥ {contract.DISPLAY_ENGAGEMENT_MINIMUM}, "
-                  f"≤ {limit:.1f} in the {contract.DISPLAY_STANDOFF_BORE} bore); " + ", ".join(f"{name} ±{half:.3f}" for name, _, half in terms))
-    proud_nominal, proud_half = head_top
-    report.record(proud_nominal + proud_half <= contract.DISPLAY_SCREW_HEAD_PROUD + 1e-6, "display", "display screw heads flush or slightly proud of the PCB bottom",
-                  f"{proud_nominal:+.3f} ± {proud_half:.3f} mm below the PCB bottom (≤ {contract.DISPLAY_SCREW_HEAD_PROUD})")
+                  f"{engagement:.2f} mm nominal, {shortest:.2f} to {longest:.2f} mm (≥ {contract.DISPLAY_ENGAGEMENT_MINIMUM}, "
+                  f"≤ {limit:.1f} in the {contract.DISPLAY_STANDOFF_BORE} bore); "
+                  + ", ".join(f"{name} {low:+.2f}…{high:+.2f}" for name, low, high in terms))
+    head_height = contract.DISPLAY_SCREW[3]
+    report.record(head_height <= contract.CELL_BAY_PART_PROTRUSION_MAXIMUM + 1e-6, "display", "display screw heads under the PCB no deeper than the cell-bay allowance",
+                  f"{head_height} mm at most (≤ {contract.CELL_BAY_PART_PROTRUSION_MAXIMUM})")
     overlaps = [(screw.solid & display).volume for screw in screws]
     report.record(len(screws) == 4 and max(overlaps) <= INTERFERENCE_TOLERANCE, "display", "display screws enter the standoff bores of the vendor model",
                   f"{max(overlaps):.3f} mm³ overlap at most")
     in_board = [f"{screw.reference} {volume:.2f} mm³" for screw in screws if (volume := (screw.solid & pcb).volume) > INTERFERENCE_TOLERANCE]
-    report.record(not in_board, "display", "PCB has the countersunk display screw holes", "clear" if not in_board else "screws in solid board: " + "; ".join(in_board))
-    head_below = contract.PCB_BOTTOM_Z - min(screw.solid.bounding_box().min.Z for screw in screws)
-    report.record(head_below <= contract.DISPLAY_SCREW_HEAD_PROUD + 1e-6, "display", "display screw models seated in the countersinks", f"{head_below:.3f} mm below the PCB bottom")
+    report.record(not in_board, "display", "PCB has the display screw holes", "clear" if not in_board else "screws in solid board: " + "; ".join(in_board))
     harness = by_reference.get("HRN1")
     if harness is not None:
         overlaps = [f"{reference} {volume:.3f} mm³" for reference in ("DSP1", "DSPG", "DSPF") if reference in by_reference
@@ -386,26 +455,23 @@ def check_display(report: Report, by_reference: dict[str, Part], pcb_from_step: 
     report.record(not blockers, "display", "display harness drop free of PCB parts", "free" if not blockers else "blocked by " + ", ".join(blockers))
 
 
-def display_screw_budget() -> tuple[list[tuple[str, float, float]], float, float, tuple[float, float]]:
-    """Engagement of a display screw in its standoff, as the sum of its terms with their half ranges.
-
-    engagement = screw length + head top above the PCB bottom − PCB thickness − spacer length. The
-    head cone seats on the countersink cone, so the head top lies (theoretical head diameter −
-    countersink diameter) / 2 below the PCB bottom and moves by half the countersink tolerance.
-    """
+def display_screw_budget() -> tuple[list[tuple[str, float, float]], float, float, float]:
+    """Engagement of a display screw in its standoff: screw length under the head − PCB thickness −
+    spacer length, with the lowest and highest value of each term."""
     _, _, post_bottom = contract.display_heights()
     spacer = post_bottom - contract.PCB_TOP_Z
-    countersink, countersink_tolerance = contract.DISPLAY_COUNTERSINK
-    proud = (contract.DISPLAY_SCREW_THEORETICAL_HEAD - countersink) / 2
+    shortest_screw, longest_screw = contract.DISPLAY_SCREW_LENGTH_RANGE
+    board = contract.PCB_THICKNESS_TOLERANCE
+    printed = contract.PRINTED_HEIGHT_TOLERANCE
     terms = [
-        ("screw length", contract.DISPLAY_SCREW[1], contract.DISPLAY_SCREW_LENGTH_TOLERANCE),
-        ("head seat", -proud, countersink_tolerance / 2),
-        ("PCB thickness", -contract.PCB_THICKNESS, contract.PCB_THICKNESS_TOLERANCE),
-        ("spacer length", -spacer, contract.PRINTED_HEIGHT_TOLERANCE),
+        ("screw length", shortest_screw - contract.DISPLAY_SCREW[1], longest_screw - contract.DISPLAY_SCREW[1]),
+        ("PCB thickness", -board, board),
+        ("spacer length", -printed, printed),
     ]
-    engagement = sum(nominal for _, nominal, _ in terms)
-    spread = sum(half for _, _, half in terms)
-    return terms, engagement, spread, (proud, countersink_tolerance / 2)
+    engagement = contract.DISPLAY_SCREW[1] - contract.PCB_THICKNESS - spacer
+    shortest = engagement + terms[0][1] - board - printed
+    longest = engagement + terms[0][2] + board + printed
+    return terms, engagement, shortest, longest
 
 
 def arc_sagitta(chord: float, length: float) -> tuple[float, float]:
@@ -1368,6 +1434,8 @@ def main() -> int:
     check_board_stack(report, bodies_by_reference, derived_solids(by_reference, arguments.pcb_step is not None), arguments.pcb_step is not None)
     check_support_pad(report, by_reference["PAD1"])
     check_cell_ntc(report, by_reference)
+    check_gap_pad(report, by_reference)
+    check_sound_hole(report, by_reference)
     check_filter_positions(report, by_reference["KNOB1"], by_reference["HSG-T"], by_reference.get("DSP1"))
     check_display(report, by_reference, arguments.pcb_step is not None)
     check_wheels(report, by_reference, arguments.pcb_step is not None)

@@ -34,11 +34,13 @@ and the print files are generated from it. Fusion opens the STEP files and the `
 | TST3 | Label recess bridge test section, cut from the battery cover | PETG | as the battery cover | 6 |
 
 Purchased parts: 1 × ISO 7045 M2.5 × 16 (A2) at H1, 4 × M2.5 × 16 pan head in polyamide 66 at
-H2 to H5, 1 × ISO 7045 M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 4 × ISO 7046-1 M2 × 6, 6 × ruthex
+H2 to H5, 1 × ISO 7045 M2.5 × 6 (A2), 2 × ISO 7045 M2 × 6, 4 × M2 × 6 ultra-low head (NBK
+SETS-M2-6 or Misumi CBSTSE2-6), 6 × ruthex
 RX-M2.5x5.7, 2 × ruthex RX-M2x4, Bivar PLP2-375 and PLP2-100-D light pipes, Loctite 406 instant
 adhesive with Loctite SF 770 primer, polyimide tape, the Waveshare 1.28inch LCD Module (SKU 19192)
 with eight 16 mm wires Cooner AS155-30 for its harness, a Ø35.8 × 0.7 soda-lime glass lens and a ring
-of 3M 467MP for it, and the leaded NTC Murata NXFT15XH103FEAB050. The
+of 3M 467MP for it, the leaded NTC TDK B57861S0103F040, and Bergquist GAP PAD TGP 1000VOUS 1.0
+for U14. The
 [ordering list](../production/ordering-list.md) names the shops.
 
 PETG resists the alcohol and quaternary-ammonium wipes used on medical devices better than PLA
@@ -122,8 +124,8 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
 - the display: the glass 0.05 or more below the top wall over the top boss, spacer and module
   tolerances; the module clear of the top shell, the cap, the wheels and the knob, and at least 0.3
   from every part on the PCB; its spacers, screws and harness clear of the PCB parts; the screws
-  engaged 1.14 to 2.39 in the 2.5 standoff bores over every tolerance, their heads at most 0.13
-  below the PCB bottom, the cell clear of them; the harness over its route
+  engaged 1.10 to 2.36 in the 2.5 standoff bores over every tolerance, their heads at most 0.6
+  below the PCB bottom, the cell 0.8 from them; the harness over its route
   with its slack in one bow, its two turns at the wire bend radius, and the module able to tilt up
   45° about its rear edge with the harness soldered;
 - the controls: the wheel rims 1.0 to 3.0 beyond the side wall and 0.2 inside their guard ribs,
@@ -132,13 +134,15 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
 - the tolerances of the board: an outline 0.2 larger on every edge (JLCPCB regular tolerance),
   shifted 0.1 towards each wall by the play of the screws in the holes, keeps 0.05 to the shells;
   with a board 1.6 ± 0.16 thick and both printed boss heights 0.15 off the split between the
-  shells stays open, so the bosses clamp the board; the cell after cycling keeps 1.0 to the PCB and 0.4 to the J3 contact tails with both
-  printed heights 0.15 off;
+  shells stays open, so the bosses clamp the board; the cell after cycling keeps 1.0 to the PCB and
+  0.4 to U14 and the display screw heads with both printed heights 0.15 off;
 - patient protection, as a design target: every path from the chestpiece, its stem and the adapter
   screws and inserts to a conductor of the electronics, through any chain of screws and inserts on
   no net, counts 8.0 or more; the copper around the mounting holes comes from the interface
   requirement, or from the Gerber files beside a board STEP (see Patient protection);
-- the leaded NTC on the rear face of the cell and its wire channel are free;
+- the leaded NTC on the rear face of the cell and its wire channel are free; the U14 gap pad touches
+  a new cell and stays below 1 N after cycling; the microphone sound hole, measured on the PCB, is
+  Ø0.6 inside the gasket bore;
 - the assembly nest: the top shell rests on it, no other part enters it, and the cap, the knob in
   its three positions and the status light pipe keep 0.5 to it, seated and while still loose;
 - the build volume, the wall thickness (voxel analysis, 1.2 minimum) and the overhangs of every
@@ -158,19 +162,10 @@ on the plunger, so it is seated on the plunger top of SW1 in the STEP. A board S
 the encoder bore, so the check measures that the bore of E1 and E2 lies on the wheel axis.
 
 Results against the board STEP of the release rev B:
-[exports/rev-B/fit-check-board.md](exports/rev-B/fit-check-board.md). The housing follows the board
-changes of the interface before the board does, so these checks fail against that release, each
-cleared by a board change of the interface:
-
-| Check that fails | Board change that clears it |
-|---|---|
-| Copper within Ø8.0 of H2 to H5 | no copper on any layer within Ø8.0 around H2 to H5 (interface, section 13) |
-| Display module against SW2 | SW2 at x 24.0 |
-| Display spacers and screws against C14, R10, R21, R38, R44 and Q4, and the PCB step of the assembly order | pads Ø5.0 around the four screw holes at x 41.7 and 60.3, y ±13.35 free of parts |
-| PCB without the countersunk display screw holes | four holes Ø2.2 with a 90° countersink to Ø4.3 on the bottom at x 41.7 and 60.3, y ±13.35 |
-| Harness and its drop against C17, C18, C19 and C22 | the drop x 32.2…36.2, y ±6.0 free of parts and parts under the harness at most 2.2 high |
-| J4 missing from the assembly order | the J4 pads at x 30.8…32.2, y ±6.0 |
-| E1 and E2 shaft bores on the wheel axes, 1.0 off | E1 and E2 at y ±15.5 |
+[exports/rev-B/fit-check-board.md](exports/rev-B/fit-check-board.md). The footprints C29 to C32 stay
+empty and are left out. A clearance to a board part is measured from the bounding boxes beyond 2 mm,
+where they give a lower bound, and closer with OCCT's distance, whose zero between parts whose boxes
+lie apart falls back to the box gap.
 
 - The footprint of the EC05E1220401 matches the land pattern of Alps drawing No. 3: the shaft
   axis runs through the centres of the two mounting-tab lands, 2.7 from the two Ø0.62 locating
@@ -201,9 +196,9 @@ is connected.
 |---|---|---|
 | Chestpiece metal to the PCB copper | 15.0 | CAD, fit check |
 | Chestpiece metal to the microphone | 16.6 | CAD, fit check |
-| Adapter screws and inserts, counted with the chestpiece, to the electronics | 9.8 nominal, adapter insert to the SW1 leads; 9.45 with every gap 0.35 shorter: screw play in the PCB holes 0.1, print tolerance 0.15, insert seat 0.1. The inserts are modelled at their knurl diameter, Ø3.6 for RX-M2x4 and Ø4.6 for RX-M2.5x5.7 [5] | CAD, fit check |
+| Adapter screws and inserts, counted with the chestpiece, to the electronics | 9.8 nominal, adapter insert to SW1; 9.41 with every gap 0.35 shorter: screw play in the PCB holes 0.1, print tolerance 0.15, insert seat 0.1. The inserts are modelled at their knurl diameter, Ø3.6 for RX-M2x4 and Ø4.6 for RX-M2.5x5.7 [5] | CAD, fit check |
 | Screws and inserts on no net | the H2 to H5 screws are polyamide 66, the H1 screw is steel and lies outside every path; each metal part bridges a path, the gaps along a chain add, and a gap under 1.5 after the tolerance counts as zero. The standard's rule for such parts is not confirmed from its text | CAD, fit check; non-plated holes from the board drill file |
-| Copper around the mounting holes | read from the Gerber files beside the board STEP, all four layers | fit check |
+| Copper around the mounting holes | read from the Gerber files beside the board STEP, all six layers | fit check |
 | Acoustic bore, dry | 25.5 along the centre line of the channel, 23.4 along its wall round the inner corner, nominal | CAD, fit check |
 | Shell seam, dry | 10.7 to the seam and 0.9 from the seam inside, nominal | CAD, fit check |
 | Acoustic bore and shell seam wet after cleaning or condensation | no barrier other than their length | test |
@@ -212,8 +207,8 @@ is connected.
 The fit check measures straight lines between conductors, which no air or surface path undercuts;
 it shows the dry geometry only, nominal and with the tolerances above. The interface also asks for
 no copper on any layer within Ø8.0 around H2 to H5, so that the target holds if a steel screw
-replaces a polyamide one. The board release rev B fails that requirement: its inner layers have
-copper 1.55 from every mounting-hole axis. With the polyamide screws its shortest path is still 9.45.
+replaces a polyamide one; the board release rev B keeps that ring free on all six layers. Its
+shortest path, adapter insert to SW1, is 9.8 nominal and 9.41 with every gap 0.35 shorter.
 
 The four polyamide 66 screws clamp the PCB and join the shells with the steel one at H1. The thumb
 force reaches the support pad through the bosses in compression; a drop on the chestpiece pulls the
@@ -239,15 +234,29 @@ https://www.3djake.com/ruthex/threaded-insert-m25-70-pieces, accessed 2026-12-03
 ## Cell temperature
 
 The charge-temperature sensors RT1 and U14 measure the board: RT1 on the PCB top, U14 on the PCB
-bottom over the middle of the cell, inside a zone the interface keeps for it (x 20…55, y ±15, at
-most 0.6 below the PCB). A pad that pressed the cell against the board would load the cell: the gap
-over the cell closes from 2.4 to 1.1 as the cell swells, and the cell data sheet gives no allowed
-face load. Nothing therefore presses on the cell. The leaded NTC Murata NXFT15XH103FEAB050 (epoxy
-head 1.2 ± 0.4, 50 mm leads) is soldered to two pads on the PCB bottom and taped to the rear face of
-the cell beside its leads, in the rear zone, x 8.0…10.0, y +3.5…+7.5; it touches every cell whatever
-its thickness. Its leads run in x 2.5…10.0, y +3.0…+8.0; the fit check keeps both free. Whether the
-charge cutoff follows the cell temperature, through this NTC or the board sensors, is shown only by
-a test with a heated and a cooled cell.
+bottom over the cell at x 53.2, y −11.5, inside a zone the interface keeps for it (x 20…55, y ±15, at
+most 0.7 below the PCB). Two 4 × 4 layers of Bergquist GAP PAD TGP 1000VOUS 1.0 [11], 2.0 together,
+lie on U14, so that U14 follows the face of the cell. U14 and the cell are 1.70 apart with a new cell
+and 0.70 after cycling, each ±0.3 over the printed heights: the pad touches a new cell with 15 %
+deflection, and still at the widest heights, and is compressed to 65 % after cycling, 80 % at the
+worst. The pad's Young's modulus of 55 kPa [11] gives 44 kPa at 80 %, 0.70 N on 4 × 4, so the
+force on the cell and on U14 stays below 1 N. A single 1.0 layer touches the cell only after it has
+swelled by 0.7, a 0.5 layer only near the end of its life.
+
+The leaded NTC TDK B57861S0103F040 (bead Ø2.41 × 6.5, 50 mm AWG 30 leads [12]) is soldered to two
+wire pads on the PCB bottom and taped upright to the rear face of the cell beside its leads, leads
+up, in x 7.4…10.0, y +3.0…+8.0, z 3.0…10.0; it touches every cell whatever its thickness. Its leads
+run up in x 2.5…10.0, y +3.0…+8.0 to the pads at x 6.25, y +5.5 and fold there; the fit check keeps
+both zones free. Whether the charge cutoff follows the cell temperature is shown only by a test with
+a heated and a cooled cell.
+
+[11] Henkel, *Technical Data Sheet BERGQUIST GAP PAD TGP 1000VOUS*, July 2020.
+https://datasheets.tdx.henkel.com/BERGQUIST-GAP-PAD-TGP-1000VOUS-en_GL.pdf, accessed 2026-12-12.
+[12] TDK Electronics, *NTC thermistors for temperature measurement, Miniature sensors with bendable
+wires, Series B57861S*, data sheet,
+https://product.tdk.com/system/files/dam/doc/product/sensor/ntc/ntc_element/data_sheet/50/db/ntc/ntc_mini_sensors_s861.pdf;
+bead and leads as listed by Mouser for B57861S0103F040,
+https://www.mouser.com/ProductDetail/EPCOS-TDK/B57861S0103F040; both accessed 2026-12-12.
 
 ## Display
 
@@ -258,15 +267,15 @@ them. The outline and the stack come from Waveshare's 3D model of the module [6]
 board with a tab to 21.7, the Ø35.5 × 2.0 display glass in front of it and four M2 standoffs,
 3.5 × 2.5, behind it at the vendor's mounting points.
 
-- **Mount:** the module is screwed to the PCB. Four ISO 7046-1 M2 × 6 countersunk screws [9] come up
-  through the PCB and printed PETG spacers, 2.59 long, into the standoffs. Their heads seat in 90°
-  countersinks Ø4.3 in the PCB bottom [10]: the head cone, Ø4.4 theoretical at its top face [9],
-  puts the top face 0.05 below the PCB bottom, ±0.075 for a countersink tolerance of ±0.15, which
-  JLCPCB does not state and the budget assumes. The cell keeps 1.35 to the heads. Engagement in the
-  2.5 standoff bores, measured in Waveshare's model since Waveshare publishes no depth: 1.76, and
-  1.14 to 2.39 with the screw length (5.76 to 6.24 [9]), the head seat, the PCB thickness (±0.16) and
-  the spacer length (±0.15) at their worst, so the screws hold at least 2.5 thread pitches and never
-  reach the module board before the spacers clamp. The rear
+- **Mount:** the module is screwed to the PCB. Four M2 × 6 screws with an ultra-low head, NBK
+  SETS-M2-6 or Misumi CBSTSE2-6 (head Ø4.0 × 0.5, at most 0.6 [9]), come up through plain Ø2.2 holes
+  in the PCB and printed PETG spacers, 2.59 long, into the standoffs. The heads stand at most 0.6 below
+  the PCB bottom, within the cell-bay allowance, and the cell after cycling keeps 0.8 to them.
+  Engagement in the 2.5 standoff bores, measured in Waveshare's model since Waveshare publishes no
+  depth: 1.81, and 1.10 to 2.36 with the screw length under the head (5.6 to 6.24 over both screws:
+  Misumi's +0/−0.4 and js15 of ISO 4759-1 [10] for NBK, which states none), the PCB thickness (±0.16)
+  and the spacer length (±0.15) at their worst, so the screws hold at least 2.5 thread pitches and
+  never reach the module board before the spacers clamp. The rear
   spacers are joined by a cross bar, the harness guide DSPG; the front spacers DSPF are single. The
   module carries no load from the housing: its glass stays 0.71 below the top wall, 0.05 at the
   worst case of the top boss and spacer lengths (±0.15 each) and the module stack. Waveshare
@@ -305,11 +314,12 @@ https://www.customfabricate.com/media/asset/s/p/spec_sheet_-_3m467mp_adhesive_tr
 accessed 2026-12-03.
 [8] Cooner Wire, *Silicone Wire – AS155*, product data. https://www.coonerwire.com/silicone-wire-as/,
 accessed 2026-12-03.
-[9] ISO 7046-1:2011, *Countersunk flat head screws (common head style) with type H or type Z cross
-recess — Product grade A — Part 1: Steel screws of property class 4.8*, Table 1. Copy:
-https://www.finesz.com/pic/ISO7046-1.pdf, accessed 2026-12-04.
-[10] JLCPCB, *Countersink Hole Process*, help article, updated 2026-11-16.
-https://jlcpcb.com/help/article/countersink-hole-process, accessed 2026-12-03.
+[9] NBK, *SETS-M2* product data,
+https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/ornament/SETS/SETS-M2/; MISUMI,
+*CBSTSE2-6* product data, catalogue p. 2-196,
+https://de.misumi-ec.com/vona2/detail/110300244240/?HissuCode=CBSTSE2-6; both accessed 2026-12-12.
+[10] ISO 4759-1:2000, *Tolerances for fasteners — Part 1: Bolts, screws, studs and nuts — Product
+grades A, B and C*.
 
 ## Assembly
 
@@ -339,8 +349,8 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
 6. Mount the display on the PCB: solder the eight 16 mm wires to the former connector pads of the
    module and tape them flat beside the joints with polyimide tape. Set the harness guide and the
    two front spacers on the PCB over the screw holes, lay the module on them, the wires over the
-   guide cross bar, and drive the four M2 × 6 countersunk screws in from the PCB bottom until the
-   heads sit flush. Solder the wires to the J4 pads behind the module and tape them flat. Set the
+   guide cross bar, and drive the four M2 × 6 ultra-low-head screws in from the PCB bottom until the
+   heads sit on the board. Solder the wires to the J4 pads behind the module and tape them flat. Set the
    filter slide to its middle position and lay the PCB in face down; turn each wheel until its hex
    enters the encoder.
 7. Lay the bottom shell on, its tongues into the jack notch and the wheel slots; fasten the five
@@ -354,9 +364,10 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     M2 × 6.
 11. Bond the support pad under the front end with Loctite 406; press the chestpiece stem into the
     adapter with the diaphragm down.
-12. Tape the leaded NTC, soldered to its two pads on the PCB bottom, to the rear face of the cell
-    beside its leads with polyimide tape; plug the cell and lay it into the bay with its leads to
-    the rear, on the polyimide pull tab. To change the cell, peel the NTC off the old cell and tape
+12. Press two stacked 4 × 4 pieces of the TGP 1000VOUS 1.0 gap pad onto U14. Tape the leaded NTC,
+    soldered to its two pads on the PCB bottom, upright to the rear face of the cell beside its leads
+    with polyimide tape, leads up; plug the cell and lay it into the bay with its leads to the rear,
+    on the polyimide pull tab. To change the cell, peel the NTC off the old cell and tape
     it to the new one; it stays with the device.
     Cell check: without the USB-C cable the device starts from the cell; with the cable the charge
     light comes on.

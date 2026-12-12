@@ -155,7 +155,7 @@ CAP_FLANGE_DIAMETER = 13.0
 CAP_TOP_Z = contract.BODY_HEIGHT + 0.6
 CAP_FLANGE_EDGE_Z = 23.2
 CAP_FLANGE_CONE_HEIGHT = 1.8  # 40° from the axis, so the cone prints face down without support
-CAP_SEAT_Z = contract.PCB_TOP_Z + 7.2  # plunger top; the flange underside rests at the same height
+CAP_SEAT_Z = contract.PCB_TOP_Z + contract.START_STOP_PLUNGER_HEIGHT  # plunger top; the flange underside rests at the same height
 # x × y of the TL1240RQ plunger: 4.50 across its two prongs; in y the snap hooks at the prong tops
 # reach the 6.0 body width in the side view of the E-Switch drawing, where they carry no dimension.
 CAP_PLUNGER = (4.5, 6.0)

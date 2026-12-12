@@ -15,8 +15,8 @@ from shapely import affinity
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-# KiCad layer names of the four copper layers, top to bottom.
-COPPER_LAYERS = ("F_Cu", "In1_Cu", "In2_Cu", "B_Cu")
+# KiCad layer names of the outer copper layers; the inner ones are In1_Cu, In2_Cu and on.
+OUTER_COPPER_LAYERS = ("F_Cu", "B_Cu")
 ARC_SEGMENTS = 32
 
 
@@ -81,10 +81,12 @@ def layer_copper(path: Path, window):
 
 def copper_distances(gerber_folder: Path, points: dict[str, tuple[float, float]], reach: float = 6.0) -> dict[str, dict[str, float]]:
     """Distance from each point (u, v in PCB coordinates) to the nearest copper of each layer."""
-    files = {layer: next(iter(sorted(gerber_folder.glob(f"*-{layer}.*"))), None) for layer in COPPER_LAYERS}
+    files = {layer: next(iter(sorted(gerber_folder.glob(f"*-{layer}.*"))), None) for layer in OUTER_COPPER_LAYERS}
     missing = [layer for layer, path in files.items() if path is None]
     if missing:
         raise FileNotFoundError(f"no Gerber file for {', '.join(missing)} in {gerber_folder}")
+    for path in sorted(gerber_folder.glob("*-In*_Cu.*")):
+        files[path.stem.rsplit("-", 1)[-1]] = path
     window = unary_union([Point(u, v).buffer(reach) for u, v in points.values()])
     result: dict[str, dict[str, float]] = {name: {} for name in points}
     for layer, path in files.items():

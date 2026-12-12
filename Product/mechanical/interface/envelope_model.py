@@ -102,14 +102,20 @@ CELL_POCKET = (9.5, 62.5, -17.75, 17.75)
 # Over the cell bay nothing reaches below the PCB bottom except the overheat switch U14, which sits
 # inside this zone (x and y ranges), no more than CELL_BAY_PART_PROTRUSION_MAXIMUM below the PCB
 # bottom with its solder; the board places it.
-CELL_BAY_PART_PROTRUSION_MAXIMUM = 0.6
-CELL_SENSOR_ZONE = (20.0, 55.0, -15.0, 15.0)  # without the display screw countersinks, see cell_sensor_zone()
+CELL_BAY_PART_PROTRUSION_MAXIMUM = 0.7  # TMP390 in SOT-563 with its solder, as on the PCB
+CELL_SENSOR_ZONE = (20.0, 55.0, -15.0, 15.0)  # without the display screw heads, see cell_sensor_zone()
 PRINTED_HEIGHT_TOLERANCE = 0.15  # on every printed height that sets the PCB bottom or the cell seat
 # Cell temperature: a leaded NTC taped to the rear face of the cell, beside its leads, where nothing
 # presses on the cell. Its wires run in the rear zone, between the J3 wafer and the USB-C stake pads,
-# up to a 2-pin footprint on the PCB bottom.
-# Murata NXFT15XH103FEAB050: epoxy head 1.2 ± 0.4, 50 mm leads; head and tape on the rear face at x 10.0.
-CELL_NTC = (8.0, 10.0, 3.5, 7.5, 4.0, 9.0)  # x, y, z ranges
+# up to two wire pads on the PCB bottom.
+# TDK B57861S0103F040: bead Ø2.41 × 6.5, AWG 30 leads 50 mm. The bead lies upright on the rear face at
+# x 10.0, its leads leaving upwards, under polyimide tape (0.1 with its adhesive).
+CELL_NTC = (7.4, 10.0, 3.0, 8.0, 3.0, 10.0)  # x, y, z ranges
+# U14 on the PCB bottom over the cell, and the gap pad between it and the cell: two layers of the
+# 1.0 thick Bergquist GAP PAD TGP 1000VOUS, 4 × 4, pressed onto U14.
+U14_CENTRE = (53.2, -11.5)
+U14_GAP_PAD = (4.0, 4.0, 2.0)  # x, y, thickness
+U14_GAP_PAD_MODULUS = 55.0  # kPa, Young's modulus of TGP 1000VOUS (ASTM D575)
 NTC_WIRE_CHANNEL = (2.5, 10.0, 3.0, 8.0)  # x range, y range; from the cover up to the PCB bottom
 CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
 CELL_TO_BAY_PARTS_WORST_MINIMUM = 0.4  # cell after cycling to U14 under the PCB, the same
@@ -118,7 +124,7 @@ BULKHEAD_X = (62.5, 64.0)
 
 # Acoustic path and chestpiece (provisional head geometry)
 ACOUSTIC_HOLE = (69.0, 0.0)
-ACOUSTIC_HOLE_DIAMETER = 0.8
+ACOUSTIC_HOLE_DIAMETER = 0.6  # within the 0.5 to 1 TDK recommends for the T5848 sound hole
 MICROPHONE_PORT_OFFSET = 0.708  # T5848 sound port from the package centre along its length
 ADAPTER_COLUMN_DIAMETER = 9.0
 GASKET_COMPRESSED = 0.75
@@ -145,6 +151,7 @@ SUPPORT_PAD_DIAMETER = 39.0  # covers the Ø38 bell rim
 
 # Top controls
 START_STOP_X = 80.0
+START_STOP_PLUNGER_HEIGHT = 7.16  # plunger top above the PCB top; the drawing gives 7.20 ± 0.25
 STATUS_LIGHT_X = 12.0
 FILTER_SWITCH_X = 24.0
 FILTER_SWITCH_BODY = (13.0, 3.6, 3.5)  # C&K JS203011SCQN, x along the travel
@@ -175,15 +182,12 @@ DISPLAY_STACK_TOLERANCE = 0.36
 # the module stack, plus 0.05, so that the glass never reaches the wall.
 DISPLAY_FRONT_GAP = 2 * 0.15 + DISPLAY_STACK_TOLERANCE + 0.05
 DISPLAY_FRONT_Z = INNER_Z_MAX - DISPLAY_FRONT_GAP
-# ISO 7046-1 M2 x 6: a 90° countersunk head, its cone of theoretical diameter 4.4 at the top face and
-# 1.2 high, its actual diameter 3.5 to 3.8; the length, 5.76 to 6.24, includes the head.
-DISPLAY_SCREW = (2.0, 6.0, 3.8, 1.2)  # diameter, length with the head, actual head diameter, head height
-DISPLAY_SCREW_THEORETICAL_HEAD = 4.4
-DISPLAY_SCREW_LENGTH_TOLERANCE = 0.24
+# Display screws: M2 x 6 with an ultra-low head under a plain hole, NBK SETS-M2-6 (head Ø4.0, 0.5 ± 0.1
+# high) or Misumi CBSTSE2-6 (head Ø4.0, 0.5 high, length +0/−0.4). The length under the head spans 5.6
+# to 6.24 over both: Misumi's tolerance and js15 of ISO 4759-1, for NBK, which states none.
+DISPLAY_SCREW = (2.0, 6.0, 4.0, 0.6)  # diameter, length under the head, head diameter, head height at most
+DISPLAY_SCREW_LENGTH_RANGE = (5.6, 6.24)
 DISPLAY_SCREW_HOLE = 2.2  # through the PCB, without plating
-# 90° countersink in the PCB bottom; JLCPCB states no tolerance for it, the budget takes ±0.15.
-DISPLAY_COUNTERSINK = (4.3, 0.15)  # diameter at the PCB bottom, tolerance
-DISPLAY_SCREW_HEAD_PROUD = 0.15  # the heads end at most this far below the PCB bottom
 DISPLAY_STANDOFF_BORE = 2.5  # depth of the Ø1.7 standoff bores in Waveshare's model, blind at the module board
 DISPLAY_ENGAGEMENT_MINIMUM = 1.0  # 2.5 thread pitches of M2; the four screws carry only the module
 DISPLAY_SPACER = (4.6, 2.2)  # outer and inner diameter of the printed spacers between the PCB and the standoffs
@@ -313,6 +317,8 @@ class Part:
 
 # The display module with its spacers, screws and harness is mounted on the PCB before the PCB goes in.
 DISPLAY_ON_PCB = ("DSP1", "DSPG", "DSPF", "HRN1", "DSPS1", "DSPS2", "DSPS3", "DSPS4")
+# Footprints on the PCB that stay empty: C29 to C32 at the encoders.
+PCB_PARTS_NOT_FITTED = ("C29", "C30", "C31", "C32")
 PCB_MOUNTED_PARTS = (
     "U1", "MK1", "SW1", "SW1-LEADS", "D1", "SW2", "SW2-ACT", "J1", "J1-NOSE", "J2", "J2-STAKES", "D2", "S3", "S4", "J3", "E1", "E2",
     "J4", "U14",
@@ -671,7 +677,7 @@ def component_parts() -> list[Part]:
             "SW1",
             "Start/Stop TL1240RQ",
             "component",
-            box(START_STOP_X - 3.0, START_STOP_X + 3.0, -3.0, 3.0, top, top + 7.2),
+            box(START_STOP_X - 3.0, START_STOP_X + 3.0, -3.0, 3.0, top, top + START_STOP_PLUNGER_HEIGHT),
             side="top",
             orientation="plunger up",
             source="E-Switch TL1240 catalogue p. 42",
@@ -704,38 +710,38 @@ def component_parts() -> list[Part]:
         ),
         Part(
             "DSPS1",
-            "Display screw ISO 7046-1 M2 x 6, countersunk, from the PCB bottom into a module standoff",
+            "Display screw M2 x 6, ultra-low head, from the PCB bottom into a module standoff",
             "component",
             display_screw(*display_post_centres()[0]),
-            orientation="head flush in the countersink in the PCB bottom",
-            source="ISO 7046-1",
+            orientation="head on the PCB bottom",
+            source="NBK SETS-M2-6, Misumi CBSTSE2-6",
             metal=True,
         ),
         Part(
             "DSPS2",
-            "Display screw ISO 7046-1 M2 x 6, countersunk, from the PCB bottom into a module standoff",
+            "Display screw M2 x 6, ultra-low head, from the PCB bottom into a module standoff",
             "component",
             display_screw(*display_post_centres()[1]),
-            orientation="head flush in the countersink in the PCB bottom",
-            source="ISO 7046-1",
+            orientation="head on the PCB bottom",
+            source="NBK SETS-M2-6, Misumi CBSTSE2-6",
             metal=True,
         ),
         Part(
             "DSPS3",
-            "Display screw ISO 7046-1 M2 x 6, countersunk, from the PCB bottom into a module standoff",
+            "Display screw M2 x 6, ultra-low head, from the PCB bottom into a module standoff",
             "component",
             display_screw(*display_post_centres()[2]),
-            orientation="head flush in the countersink in the PCB bottom",
-            source="ISO 7046-1",
+            orientation="head on the PCB bottom",
+            source="NBK SETS-M2-6, Misumi CBSTSE2-6",
             metal=True,
         ),
         Part(
             "DSPS4",
-            "Display screw ISO 7046-1 M2 x 6, countersunk, from the PCB bottom into a module standoff",
+            "Display screw M2 x 6, ultra-low head, from the PCB bottom into a module standoff",
             "component",
             display_screw(*display_post_centres()[3]),
-            orientation="head flush in the countersink in the PCB bottom",
-            source="ISO 7046-1",
+            orientation="head on the PCB bottom",
+            source="NBK SETS-M2-6, Misumi CBSTSE2-6",
             metal=True,
         ),
 
@@ -887,7 +893,7 @@ def component_parts() -> list[Part]:
             "S4",
             "RESET TS-1187A-B-A-B",
             "component",
-            box(36.0 - 2.55, 36.0 + 2.55, -13.0 - 2.55, -13.0 + 2.55, top, top + 1.5),
+            box(36.6 - 2.55, 36.6 + 2.55, -13.2 - 2.55, -13.2 + 2.55, top, top + 1.5),
             side="top",
             source="LCSC C318884",
             metal=True,
@@ -933,7 +939,7 @@ def component_parts() -> list[Part]:
             "CAP1",
             "Start/Stop button cap with red ring",
             "component",
-            cylinder_z(START_STOP_X, 0.0, 10.0, top + 7.2, BODY_HEIGHT + 0.6)
+            cylinder_z(START_STOP_X, 0.0, 10.0, top + START_STOP_PLUNGER_HEIGHT, BODY_HEIGHT + 0.6)
             + cylinder_z(START_STOP_X, 0.0, 13.0, INNER_Z_MAX - 1.6, INNER_Z_MAX - 0.6),
             orientation="vertical, retaining flange under the top wall",
             source="derived",
@@ -1054,10 +1060,10 @@ def display_module() -> Solid:
 
 
 def cell_sensor_zone(bottom: float) -> Solid:
-    """The U14 zone below the PCB, without the countersinks of the display screws and 0.2 around them."""
+    """The U14 zone below the PCB, without the display screw heads and 0.25 around them."""
     zone = box(*CELL_SENSOR_ZONE, bottom - CELL_BAY_PART_PROTRUSION_MAXIMUM, bottom)
     for post_x, post_y in display_post_centres():
-        zone -= cylinder_z(post_x, post_y, DISPLAY_COUNTERSINK[0] + 2 * 0.2, bottom - 1, bottom + 1)
+        zone -= cylinder_z(post_x, post_y, DISPLAY_SCREW[2] + 2 * 0.25, bottom - 1, bottom + 1)
     return zone
 
 
@@ -1090,31 +1096,18 @@ def display_front_spacers() -> Solid:
 
 
 def display_screw_hole(post_x: float, post_y: float) -> Solid:
-    """Screw hole through the PCB with its 90° countersink on the bottom."""
-    sink_diameter = DISPLAY_COUNTERSINK[0]
-    hole = cylinder_z(post_x, post_y, DISPLAY_SCREW_HOLE, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1)
-    depth = (sink_diameter - DISPLAY_SCREW_HOLE) / 2
-    return hole + Pos(post_x, post_y, PCB_BOTTOM_Z - 0.01) * Cone(sink_diameter / 2, DISPLAY_SCREW_HOLE / 2, depth + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
+    """Plain screw hole through the PCB."""
+    return cylinder_z(post_x, post_y, DISPLAY_SCREW_HOLE, PCB_BOTTOM_Z - 1, PCB_TOP_Z + 1)
 
 
 def display_screw(post_x: float, post_y: float) -> Solid:
-    """M2 countersunk screw seated in its countersink: the head cone on the countersink cone, its top face
-    where the theoretical head diameter meets the countersink; inside the standoff at the bore diameter."""
+    """M2 ultra-low-head screw, its head on the PCB bottom; inside the standoff at the bore diameter."""
     diameter, length, head_diameter, head_height = DISPLAY_SCREW
-    top = display_screw_head_top()
-    rim = (DISPLAY_SCREW_THEORETICAL_HEAD - head_diameter) / 2
     _, _, post_bottom = display_heights()
-    clear = 0.02  # the head cone lies on the countersink cone; the model keeps it this much smaller
-    head = cylinder_z(post_x, post_y, head_diameter - 2 * clear, top, top + rim + 0.01)
-    head += Pos(post_x, post_y, top + rim) * Cone(head_diameter / 2 - clear, diameter / 2 - clear, head_height - rim, align=(Align.CENTER, Align.CENTER, Align.MIN))
-    shank = cylinder_z(post_x, post_y, diameter, top + head_height - 0.01, post_bottom)
-    thread = cylinder_z(post_x, post_y, DISPLAY_POSTS[4], post_bottom - 0.01, top + length)  # engaged in the standoff bore
+    head = cylinder_z(post_x, post_y, head_diameter, PCB_BOTTOM_Z - head_height, PCB_BOTTOM_Z)
+    shank = cylinder_z(post_x, post_y, diameter, PCB_BOTTOM_Z - 0.01, post_bottom)
+    thread = cylinder_z(post_x, post_y, DISPLAY_POSTS[4], post_bottom - 0.01, PCB_BOTTOM_Z + length)  # engaged in the standoff bore
     return head + shank + thread
-
-
-def display_screw_head_top(countersink: float = DISPLAY_COUNTERSINK[0]) -> float:
-    """z of the head top face: the theoretical head cone sits on the countersink cone, both 90°."""
-    return PCB_BOTTOM_Z - (DISPLAY_SCREW_THEORETICAL_HEAD - countersink) / 2
 
 
 def display_harness() -> Solid:
