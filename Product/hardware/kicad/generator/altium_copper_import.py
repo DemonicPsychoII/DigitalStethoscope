@@ -16,9 +16,9 @@
    the names of altium_export.py (MID1 is In2.Cu). Copper on a plane layer (the split line of the power
    plane) and copper without a net are left out and counted.
    Polygon pours, solid regions and fills on Top, MID1 and Bottom replace the KiCad board's copper zones on
-   these layers; a zone with the same net, layer, kind and outline stays. A polygon pour becomes a zone with
-   thermal relief connections and the pour index as its priority; a region or a fill becomes a zone that
-   connects pads of its net solidly and takes priority over the pours. Arcs of a polygon outline come back
+   these layers; a zone with the same net, layer and outline stays as it is. A new pour becomes a zone with
+   the pour index as its priority, a new region or fill a zone that takes priority over the pours; both
+   connect pads and vias of their net solidly, as the PcbDoc's polygon connect rule does. Arcs of a polygon outline come back
    as straight pieces within CHORD_ERROR, and the holes of a region are left out and counted. The plane
    zones on In1, In3 and In4 stay as they are. The zones are refilled and the board is saved. --board works
    on another board file.
@@ -66,8 +66,6 @@ CHORD_ERROR = 2_000
 # Zone outlines compare on this grid, coarser than the round trip through Altium's 2.54 nm unit.
 OUTLINE_GRID = 1_000
 REGION_PRIORITY = 100
-# Altium's polygon connect rule: relief connections with 0.254 mm (10 mil) conductors and air gaps.
-RELIEF = 254_000
 
 
 def export_copper(document: pathlib.Path, work: pathlib.Path) -> pathlib.Path:
@@ -201,15 +199,14 @@ def outline_key(points) -> frozenset:
 
 def zone_key(zone) -> tuple:
     chain = zone.Outline().Outline(0)
-    solid = zone.GetPadConnection() == pcbnew.ZONE_CONNECTION_FULL
-    return (zone.GetLayer(), zone.GetNetname(), solid, outline_key(chain.CPoint(index) for index in range(chain.PointCount())))
+    return (zone.GetLayer(), zone.GetNetname(), outline_key(chain.CPoint(index) for index in range(chain.PointCount())))
 
 
 def signal_zones(board) -> list:
     return [zone for zone in board.Zones() if not zone.GetIsRuleArea() and zone.GetLayer() in SIGNAL_LAYERS]
 
 
-def new_zone(board, layer: int, net_item, points: list, solid: bool, priority: int):
+def new_zone(board, layer: int, net_item, points: list, priority: int):
     zone = pcbnew.ZONE(board)
     zone.SetLayer(layer)
     zone.SetNet(net_item)
@@ -221,12 +218,7 @@ def new_zone(board, layer: int, net_item, points: list, solid: bool, priority: i
     zone.SetLocalClearance(board.GetDesignSettings().m_MinClearance)
     zone.SetMinThickness(board.GetDesignSettings().m_TrackMinWidth)
     zone.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
-    if solid:
-        zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
-    else:
-        zone.SetPadConnection(pcbnew.ZONE_CONNECTION_THERMAL)
-        zone.SetThermalReliefGap(RELIEF)
-        zone.SetThermalReliefSpokeWidth(RELIEF)
+    zone.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)
     return zone
 
 
@@ -250,21 +242,21 @@ def import_zones(board, copper: pathlib.Path, counts: collections.Counter) -> tu
             counts["polygon, region or fill without a net of the KiCad board"] += 1
             continue
         if fields[0] == "P":
-            outline, solid, priority = polygon_outline(fields[5:]), False, int(fields[3])
+            outline, priority = polygon_outline(fields[5:]), int(fields[3])
         elif fields[0] == "R":
             if int(fields[3]):
                 counts["holes of a region"] += int(fields[3])
             values = [int(value) for value in fields[5:]]
-            outline, solid, priority = list(zip(values[0::2], values[1::2])), True, REGION_PRIORITY
+            outline, priority = list(zip(values[0::2], values[1::2])), REGION_PRIORITY
         else:
             outline = fill_outline(*(int(value) for value in fields[3:7]), int(fields[7]) / 1000)
-            solid, priority = True, REGION_PRIORITY
+            priority = REGION_PRIORITY
         points = [kicad_point(x, y) for x, y in outline]
-        key = (layer, fields[2], solid, outline_key(points))
+        key = (layer, fields[2], outline_key(points))
         if existing.get(key):
             existing[key].pop()
             continue
-        zone = new_zone(board, layer, net_item, points, solid, priority)
+        zone = new_zone(board, layer, net_item, points, priority)
         board.Add(zone)
         added.append(zone)
     removed = [zone for zones in existing.values() for zone in zones]
@@ -275,8 +267,7 @@ def import_zones(board, copper: pathlib.Path, counts: collections.Counter) -> tu
 
 def describe_zone(zone) -> str:
     box = zone.GetBoundingBox()
-    kind = "region or fill" if zone.GetPadConnection() == pcbnew.ZONE_CONNECTION_FULL else "polygon pour"
-    return (f"{kind} {zone.GetNetname()} on {zone.GetBoard().GetLayerName(zone.GetLayer())}, "
+    return (f"zone {zone.GetNetname()} on {zone.GetBoard().GetLayerName(zone.GetLayer())}, "
             f"u {pcbnew.ToMM(box.GetLeft() - ORIGIN_X):.3f}…{pcbnew.ToMM(box.GetRight() - ORIGIN_X):.3f}, "
             f"v {pcbnew.ToMM(ORIGIN_Y - box.GetBottom()):.3f}…{pcbnew.ToMM(ORIGIN_Y - box.GetTop()):.3f}")
 

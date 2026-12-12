@@ -196,6 +196,20 @@ def custom_pad_extras(pad, transform, prefix, owner, writer, net):
     writer.add(prefix + "ARC", owner, "TOPSOLDER", cx, cy, pcbnew.FromMM(ring_radius), 0, 360000, pcbnew.FromMM(ring_width + 0.1), "")
 
 
+def custom_pad_region(pad, transform, owner, writer):
+    """The copper of a custom pad (the solder jumpers' half-round pads) as a region on the pad's net; the PAD
+    record carries only the anchor shape."""
+    for layer in (pcbnew.F_Cu, pcbnew.B_Cu):
+        if not pad.IsOnLayer(layer):
+            continue
+        polygon = pad.GetEffectivePolygon(layer, pcbnew.ERROR_INSIDE)
+        for index in range(polygon.OutlineCount()):
+            chain = polygon.Outline(index)
+            points = [transform(chain.CPoint(point)) for point in range(chain.PointCount())]
+            writer.add("CREGION", owner, LAYERS[layer], len(points), *[value for point in points for value in point],
+                       pad.GetNetname())
+
+
 ALTIUM_MODEL_LIMIT = 1_000_000  # bytes; Altium embeds each model in the PcbDoc, which stays under 5 MiB
 ALTIUM_LARGE_MODELS_KEPT = {"WIRELM-SMD_ESP32-S3-WROOM-1.step"}
 
@@ -486,6 +500,8 @@ def export_board(writer):
             writer.add("PAD", reference, *pad_record(pad, absolute), pad.GetNetname())
             if footprint.GetFPID().GetLibItemName().wx_str() == MICROPHONE_FOOTPRINT and pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:
                 custom_pad_extras(pad, absolute, "C", reference, writer, pad.GetNetname())
+            elif pad.GetShape() == pcbnew.PAD_SHAPE_CUSTOM:
+                custom_pad_region(pad, absolute, reference, writer)
         for graphic in footprint.GraphicalItems():
             if isinstance(graphic, pcbnew.PCB_SHAPE):
                 graphic_records(graphic, absolute, "C", reference, writer)

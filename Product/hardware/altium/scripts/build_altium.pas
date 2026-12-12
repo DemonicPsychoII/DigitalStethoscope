@@ -401,7 +401,8 @@ Begin
 End;
 
 Procedure TryRule(Rule : IPCB_Rule; Name : String);
-{ Default rules that the exchange file does not replace: silkscreen, solder mask and plane clearance. }
+{ Default rules that the exchange file does not replace: silkscreen, solder mask, plane clearance, and the
+  plane and polygon connection, which is direct as the KiCad zones connect pads and vias solidly. }
 Var
   N : String;
 Begin
@@ -414,7 +415,15 @@ Begin
     Try Rule.Scope1Expression := 'Not InComponent(''U10'')'; Except L(N + ' scope: ' + ExceptionMessage); End;
   End
   Else If N = 'SolderMaskExpansion' Then SetDistance(Rule, N, 0)
-  Else If N = 'PlaneClearance' Then Begin Try Rule.Clearance := MMsToCoord(0.25); Except L('plane clearance: ' + ExceptionMessage); End; End;
+  Else If N = 'PlaneClearance' Then Begin Try Rule.Clearance := MMsToCoord(0.25); Except L('plane clearance: ' + ExceptionMessage); End; End
+  Else If N = 'PlaneConnect' Then
+  Begin
+    Try Rule.PlaneConnectStyle := eDirectConnectToPlane; L('plane connect direct'); Except L('plane connect: ' + ExceptionMessage); End;
+  End
+  Else If N = 'PolygonConnect' Then
+  Begin
+    Try Rule.ConnectStyle := eDirectConnectToPlane; L('polygon connect direct'); Except L('polygon connect: ' + ExceptionMessage); End;
+  End;
 End;
 
 Function ReplacedRuleKind(Kind : Integer) : Boolean;
@@ -1087,6 +1096,8 @@ Begin
         Begin
           Obj := MakeRegion(3, Ox, Oy);
           Obj.Layer := LayerOf(F(2));
+          { A custom pad's copper carries the pad's net after its points. }
+          If F(4 + 2 * NI(3)) <> '' Then Obj.Net := FindNet(Board, F(4 + 2 * NI(3)));
           Comp.AddPCBObject(Obj);
           RegisterPrimitive(Board, Obj);
         End
