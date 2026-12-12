@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Digital stethoscope rev. A: assembly plan</title>
+<title>Digital stethoscope rev. B: assembly plan</title>
 <style>
 :root {
   color-scheme: dark;
@@ -116,7 +116,7 @@ footer { padding: 20px; color: var(--faint); font-size: 0.8rem; border-top: 1px 
 </head>
 <body>
 <header class="page">
-  <h1>Digital stethoscope rev. A: assembly plan</h1>
+  <h1>Digital stethoscope rev. B: assembly plan</h1>
   <p id="heads">Loading sources…</p>
   <nav class="sections"><a href="#assembly">Assembly steps</a><a href="#precheck">Assembly-order pre-check</a><a href="#bom">Bill of materials</a></nav>
 </header>
@@ -183,7 +183,7 @@ async function loadModel() {
   }
   const [manifest, buffer] = await Promise.all([
     fetch("models/parts.json").then((response) => response.json()),
-    fetch("models/assembly-rev-A.glb").then((response) => response.arrayBuffer()),
+    fetch("models/assembly-rev-B.glb").then((response) => response.arrayBuffer()),
   ]);
   return { manifest, buffer };
 }
@@ -191,7 +191,7 @@ async function loadModel() {
 const { manifest, buffer } = await loadModel();
 const partRecords = Object.fromEntries(manifest.parts.map((record) => [record.reference, record]));
 document.getElementById("heads").innerHTML =
-  `Housing CAD from product/mechanics-rev-a at <span class="mono">${manifest.cad_head.slice(0, 8)}</span>, board <span class="mono">${escapeHtml(manifest.board_step)}</span> from product/pcb-rev-a at <span class="mono">${manifest.board_head.slice(0, 8)}</span>. Tap or hover a part for its designator.`;
+  `Housing CAD at <span class="mono">${manifest.cad_head.slice(0, 8)}</span>, board <span class="mono">${escapeHtml(manifest.board_step)}</span> at <span class="mono">${manifest.board_head.slice(0, 8)}</span>. Tap or hover a part for its designator.`;
 
 // Scene: housing coordinates (z up) inside a group turned to three.js y up; the bench group turns the device over.
 const viewer = document.getElementById("viewer");
@@ -578,7 +578,7 @@ function renderBom() {
   }).join("");
   document.getElementById("bom").innerHTML = `
     <h2>Bill of materials, one device</h2>
-    <p class="step-meta">Quantities per device, by the step that uses them. Links go to the <a href="${links.ORDERING_LIST}" target="_blank" rel="noopener">ordering list on product/electromechanical-interface</a>; a red badge marks a line that list does not carry.</p>
+    <p class="step-meta">Quantities per device, by the step that uses them. Links go to the <a href="${links.ORDERING_LIST}" target="_blank" rel="noopener">ordering list</a>; a red badge marks a line that list does not carry.</p>
     <div class="table-wrap"><table><thead><tr><th>Qty</th><th>Item</th><th>MPN</th><th>Steps</th><th>Ordering list</th><th>Link</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 

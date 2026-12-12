@@ -1,4 +1,4 @@
-# Assembly plan, revision A
+# Assembly plan, revision B
 
 An interactive 3D assembly plan of the device: every assembly step with its part moving along its
 insertion path, the tools, orientation cues, checks and bill of materials of the step, and a
@@ -10,7 +10,7 @@ pre-check of the assembly order. It runs in a desktop or phone browser.
 | [plan-data.js](plan-data.js) | Steps, tools, cues, checks, bill of materials and the pre-check with its issues |
 | [export_models.py](export_models.py) | Converts the CAD source and the board STEP into the models |
 | [build_page.py](build_page.py) | Inlines the data and the models into one file, `dist/index.html` |
-| `models/assembly-rev-A.glb` | Every part in its assembled position, one node per reference, decimated (Git LFS) |
+| `models/assembly-rev-B.glb` | Every part in its assembled position, one node per reference, decimated (Git LFS) |
 | [models/parts.json](models/parts.json) | Reference, name, group, board designators and bounds of every part, and the assembly sequence of the interface |
 
 ## Sources
@@ -30,16 +30,15 @@ of materials.
 ## Regenerate
 
 In the build123d environment of [Product/mechanical](../../mechanical/README.md#regenerate), plus
-`fast_simplification` for the decimation. The housing CAD and the board release live on their own
-branches; check each out as a detached worktree and run from this checkout:
+`fast_simplification` for the decimation. Run from this checkout, with the board release checked out as a detached
+worktree:
 
 ```sh
 uv pip install --python ~/venvs/build123d fast_simplification
-git worktree add --detach ../mechanics origin/product/mechanics-rev-a
-git worktree add --detach ../board origin/product/pcb-rev-a   # Git LFS fetches the board STEP
+git worktree add --detach ../board origin/product/pcb-rev-b-round-2   # Git LFS fetches the board STEP
 RELEASE=../board/Product/hardware/releases/rev-B
 ~/venvs/build123d/Scripts/python Product/production/assembly-plan/export_models.py \
-  --mechanical ../mechanics/Product/mechanical \
+  --mechanical Product/mechanical \
   --board-step $RELEASE/DigitalStethoscope-revB-board.step.zip \
   --bom $RELEASE/DigitalStethoscope-revB-BOM-JLCPCB.csv \
   --board-checkout ../board

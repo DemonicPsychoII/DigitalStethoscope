@@ -55,7 +55,7 @@ comfortably.
 | Start/Stop cap | top, x 80.0, y 0 | Ø10.6 | [der]: Ø10.0 cap with 0.3 clearance |
 | Status light pipe | top, x 12.0, y 0 | Ø2.92 through, counterbore Ø3.6 × 0.8 for the flange | [12] |
 | Filter slide | top, x 24.0, y 0 | slot 8.5 (x) × 4.0 (y) | [der]: 4.0 extender stem + 4.0 travel [22] + 0.5 |
-| Display window | top, x 51.0, y 0 | Ø33.6 through; lens pocket Ø36.0 × 0.76 from the top face | [der]: active area Ø32.4 [31] and 0.6 per side for the lateral tolerance of the module on the PCB; the Ø35.8 × 0.7 glass lens on a 0.06 adhesive ring [33] lies flush |
+| Display window | top, x 51.0, y 0 | Ø33.6 through; lens pocket Ø36.3 × 0.76 from the top face | [der]: active area Ø32.4 [31] and 0.6 per side for the lateral tolerance of the module on the PCB; the Ø36.0 ± 0.1 × 1.0 glass lens [39] on a 0.06 adhesive ring [33] stands 0.30 proud, so that 1.24 of top wall remains around the window |
 | Thumb rest | top, x 103.0, y 0 (over the chestpiece axis) | dish Ø20, 0.8 deep, no opening | [der] |
 | Volume wheel slots | both side walls, x 75.25…92.75, z 12.0…22.2; the bottom-shell tongue closes z 12.0…17.7 | 17.5 × 4.5 open window above the tongue | [der]: wheel chord at the inner wall face (2 × 8.25) + 0.5 per end; 0.5 above the wheel; below it 1.0: the wheel sags 0.5 on its hex until the shaft end meets the PCB, the thinnest board (−0.16) and the lowest printed boss (−0.15) lower it further against the bottom shell, and 0.2 remain |
 | Wheel guard ribs | both side walls, along the upper and lower edge of each wheel window, x 75.25…92.75 | 3.1 beyond the side wall, 0.2 beyond the wheel rim. Upper rib of the top shell: underside z 22.2, tip face up to z 23.4, outer face at 45° up to the top face at y ±21.5. Lower rib of the bottom-shell tongue: top face z 17.7, tip face down to z 16.5, underside at 45° back to the wall | [der]: a flat object or the palm against the side wall rests on the ribs and does not reach the rim; the thumb reaches the rim between them |
@@ -124,7 +124,7 @@ a 1.6 wall around the Ø4.0 hole.
 | 11.6…12.6 | Cell swelling space | 1.6 + 11.0, the maximum thickness after cycling [18] |
 | 11.5 | Top of the bottom shell | section 2 |
 | 12.0 | Shell split plane, underside of the top shell | section 2 |
-| 12.6…13.3 | Free space between the cell after cycling and U14 under the PCB, 0.40 at the worst case of the printed heights; the U14 gap pad fills it at U14 | section 7 |
+| 12.6…13.3 | Free space between the cell after cycling and U14 under the PCB, 0.40 at the worst case of the printed heights; the U14 gel fills it at U14 | section 7 |
 | 13.3 | Lowest point over the cell bay: U14 in its zone | 14.0 − 0.7, part with solder (section 7) |
 | 13.25 | Adapter column top | 14.0 − 0.75 compressed gasket |
 | 14.0 | PCB bottom | |
@@ -134,21 +134,21 @@ a 1.6 wall around the Ø4.0 hole.
 | 16.67 | Status light pipe lower end | 27.0 − 0.8 − 9.53 [13] |
 | 17.1 | Display connection J4, top of the joints | 15.6 + 1.5 [der] |
 | 17.33 | USB-C opening centre | +1.73 [9] |
-| 16.99…18.19 | Display harness guide, cross bar | 18.19 − 1.2 [der] |
+| 16.99…18.19 | Display spacer frame, side and front bars | 18.19 − 1.2 [der] |
 | 18.1 | Jack plug axis | +2.5 [8] |
 | 18.4 | Encoder top | +2.8: body 2.7 and a 0.1 step beyond it [3] |
 | 18.85 | Module top (3.1 + 0.15) | [1] |
 | 15.6…18.19 | Display spacers, 2.59 long; the standoff ends at 18.19 | 24.29 − 2.0 − 1.6 − 2.5 [31] |
 | 20.69…22.29 | Display module board | [31] |
 | 22.29…24.29 | Display glass, its face 0.71 below the top wall | 25.0 − 0.71 [der]: top boss and spacers ±0.15 each, module stack ±0.36 and 0.1 |
-| 26.24…27.0 | Lens pocket and lens, flush with the top face | [der] |
+| 26.24…27.3 | Lens pocket and lens, the lens 0.30 proud of the top face | [der] |
 | 18.7…21.7 | Volume wheels | [der] 0.3 above the encoder top, 3.0 thick; the underside relief over the encoder starts at 19.0 |
 | 19.1 | Filter slide body top | +3.5 [22] |
 | 21.1 | Filter slide actuator top | +5.5 [22] |
 | 22.76 | Start/Stop plunger top | +7.16, within the 7.20 ± 0.25 of the drawing [26] |
 | 25.0 | Top wall inside | |
 | 27.0 | Top outside | |
-| 27.6 | Start/Stop cap top (0.6 proud) | [der] |
+| 28.0 | Start/Stop cap top (1.0 proud) | [der] |
 | 29.0 | Filter knob extender top (2.0 proud) | [der] |
 
 Free height above the PCB top: 9.4 (15.6 to 25.0). General parts stay ≤ 6.0 high (z ≤ 21.6);
@@ -165,7 +165,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | — | Acoustic hole | through | 69.0 | 0 | 14.0…15.6 | Ø0.6 | | 67.3, 18.0 | [5] |
 | GASKET1 | Acoustic seal ring, silicone, 1.0 free, 0.75 compressed | under the PCB | 69.0 | 0 | 13.25…14.0 | Ø6.0 / Ø2.5 | seals the adapter column to the PCB bottom | 67.3, 18.0 | [der] |
 | SW1 | Start/Stop TL1240RQ | top, through hole | 80.0 | 0 | 15.6…22.8; leads cut to 12.5…14.0 | body 6.0 × 6.0 × 4.8; plunger 4.5 (x) across two prongs, 6.0 (y) over their snap hooks | plunger up, travel 0.25, 160 gf; outside the cell bay | 78.3, 18.0 | [6], [26] |
-| CAP1 | Start/Stop cap with red ring light guide | — | 80.0 | 0 | 21.4…27.6 | Ø10.0; retaining flange Ø13.0 at z 22.8…23.2 with a 40° cone up to Ø10.0; socket 4.7 × 6.2 × 1.4 on the plunger | lit by the TL1240RQ red LED; the rectangular socket keeps the cap from turning | — | [der] |
+| CAP1 | Start/Stop cap with red ring light guide | — | 80.0 | 0 | 21.66…28.0 | Ø10.0 in a Ø10.7 opening; retaining flange Ø13.0 with a flat top at z 24.25, 0.75 below the top wall, and a 45° cone under it down to the socket walls; socket 4.9 × 6.4 × 1.1 on the plunger | lit by the TL1240RQ red LED; the rectangular socket keeps the cap from turning; the gap over the flange takes the tallest plunger (7.45), the lowest top boss and a cap 0.15 tall with 0.16 to spare, whatever the cap's sideways position | — | [6], [der] |
 | D1 | Status RGB LED LTST-C19HE1WT (LCSC C458749) | top | 12.0 | 0 | 15.6…15.95 | 1.6 × 1.6 × 0.35 | emits up | 10.3, 18.0 | [10] |
 | LP1 | Status light pipe Bivar PLP2-375 | — | 12.0 | 0 | 16.67…27.0 | pipe Ø2.8 × 9.53, flange Ø3.3 × 0.8 | 0.72 above D1 | — | [12][13] |
 | SW2 | Filter slide C&K JS203011SCQN, DP3T (LCSC C2799350) | top, SMT | 24.0 | 0 | 15.6…21.1 | body 13.0 × 3.6 × 3.5 (x 17.5…30.5); actuator 1.5 × 1.5 × 2.0, positions x 22.0 / 24.0 / 26.0; gull-wing terminals 7.5 across y | slides along x; terminal 1 towards −x; nothing below the PCB | 22.3, 18.0 | [22] |
@@ -174,7 +174,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | E2 | Encoder EC05E1220401, right | top | 84.0 (shaft) | −15.5 (shaft) | 15.6…18.4 | body 5.7 × 6.2 (y −18.0…−11.8) | as E1, turned 180° about its shaft | 82.3, 2.5 | [3] |
 | W1, W2 | Volume wheels | — | 84.0 | ±15.5 | 18.7…21.7 | Ø18.8 × 3.0, knurled rim | parallel to the PCB; rim 2.9 beyond the side wall | — | [der] |
 | J1 | 3.5 mm jack SJ-3524-SMT-TR | top | body 2.7…17.2, nose 0.2…2.7 | −11.0 | 15.6…20.6, axis 18.1 | body 14.5 × 6.0 × 5.0, nose Ø5.0 × 2.5 | opening −x; body front face (nose root) at x 2.7 (u 1.0), nose 1.5 beyond the PCB edge | 8.25, 7.0 (body) | [8] |
-| J2 | USB-C USB4105-GF-A | top | 1.85…9.2 | +5.5 | 15.6…18.91, opening centre 17.33 | 8.94 × 7.35 × 3.31; shell stakes 0.95 ± 0.15 long, ending inside the PCB | opening −x; shell front 0.15 behind the PCB edge, 0.35 from the rear wall | footprint origin 5.12, 23.5 (shell centre 3.83, 23.5) | [9] |
+| J2 | USB-C USB4105-GF-A-120 | top | 1.85…9.2 | +5.5 | 15.6…18.91, opening centre 17.33 | 8.94 × 7.35 × 3.31; shell stakes 1.20 ± 0.15 long, ending inside the PCB | opening −x; shell front 0.15 behind the PCB edge, 0.35 from the rear wall | footprint origin 5.12, 23.5 (shell centre 3.83, 23.5) | [9] |
 | D2 | Charge LED LTST-S270KGKT, side view (LCSC C125113) | top | 3.0…4.15 | −3.0 | 15.6…16.2 | 1.15 × 1.6 × 0.6 | emits −x into LP2; lens face at x 3.00 (u 1.30) | footprint origin u 2.12, v 15.0 (x 3.82) | [11] |
 | LP2 | Charge light pipe Bivar PLP2-100-D | — | −0.8…2.5 | −3.0 | axis 15.9 | pipe Ø2.8 × 2.5, flange Ø3.3 × 0.8 outside | horizontal through the rear wall, 0.5 in front of D2 | — | [12] |
 | S3 | BOOT TS-1187A-B-A-B | top | 28.0 | −13.0 | 15.6…17.1 | 5.1 × 5.1 × 1.5 | inside, no housing opening | 26.3, 5.0 | [15] |
@@ -182,13 +182,13 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | U1 | ESP32-S3-WROOM-1-N16R8 | top | 96.5…122.0 | 0 | 15.6…18.85 | 25.5 × 18.0 × 3.25 | antenna end +x; antenna area x 116.0…122.0 beyond the PCB edge | 107.55, 18.0 | [1] |
 | J3 | Cell connector JST B2B-PH-K-S, through hole, hand-soldered | **bottom** | body 4.3…8.8; pins at 6.0 | body −6.88…−0.98; pins at −4.93 and −2.93 | 6.0…14.0 mated; pins with solder to 17.4 | body 5.9 × 4.5 × 6.0, pin row 1.7 from one face; 0.5 square pins 3.4 below the seating plane; 8.0 mated height with PHR-2 | plug enters from below | pins 4.3, 13.07 and 4.3, 15.07 | [14] |
 | U14 | Overheat switch TMP390 | **bottom** | 53.2 in the zone 20.0…55.0 | −11.5 in the zone −15.0…+15.0 | 13.3…14.0 | SOT-563 | towards the cell | u 51.5, v 6.5; zone u 18.3…53.3, v 3.0…33.0 | [der] |
-| GEL-U14 | Thermal gel on U14: a blob Ø4.5 × 2.6 of Parker Chomerics THERM-A-GAP GEL 35VT, pre-cured, non-curing | **bottom** | on U14 at 53.2 | on U14 at −11.5 | from U14 to the cell | gap 0.40 to 2.20 | the cell meets it at every thickness; it flows aside as the gap closes, Ø9.8 at the narrowest | — | [38] |
+| GEL-U14 | Thermal gel on U14, Parker Chomerics THERM-A-GAP GEL 35VT, pre-cured, non-curing: a dome inside the Ø8.0 window of the gauge FIX2, drawn off flat 4.3 above the PCB bottom | **bottom** | on U14 at 53.2 | on U14 at −11.5 | 9.7…14.0 as dispensed | about 60 to 220 mm³ | reaches cells of 9.0 to 10.0 at the widest printed heights; squeezed by the cell after cycling it flows aside over the PCB bottom, Ø16.1 at the most | — | [38] |
 | DSP1 | Display Waveshare 1.28inch LCD Module (SKU 19192), its PH2.0 connector removed | — | centre 51.0; board 32.25…72.7 | 0; board ±18.75, tab ±8.5 | 18.19…24.29 | board Ø37.5 × 1.6 with a tab to +21.7; glass Ø35.5 × 2.0; four M2 standoffs 3.5 × 2.5 at ±9.3, ±13.35 | screwed to the PCB on four spacers, display face up and 0.71 below the top wall, tab towards +x; nothing of the housing touches it | — | [31] |
 | DSPF | Display spacers, PETG, two | — | 60.3 | ±13.35 | 15.6…18.19 | Ø4.6, bore Ø2.2; half rings from the PCB up to z 16.99 on the side towards y 0 | between the PCB and the front standoffs, on the screws | — | [der] |
-| DSPS1…4 | Display screws M2 × 6, ultra-low head: Misumi CBSTSE2-6 (length +0/−0.4) or NBK SETS-M2-6 from a lot that measures at most 6.0 under the head | through the PCB from the bottom | 41.7, 60.3 | ±13.35 | 13.4…20.0 | head Ø4.0 × 0.5 (at most 0.6) on the PCB bottom; length under the head 5.6 to 6.0 | through plain Ø2.2 holes and the spacers into the standoffs; insertion 1.81 nominal, 1.10 to 2.12 over all tolerances; the tip stays 0.28 or more short of the 2.4 of usable thread; 0.70 of full thread beyond a one-pitch lead-in | — | [37] |
-| DSPG | Display harness guide, PETG: the rear spacers and a cross bar between them | — | spacers at 41.7; cross bar 42.0…43.5 | spacers ±13.35; cross bar −13.35…+13.35 | spacers 15.6…18.19; cross bar 16.99…18.19 | spacers Ø4.6, bore Ø2.2, the one at −13.35 a half ring open towards S4 (−x); cross bar 1.5 × 1.2 | between the PCB and the rear standoffs; the cross bar holds the harness against the module back | — | [der] |
-| HRN1 | Display harness: eight single wires Cooner AS155-30, 30 AWG, silicone, Ø0.81, each 23.0 ± 0.3 between its joints | — | along the module back 32.25…45.0; drop and fan 30.8…36.2 | along −10.0…+10.0; drop −7.0…+6.0 | along 18.19…20.69; drop 15.6…20.69 | conductive with its joints | J4 pad k to module pin 9 − k: a flat band along the module back over the guide cross bar, gathered into a round bundle behind the module board where the order reverses, and fanned out onto the pads; bends at 1.8 or more | — | [34] |
-| LENS1 | Cover lens, soda-lime glass | — | 51.0 | 0 | 26.3…27.0 | Ø35.8 × 0.7 | bonded flush into its pocket with a ring of 3M 467MP outside the window | — | [33] |
+| DSPS1…4 | Display screws M2 × 6, ultra-low head, Misumi CBSTSE2-6 (length +0/−0.4), Torx T4 | through the PCB from the bottom | 41.7, 60.3 | ±13.35 | 13.4…20.0 | head Ø4.0 × 0.5 (at most 0.6) on the PCB bottom; length under the head 5.6 to 6.0 | through plain Ø2.2 holes and the spacer frame into the standoffs; each screw goes in as it is, filed shorter or replaced by a longer one of the lot after measuring the standoff bore, the PCB, the frame column and the screw (section 12, display screws), so that its tip stays 0.2 or more short of the bore bottom and it goes in 1.0 or more | — | [37] |
+| DSPF | Display spacer frame, PETG: four spacer columns joined by a bar along each side and a cross bar at the front posts | — | columns at 41.7 and 60.3; front bar 59.55…61.05 | columns ±13.35; side bars ±(12.6…14.1) | columns 15.6…18.19; bars 16.99…18.19 | columns Ø4.6, bore Ø2.2; the rear column at −13.35 a half ring open towards S4 (−x); at the foot of each column, up to z 16.6, the quadrants towards C10, R10, R59 and the board centre line stay open | between the PCB and the standoffs; one part on four screws, so it cannot turn; shifted 0.49 by the screw and print play and printed 0.15 low it keeps 0.2 to every PCB part and 0.5 to S4 | — | [der] |
+| HRN1 | Display harness: eight single wires, 30 AWG, silicone, Ø0.80 to 0.81 [34], each cut to the length for its pad and the measured pad row (section 12, display wires) | — | along the module back 41.0…50.5; drop 32.1…41.0; fan 30.8…32.1 | along −8.0…+8.0; drop −6.0…+7.0 | along 18.19…20.69; drop 15.6…20.69 | conductive with its joints | J4 pad k to module pin 9 − k: a flat band along the module back, taped to it, gathered into a round bundle (Ø2.67) in the drop, where the bundle turns down in two arcs of 2.73 and the order reverses, and fanned out onto the pads; bends at 1.8 or more | — | [34] |
+| LENS1 | Cover lens, flat mineral watch glass | — | 51.0 | 0 | 26.3…27.3 | Ø36.0 ± 0.1 × 1.0 | bonded into its pocket with a ring of 3M 467MP outside the window, 0.30 proud of the top face | — | [33], [39] |
 | J4 | Display connection: eight wire pads at 1.5 pitch in a row along y, with the harness soldered on | top | 30.8…32.1, centres 31.45 | −6.25…+5.15, pad 1 at +4.70, pad 8 at −5.80 | 15.6…17.1 with the joints | pads and joints inside the zone, behind the module board | wires arrive from +x | u 29.1…30.4, v 11.75…23.15 | [der] |
 | BT1 | Cell Jauch LP103450JH+PCM+PTC, 2 wires 70 mm | — | 10.0…62.0 | −17.25…+17.25 | 1.6…11.6, 1.6…12.6 after cycling | 52.0 × 34.5 × 10.0, 11.0 after cycling | flat, leads at the rear end | — | [18] |
 | BC1 | Battery cover | — | 0…64.0 | −19.0…+19.0 | 0…2.0; screw pad to 3.5 | 64.0 × 38.0, R3 corners; forms the rear R3 edge up to z 2.0; screw pad Ø7.6; cell recess 0.4 deep, x 9.5…62.5, y ±17.75 | screw at x 5.5, y −12.0 | — | section 8 |
@@ -217,7 +217,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Antenna | antenna area x 116.0…122.0, y ±9.0, z 15.6…16.4, plus 15.0 in every direction | no metal part, screw, insert, copper or cell inside; the plastic front wall and top are allowed. Espressif asks for at least 15 mm between the antenna and metal in the housing [2]; the radiated RF test of the assembled device in its housing verifies the antenna in place | [2] |
 | Antenna below | the steel chestpiece lies 16.6 below the antenna area | ≥ 15.0 | [2], [der] |
 | Cell swelling | x 9.5…62.5, y ±17.75, z 11.6…12.6 | nothing but the cell | [18] |
-| Under the PCB over the cell bay | x 9.5…62.5, y ±17.75, z 12.6…14.0 | nothing below the PCB bottom: no part, lead, peg, screw head, test point or label. The exceptions: U14 inside its zone x 20.0…55.0, y ±15.0, at most 0.7 below the PCB bottom with its solder (z ≥ 13.3), at least 0.25 from the display screw heads, with its gap pad to the cell; the display screw heads, at most 0.6 below the PCB bottom (z ≥ 13.4) | [der] |
+| Under the PCB over the cell bay | x 9.5…62.5, y ±17.75, z 12.6…14.0 | nothing below the PCB bottom: no part, lead, peg, screw head, test point or label. The exceptions: U14 inside its zone x 20.0…55.0, y ±15.0, at most 0.7 below the PCB bottom with its solder (z ≥ 13.3), at least 0.25 from the display screw heads, with its gel to the cell; the display screw heads, at most 0.6 below the PCB bottom (z ≥ 13.4) | [der] |
 | PCB bottom side | whole board | only J3 and U14 as parts, and the display screw heads; the through-hole leads of SW1 (≤ 1.5), the J3 pins and the USB-C stakes with their bottom-side joints (the stakes end inside the board [9]; joints up to 1.0 below it over the four stake lands keep 0.53 to the bottom shell at the nearest land) lie outside the cell bay | [der] |
 | Adapter seal land | Ø10.0 around the acoustic hole on the PCB bottom | flat solder mask, no vias, no parts, no silkscreen | [der] |
 | Cell NTC and its wires | NTC bead Ø2.41 × 6.5 taped upright to the rear face of the cell beside its leads, x 7.4…10.0, y +3.0…+8.0, z 3.0…10.0; wires in x 2.5…10.0, y +3.0…+8.0, z 2.3…14.0 | free; nothing presses on the cell, so the NTC touches every cell whatever its thickness | [der] |
@@ -225,7 +225,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | Top general | whole top side | parts ≤ 6.0 high, except the fixed parts of section 6 | [der] |
 | Bosses | Ø7.4 at H1…H5, both sides; Ø7.4 at BC, bottom side only | no parts; at H2…H5 also no copper on any layer within Ø8.0 | section 4 |
 | Status light shroud | annulus Ø3.6…Ø6.4 around D1 (x 12.0, y 0), from z 19.3 up | top-side parts in the annulus ≤ 3.5 high; the shroud of the top shell keeps the status light out of the cavity and ends 0.4 above J2 | [der] |
-| Under the display | the board Ø37.5 at x 51.0, y 0 and its tab to x 72.7, y ±8.5 | top-side parts ≤ 4.5 high; under the harness, x 32.25…45.0, y ±10.0, ≤ 2.2; under the guide cross bar, x 42.0…43.5, y ±13.35, ≤ 1.0; free of parts: pads Ø5.0 around the four screw holes at x 41.7 and 60.3, y ±13.35 | [der] |
+| Under the display | the board Ø37.5 at x 51.0, y 0 and its tab to x 72.7, y ±8.5 | top-side parts ≤ 4.5 high; under the harness, x 41.0…50.5, y ±8.0, ≤ 2.2; the harness drop, x 32.1…41.0, y −6.0…+7.0, free of parts; under the bars of the spacer frame, x 41.7…60.3 at y ±(12.6…14.1) and x 59.55…61.05 at y −13.35…+13.35, ≤ 1.0; free of parts: pads Ø5.0 around the four screw holes at x 41.7 and 60.3, y ±13.35 | [der] |
 | Display connection and harness drop | J4 x 30.8…32.1, y −6.25…+5.15, z 15.6…17.1; drop and fan x 30.8…36.2, y −7.0…+6.0, from the PCB top | J4 only in its zone; the drop free of parts | [der] |
 
 **Gap between the cell and U14.** The PCB bottom rests on the boss tops of the
@@ -244,15 +244,20 @@ U14 lies in its zone over the middle of the cell, at x 53.2, y −11.5. The rest
 the cell bay has 1.4 between the cell after cycling and the PCB bottom, 1.1 at the worst case of the
 printed heights.
 
-**Thermal gel on U14.** A blob of Parker Chomerics THERM-A-GAP GEL 35VT [38], Ø4.5 × 2.6 and about
-30 mm³, sits on U14 so that U14 follows the face of the cell. The gel is pre-cured and does not cure
-further; it is tacky, insulating (8 kV/mm) and conducts 3.5 W/(m·K). Between U14 and the cell lie
-2.20 at the widest, with the thinnest new cell (9.8, the drawing's maximum thickness less 0.2) and both
-printed heights 0.15 off, and 0.40 at the narrowest, after cycling with the heights the other way
-round. The blob is taller than the widest gap, so the cell meets it at every thickness; as the gap
-closes the gel flows aside instead of springing back, and at 0.40 it covers Ø9.8 around U14, 5.1
-from the nearest display screw head. The pressure the gel exerts on the cell has no figure in the
-data sheet.
+**Thermal gel on U14.** Parker Chomerics THERM-A-GAP GEL 35VT [38] couples U14 to the face of the
+cell. The gel is pre-cured and does not cure further; it is tacky, insulating (8 kV/mm, 10¹³ Ω·cm),
+conducts 3.5 W/(m·K), resists slump in vertical application and is reworkable [38]. A printed gauge,
+FIX2, sets the dose: it lies on the PCB bottom around U14, located on the two display screw heads at
+y −13.35, and its top face stands 4.3 above the PCB bottom around a Ø8.0 window. Gel dispensed onto
+U14 inside the window, clear of its wall, and drawn off flat along the gauge top forms a dome of
+about 60 to 220 mm³. Jauch gives only a maximum thickness for a new cell [18]; the assembly measures
+each cell and takes cells of 9.0 to 10.0. Between the PCB bottom and a 9.0 cell lie 3.70 with both
+printed heights 0.15 off, 0.45 less than the dome on the shortest printed gauge. After cycling, with
+the heights the other way round, 0.40 remain under U14 and 1.10 under the PCB around it; the largest
+dose then spreads over Ø16.1, onto the nearer display screw head and the PCB bottom, where no other
+part lies within 12. The gel flows aside as the gap closes; its data sheet calls the compression
+force very low and gives no figure [38]. A trial closing shows the contact before the final one
+(section 12, U14 gel).
 
 ## 8. Cell, connector, wire path and battery cover
 
@@ -281,7 +286,7 @@ data sheet.
 ## 9. Acoustic path and chestpiece adapter
 
 The Riester 13231 is a double chest-piece [19]. A double chest-piece selects bell or diaphragm by
-turning the head on its stem [prov: confirm on the sample], so the stem lies horizontal when the
+turning the head on its stem [est], so the stem lies horizontal when the
 diaphragm faces the patient. The adapter is therefore an elbow: it takes the stem in a horizontal
 bore and turns the sound path up to the microphone.
 
@@ -380,7 +385,7 @@ path into their final position; the envelope check moves each part along that pa
 parts placed before it.
 
 Face down, the top shell lies in an assembly nest: a printed cradle with a locating rim and
-pockets under the Start/Stop cap (x 80.0, 0.6 proud), the status light pipe (x 12.0) and the
+pockets under the Start/Stop cap (x 80.0, 1.0 proud), the status light pipe (x 12.0) and the
 filter knob over its travel (x 22.0…26.0, 2.0 proud), and gaps in its rim beside the wheel guard
 ribs. The pockets keep the bench off the cap and
 the knob, which both sit on their switch: the TL1240RQ has 0.25 travel [6], so a flat bench would
@@ -391,18 +396,18 @@ least 3 thick serves when no nest is at hand.
 |---|---|---|
 | 0 | PCB with its parts, before the housing: firmware flashed over USB-C and the function test passed on the open board, where BOOT and RESET are reachable | — |
 | 1 | Support tubes of the bottom shell broken off; heat-set inserts pressed: five RX-M2.5x5.7 into the top-shell bosses, and into the loose bottom shell one RX-M2.5x5.7 into the cover-screw boss and two RX-M2x4 flush into the adapter bosses at x 79.0, y ±10.5 | — |
-| 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up; the support ring broken out of the lens pocket and the lens LENS1 bonded into it | along −z |
+| 2 | Status light pipe LP1 pressed into the top shell from outside, the top face up; the support ring broken out of the lens pocket, a ring of 3M 467MP laid on the pocket floor around the window and the lens LENS1 pressed onto it | along −z |
 | 3 | Top shell laid face down into the assembly nest | — |
 | 4 | Start/Stop cap CAP1 and filter knob extender KNOB1, laid into their openings from inside | along +z |
 | 5 | Wheels W1 and W2, hex shaft up, laid onto their bearing collars; the rim enters the slot from the open split side | along +z |
-| 6 | PCB with its parts and the display module mounted on it. The eight harness wires are soldered to the former connector pads of the module and taped flat beside them. The guide DSPG and the spacers DSPF stand on the PCB over the screw holes, the module lies on them, and four M2 × 6 ultra-low-head screws (Misumi CBSTSE2-6 or NBK SETS-M2-6) are driven in from the PCB bottom until the heads sit on the board. The wires lie over the guide cross bar, gather behind the module board and are soldered to the J4 pads, pad k to module pin 9 − k, and taped flat beside them. The PCB goes in face down; the jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
+| 6 | PCB with its parts and the display module mounted on it. The PH2.0 connector is unsoldered from the module; the pad row is measured and the eight wires are cut to their lengths and soldered to the module pads, pad k's wire to module pin 9 − k, and taped flat to the module back (display wires, below). The standoff bores, the PCB, the frame columns and the screws are measured and each screw is chosen (display screws, below). The spacer frame DSPF stands on the PCB over H6 to H9, the module lies on it, and the four screws are driven in from the PCB bottom with a Torx T4 driver until the heads sit on the board, no further. The wires gather behind the module board and are soldered to the J4 pads and taped flat beside them. The PCB goes in face down; the jack nose enters the rear notch, the encoder hex holes take the wheel shafts (turn a wheel until its hex enters) and the slide actuator enters the knob socket (knob at the middle position) | along +z |
 | 7 | Bottom shell with its cover-screw and adapter inserts, its tongues entering the jack notch and the wheel slots | along +z |
 | 8 | Five M2.5 × 16 screws from the underside, steel at H1 and polyamide 66 at H2 to H5; then the USB check: with a USB-C cable connected, the device runs and Start/Stop, the filter knob in its three positions and both wheels act through the housing | along +z |
 | 9 | Charge light pipe LP2 pressed in horizontally from the rear; the housing stays upside down | along +x |
 | 10 | Gasket bonded into the seal rim of the chestpiece adapter AD1; AD1 with two ISO 7045 M2 × 6 screws, from below | along +z |
 | 11 | Support pad PAD1 bonded under the front end | along +z |
 | 12 | Chestpiece stem pushed into the adapter | along −x |
-| 13 | Thermal gel on U14: a Ø4.5 × 2.6 blob of THERM-A-GAP GEL 35VT, about 30 mm³, dispensed onto U14. Leaded NTC TDK B57861S0103F040, soldered to its two pads on the PCB bottom, taped upright with polyimide tape to the rear face of the cell beside its leads, leads up; cell plugged into J3 and laid into the bay; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
+| 13 | Cell measured and U14 gel dosed with the gauge FIX2 (U14 gel, below). Leaded NTC TDK B57861S0103F040, soldered to its two pads on the PCB bottom, taped upright with polyimide tape to the rear face of the cell beside its leads, leads up; cell plugged into J3 and laid into the bay. Steps 14 and 15 as a trial closing, the cover and the cell out again for the imprint check, the cell back in the same place; then the cell check: without the USB-C cable the device starts from the cell, and with the cable the charge light comes on | along +z |
 | 14 | Battery cover hooked in at the front and swung up | along +z |
 | 15 | Battery cover screw ISO 7045 M2.5 × 6 | along +z |
 
@@ -410,6 +415,53 @@ The gasket and the pad are bonded with Loctite 406 instant adhesive; the silicon
 primed with Loctite SF 770 first [24]. With the primer, an instant adhesive bonds silicone rubber about
 three times as strongly as without [23]. The spare cell is a service part supplied with its PHR-2
 plug crimped on, so that changing the cell needs no crimping tool.
+
+**Display wires.** Waveshare gives no position for the pads of the removed PH2.0 connector; scaled from
+its dimensioned back view of the module they lie at x 46.0 to 49.0 [31], and the harness space covers
+a pad row anywhere at x 45.5 to 49.5. Measure, with the caliper on the module
+back, the distance from the axis of the two standoffs next to the pads to the middle of the pads, and
+add 41.7: the row of the table nearest to that x gives each wire's length between its joint centres,
+cut to ± 0.3. Over the whole range, with the measurement within ± 0.2, every wire then keeps 1.5 to 3.5
+beyond its route, which the drop stores as a sideways bow, and with the screws out the module tilts up
+37° or more about the rear edge of its board.
+
+| Pad row x | Pad 1 | Pad 2 | Pad 3 | Pad 4 | Pad 5 | Pad 6 | Pad 7 | Pad 8 |
+|---|---|---|---|---|---|---|---|---|
+| 45.5 | 23.5 | 21.0 | 18.5 | 17.5 | 17.5 | 19.0 | 21.5 | 24.5 |
+| 46.0 | 23.5 | 21.0 | 19.0 | 18.0 | 18.0 | 19.5 | 22.0 | 24.5 |
+| 46.5 | 24.0 | 21.5 | 19.5 | 18.5 | 18.5 | 20.0 | 22.5 | 25.0 |
+| 47.0 | 24.5 | 22.0 | 20.0 | 19.0 | 19.0 | 20.5 | 22.5 | 25.5 |
+| 47.5 | 24.5 | 22.0 | 20.5 | 19.5 | 19.5 | 21.0 | 23.0 | 25.5 |
+| 48.0 | 25.0 | 22.5 | 20.5 | 20.0 | 20.0 | 21.5 | 23.5 | 26.0 |
+| 48.5 | 25.5 | 23.0 | 21.0 | 20.5 | 20.5 | 22.0 | 24.0 | 26.5 |
+| 49.0 | 25.5 | 23.5 | 21.5 | 21.0 | 21.0 | 22.5 | 24.5 | 27.0 |
+| 49.5 | 26.0 | 23.5 | 22.0 | 21.5 | 21.5 | 23.0 | 25.0 | 27.0 |
+
+**Display screws.** Waveshare gives no thread depth for the standoffs. Measure, with a caliper that
+reads to within 0.03: the depth b of each standoff bore, with a Ø1.0 pin pushed to the bottom (pin
+length less its length above the standoff end); the PCB thickness t beside each hole; the height s
+of each frame column; the length L under the head of each screw. The screw goes in by i = L − t − s:
+
+| Measured | Screw |
+|---|---|
+| i < 1.12 | a longer screw of the lot, measured again |
+| 1.12 ≤ i ≤ b − 0.32 | as it is |
+| i > b − 0.32 | filed to t + s + b − 0.42, measured 0.1 shorter at most: an M2 nut screwed on past the cut, the tip filed flat and chamfered 0.3 × 45°, the nut unscrewed over the new end |
+| b < 1.64 | none fits: the module is not used |
+
+With every reading 0.03 off, its tip then stays 0.2 or more short of the bore bottom, and it goes in
+1.0 or more: the one-pitch lead-in and 1.5 pitches of full thread.
+
+**U14 gel.** Measure the cell at its middle with the caliper, the jaws closed until they touch: 9.0 to
+10.0. With the housing upside down and the cover off, lay the gauge FIX2 on the PCB bottom in the bay,
+its two holes over the display screw heads at y −13.35. Dispense the gel onto U14 inside the window,
+clear of its wall, until the dome stands above the gauge; draw a straight edge along the gauge top to
+take it off flat, and lift the gauge straight off. Close the device with the cell (steps 13 to 15),
+then take the cover and the cell out again: the gel shows a flat imprint of the cell, Ø3.0 or more,
+over U14, and the cell a matching mark. With a smaller imprint or none, add gel with the gauge and
+repeat. Put the same cell back in the same place; the gel joins again. When the cell is changed, the
+gel parts between the cell and U14: for a new cell, wipe the gel off U14 and the PCB with a lint-free
+swab, dose it again with the gauge and repeat the trial closing.
 
 ## 13. PCB layout requirements
 
@@ -420,7 +472,7 @@ The PCB layout meets these items in addition to the outline, the holes and the p
 | PCB bottom over the cell bay, x 9.5…62.5, y ±17.75 (u 7.8…60.8, v 0.25…35.75) | No part, through-hole lead, peg, test point or label, except U14 inside x 20.0…55.0, y ±15.0 (u 18.3…53.3, v 3.0…33.0), at most 0.7 below the PCB bottom with its solder, and the display screw heads, at most 0.6 | 7 |
 | J3, JST B2B-PH-K-S, bottom side, through hole, hand-soldered | Body x 4.3…8.8, y −6.88…−0.98 (u 2.6…7.1, v 11.12…17.02); pins at x 6.0, y −4.93 and −2.93 (u 4.3, v 13.07 and 15.07), holes Ø0.7 +0.1 [14]. Mated height 8.0, plug down to z 6.0. The bottom of the board under the body and the plug is free of other parts, so the plug comes out downwards; on the top side the pins with their solder stay 1.0 from D2 | 6, 7, 8 |
 | J3 to J2 | The J3 body and pin pads keep ≥ 0.3 copper clearance to the J2 shell-stake pads, which start at y +0.63 (v 18.63) | 8 |
-| J2, GCT USB4105-GF-A, top side | Footprint origin u 5.12, v 23.5; shell front x 1.85 (u 0.15), 0.15 behind the PCB edge and 0.35 from the rear wall; opening centre y +5.5. Standard 0.95 shell stakes (no 060 or 120 option), so the stakes end inside the board; they are hand-soldered from the bottom side, the joints at most 1.0 below the PCB | 6 |
+| J2, GCT USB4105-GF-A-120, top side | Footprint origin u 5.12, v 23.5; shell front x 1.85 (u 0.15), 0.15 behind the PCB edge and 0.35 from the rear wall; opening centre y +5.5. Shell stakes 1.20 ± 0.15, the longest of GCT's 0.60, 0.95 and 1.20 options [9], so the stakes end inside a 1.44 board; they are hand-soldered from the bottom side, the joints at most 1.0 below the PCB | 6 |
 | SW1, E-Switch TL1240RQ, top side, through hole | Centre x 80.0, y 0 (u 78.3, v 18.0). Leads cut to ≤ 1.5 below the PCB bottom; they lie outside the cell bay and keep 5.7 to the adapter bosses | 6 |
 | Through-hole leads on a 1.44…1.76 board | The J3 pins, 3.4 below the seating plane [14], stand 1.64…1.96 beyond the PCB top. JST lists the B2B-PH-K-S for boards 0.8 to 1.6 [14]; on a 1.76 board the pin end still shows in the solder, which IPC-A-610 requires for leads in plated holes, with connector leads exempt from the maximum protrusion [35]. The SW1 terminals (3.5 [26]) stand 1.74…2.06 beyond the PCB bottom and its LED leads (4.0 and 5.0 [26]) 2.24…3.56 before they are cut. The J2 shell stakes (0.95 ± 0.15 [9]) end inside the board | 6, 8 |
 | SW2, C&K JS203011SCQN (LCSC C2799350), top side, SMT | Centre x 24.0, y 0 (u 22.3, v 18.0), slide along x. Land pattern of the maker: eight pads 1.2 × 2.5 at x 20.0, 22.0, 26.0, 28.0 (u 18.3, 20.3, 24.3, 26.3) in two rows centred at y ±2.75 (v 15.25 and 20.75). Terminals 1…4 on the −y row with terminal 1 at x 20.0, towards the rear; terminals 5…8 on the +y row opposite them. Body 13.0 × 3.6 (x 17.5…30.5, y ±1.8) and pads stay free of other parts | 6, 10 |
@@ -434,7 +486,7 @@ The PCB layout meets these items in addition to the outline, the holes and the p
 | D1 | Centre x 12.0, y 0 (u 10.3, v 18.0) | 6 |
 | MK1, TDK T5848 | Sound port on the acoustic hole at x 69.0, y 0 (u 67.3, v 18.0); hole Ø0.6, inside the pin 3 seal ring, within the 0.5…1 the maker recommends [5] | 6, 9 |
 | U14 | On the PCB bottom inside x 20.0…55.0, y ±15.0 (u 18.3…53.3, v 3.0…33.0), at most 0.7 below the PCB bottom with its solder, and at least 0.25 from the display screw heads | 7 |
-| Display | Four plain holes Ø2.2 without plating [36] at x 41.7 and 60.3, y ±13.35 (u 40.0 and 58.6, v 4.65 and 31.35), H6 to H9, for the M2 ultra-low-head display screws from the bottom; pads Ø5.0 around the holes free of parts on the top and Ø4.5 around them on the bottom for the heads. J4: eight wire pads at 1.5 pitch in a row along y, centres x 31.45 (u 29.75), pad 1 at y +4.70 (v 22.70) to pad 8 at y −5.80 (v 12.20), pads x 30.8…32.1, y −6.25…+5.15 (u 29.1…30.4, v 11.75…23.15), joints at most 1.5 high, the wires arriving from +x. Harness drop and fan x 30.8…36.2, y −7.0…+6.0 (u 29.1…34.5, v 11.0…24.0) free of parts other than J4. Under the display module (Ø37.5 at x 51.0, y 0, and its tab to x 72.7, y ±8.5): top-side parts ≤ 4.5 high; under the harness, x 32.25…45.0, y ±10.0 (u 30.55…43.3, v 8.0…28.0), ≤ 2.2; under the guide cross bar, x 42.0…43.5 (u 40.3…41.8), ≤ 1.0 | 6, 7 |
+| Display | Four plain holes Ø2.2 without plating [36] at x 41.7 and 60.3, y ±13.35 (u 40.0 and 58.6, v 4.65 and 31.35), H6 to H9, for the M2 ultra-low-head display screws from the bottom; pads Ø5.0 around the holes free of parts on the top and Ø4.5 around them on the bottom for the heads. J4: eight wire pads at 1.5 pitch in a row along y, centres x 31.45 (u 29.75), pad 1 at y +4.70 (v 22.70) to pad 8 at y −5.80 (v 12.20), pads x 30.8…32.1, y −6.25…+5.15 (u 29.1…30.4, v 11.75…23.15), joints at most 1.5 high, the wires arriving from +x. Harness drop x 32.1…41.0, y −6.0…+7.0 (u 30.4…39.3, v 12.0…25.0) free of parts. Under the display module (Ø37.5 at x 51.0, y 0, and its tab to x 72.7, y ±8.5): top-side parts ≤ 4.5 high; under the harness, x 41.0…50.5, y ±8.0 (u 39.3…48.8, v 10.0…26.0), ≤ 2.2; under the bars of the spacer frame, x 41.7…60.3 at y ±(12.6…14.1) (u 40.0…58.6, v 3.9…5.4 and 30.6…32.1) and x 59.55…61.05 (u 57.85…59.35) at y −13.35…+13.35, ≤ 1.0 | 6, 7 |
 
 The PCB outline, its z position, the mounting holes and the encoder, jack, microphone and LED
 positions are given in sections 3, 4 and 6.
@@ -449,7 +501,7 @@ positions are given in sections 3, 4 and 6.
 6. E-Switch, *Series TL1240 Tact Switches Illuminated*, catalogue p. 42 (6.0 × 6.0, plunger 7.20 above the board, travel 0.25, 160 ± 50 gf). https://www.e-switch.com/wp-content/uploads/2022/06/TL1240.pdf, accessed 2026-12-01.
 7. C&K, *OS Series Miniature Slide Switches*, catalogue pp. I-37 to I-43, 2017-08-08 (OS103011MS8QP1: body 12.6 × 4.3, actuator top 8.0, 2.0 travel per position), LCSC copy. https://datasheet.lcsc.com/datasheet/pdf/9e68893bade4341f8dc17b91bf8fc979.pdf?productCode=C221831, accessed 2026-12-01.
 8. Same Sky, *SJ-352X-SMT Audio Jack*, datasheet dated 2025-04-15 (body 14.5 × 6 × 5, nose 2.5 × Ø5.0, plug opening Ø3.60, plug axis 2.5 above the board). https://www.sameskydevices.com/product/resource/sj-352x-smt.pdf, accessed 2026-12-01.
-9. Global Connector Technology, *USB4105 USB Type C Receptacle for USB 2.0, SMT Type, PCB Top Mount*, drawing rev B4 (8.94 × 7.35 × 3.31, shell stake length 0.95 ± 0.15 standard, opening 8.34 × 2.56, opening centre 1.73 above the board read from the side view, plug overmould 6.5 max, 1.85 min between overmould and receptacle face). https://gct.co/files/drawings/usb4105.pdf, accessed 2026-12-01.
+9. Global Connector Technology, *USB4105 USB Type C Receptacle for USB 2.0, SMT Type, PCB Top Mount*, drawing rev B4 (8.94 × 7.35 × 3.31, shell stake length 0.60, 0.95 or 1.20 by the part-number suffix, ± 0.15 as drawn for 0.95, opening 8.34 × 2.56, opening centre 1.73 above the board read from the side view, plug overmould 6.5 max, 1.85 min between overmould and receptacle face). https://gct.co/files/drawings/usb4105.pdf, accessed 2026-12-01.
 10. Lite-On, *LTST-C19HE1WT*, DS22-2008-0044, 2019-05-08 (1.6 × 1.6 × 0.35). https://optoelectronics.liteon.com/upload/download/ds22-2008-0044/ltst-c19he1wt.pdf; LCSC C458749, https://www.lcsc.com/product-detail/C458749.html; both accessed 2026-12-01.
 11. Lite-On, *LTST-S270KGKT* side-looking chip LED (1.60 × 1.15, height 0.60 max, right angle), DigiKey product data. https://www.digikey.com/en/products/detail/lite-on-inc/LTST-S270KGKT/386893; LCSC C125113, https://www.lcsc.com/product-detail/C125113.html; both accessed 2026-12-01.
 12. Bivar, *PLP2-XXX-D press-fit panel-mount light pipe*, drawing rev A, 2015-07-15 (pipe Ø2.8, flange Ø3.3 × 0.8, panel hole Ø2.92, panel 1.19 to 2.36). https://www.bivar.com/parts_content/Datasheets/PLP2-XXX-D.pdf, accessed 2026-12-01.
@@ -471,14 +523,15 @@ positions are given in sections 3, 4 and 6.
 28. Fastenright, *Plastic Phillips pan head screws, DIN 7985 / ISO 7045, PNFS14* (polyamide 66; M2.5 head Ø5.0 max × 2.12 max). https://www.fastenright.com/general-fixings/plastic-phillips-pan-screws-din-7985/pnfs14, accessed 2026-12-03.
 29. Biersach, B., *IEC 60601-1:2012 (Ed 3.1) MECA Evaluation Package*, beta, Medical Equipment Compliance Associates, 2018-11-24, p. 3 (Tables 3, 6 and 12) and pp. 29–30 (subclause 8.8.2). https://60601-1.com/wp-content/uploads/2019/04/meca-60601-1-ed3.1-evaluation-package-beta-2018-11-24.pdf, accessed 2026-12-03.
 30. Marwat, S., *Distance Through Insulation: How Digital Isolators Meet Certification Requirements*, Texas Instruments, SLLA563, June 2021, Tables 5-2 and 5-3. https://www.ti.com/lit/pdf/slla563, accessed 2026-12-03.
-31. Waveshare, *1.28inch LCD Module*, wiki page (display Φ32.4, module 40.4 × 37.5, GC9A01, 8-pin interface; FAQ: standoff thread M2) and its 3D drawing 0508.stp of 2021-05-08 (board Ø37.5 × 1.6 with a tab to 21.7, glass Ø35.5 × 2.0, four standoffs 3.5 × 2.5 with Ø1.7 bores at ±9.3, ±13.35, overall stacking height 9.2). https://www.waveshare.com/wiki/1.28inch_LCD_Module and https://files.waveshare.com/upload/4/49/1.28inch_LCD_Module_3D_Drawing.zip, accessed 2026-12-03.
+31. Waveshare, *1.28inch LCD Module*, wiki page (display Φ32.4, module 40.4 × 37.5, GC9A01, 8-pin interface; FAQ: standoff thread M2) and its 3D drawing 0508.stp of 2021-05-08 (board Ø37.5 × 1.6 with a tab to 21.7, glass Ø35.5 × 2.0, four standoffs 3.5 × 2.5 with Ø1.7 bores at ±9.3, ±13.35, overall stacking height 9.2). https://www.waveshare.com/wiki/1.28inch_LCD_Module and https://files.waveshare.com/upload/4/49/1.28inch_LCD_Module_3D_Drawing.zip, accessed 2026-12-03; product page with the dimensioned back view of the module (board 37.50 wide, standoffs 3.50; the connector pads lie between the two standoff rows, nearer the row away from the tab), https://www.waveshare.com/1.28inch-lcd-module.htm, accessed 2026-12-12.
 32. TDK Electronics, *NTC thermistors for temperature measurement, Miniature sensors with bendable wires, Series B57861S*, data sheet (B57861S0103+040: 10 kΩ, B25/100 3988 K ±1 %). https://product.tdk.com/system/files/dam/doc/product/sensor/ntc/ntc_element/data_sheet/50/db/ntc/ntc_mini_sensors_s861.pdf; head Ø2.41 × 6.5 and leads 0.25 as listed by Mouser for B57861S0103F040, https://www.mouser.com/ProductDetail/EPCOS-TDK/B57861S0103F040, both accessed 2026-12-12.
 33. 3M, *467MP Adhesive Transfer Tape*, technical data sheet, June 2024 (thickness 0.06, service temperature −40 to 149 °C for days or weeks). https://www.customfabricate.com/media/asset/s/p/spec_sheet_-_3m467mp_adhesive_transfer_tape.pdf, accessed 2026-12-03.
-34. Cooner Wire, *Silicone Wire – AS155*, product data (AS155-30: 30 AWG, 41 strands 46 AWG silver-plated copper, silicone wall 0.010 in, outer diameter 0.032 in = 0.81 mm, 600 V, −75 to +200 °C; no bend radius published). https://www.coonerwire.com/silicone-wire-as/, accessed 2026-12-03.
+34. Cooner Wire, *Silicone Wire – AS155*, product data (AS155-30: 30 AWG, 41 strands 46 AWG silver-plated copper, silicone wall 0.010 in, outer diameter 0.032 in = 0.81 mm, 600 V, −75 to +200 °C; no bend radius published). https://www.coonerwire.com/silicone-wire-as/, accessed 2026-12-03. LightingWill, *30 AWG silicone wire, 0.05 mm², 8 colours × 10 m*, product data (11 × 0.08 mm tinned copper, outer diameter 0.8 mm, silicone, 600 V, −40 to 200 °C), https://www.amazon.de/dp/B0DMSP9RR1, accessed 2026-12-12.
 35. IPC, *IPC-A-610E, Acceptability of Electronic Assemblies*, 2010, section 7.3.3, Table 7-3 (protrusion in supported holes: lead end discernible in the solder; at most 2.5 for class 2) and its Note 2 (connector leads exempt from the maximum). Redline copy: https://datasheet.datasheetarchive.com/originals/crawler/acdi.com/4fa15157e5b81fef1873e725a900d3e8.pdf, accessed 2026-12-03.
 36. JLCPCB, *PCB capabilities* (non-plated holes, hole tolerance +0.13/−0.08). https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-12.
 37. NBK, *SETS-M2* product data (M2, head Ø4 −0.4/0, head height 0.5 ± 0.1, lengths 4 to 12). https://www.nbk1560.com/en-US/products/specialscrew/nedzicom/ornament/SETS/SETS-M2/; MISUMI, *CBSTSE2-6* product data (head Ø4.0 × 0.5, Torx No. 4, length +0/−0.4, EN 1.4301), catalogue p. 2-196. https://de.misumi-ec.com/vona2/detail/110300244240/?HissuCode=CBSTSE2-6; both accessed 2026-12-12. ISO 4759-1:2000, *Tolerances for fasteners — Part 1: Bolts, screws, studs and nuts — Product grades A, B and C*, length tolerance js15 for grade A.
-38. Parker Chomerics, *THERM-A-GAP GEL 35VT*, data sheet CHODS1061, November 2026 (pre-cured, one component; 3.5 W/(m·K); dielectric strength 8 kV/mm; volume resistivity 10¹³ Ω·cm; −55 to 200 °C; TML 0.09 %, CVCM 0.01 %; resistant to slump in vertical application). https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf, accessed 2026-12-12.
+38. Parker Chomerics, *THERM-A-GAP GEL 35VT*, data sheet CHODS1061, November 2026 (pre-cured, one component; 3.5 W/(m·K); dielectric strength 8 kV/mm; volume resistivity 10¹³ Ω·cm; −55 to 200 °C; TML 0.09 %, CVCM 0.01 % to ASTM E595; resistant to slump in vertical application; reworkable; very low compression forces; bond lines typically up to 4 mm). https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/datasheets/Parker-Chomerics-THERM-A-GAP-GEL-35VT-Datasheet-CHODS1061.pdf, accessed 2026-12-12.
+39. Master Watch Parts, *Uhrenglas Mineralglas flach 1 mm, Ø31–50 mm*, product data (variant Ø36.00, tolerance ± 0.1 mm, thickness 1 mm). https://master-watch-parts.com/produkt/mineralglas-fuer-armbanduhren-1mm/, accessed 2026-12-12.
 
 ---
 

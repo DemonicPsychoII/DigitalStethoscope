@@ -1,5 +1,5 @@
 """Builds the self-contained assembly plan page: index.html with plan-data.js, models/parts.json and
-models/assembly-rev-A.glb inlined, written to dist/index.html. three.js loads from a pinned CDN URL.
+models/assembly-rev-B.glb inlined, written to dist/index.html. three.js loads from a pinned CDN URL.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ def main() -> int:
     page = (DIRECTORY / "index.html").read_text(encoding="utf-8")
     plan = (DIRECTORY / "plan-data.js").read_text(encoding="utf-8")
     parts = json.loads((DIRECTORY / "models" / "parts.json").read_text(encoding="utf-8"))
-    model = base64.b64encode((DIRECTORY / "models" / "assembly-rev-A.glb").read_bytes()).decode("ascii")
+    model = base64.b64encode((DIRECTORY / "models" / "assembly-rev-B.glb").read_bytes()).decode("ascii")
     for placeholder in (PLAN_PLACEHOLDER, MODEL_PLACEHOLDER):
         if placeholder not in page:
             raise SystemExit(f"index.html lacks {placeholder}")
