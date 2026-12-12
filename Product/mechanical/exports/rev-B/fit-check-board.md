@@ -4,7 +4,7 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 
 | Result | Group | Check | Detail |
 |---|---|---|---|
-| **fail** | assembly | interference of every designed part with every other part | DSPF×Q4 1.510 mm³ |
+| pass | assembly | interference of every designed part with every other part | none |
 | pass | clearance | left wheel to the top shell and its slot | W1–HSG-T~pins 0.44 mm (≥ 0.3) |
 | pass | clearance | right wheel to the top shell and its slot | W2–HSG-T~pins 0.44 mm (≥ 0.3) |
 | pass | clearance | left wheel on its bearing collar | W1–HSG-T 0.15 mm (≥ 0.1) |
@@ -13,27 +13,27 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | clearance | right wheel to the bottom-shell tongue | W2–HSG-B 1.01 mm (≥ 0.3) |
 | pass | clearance | left wheel to the H4 insert | W1–INS-H4 1.95 mm (≥ 0.5) |
 | pass | clearance | right wheel to the H5 insert | W2–INS-H5 1.95 mm (≥ 0.5) |
-| pass | clearance | left wheel to the module | W1–U1 5.36 mm (≥ 0.5) |
+| pass | clearance | left wheel to the module | W1–U1 5.38 mm (≥ 0.5) |
 | pass | clearance | button cap to top shell | CAP1–HSG-T 0.23 mm (≥ 0.2) |
-| pass | clearance | button cap to the left wheel | CAP1–W1 1.17 mm (≥ 0.3) |
-| pass | clearance | button cap to the right wheel | CAP1–W2 1.17 mm (≥ 0.3) |
+| pass | clearance | button cap to the left wheel | CAP1–W1 1.14 mm (≥ 0.3) |
+| pass | clearance | button cap to the right wheel | CAP1–W2 1.14 mm (≥ 0.3) |
 | pass | clearance | button cap seated on the plunger | CAP1–SW1 0.00 mm (≥ 0.0) |
 | pass | clearance | knob extender to top shell | KNOB1–HSG-T 0.20 mm (≥ 0.2) |
-| pass | clearance | knob extender to slide-switch body | KNOB1–SW2 15.78 mm (≥ 0.3) |
+| pass | clearance | knob extender to slide-switch body | KNOB1–SW2 0.50 mm (≥ 0.3) |
 | pass | clearance | status light pipe in its hole | LP1–HSG-T 0.00 mm (≥ 0.0) |
 | pass | clearance | jack nose to the rear opening | J1-NOSE–HSG-T 0.20 mm (≥ 0.15) |
-| pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.41 mm (≥ 0.15) |
+| pass | clearance | jack nose to the bottom-shell tongue | J1-NOSE–HSG-B 0.37 mm (≥ 0.15) |
 | pass | clearance | USB-C receptacle to the rear wall | J2–HSG-T 0.35 mm (≥ 0.3) |
 | pass | clearance | PCB outline to the bottom shell, bosses apart | PCB–HSG-B~bosses 0.36 mm (≥ 0.2) |
 | pass | clearance | PCB outline to the top shell, bosses apart | PCB–HSG-T~bosses 0.36 mm (≥ 0.2) |
 | pass | clearance | cell to bulkhead, ribs and stops | BT1–HSG-B 0.50 mm (≥ 0.4) |
 | pass | clearance | cell resting on the battery cover | BT1–BC1 0.00 mm (≥ 0.0) |
 | pass | clearance | cell after cycling to the PCB, 1.0 with both printed heights at their worst | BT1~cycled–PCB 1.40 mm (≥ 1.3) |
-| pass | clearance | cell after cycling to U14 under the PCB, 0.4 with both printed heights at their worst | BT1~cycled–U14 3.00 mm (≥ 0.7) |
-| pass | clearance | cell after cycling to the display screw heads, 0.4 with both printed heights at their worst | BT1~cycled–DSPS1 1.35 mm (≥ 0.7) |
-| pass | clearance | cell after cycling to the front display screw heads, the same | BT1~cycled–DSPS3 1.35 mm (≥ 0.7) |
-| pass | clearance | cell connector and plug to the rear bosses and ribs | J3~body–HSG-B 0.62 mm (≥ 0.4) |
-| pass | clearance | cell connector pads to the cover-screw boss | J3–HSG-B 0.54 mm (≥ 0.2) |
+| pass | clearance | cell after cycling to U14 under the PCB, 0.4 with both printed heights at their worst | BT1~cycled–U14 0.70 mm (≥ 0.7) |
+| pass | clearance | cell after cycling to the display screw heads, 0.4 with both printed heights at their worst | BT1~cycled–DSPS1 0.80 mm (≥ 0.7) |
+| pass | clearance | cell after cycling to the front display screw heads, the same | BT1~cycled–DSPS3 0.80 mm (≥ 0.7) |
+| pass | clearance | cell connector and plug to the rear bosses and ribs | J3~body–HSG-B 1.52 mm (≥ 0.4) |
+| pass | clearance | cell connector pads to the cover-screw boss | J3–HSG-B 1.52 mm (≥ 0.2) |
 | pass | clearance | battery cover plate and tabs to the bottom-shell opening | BC1~plate–HSG-B 0.15 mm (≥ 0.1) |
 | pass | clearance | adapter column in the bottom-wall opening | AD1~column–HSG-B 0.20 mm (≥ 0.15) |
 | pass | clearance | adapter to the battery cover | AD1–BC1 0.50 mm (≥ 0.3) |
@@ -52,10 +52,13 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | through hole | J2 shell stakes end inside a 1.44 to 1.76 board | 0.80 to 1.10 mm long |
 | pass | clearance | shell split with the thinnest board and both bosses 0.15 short | split open 0.04 mm, shell overlap 0.000 mm³ |
 | pass | clearance | shell split with the thickest board and both bosses 0.15 long | split open 0.96 mm, shell overlap 0.000 mm³ |
-| pass | clearance | 121 parts on the PCB against both shells, board ±0.16 and bosses ±0.15, high and low | no overlap |
+| pass | clearance | 163 parts on the PCB against both shells, board ±0.16 and bosses ±0.15, high and low | no overlap |
 | pass | clearance | support pad and its half ring on the flat underside, inside the R3 edge | 0.000 mm³ outside |
 | pass | cell temperature | leaded NTC on the rear face of the cell | free |
 | pass | cell temperature | its wire channel, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |
+| pass | cell temperature | U14 gap pad 4.0 × 4.0 × 2.0 touches a new cell at the nominal heights and every cell after cycling | gap 1.70 mm with a new cell, 0.70 mm after cycling, ±0.3; deflection 15% new (at the widest heights 0%, 0.00 mm of air), 65% to 80% after cycling |
+| pass | cell temperature | U14 gap pad loads the cell and U14 lightly | 44 kPa, 0.70 N at the largest deflection (modulus 55 kPa, ≤ 1.0 N) |
+| pass | acoustic | sound hole in the PCB at the acoustic hole, within the 0.5 to 1 TDK recommends | Ø0.58 measured (Ø0.6 in the interface), inside the Ø2.5 gasket bore |
 | pass | clearance | filter knob at x 22 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | knob skirt covers the filter slot at x 22 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
 | pass | clearance | filter knob at x 24 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
@@ -65,43 +68,42 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | display | display glass below the top wall at every tolerance, no contact | 0.71 mm nominal, 0.05 mm with the top boss and the spacers ±0.15 and the module stack ±0.36 |
 | pass | display | display module to the top shell | 0.71 mm (≥ 0.3) |
 | pass | display | window over the active area at the lateral tolerance | 0.60 mm per side around the Ø32.4 active area, offset up to 0.35 mm |
-| pass | display | display module to CAP1 | 0.95 mm (≥ 0.3) |
+| pass | display | display module to CAP1 | 0.93 mm (≥ 0.3) |
 | pass | display | display module to W1 | 4.78 mm (≥ 0.3) |
 | pass | display | display module to W2 | 4.78 mm (≥ 0.3) |
-| pass | display | display module to LP1 | 18.85 mm (≥ 0.3) |
+| pass | display | display module to LP1 | 18.60 mm (≥ 0.3) |
 | pass | display | display module to KNOB1 | 2.45 mm (≥ 0.3) |
-| **fail** | display | display module to every part on the PCB (≥ 0.3) | SW2 0.00 |
-| **fail** | display | DSPG to the parts on the PCB (≥ 0.2) | R10 0.05 |
-| **fail** | display | DSPF to the parts on the PCB (≥ 0.2) | C14 0.00; R21 0.00; Q4 0.00; R38 0.00; R44 0.17 |
-| **fail** | display | HRN1 to the parts on the PCB (≥ 0.2) | C17 0.00; C18 0.00; C22 0.00; C19 0.00 |
+| pass | display | display module to every part on the PCB (≥ 0.3) | clear |
+| pass | display | DSPG to the parts on the PCB (≥ 0.2) | clear |
+| pass | display | DSPF to the parts on the PCB (≥ 0.2) | clear |
+| pass | display | HRN1 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | DSPS1 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | DSPS2 to the parts on the PCB (≥ 0.2) | clear |
-| **fail** | display | DSPS3 to the parts on the PCB (≥ 0.2) | Q4 0.00 |
+| pass | display | DSPS3 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | DSPS4 to the parts on the PCB (≥ 0.2) | clear |
-| pass | display | spacers stand on the PCB and carry the standoffs | 0.08 mm, 0.08 mm (≤ 0.16) |
-| pass | display | display screws engage the standoffs and end short of the module board, every tolerance at its worst | 1.76 mm nominal, 1.14 to 2.39 mm (≥ 1.0, ≤ 2.4 in the 2.5 bore); screw length ±0.240, head seat ±0.075, PCB thickness ±0.160, spacer length ±0.150 |
-| pass | display | display screw heads flush or slightly proud of the PCB bottom | +0.050 ± 0.075 mm below the PCB bottom (≤ 0.15) |
+| pass | display | spacers stand on the PCB and carry the standoffs | 0.12 mm, 0.12 mm (≤ 0.16) |
+| pass | display | display screws engage the standoffs and end short of the module board, every tolerance at its worst | 1.81 mm nominal, 1.10 to 2.36 mm (≥ 1.0, ≤ 2.4 in the 2.5 bore); screw length -0.40…+0.24, PCB thickness -0.16…+0.16, spacer length -0.15…+0.15 |
+| pass | display | display screw heads under the PCB no deeper than the cell-bay allowance | 0.6 mm at most (≤ 0.7) |
 | pass | display | display screws enter the standoff bores of the vendor model | 0.000 mm³ overlap at most |
-| **fail** | display | PCB has the countersunk display screw holes | screws in solid board: DSPS1 9.90 mm³; DSPS2 9.90 mm³; DSPS3 9.90 mm³; DSPS4 9.90 mm³ |
-| pass | display | display screw models seated in the countersinks | 0.050 mm below the PCB bottom |
+| pass | display | PCB has the display screw holes | clear |
 | pass | display | harness along the module back and down to J4, clear of the module and the spacers | clear |
 | pass | display | display harness turns fit the drop at the wire bend radius | 4.28 mm high for two turns of 2.0 mm, drop to x 36.2 |
 | pass | display | display harness length over its installed route, slack in one bow along the module back | 16.0 ± 0.3 mm between the joints, route 14.6 mm, slack 1.1…1.7 mm; bow 2.26 mm at radius 4.1 mm, room 1.69 mm against the back or 2.59 mm sideways |
 | pass | display | display module tilts up about its rear edge with the harness soldered | 45° with the shortest harness 15.7 mm |
-| **fail** | display | display harness drop free of PCB parts | blocked by C17, C18, C22, C19 |
+| pass | display | display harness drop free of PCB parts | free |
 | pass | controls | W1 rim beyond the side wall | 2.89 mm |
 | pass | controls | W1 rim inside its guard ribs | ribs 3.10 (top shell) and 3.10 (bottom shell) beyond the side wall, rim 2.89 |
-| pass | controls | W1 disc above its encoder | 0.47 mm |
-| pass | controls | W1 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
-| **fail** | controls | E1 shaft bore on the W1 axis | Ø2.20 bore, centre 1.00 mm from the axis (≤ 0.025) |
+| pass | controls | W1 disc above its encoder | 0.63 mm |
+| pass | controls | W1 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.13 mm to the encoder (≥ 0.05) |
+| pass | controls | E1 shaft bore on the W1 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
 | pass | controls | W2 rim beyond the side wall | 2.89 mm |
 | pass | controls | W2 rim inside its guard ribs | ribs 3.10 (top shell) and 3.10 (bottom shell) beyond the side wall, rim 2.89 |
-| pass | controls | W2 disc above its encoder | 0.47 mm |
-| pass | controls | W2 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.09 mm to the encoder (≥ 0.05) |
-| **fail** | controls | E2 shaft bore on the W2 axis | Ø2.20 bore, centre 1.00 mm from the axis (≤ 0.025) |
+| pass | controls | W2 disc above its encoder | 0.63 mm |
+| pass | controls | W2 sagged 0.5 on its hex until the shaft end meets the PCB, thinnest board on the lowest boss | 0.20 mm to the window and the guard ribs (≥ 0.2), 0.13 mm to the encoder (≥ 0.05) |
+| pass | controls | E2 shaft bore on the W2 axis | Ø2.20 bore, centre 0.00 mm from the axis (≤ 0.025) |
 | pass | controls | button cap proud of the top | 0.60 mm |
 | pass | controls | knob extender proud of the top | 2.00 mm |
-| pass | controls | knob socket over the slide-switch actuator | 1.50 mm (≥ 1.0) |
+| pass | controls | knob socket over the slide-switch actuator | 1.46 mm (≥ 1.0) |
 | pass | assembly nest | top shell rests on the nest floor | gap 0.00 mm, overlap 0.000 mm³ |
 | pass | assembly nest | no other part enters the nest | none |
 | pass | assembly nest | Start/Stop cap seated, free of the nest | 1.50 mm (≥ 0.5) |
@@ -109,7 +111,7 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | assembly nest | filter knob seated, free of the nest | 1.00 mm (≥ 0.5) over the three filter positions |
 | pass | assembly nest | filter knob loose before the PCB, free of the nest | drops 0.30 mm onto the top shell, then 0.70 mm to the nest (≥ 0.5) |
 | pass | assembly nest | status light pipe free of the nest | 1.50 mm (≥ 0.5) |
-| **fail** | assembly order | every part of the assembly order is in the assembly | missing: J4 |
+| pass | assembly order | every part of the assembly order is in the assembly | all present |
 | pass | assembly order | step 1: status light pipe pressed into the top shell from outside, before the shell lies face down | free path |
 | pass | assembly order | step 2: cover lens bonded into its pocket from outside | free path |
 | pass | assembly order | step 3: Start/Stop cap laid into its hole from inside | free path |
@@ -134,14 +136,14 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | plugs | 3.5 mm plug fully inserted: Ø6.0 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 7.07 mm to the USB-C overmould |
 | pass | plugs | 3.5 mm plug fully inserted: Ø8.0 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 6.07 mm to the USB-C overmould |
 | pass | plugs | 3.5 mm plug fully inserted: Ø9.5 body on the jack nose, USB-C plug mated beside it | nose face at x 0.20, 0.22 mm to the housing (≥ 0.05), 5.32 mm to the USB-C overmould |
-| **fail** | patient protection | no copper within Ø8.0 at H2, H3, H4, H5 (Gerber files of rev-B) | H1 Ø3.10, H2 Ø3.10, H3 Ø3.10, H4 Ø3.10, H5 Ø3.10 |
+| pass | patient protection | no copper within Ø8.0 at H2, H3, H4, H5 (Gerber files of rev-B) | H1 Ø3.10, H2 Ø8.00, H3 Ø8.00, H4 Ø8.00, H5 Ø8.00 |
 | pass | patient protection | chestpiece metal to the PCB copper, target 2 × MOPP ≥ 8.0 at the worst case | 14.65 mm counted with every gap 0.35 shorter; path CP1 15.0 PCB (nominal gaps; under 1.5 after the tolerance count as zero) |
-| pass | patient protection | chestpiece metal to the microphone, target 2 × MOPP ≥ 8.0 at the worst case | 16.23 mm counted with every gap 0.35 shorter; path CP1 16.6 U10 (nominal gaps; under 1.5 after the tolerance count as zero) |
-| pass | patient protection | adapter screws and inserts to the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.45 mm counted with every gap 0.35 shorter; path INS-AD1 9.8 SW1 (nominal gaps; under 1.5 after the tolerance count as zero) |
-| pass | patient protection | any part of the chestpiece side to any conductor of the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.45 mm counted with every gap 0.35 shorter; path INS-AD1 9.8 SW1 (nominal gaps; under 1.5 after the tolerance count as zero) |
-| pass | patient protection | any part of the chestpiece side to DSP1, HRN1, SW2, DSPS1, DSPS2, DSPS3, DSPS4, target 2 × MOPP ≥ 8.0 at the worst case | 13.00 mm counted with every gap 0.35 shorter; path SCR-AD2 11.6 INS-H3 2.1 electronics (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | chestpiece metal to the microphone, target 2 × MOPP ≥ 8.0 at the worst case | 16.19 mm counted with every gap 0.35 shorter; path CP1 16.5 U10 (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | adapter screws and inserts to the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.41 mm counted with every gap 0.35 shorter; path INS-AD1 9.8 SW1 (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | any part of the chestpiece side to any conductor of the electronics, target 2 × MOPP ≥ 8.0 at the worst case | 9.41 mm counted with every gap 0.35 shorter; path INS-AD1 9.8 SW1 (nominal gaps; under 1.5 after the tolerance count as zero) |
+| pass | patient protection | any part of the chestpiece side to DSP1, HRN1, J4, SW2, DSPS1, DSPS2, DSPS3, DSPS4, target 2 × MOPP ≥ 8.0 at the worst case | 13.00 mm counted with every gap 0.35 shorter; path SCR-AD2 11.6 INS-H3 2.1 electronics (nominal gaps; under 1.5 after the tolerance count as zero) |
 | pass | patient protection | acoustic bore from the stem tip to the PCB, dry, target ≥ 8.0 | 25.5 mm along the channel centre line, 23.4 mm along its wall round the inner corner, nominal |
-| pass | patient protection | shell seam, outside to the split and inside to the electronics, dry, target ≥ 8.0 | 10.7 mm from the chestpiece side to the seam + 0.9 mm from the seam to the electronics, nominal |
+| pass | patient protection | shell seam, outside to the split and inside to the electronics, dry, target ≥ 8.0 | 10.7 mm from the chestpiece side to the seam + 2.0 mm from the seam to the electronics, nominal |
 | pass | print | HSG-T fits the P1S build volume | 125.0 × 50.2 × 15.0 mm |
 | pass | print | HSG-T walls ≥ 1.2 mm | none |
 | pass | print | HSG-T overhangs ≤ 45° or bridged | 265.5 mm² at print (40.5, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate); 131.0 mm² at print (-11.5, 0.0, 0.8), 90°, width 1.2 mm (designed support below); 90.7 mm² at print (0.0, -0.0, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 14.5 mm² at print (17.5, -0.0, 0.4), 90°, width 0.4 mm (designed support below); 7.6 mm² at print (-61.6, -5.5, 11.1), 75°, width 0.8 mm (narrow ceiling carried on both sides); 5.3 mm² at print (-62.3, -5.5, 13.4), 90°, width 0.4 mm (ledge of one extrusion width); 4.5 mm² at print (-61.1, -2.8, 13.3), 90°, width 0.2 mm (ledge of one extrusion width); 3.6 mm² at print (-38.5, -5.0, 0.6), 90°, width 0.4 mm (narrow ceiling carried on both sides); 6 more accepted |
@@ -188,4 +190,4 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-171 of 183 checks passed.
+185 of 185 checks passed.

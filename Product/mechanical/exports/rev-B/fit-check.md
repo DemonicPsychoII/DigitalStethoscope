@@ -15,8 +15,8 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | clearance | right wheel to the H5 insert | W2–INS-H5 1.95 mm (≥ 0.5) |
 | pass | clearance | left wheel to the module | W1–U1 4.69 mm (≥ 0.5) |
 | pass | clearance | button cap to top shell | CAP1–HSG-T 0.23 mm (≥ 0.2) |
-| pass | clearance | button cap to the left wheel | CAP1–W1 1.17 mm (≥ 0.3) |
-| pass | clearance | button cap to the right wheel | CAP1–W2 1.17 mm (≥ 0.3) |
+| pass | clearance | button cap to the left wheel | CAP1–W1 1.14 mm (≥ 0.3) |
+| pass | clearance | button cap to the right wheel | CAP1–W2 1.14 mm (≥ 0.3) |
 | pass | clearance | button cap seated on the plunger | CAP1–SW1 0.00 mm (≥ 0.0) |
 | pass | clearance | knob extender to top shell | KNOB1–HSG-T 0.20 mm (≥ 0.2) |
 | pass | clearance | knob extender to slide-switch body | KNOB1–SW2 0.50 mm (≥ 0.3) |
@@ -29,9 +29,9 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | clearance | cell to bulkhead, ribs and stops | BT1–HSG-B 0.50 mm (≥ 0.4) |
 | pass | clearance | cell resting on the battery cover | BT1–BC1 0.00 mm (≥ 0.0) |
 | pass | clearance | cell after cycling to the PCB, 1.0 with both printed heights at their worst | BT1~cycled–PCB 1.40 mm (≥ 1.3) |
-| pass | clearance | cell after cycling to U14 under the PCB, 0.4 with both printed heights at their worst | BT1~cycled–U14 0.80 mm (≥ 0.7) |
-| pass | clearance | cell after cycling to the display screw heads, 0.4 with both printed heights at their worst | BT1~cycled–DSPS1 1.35 mm (≥ 0.7) |
-| pass | clearance | cell after cycling to the front display screw heads, the same | BT1~cycled–DSPS3 1.35 mm (≥ 0.7) |
+| pass | clearance | cell after cycling to U14 under the PCB, 0.4 with both printed heights at their worst | BT1~cycled–U14 0.70 mm (≥ 0.7) |
+| pass | clearance | cell after cycling to the display screw heads, 0.4 with both printed heights at their worst | BT1~cycled–DSPS1 0.80 mm (≥ 0.7) |
+| pass | clearance | cell after cycling to the front display screw heads, the same | BT1~cycled–DSPS3 0.80 mm (≥ 0.7) |
 | pass | clearance | cell connector and plug to the rear bosses and ribs | J3~body–HSG-B 1.52 mm (≥ 0.4) |
 | pass | clearance | cell connector pads to the cover-screw boss | J3–HSG-B 1.52 mm (≥ 0.2) |
 | pass | clearance | battery cover plate and tabs to the bottom-shell opening | BC1~plate–HSG-B 0.15 mm (≥ 0.1) |
@@ -56,6 +56,9 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | clearance | support pad and its half ring on the flat underside, inside the R3 edge | 0.000 mm³ outside |
 | pass | cell temperature | leaded NTC on the rear face of the cell | free |
 | pass | cell temperature | its wire channel, x 2.5…10.0, y 3.0…8.0, cover to PCB | free |
+| pass | cell temperature | U14 gap pad 4.0 × 4.0 × 2.0 touches a new cell at the nominal heights and every cell after cycling | gap 1.70 mm with a new cell, 0.70 mm after cycling, ±0.3; deflection 15% new (at the widest heights 0%, 0.00 mm of air), 65% to 80% after cycling |
+| pass | cell temperature | U14 gap pad loads the cell and U14 lightly | 44 kPa, 0.70 N at the largest deflection (modulus 55 kPa, ≤ 1.0 N) |
+| pass | acoustic | sound hole in the PCB at the acoustic hole, within the 0.5 to 1 TDK recommends | Ø0.58 measured (Ø0.6 in the interface), inside the Ø2.5 gasket bore |
 | pass | clearance | filter knob at x 22 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | knob skirt covers the filter slot at x 22 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
 | pass | clearance | filter knob at x 24 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
@@ -65,10 +68,10 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | display | display glass below the top wall at every tolerance, no contact | 0.71 mm nominal, 0.05 mm with the top boss and the spacers ±0.15 and the module stack ±0.36 |
 | pass | display | display module to the top shell | 0.71 mm (≥ 0.3) |
 | pass | display | window over the active area at the lateral tolerance | 0.60 mm per side around the Ø32.4 active area, offset up to 0.35 mm |
-| pass | display | display module to CAP1 | 0.95 mm (≥ 0.3) |
+| pass | display | display module to CAP1 | 0.93 mm (≥ 0.3) |
 | pass | display | display module to W1 | 4.78 mm (≥ 0.3) |
 | pass | display | display module to W2 | 4.78 mm (≥ 0.3) |
-| pass | display | display module to LP1 | 18.85 mm (≥ 0.3) |
+| pass | display | display module to LP1 | 18.60 mm (≥ 0.3) |
 | pass | display | display module to KNOB1 | 2.45 mm (≥ 0.3) |
 | pass | display | display module to every part on the PCB (≥ 0.3) | clear |
 | pass | display | DSPG to the parts on the PCB (≥ 0.2) | clear |
@@ -79,11 +82,10 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | display | DSPS3 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | DSPS4 to the parts on the PCB (≥ 0.2) | clear |
 | pass | display | spacers stand on the PCB and carry the standoffs | 0.00 mm, 0.00 mm (≤ 0.01) |
-| pass | display | display screws engage the standoffs and end short of the module board, every tolerance at its worst | 1.76 mm nominal, 1.14 to 2.39 mm (≥ 1.0, ≤ 2.4 in the 2.5 bore); screw length ±0.240, head seat ±0.075, PCB thickness ±0.160, spacer length ±0.150 |
-| pass | display | display screw heads flush or slightly proud of the PCB bottom | +0.050 ± 0.075 mm below the PCB bottom (≤ 0.15) |
+| pass | display | display screws engage the standoffs and end short of the module board, every tolerance at its worst | 1.81 mm nominal, 1.10 to 2.36 mm (≥ 1.0, ≤ 2.4 in the 2.5 bore); screw length -0.40…+0.24, PCB thickness -0.16…+0.16, spacer length -0.15…+0.15 |
+| pass | display | display screw heads under the PCB no deeper than the cell-bay allowance | 0.6 mm at most (≤ 0.7) |
 | pass | display | display screws enter the standoff bores of the vendor model | 0.000 mm³ overlap at most |
-| pass | display | PCB has the countersunk display screw holes | clear |
-| pass | display | display screw models seated in the countersinks | 0.050 mm below the PCB bottom |
+| pass | display | PCB has the display screw holes | clear |
 | pass | display | harness along the module back and down to J4, clear of the module and the spacers | clear |
 | pass | display | display harness turns fit the drop at the wire bend radius | 4.28 mm high for two turns of 2.0 mm, drop to x 36.2 |
 | pass | display | display harness length over its installed route, slack in one bow along the module back | 16.0 ± 0.3 mm between the joints, route 14.6 mm, slack 1.1…1.7 mm; bow 2.26 mm at radius 4.1 mm, room 1.69 mm against the back or 2.59 mm sideways |
@@ -186,4 +188,4 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-181 of 181 checks passed.
+183 of 183 checks passed.
