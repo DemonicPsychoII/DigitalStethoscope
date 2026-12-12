@@ -1,6 +1,6 @@
 {
- "cad_head": "0e8d952a2cdef7327095863072eda5b07578a29a",
- "board_head": "f97f1f9f12f579023944568eba2ead9afb3f9e8f",
+ "cad_head": "b7bc04d3ea38fb53fabc182772107b3d18db6eda",
+ "board_head": "21e1ca948956b05a914976f802e7e63930012705",
  "board_step": "DigitalStethoscope-revB-board.step.zip",
  "units": "mm, housing coordinates: x to the front, y to the left, z up",
  "base": [
@@ -350,9 +350,10 @@
    "distance": 15.0
   },
   {
-   "description": "cell plugged in and laid into the bay",
+   "description": "cell plugged in and laid into the bay, the cutoff taped to its underside",
    "parts": [
     "BT1",
+    "CUT1",
     "J3-PLUG"
    ],
    "removal_direction": [
@@ -363,9 +364,10 @@
    "distance": 16.0
   },
   {
-   "description": "battery cover laid on",
+   "description": "battery cover laid on, its cutoff cup bonded on",
    "parts": [
-    "BC1"
+    "BC1",
+    "CUP1"
    ],
    "removal_direction": [
     0.0,
@@ -462,7 +464,7 @@
      3.5
     ]
    ],
-   "triangles": 5258
+   "triangles": 5302
   },
   {
    "reference": "W1",
@@ -577,6 +579,25 @@
     ]
    ],
    "triangles": 1098
+  },
+  {
+   "reference": "CUP1",
+   "name": "Cutoff cup",
+   "group": "housing",
+   "designators": [],
+   "bounds": [
+    [
+     6.4,
+     -8.6,
+     -5.01
+    ],
+    [
+     23.39,
+     17.98,
+     0.0
+    ]
+   ],
+   "triangles": 92
   },
   {
    "reference": "AD1",
@@ -729,6 +750,25 @@
     ]
    ],
    "triangles": 140
+  },
+  {
+   "reference": "CUT1",
+   "name": "Cell cutoff Sensata Airpax 67L040, bracket taped to the cell's underside, in RT2's lead",
+   "group": "purchased",
+   "designators": [],
+   "bounds": [
+    [
+     10.5,
+     -5.6,
+     -3.16
+    ],
+    [
+     20.66,
+     14.64,
+     1.54
+    ]
+   ],
+   "triangles": 44
   },
   {
    "reference": "BT1",

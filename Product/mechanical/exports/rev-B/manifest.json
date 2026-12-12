@@ -192,6 +192,28 @@
       ]
     },
     {
+      "reference": "CUP1",
+      "name": "Cutoff cup",
+      "material": "PETG",
+      "printed": true,
+      "step": "step/CUP1_cutoff-cup.step",
+      "copies": 1,
+      "stl": "stl/CUP1_cutoff-cup.stl",
+      "3mf": "3mf/CUP1_cutoff-cup.3mf",
+      "print_rotation_degrees": [
+        180.0,
+        0.0,
+        0.0
+      ],
+      "print_note": "brim and wall tops on the plate, floor up as a bridge",
+      "designed_supports": 0,
+      "print_size": [
+        16.99,
+        26.58,
+        5.01
+      ]
+    },
+    {
       "reference": "AD1",
       "name": "Chestpiece adapter",
       "material": "PETG",
@@ -326,9 +348,9 @@
       "print_note": "as the part it is cut from",
       "designed_supports": 0,
       "print_size": [
-        45.0,
+        44.9,
         28.0,
-        1.6
+        2.0
       ]
     }
   ],
@@ -354,7 +376,8 @@
         "W1 × 2",
         "KNOB1 × 1",
         "AD1 × 1",
-        "DSPF × 1"
+        "DSPF × 1",
+        "CUP1 × 1"
       ],
       "model": "plates/plate-2-small-parts.3mf"
     },

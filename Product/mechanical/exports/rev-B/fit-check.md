@@ -59,6 +59,11 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | cell temperature | U14 gel dose reaches the thinnest accepted cell at the widest printed heights | dose 4.15 mm above the PCB bottom (gauge 4.3 − 0.15), gap to the cell 3.70 mm (cell 9.0, heights +0.3); 0.45 mm to spare (≥ 0.3) |
 | pass | cell temperature | U14 gel, largest dose squeezed by the swollen cell at the narrowest heights, stays clear of every part under the PCB but U14 and the display screw heads | 55 to 222 mm³; the largest over 0.40 mm under U14 and 1.10 mm under the PCB spreads to Ø16.1; nearest other part under the PCB SW1-LEADS at 24.6 mm (≥ spread + 1.0) |
 | pass | cell temperature | U14 gel gauge lies on the PCB bottom clear of U14 and the display screw heads (≥ 0.1) | clear |
+| pass | cell temperature | cell cutoff at its largest clears its cup and the cell seat printed at their worst | 0.40 mm (≥ 0.40: two printed heights of 0.15 and 0.1); part 10.42 × 15.98 × 4.95 |
+| pass | cell temperature | cell cutoff at its largest clears the opening of the battery cover, the opening printed at its worst | 0.40 mm (≥ 0.25) |
+| pass | cell temperature | cutoff cup below the cell seat at every printed height: the cell rests on the cover around the opening | cup top 0.00, seat 1.60; 1.30 mm with both 0.15 off (≥ 0.1) |
+| pass | cell temperature | cutoff bracket flat on the cell's underside, inside its outline, under the polyimide tape | bracket x 10.5…20.7, y -0.6…14.6, 0.06 below the cell |
+| pass | cell temperature | cutoff and its leads inside the cup, with the cup printed at its worst | 0.53 mm (≥ 0.25) |
 | pass | acoustic | sound hole in the PCB at the acoustic hole, within the 0.5 to 1 TDK recommends | Ø0.58 measured (Ø0.6 in the interface), inside the Ø2.5 gasket bore |
 | pass | clearance | filter knob at x 22 | 0.20 mm to the top shell, actuator overlap 0.000 mm³ |
 | pass | controls | knob skirt covers the filter slot at x 22 | overlap 0.25 mm (≥ 0.25) under the 8.5 × 4.0 slot |
@@ -128,10 +133,10 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | assembly order | step 11: two M2 x 6 adapter screws driven in from below | free path |
 | pass | assembly order | step 12: support pad bonded under the front end | free path |
 | pass | assembly order | step 13: chestpiece stem pushed into the adapter | free path |
-| pass | assembly order | step 14: cell plugged in and laid into the bay | free path |
-| pass | assembly order | step 15: battery cover laid on | hooked in and swung up, see the battery cover path |
+| pass | assembly order | step 14: cell plugged in and laid into the bay, the cutoff taped to its underside | free path |
+| pass | assembly order | step 15: battery cover laid on, its cutoff cup bonded on | hooked in and swung up, see the battery cover path |
 | pass | assembly order | step 16: battery cover screw driven in | free path |
-| pass | assembly path | cell out through the cover opening | free |
+| pass | assembly path | cell out through the cover opening, the cutoff taped to it | free |
 | pass | assembly path | cell plug pulled down | free |
 | pass | assembly path | battery cover out: rear swung down 6° about the hook edge, then slid 3 mm back | largest overlap 0.000 mm³ |
 | pass | acoustic | open channel from the stem tip to the acoustic hole | Ø2.0 nominal, 25.5 mm long |
@@ -155,7 +160,7 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | HSG-B overhangs ≤ 45° or bridged | 33.6 mm² at print (-57.1, 14.3, 5.4), 90°, width 2.0 mm (designed support below); 24.9 mm² at print (-57.1, -12.2, 3.5), 90°, width 1.2 mm (designed support below); 18.4 mm² at print (7.5, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, 13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (35.0, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 18.4 mm² at print (7.5, -13.5, 4.4), 90°, width 1.4 mm (narrow ceiling carried on both sides); 15.7 mm² at print (-18.5, -19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 15.6 mm² at print (-18.3, 19.6, 0.1), 79°, width 0.1 mm (ledge of one extrusion width); 16 more accepted |
 | pass | print | BC1 fits the P1S build volume | 65.2 × 38.0 × 3.5 mm |
 | pass | print | BC1 walls ≥ 1.2 mm | none |
-| pass | print | BC1 overhangs ≤ 45° or bridged | 858.0 mm² at print (5.2, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate); 18.4 mm² at print (-27.3, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling carried on both sides); 6.7 mm² at print (-31.4, 5.0, 0.8), 90°, width 0.8 mm (narrow ceiling carried on both sides); 5.8 mm² at print (-30.2, -0.7, 0.0), 81°, width 0.3 mm (ledge of one extrusion width); 2.4 mm² at print (-27.3, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2.0 mm² at print (-29.9, 14.6, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 1.8 mm² at print (-30.7, -11.6, 0.1), 73°, width 0.3 mm (starts above the plate between plate contacts 6.3 mm apart) |
+| pass | print | BC1 overhangs ≤ 45° or bridged | 858.0 mm² at print (10.2, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate); 18.4 mm² at print (-27.3, -12.0, 2.3), 90°, width 1.4 mm (narrow ceiling carried on both sides); 6.7 mm² at print (-31.4, 5.0, 0.8), 90°, width 0.8 mm (narrow ceiling carried on both sides); 5.8 mm² at print (-30.2, -0.7, 0.0), 81°, width 0.3 mm (ledge of one extrusion width); 2.4 mm² at print (-27.3, -12.0, 2.9), 90°, width 0.3 mm (narrow ceiling carried on both sides); 2.0 mm² at print (-29.9, 14.6, 0.0), 82°, width 0.3 mm (ledge of one extrusion width); 1.8 mm² at print (-30.7, -11.6, 0.1), 73°, width 0.3 mm (starts above the plate between plate contacts 6.3 mm apart) |
 | pass | print | W1 fits the P1S build volume | 18.8 × 18.8 × 5.6 mm |
 | pass | print | W1 walls ≥ 1.2 mm | none |
 | pass | print | W1 overhangs ≤ 45° or bridged | 22.0 mm² at print (-0.0, 0.0, 1.4), 90°, width 2.6 mm (bridge) |
@@ -174,6 +179,9 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | DSPF fits the P1S build volume | 23.2 × 31.3 × 2.6 mm |
 | pass | print | DSPF walls ≥ 1.2 mm | none |
 | pass | print | DSPF overhangs ≤ 45° or bridged | none |
+| pass | print | CUP1 fits the P1S build volume | 17.0 × 26.6 × 5.0 mm |
+| pass | print | CUP1 walls ≥ 1.2 mm | none |
+| pass | print | CUP1 overhangs ≤ 45° or bridged | 248.9 mm² at print (0.7, 0.0, 3.8), 90°, width 7.5 mm (bridge); 4.1 mm² at print (-5.6, 9.2, 1.0), 90°, width 0.9 mm (narrow ceiling carried on both sides) |
 | pass | print | AD1 fits the P1S build volume | 28.1 × 26.0 × 17.0 mm |
 | pass | print | AD1 walls ≥ 1.2 mm | none |
 | pass | print | AD1 overhangs ≤ 45° or bridged | 36.1 mm² at print (-2.7, -0.0, 5.4), 64°, width 1.4 mm (narrow ceiling carried on both sides); 6.1 mm² at print (-7.3, -0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 6.1 mm² at print (-7.3, 0.8, 0.1), 80°, width 0.4 mm (ledge of one extrusion width); 3.8 mm² at print (0.6, -10.5, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.8 mm² at print (0.6, 10.5, 15.6), 64°, width 1.0 mm (narrow ceiling carried on both sides); 3.0 mm² at print (-5.0, 3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 3.0 mm² at print (-5.0, -3.0, 1.2), 48°, width 0.2 mm (ledge of one extrusion width); 2.4 mm² at print (-13.9, 0.0, 7.8), 64°, width 0.4 mm (narrow ceiling carried on both sides) |
@@ -189,8 +197,8 @@ PCB: contract envelope. Chestpiece: values of `chestpiece-adapter/chestpiece-par
 | pass | print | TST2 fits the P1S build volume | 26.0 × 26.0 × 2.0 mm |
 | pass | print | TST2 walls ≥ 1.2 mm | none |
 | pass | print | TST2 overhangs ≤ 45° or bridged | 265.5 mm² at print (-0.0, 0.0, 0.8), 90°, width 9.2 mm (thumb dish floor, Ø18.4 bridge 0.8 above the plate) |
-| pass | print | TST3 fits the P1S build volume | 45.0 × 28.0 × 1.6 mm |
+| pass | print | TST3 fits the P1S build volume | 44.9 × 28.0 × 2.0 mm |
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 858.0 mm² at print (0.0, 0.0, 0.2), 90°, width 14.1 mm (label recess floor, 22 mm bridge one layer above the plate) |
 
-188 of 188 checks passed.
+196 of 196 checks passed.
