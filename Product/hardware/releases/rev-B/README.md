@@ -174,7 +174,39 @@ with about 0.4 W ([design notes](../../design-notes.md)). At U14's nominal trip,
 while the board is at (38 °C − 45 °C × w) / (1 − w) or warmer: 31.5 °C for w = 0.48, 34.6 °C for w = 0.33. With a
 cooler board, an externally heated cell charges until RT2 stops it at 50.8 to 58.8 °C.
 
-**Validation**, on one device in its housing with the gel dosed:
+**Why RT2 does not stop at 45 °C.** The TS input sources 36.5 to 39.5 µA and stops charging hot below 0.105 to
+0.125 V and cold above 0.9575 to 1.0575 V (TI, *BQ25185*, SLUSF65B, §5.5): below 2.66 to 3.42 kΩ and above
+24.2 to 29.0 kΩ. A hot stop at or below 45 °C and a cold stop at or above 0 °C at every corner need
+R(0 °C) / R(45 °C) ≥ 28.97 kΩ / 2.66 kΩ = 10.9 before the thermistor's own tolerances. The leaded TDK B57861S
+thermistors give 6.0 to 7.5 (R/T characteristics 1038, 2901, 8016, 8018), the 100 kΩ type 9.4 (characteristic
+2014) (TDK, *B57861S*, January 2018, pp. 3, 5 and 6); a resistor in series (R40) or in parallel (RT1's position
+with JP4 bridged 1-2-3) lowers the ratio further. The charger is a standalone part without registers
+(SLUSF65B, §1), and no GPIO or expander pin reaches TS, CE, ISET or ILIM, so the firmware can neither read RT2
+nor stop charging. Corners of `simulation/cell_temperature_corners.net` with R25 and R40 changed:
+
+| RT2, R40 | Hot stop | Cold stop | 90 mV button level |
+|---|---|---|---|
+| TDK B57861S0103F040 (10 kΩ), 0 Ω | 50.8 to 58.8 °C | 1.9 to 6.3 °C | 59.6 to 63.2 °C |
+| TDK B57861S0502F040 (5 kΩ), 0 Ω | 33.5 to 40.5 °C | −11.4 to −7.1 °C | 41.5 to 44.4 °C |
+| TDK B57861S0502F040 (5 kΩ), 390 Ω | 36.4 to 44.5 °C | −11.1 to −6.8 °C | 45.8 to 49.3 °C |
+| TDK 10 kΩ with 6.2 kΩ in RT1's position | 30.6 to 44.0 °C | none | — |
+
+RT2 stays the 10 kΩ type. The 5 kΩ type holds 45 °C but lets charging start below 0 °C, where metallic lithium
+forms on the anode, and an NTC below 90 mV reads as a held button: after 10 s with USB, unplugging puts the
+charger into factory mode, which keeps the device off until USB returns (SLUSF65B, §6.3.8). Both a cell below
+its minimum and above its maximum charge temperature must not be charged with any current (Japan Electronics
+and Information Technology Industries Association, *A Guide to the Safe Use of Lithium-Ion Secondary Cells in
+Notebook-type Personal Computers and Tablet Terminals*, February 1, 2021, §1-4-3, pp. 12–13,
+https://home.jeita.or.jp/upload_file/20210407112651_JbDgUSWGiB.pdf, accessed 2026-12-12).
+
+**Remaining gap of this revision.** With USB connected, the board cooler than 31.5 to 34.6 °C and the cell heated
+from outside, charging continues above the cell's 45 °C limit until RT2 stops it at 50.8 to 58.8 °C. The
+condition of use below keeps the device out of this case.
+
+**Validation**, on one device in its housing with the gel dosed. It checks the gel joint and U14 together at a
+board temperature of 35 °C. A pass does not cover a cooler board, where the remaining gap applies, and a
+correctly built device can fail with the thickest gel joint and a U14 near the top of its tolerance (table
+above).
 
 1. Fit fine-wire type K thermocouples (wires 0.1 mm or thinner): one taped to the cell's face 10 mm from U14 and
    one to the board's bottom side beside the gel. Lead both wires out under the edge of the battery cover.
@@ -201,17 +233,26 @@ cooler board, an externally heated cell charges until RT2 stops it at 50.8 to 58
    - Charging then also stops whenever the board itself reaches 34.5 to 37.5 °C, in a warm room or from the
      charger's heat, and resumes 5 °C lower.
    - R41 is a part value of this release, so its BOM changes.
-4. Keep RT2 and the charger's own limits without a 45 °C cut-off. An externally heated cell then charges up
-   to RT2's 50.8 to 58.8 °C, outside the cell's charge range of 0 to 45 °C. The charger still bounds the
+4. Keep the device as it is. An externally heated cell then charges up to RT2's 50.8 to 58.8 °C also at a
+   board temperature of 35 °C, outside the cell's charge range of 0 to 45 °C. The charger still bounds the
    voltage at 4.2 V and each charging period at 360 min ([design notes](../../design-notes.md)). This accepts
    a risk outside the cell's specification; it does not pass the validation.
+
+## Conditions of use
+
+- Do not charge in direct sun or on a warm surface. A cell heated from outside while the board stays cooler
+  charges above its 45 °C limit until RT2 stops it at 50.8 to 58.8 °C ("Charge cut-off at the cell").
 
 ## Bring-up
 
 Each check names the board state; a board that fails one is set aside.
 
 1. Before the first power: the polarity of the cell plug, RT2 to the TS input (TP36 to GND about 10 kΩ at
-   25 °C), JP4 bridged 1-2.
+   25 °C), JP4 bridged 1-2. The charger charges only while the TS input reads 3.97 to 19.7 kΩ to GND, the range
+   inside both thresholds and their hysteresis over the TS current (SLUSF65B, §5.5). On the open board, before
+   RT2 is fitted, solder a 10 kΩ resistor across the RT2 wire pads, or fit RT2 itself, which reads inside the
+   range from about 10 °C up. With USB connected, TP36 then reads 0.145 to 0.78 V to GND (10 kΩ: 0.37 to
+   0.40 V). Remove the resistor before RT2 is soldered.
 2. USB only, no cell: VBUS (TP1) 4.75 to 5.5 V; VSYS (TP2) about 4.5 V; 3V3 (TP5) 3.2 to 3.4 V;
    STAT2 (TP34) at most 5.0 V when high, measured with the source used for the lot.
 3. Charge: with a cell at 3.6 to 4.0 V, the charge current through cut JP1 or a current probe in the cell
