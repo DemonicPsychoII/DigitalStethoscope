@@ -5,18 +5,18 @@ Product\hardware\releases\rev-B\altium-outputs\Assembly\Pick Place\Pick Place fo
 File Design Information:
 
 Date:       12.12.26
-Time:       06:05
+Time:       10:06
 Revision:   Not in VersionControl
 Variant:    No variations
 Units used: mil
 
 Center-X(mil) Center-Y(mil) Comment                    Description Designator Footprint             Layer       Rotation 
 3503.987      393.701       POWER_BUTTON_GATE          ""          TP31       TestPoint_D1.0        BottomLayer 0        
-179.134       925.197       "10k B3380 leaded"         ""          RT2        NTC_WirePads          BottomLayer 270      
+179.134       925.197       "10k B3936 leaded"         ""          RT2        NTC_WirePads          BottomLayer 270      
 3503.987      1141.732      MICROPHONE_DATA_1V8        ""          TP45       TestPoint_D1.0        BottomLayer 0        
 3149.657      1023.622      CHARGER_STATUS             ""          TP34       TestPoint_D1.0        BottomLayer 0        
-3385.877      393.701       HEADPHONE_RIGHT            ""          TP28       TestPoint_D1.0        BottomLayer 0        
-3267.767      393.701       HEADPHONE_LEFT             ""          TP27       TestPoint_D1.0        BottomLayer 0        
+3385.877      393.701       HEADPHONE_RIGHT_COUPLED    ""          TP28       TestPoint_D1.0        BottomLayer 0        
+3267.767      393.701       HEADPHONE_LEFT_COUPLED     ""          TP27       TestPoint_D1.0        BottomLayer 0        
 3267.767      1023.622      BATTERY_TEMPERATURE        ""          TP36       TestPoint_D1.0        BottomLayer 0        
 3622.098      452.756       DAC_WORD_CLOCK             ""          TP17       TestPoint_D1.0        BottomLayer 0        
 3267.767      1141.732      MICROPHONE_CLOCK_1V8       ""          TP43       TestPoint_D1.0        BottomLayer 0        
@@ -42,7 +42,6 @@ Center-X(mil) Center-Y(mil) Comment                    Description Designator Fo
 1648.425      1024.016      AO3401A                    ""          Q1         AO3401A_SOT-23        TopLayer    90       
 1957.480      849.606       "10uF 10V"                 ""          C21        C_0603                TopLayer    90       
 1463.386      1051.181      BAT54C                     ""          D3         BAT54C_SOT-23         TopLayer    0        
-2242.520      730.315       TCA6416ARTWR               ""          U16        TCA6416A_WQFN-24      TopLayer    0        
 1732.284      1031.496      100k                       ""          R11        R_0402                TopLayer    90       
 2377.953      905.512       10k                        ""          R25        R_0402                TopLayer    90       
 299.213       503.937       TPD1E10B06DPYR             ""          U9         TPD1E10B06_X1SON-2    TopLayer    0        
@@ -65,6 +64,7 @@ Center-X(mil) Center-Y(mil) Comment                    Description Designator Fo
 1779.134      1229.921      UART_TRANSMIT              ""          TP24       TestPoint_D1.0        TopLayer    0        
 1035.433      196.850       TS-1187A-B-A-B             ""          S3         TS-1187A              TopLayer    0        
 4287.402      1141.732      10k                        ""          R13        R_0402                TopLayer    90       
+4338.583      1141.732      1k                         ""          R78        R_0402                TopLayer    90       
 1521.653      303.150       47k                        ""          R73        R_0402                TopLayer    0        
 3484.252      708.661       SRV05-4                    ""          U11        SRV05-4_SOT-23-6      TopLayer    90       
 2913.386      889.764       10k                        ""          R27        R_0402                TopLayer    90       
@@ -91,15 +91,16 @@ Center-X(mil) Center-Y(mil) Comment                    Description Designator Fo
 645.669       921.260       680                        ""          R4         R_0402                TopLayer    270      
 3267.716      850.394       TPD1E10B06DPYR             ""          U13        TPD1E10B06_X1SON-2    TopLayer    0        
 931.890       362.992       15k                        ""          R38        R_0402                TopLayer    0        
-1606.693      477.559       2.55k                      ""          R40        R_0402                TopLayer    90       
+1606.693      477.559       0                          ""          R40        R_0402                TopLayer    90       
 1648.819      798.819       120R@100MHz                ""          FB1        L_0603                TopLayer    0        
+2242.520      730.315       TCA6416ARTWR               ""          U16        TCA6416A_WQFN-24      TopLayer    0        
 1870.079      1220.472      MODULE_ENABLE              ""          TP22       TestPoint_D1.0        TopLayer    0        
 397.638       275.591       SJ-3524-SMT-TR             ""          J1         SJ-3524-SMT           TopLayer    0        
 3976.378      275.591       10k                        ""          R14        R_0402                TopLayer    90       
 1535.433      629.921       Jumper                     ""          JP4        SolderJumper_3        TopLayer    90       
 811.024       1086.614      "10uF 25V"                 ""          C3         C_0805                TopLayer    90       
 1708.661      55.118        Fiducial                   ""          FID3       Fiducial_1.0          TopLayer    0        
-1665.354      673.228       "10k B3435"                ""          RT1        R_0402                TopLayer    90       
+1665.354      673.228       "10k B3900"                ""          RT1        R_0402                TopLayer    90       
 905.512       1259.842      BAT54C                     ""          D6         BAT54C_SOT-23         TopLayer    0        
 519.685       811.024       10k                        ""          R50        R_0402                TopLayer    0        
 1737.402      949.213       1k                         ""          R48        R_0402                TopLayer    90       
@@ -140,18 +141,17 @@ Center-X(mil) Center-Y(mil) Comment                    Description Designator Fo
 2460.630      645.669       "1uF 25V"                  ""          C28        C_0402                TopLayer    180      
 1466.929      1349.606      3V3                        ""          TP5        TestPoint_D1.0        TopLayer    0        
 3968.504      212.992       0                          ""          R64        R_0402                TopLayer    180      
-405.512       1181.102      SMF12A                     ""          D4         SMF12A_SOD-123F       TopLayer    0        
 1822.835      905.512       10k                        ""          R31        R_0402                TopLayer    0        
 488.189       645.669       100nF                      ""          C4         C_0402                TopLayer    0        
 3322.835      417.323       10nF                       ""          C31        C_0402                TopLayer    90       
 971.654       942.913       AO3400A                    ""          Q2         AO3400A_SOT-23        TopLayer    0        
 1708.661      1118.110      100                        ""          R39        R_0402                TopLayer    0        
-1283.465      393.701       4.7k                       ""          R23        R_0402                TopLayer    0        
+1283.465      393.701       2.2k                       ""          R23        R_0402                TopLayer    0        
 2059.055      905.512       10k                        ""          R32        R_0402                TopLayer    0        
 1968.504      1220.472      BOOT                       ""          TP23       TestPoint_D1.0        TopLayer    0        
-3082.677      708.661       TL1240RQ                   ""          SW1        TL1240                TopLayer    0        
 2122.835      187.795       100k                       ""          R67        R_0402                TopLayer    0        
 2253.543      396.063       1V8_MICROPHONE             ""          TP10       TestPoint_D1.0        TopLayer    0        
+405.512       1181.102      SMF6.0A                    ""          D4         SOD-123F              TopLayer    0        
 506.299       456.299       Jumper                     ""          JP1        SolderJumper_2        TopLayer    0        
 397.638       460.630       4.7k                       ""          R75        R_0402                TopLayer    0        
 3976.378      78.740        GND                        ""          TP29       TestPoint_D1.0        TopLayer    0        
@@ -182,8 +182,9 @@ Center-X(mil) Center-Y(mil) Comment                    Description Designator Fo
 2307.087      183.071       "M2 low head"              ""          H8         MountingHole_2.2      TopLayer    0        
 3662.205      719.291       33                         ""          R61        R_0402                TopLayer    180      
 4393.701      1157.480      "22uF 6.3V"                ""          C11        C_0603                TopLayer    90       
+3082.677      708.661       TL1240RQ                   ""          SW1        TL1240                TopLayer    0        
 2003.937      236.220       100k                       ""          R65        R_0402                TopLayer    90       
-4338.583      1141.732      "1uF 25V"                  ""          C13        C_0402                TopLayer    90       
+4338.583      1216.535      "1uF 25V"                  ""          C13        C_0402                TopLayer    90       
 561.024       1035.039      "10uF 25V"                 ""          C2         C_0805                TopLayer    90       
 2322.835      472.441       120R@100MHz                ""          FB2        L_0603                TopLayer    0        
 413.779       806.299       TPD1E10B06DPYR             ""          U19        TPD1E10B06_X1SON-2    TopLayer    90       
@@ -202,7 +203,7 @@ Center-X(mil) Center-Y(mil) Comment                    Description Designator Fo
 3240.157      1237.401      EC05E1220401               ""          E1         EC05E1220401          TopLayer    0        
 3582.677      1031.496      22                         ""          R16        R_0402                TopLayer    0        
 354.331       1090.551      5.1k                       ""          R1         R_0402                TopLayer    0        
-1344.488      1007.874      4.7k                       ""          R24        R_0402                TopLayer    0        
+1344.488      1007.874      2.2k                       ""          R24        R_0402                TopLayer    0        
 527.559       551.181       600R@100MHz                ""          FB4        R_0402                TopLayer    90       
 768.504       292.520       3.3k                       ""          R20        R_0402                TopLayer    270      
 616.535       513.779       10k                        ""          R22        R_0402                TopLayer    180      

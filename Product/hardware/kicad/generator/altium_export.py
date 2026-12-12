@@ -77,6 +77,9 @@ def clean(text: str) -> str:
     return str(text).replace("|", "/").replace("\n", " ")
 
 
+NON_PLATED_LAND_INSET = pcbnew.FromMM(0.05)
+
+
 class Writer:
     def __init__(self):
         self.lines: list[str] = []
@@ -118,10 +121,19 @@ def pad_record(pad, transform):
     size_x, size_y = size.x, size.y
     if kind == "CUSTOM":
         kind, size_x, size_y = "ROUND", pad.GetSizeX(), pad.GetSizeY()
+    side = pcbnew.B_Cu if layer == "BOTTOM" else pcbnew.F_Cu
+    paste_margin = pad.GetSolderPasteMargin(pcbnew.B_Paste if side == pcbnew.B_Cu else pcbnew.F_Paste)
+    paste_expansion = min(paste_margin.x, paste_margin.y)
+    mask_opening = pad.GetSolderMaskExpansion(pcbnew.B_Mask if side == pcbnew.B_Cu else pcbnew.F_Mask)
     if attribute == pcbnew.PAD_ATTRIB_NPTH:
-        size_x = size_y = max(size.x, drill.x)
+        # Altium plots the copper of a non-plated pad as a flash; a land just inside the hole wall leaves no
+        # copper after drilling, and the mask expansion keeps the mask opening at the hole edge.
+        opening = max(size.x, drill.x) + 2 * mask_opening
+        size_x = size_y = drill.x - NON_PLATED_LAND_INSET
+        mask_opening = (opening - size_x) // 2
     return [pad.GetNumber(), x, y, angle(rotation), kind, nm(size_x), nm(size_y), corner, layer, hole_shape,
-            nm(hole_width), nm(hole_length), angle(slot_rotation), plated, paste, mask]
+            nm(hole_width), nm(hole_length), angle(slot_rotation), plated, paste, mask, nm(paste_expansion),
+            nm(mask_opening)]
 
 
 def graphic_records(item, transform, prefix, owner, writer):
@@ -529,7 +541,10 @@ def export_board(writer):
             x2, y2 = absolute(track.GetEnd())
             writer.add("TRACK", LAYERS[track.GetLayer()], x1, y1, x2, y2, nm(track.GetWidth()), net, locked)
     nets_of_planes = plane_nets(board)
-    for zone in board.Zones():
+    # A footprint's own rule areas, such as the keep-out around the microphone's sound hole, are keep-outs too.
+    footprint_zones = [(f"{footprint.GetReference()} {zone.GetZoneName() or 'keep-out'}", zone)
+                       for footprint in board.GetFootprints() for zone in footprint.Zones() if zone.GetIsRuleArea()]
+    for name, zone in [(zone.GetZoneName(), zone) for zone in board.Zones()] + footprint_zones:
         outline = zone.Outline().Outline(0)
         points = [absolute(outline.CPoint(index)) for index in range(outline.PointCount())]
         flat = [value for point in points for value in point]
@@ -538,7 +553,7 @@ def export_board(writer):
             layers = [layer for layer in zone.GetLayerSet().Seq() if layer in COPPER_LAYERS]
             names = ["ALL"] if set(layers) == set(COPPER_LAYERS) else [COPPER_LAYERS[layer] for layer in layers]
             for layer in names:
-                writer.add("KEEPOUT", zone.GetZoneName(), layer, int(zone.GetDoNotAllowTracks()), int(zone.GetDoNotAllowVias()),
+                writer.add("KEEPOUT", name, layer, int(zone.GetDoNotAllowTracks()), int(zone.GetDoNotAllowVias()),
                            int(zone.GetDoNotAllowCopperPour()), int(zone.GetDoNotAllowFootprints()), len(points), *flat)
         elif zone.GetLayer() in PLANE_LAYERS:
             if zone.GetNetname() != nets_of_planes[zone.GetLayer()]:

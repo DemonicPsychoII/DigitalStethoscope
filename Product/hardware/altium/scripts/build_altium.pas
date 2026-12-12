@@ -130,7 +130,8 @@ Begin
 End;
 
 { Fields from Start: number, x, y, rotation, shape, size x, size y, corner %, layer, hole shape,
-  hole width, hole length, slot rotation, plated, paste, mask }
+  hole width, hole length, slot rotation, plated, paste, mask, paste expansion, mask expansion;
+  ApplyPadMasks sets the expansions once the pad has its owner. }
 Function MakePad(Start : Integer; DX, DY : TCoord) : IPCB_Pad;
 Var
   Pad : IPCB_Pad;
@@ -177,6 +178,36 @@ Begin
     End;
   End;
   Result := Pad;
+End;
+
+Procedure ApplyPadMasks(Pad : IPCB_Pad; Start : Integer);
+{ Paste and solder mask expansion of a pad from its record, in the pad cache. A pad without paste gets an
+  expansion that closes its paste opening; a pad without mask is tented. }
+Var
+  PadCache : TPadCache;
+  Closed : TCoord;
+Begin
+  Try
+    PadCache := Pad.Cache;
+    PadCache.PasteMaskExpansionValid := eCacheManual;
+    If F(Start + 14) = '1' Then PadCache.PasteMaskExpansion := CC(Start + 16)
+    Else
+    Begin
+      Closed := Pad.TopXSize;
+      If Pad.TopYSize > Closed Then Closed := Pad.TopYSize;
+      PadCache.PasteMaskExpansion := -Closed;
+    End;
+    PadCache.SolderMaskExpansionValid := eCacheManual;
+    PadCache.SolderMaskExpansion := CC(Start + 17);
+    Pad.Cache := PadCache;
+    If F(Start + 15) <> '1' Then
+    Begin
+      Pad.IsTenting_Top := True;
+      Pad.IsTenting_Bottom := True;
+    End;
+  Except
+    L('pad masks ' + Pad.Name + ': ' + ExceptionMessage);
+  End;
 End;
 
 Procedure RegisterPrimitive(Board : IPCB_Board; Obj : IPCB_Primitive);
@@ -862,6 +893,7 @@ Begin
         Begin
           Obj := MakePad(2, LOx, LOy);
           LibComp.AddPCBObject(Obj);
+          ApplyPadMasks(Obj, 2);
           RegisterPrimitive(Lib.Board, Obj);
         End
         Else If Kind = 'LTRACK' Then AddTrack(LibComp, Lib.Board, F(2), LOx + CC(3), LOy + CC(4), LOx + CC(5), LOy + CC(6), CC(7), '')
@@ -1086,8 +1118,9 @@ Begin
         If Kind = 'PAD' Then
         Begin
           Obj := MakePad(2, Ox, Oy);
-          If F(18) <> '' Then Obj.Net := FindNet(Board, F(18));
+          If F(20) <> '' Then Obj.Net := FindNet(Board, F(20));
           Comp.AddPCBObject(Obj);
+          ApplyPadMasks(Obj, 2);
         End
         Else If Kind = 'CTRACK' Then AddTrack(Comp, Board, F(2), Ox + CC(3), Oy + CC(4), Ox + CC(5), Oy + CC(6), CC(7), '')
         Else If Kind = 'CARC' Then AddArc(Comp, Board, F(2), Ox + CC(3), Oy + CC(4), CC(5), AA(6), AA(7), CC(8), F(9))
