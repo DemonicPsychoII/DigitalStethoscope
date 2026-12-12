@@ -6966,7 +6966,7 @@
 				(hide yes)
 			)
 		)
-		(property "Description" ""
+		(property "Description" "USBLC6-2SC6Y, the AEC-Q101 grade of the USBLC6-2SC6 in the same SOT-23-6L package and pinout"
 			(at 207.01 38.1 0)
 			(effects
 				(font
@@ -6975,7 +6975,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C7519"
+		(property "LCSC" "C2969755"
 			(at 207.01 38.1 0)
 			(effects
 				(font
@@ -6984,7 +6984,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "USBLC6-2SC6"
+		(property "MPN" "USBLC6-2SC6Y"
 			(at 207.01 38.1 0)
 			(effects
 				(font

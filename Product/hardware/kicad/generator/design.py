@@ -115,7 +115,8 @@ part("U19", "TPD1E10B06", "TPD1E10B06_X1SON-2", "TPD1E10B06DPYR", {"1": "USB_CC2
      description="ESD clamp on CC2")
 part("U2", "USBLC6-2SC6", "USBLC6_SOT-23-6", "USBLC6-2SC6",
      {"1": "USB_DATA_MINUS", "6": "USB_DATA_MINUS", "3": "USB_DATA_PLUS", "4": "USB_DATA_PLUS", "2": GND, "5": "VBUS"},
-     "power", "C7519", "USBLC6-2SC6", "STMicroelectronics", place=(10.4, 23.5, -90))
+     "power", "C2969755", "USBLC6-2SC6Y", "STMicroelectronics", place=(10.4, 23.5, -90),
+     description="USBLC6-2SC6Y, the AEC-Q101 grade of the USBLC6-2SC6 in the same SOT-23-6L package and pinout")
 part("D4", "SMF12A", "SMF12A_SOD-123F", "SMF12A", {"1": "VBUS", "2": GND},
      "power", "C123800", "SMF12A", "MDD", place=(10.3, 30.0, 0))
 part("U3", "BQ25185", "BQ25185_WSON-10", "BQ25185DLHR",
