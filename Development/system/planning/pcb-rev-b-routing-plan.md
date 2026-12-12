@@ -762,6 +762,12 @@ CHARGE_TEMPERATURE_OK at R42 and gave every long-signal via a ground via within 
 1.2 mm), but routed STATUS_RED entirely on L1/L6 (85.7 mm), UART_RECEIVE with 34 mm on outer layers,
 and raised the long signals' outer-layer length from 301 to 326 mm. Job 53 is dropped.
 
+Ordering note: the via covering of the order is "Epoxy Filled & Capped" (JLCPCB's default for six and more
+layers, via diameters 0.15…0.55 mm). It is required: U3's two exposed-pad vias lie in its paste opening and
+U7's five in the gaps of its paste windows; only filled and capped vias keep the solder under these pads.
+The order options in `Product/hardware/releases/rev-B/README.md` and the rows "DAC exposed pad",
+"Thermal vias" and "Vias" of the design notes state it.
+
 Known deviations of the routed board:
 - Two long-signal vias without a ground via within 3 mm: DISPLAY_CLOCK (30.72, 17.72) 3.48 mm and
   DISPLAY_DATA (31.56, 17.89) 3.41 mm from J4's ground via (30.75, 21.2). About 15 In2 lanes pass J4 at
@@ -772,8 +778,8 @@ Known deviations of the routed board:
   The DAC lines run on L6 east of job 48's lanes (u 77): DAC_BIT_CLOCK 29 mm, DAC_DATA 31 mm.
 - U3: CHARGER_STATUS keeps 0.145 mm to the VBAT via and 0.13 mm to CHARGE_ENABLE under the
   fine-pitch rule (0.1 mm in U3's courtyard), see 11.3.
-- U3's two exposed-pad vias lie in the paste opening, and U7's five in the gaps of its paste windows
-  (plugged or tented vias at the fab).
+- U3's two exposed-pad vias lie in the paste opening, and U7's five in the gaps of its paste windows; the
+  order fills and caps them (ordering note above).
 - Silkscreen, `board_checks.py` 7 findings on three board texts that find no free place:
   'USB-C: charge, flash, debug' (bottom) needs a 27 mm band, the longest free one within 15 mm of J2 is
   21 mm (14 mm away) and within 6 mm 15.8 mm (14 characters); the display pin row
