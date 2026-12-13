@@ -75,7 +75,10 @@ PIN_LABEL_GAP = 0.3  # least distance from a pad to its label
 PIN_LABEL_REACH = 6.0  # farthest a pad label sits from its pad along the pad's row
 PIN_LEGENDS = {"1:3V3 2:EN 3:GND", "4:IO0 5:TX 6:RX"}  # Tag-Connect pin-out; the silkscreen keeps the pin-1 mark
 # (u, v) of each pin legend on the fabrication layer: below J5's lower row and above R79/R80, clear of both.
-PIN_LEGEND_PLACES = {"1:3V3 2:EN 3:GND": (106.0, 1.0), "4:IO0 5:TX 6:RX": (106.0, 8.45)}
+# The legend of pins 4 to 6 stands between J5's pins and R79/R80, clear of U1's pads; at 0.5 mm it fits
+# between R64 and J5's alignment hole.
+PIN_LEGEND_PLACES = {"1:3V3 2:EN 3:GND": (106.0, 1.0), "4:IO0 5:TX 6:RX": (104.8, 5.62)}
+PIN_LEGEND_HEIGHTS = {"4:IO0 5:TX 6:RX": 0.5}
 LEADER_GAP = 0.15  # a leader starts and ends this far from its designator and its part
 
 
@@ -501,6 +504,18 @@ def delete_stale_texts(board_file):
                          lambda block: not is_kept_text(block[1], sexp.find(block, "layer")[1], position(block)))
 
 
+def place_pin_legend(drawing):
+    """A Tag-Connect pin legend on the fabrication layer at its place of PIN_LEGEND_PLACES."""
+    text = drawing.GetText()
+    drawing.SetLayer(pcbnew.F_Fab)
+    u, v = PIN_LEGEND_PLACES[text]
+    drawing.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(board_builder.ORIGIN_X + u), pcbnew.FromMM(board_builder.ORIGIN_Y - v)))
+    if text in PIN_LEGEND_HEIGHTS:
+        height = PIN_LEGEND_HEIGHTS[text]
+        drawing.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(height), pcbnew.FromMM(height)))
+        drawing.SetTextThickness(pcbnew.FromMM(height * 0.15))
+
+
 def board_texts(silk, board):
     """Puts the labels of design.SILKSCREEN_LABELS at their anchors, adds the pin-1 mark of J5 and
     moves each text to the nearest free place, after the pad labels have taken theirs. delete_stale_texts()
@@ -525,9 +540,7 @@ def board_texts(silk, board):
             drawing.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size)))
             drawing.SetTextThickness(pcbnew.FromMM(size * 0.2 if bold else TEXT_THICKNESS))
         elif text in PIN_LEGENDS:
-            drawing.SetLayer(pcbnew.F_Fab)
-            u, v = PIN_LEGEND_PLACES[text]
-            drawing.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(board_builder.ORIGIN_X + u), pcbnew.FromMM(board_builder.ORIGIN_Y - v)))
+            place_pin_legend(drawing)
         elif text in (CELL_LABEL, "+") and cell is not None:
             pad = next(pad for pad in cell.Pads() if pad.GetNumber() == "1")
             pad = next(pad for pad in cell.Pads() if pad.GetNumber() == "1")

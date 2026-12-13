@@ -54,7 +54,8 @@ $KICAD/bin/python.exe straight_pad_entries.py        # straight entries into J4 
 $KICAD/bin/python.exe thermal_relief.py              # relief spokes on the ground pads of design.THERMAL_RELIEF
 $KICAD/bin/python.exe teardrops.py                   # teardrops at the wire, header, switch and test-point pads
 $KICAD/bin/python.exe silkscreen.py                  # silkscreen layout for JLCPCB
-$KICAD/bin/python.exe board_checks.py                # track angles, silkscreen, antenna area, planes, decoupling, pour clearance
+$KICAD/bin/python.exe ground_stitching_vias.py      # a second GND via at the far end of long outer GND pour pieces
+$KICAD/bin/python.exe board_checks.py                # track angles, silkscreen, antenna area, planes and GND pour pieces, decoupling and its ground vias, pour clearance
 python pinout_checks.py                              # pin functions of every polarised part against its data sheet
 $KICAD/bin/kicad-cli.exe pcb drc --schematic-parity ../DigitalStethoscope.kicad_pcb
 python jlcpcb_parts.py                               # LCSC numbers against the JLCPCB library

@@ -86,6 +86,13 @@ def require(condition, message: str) -> None:
         raise SystemExit(f"altium_output_checks: {message}")
 
 
+def single(paths, description: str) -> pathlib.Path:
+    """The one file of a kind; none or several would leave the comparison open to the wrong file."""
+    paths = sorted(paths)
+    require(len(paths) == 1, f"{len(paths)} {description} files instead of one: {[path.name for path in paths]}")
+    return paths[0]
+
+
 class Release:
     """The files of one release folder that the comparisons read."""
 
@@ -93,9 +100,7 @@ class Release:
         self.kicad_gerber = folder / "gerber"
         self.altium_gerber = folder / "altium-outputs" / "Fabrication" / "Gerber"
         self.altium_drill = folder / "altium-outputs" / "Fabrication" / "NC Drill"
-        placements = sorted(folder.glob("*-CPL-JLCPCB.csv"))
-        require(placements, f"no KiCad placement file in {folder}")
-        self.kicad_placement = placements[0]
+        self.kicad_placement = single(folder.glob("*-CPL-JLCPCB.csv"), f"KiCad placement in {folder}")
         self.altium_placement = folder / "altium-outputs" / "Assembly" / "Pick Place" / "Pick Place for DigitalStethoscope.txt"
         self.altium_bom = folder / "altium-outputs" / "Assembly" / "BOM" / "Bill of Materials-DigitalStethoscope.xlsx"
         for path in (self.kicad_gerber, self.altium_gerber, self.altium_drill, self.altium_placement, self.altium_bom):
@@ -239,7 +244,7 @@ def pad_reach(gerber: GerberFile, x: float, y: float) -> float:
 
 
 def board_area(release: Release, frame: tuple) -> numpy.ndarray:
-    outline = draw_layer(GerberFile.open(next(release.kicad_gerber.glob("*-Edge_Cuts.gm1"))), frame)
+    outline = draw_layer(GerberFile.open(single(release.kicad_gerber.glob("*-Edge_Cuts.gm1"), "KiCad outline")), frame)
     return ndimage.binary_fill_holes(outline.mask())
 
 
@@ -248,6 +253,8 @@ def kicad_layers(release: Release) -> dict[int, pathlib.Path]:
     layers = {}
     for path in release.kicad_gerber.glob("*_Cu.g*"):
         match = re.search(r"TF\.FileFunction,Copper,L(\d+)", path.read_text(encoding="latin-1"))
+        require(match, f"{path.name} names no copper layer")
+        require(int(match.group(1)) not in layers, f"{path.name} and {layers.get(int(match.group(1)), path).name} are both copper layer {match.group(1)}")
         layers[int(match.group(1))] = path
     return layers
 
@@ -258,6 +265,8 @@ def altium_layers(release: Release) -> dict[int, pathlib.Path]:
     for path in release.altium_gerber.iterdir():
         if re.fullmatch(r"\.(GTL|GBL|G\d+|GP\d+)", path.suffix):
             match = re.search(r"Layer_Physical_Order=(\d+)", path.read_text(encoding="latin-1"))
+            require(match, f"{path.name} names no physical layer")
+            require(int(match.group(1)) not in layers, f"{path.name} and {layers.get(int(match.group(1)), path).name} are both physical layer {match.group(1)}")
             layers[int(match.group(1))] = path
     return layers
 
@@ -301,11 +310,11 @@ def shared_anchors(mask: numpy.ndarray, cells: list[tuple[int, int]]) -> list[tu
 
 
 def compare_copper(release: Release) -> list[str]:
-    outlines = sorted(release.kicad_gerber.glob("*-Edge_Cuts.gm1"))
+    outline = single(release.kicad_gerber.glob("*-Edge_Cuts.gm1"), "KiCad outline")
     plated = drill_holes([(path, True) for path in release.kicad_gerber.glob("*-PTH.drl")])
     kicad, altium = kicad_layers(release), altium_layers(release)
-    require(outlines and plated and kicad and altium, "the outline, the plated holes or a copper layer set is missing")
-    edge = GerberFile.open(outlines[0]).bounding_box(unit=MM)
+    require(plated and kicad and altium, "the plated holes or a copper layer set is missing")
+    edge = GerberFile.open(outline).bounding_box(unit=MM)
     (left, bottom), (right, top) = edge
     frame = (left - 1, top + 1, int((right - left + 2) / PIXEL) + 1, int((top - bottom + 2) / PIXEL) + 1)
     inside = board_area(release, frame)

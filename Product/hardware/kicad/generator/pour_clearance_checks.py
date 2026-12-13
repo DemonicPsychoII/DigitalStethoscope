@@ -2,10 +2,12 @@
 
 Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" pour_clearance_checks.py [board.kicad_pcb] [--report]
 
-The fill of each copper zone, the pours and the teardrops, is measured against the pads, tracks, vias and fills
-of other nets on its layer. The intended clearance of a zone is its own clearance setting: 0.25 mm for the
-pours of board.copper_zone, 0.2 mm for the converter copper, 0.15 mm for the teardrops. Copper of another net
-inside that distance from the fill is a violation unless the pair is in EXCEPTIONS. KiCad's DRC checks a fill
+The fill of each copper zone, the pours and the teardrops, is measured on each of its copper layers against the
+pads, tracks, vias and fills of other nets on that layer. The intended clearance of a zone is its own clearance
+setting: 0.25 mm for the pours of board.copper_zone, 0.2 mm for the converter copper, 0.15 mm for the teardrops.
+Copper of another net inside that distance from the fill is a violation unless the pair is in EXCEPTIONS. A
+copper zone without a clearance of its own or without fill on one of its layers is a violation too, since
+nothing of it could be measured. KiCad's DRC checks a fill
 against the resolved rules only, so a custom rule that lowers the clearance of a pour passes DRC; this check
 does not depend on the rules. With --report it prints per pour and item kind the smallest distance and how
 many items lie in each band of distance.
@@ -88,9 +90,10 @@ class Tiles:
         return [self.pieces[key] for key in ((column, row) for column in columns for row in rows) if key in self.pieces]
 
 
-def other_copper(board, zone, layer):
-    """(item, shape, box) of the other-net copper on the zone's layer within its bounding box."""
+def other_copper(board, zone, layer, reach):
+    """(item, shape, box) of the other-net copper on the layer within reach of the zone's bounding box."""
     area = zone.GetBoundingBox()
+    area.Inflate(reach)
     found = []
     for footprint in board.GetFootprints():
         for pad in footprint.Pads():
@@ -103,7 +106,7 @@ def other_copper(board, zone, layer):
     for other in board.Zones():
         if other is zone or other.GetIsRuleArea() or other.GetNetCode() == zone.GetNetCode():
             continue
-        if other.GetLayer() == layer and other.HasFilledPolysForLayer(layer) and area.Intersects(other.GetBoundingBox()):
+        if other.IsOnLayer(layer) and other.HasFilledPolysForLayer(layer) and area.Intersects(other.GetBoundingBox()):
             other_fill = other.GetFilledPolysList(layer)
             for index in range(other_fill.OutlineCount()):
                 piece = pcbnew.SHAPE_POLY_SET()
@@ -112,15 +115,22 @@ def other_copper(board, zone, layer):
     return found
 
 
-def measure(board, zone, margin=0):
-    """(kind, label, net, distance in mm) of each other-net item within the zone's clearance (plus margin)."""
-    layer = zone.GetLayer()
-    if not zone.HasFilledPolysForLayer(layer):
-        return []
-    limit = (zone.GetLocalClearance() or 0) - TOLERANCE + margin
-    tiles = Tiles(zone.GetFilledPolysList(layer), limit + ERROR)
+def copper_layers(zone):
+    return [layer for layer in zone.GetLayerSet().Seq() if pcbnew.IsCopperLayer(layer)]
+
+
+def filled(zone, layer):
+    return zone.IsFilled() and zone.HasFilledPolysForLayer(layer) and zone.GetFilledPolysList(layer).OutlineCount() > 0
+
+
+def measure(board, zone, layer, margin=0):
+    """(kind, label, net, distance in mm) of each other-net item within the zone's clearance (plus margin) on layer."""
+    limit = zone.GetLocalClearance() - TOLERANCE + margin
+    reach = limit + TOLERANCE
+    tiles = Tiles(zone.GetFilledPolysList(layer), reach + ERROR)
     found = []
-    for item, shape, box in other_copper(board, zone, layer):
+    for item, shape, box in other_copper(board, zone, layer, reach):
+        box.Inflate(reach)
         gaps = [gap for gap in (distance(piece, shape, limit) for piece in tiles.around(box)) if gap is not None]
         if gaps:
             kind, label = item_label(item)
@@ -132,8 +142,8 @@ def excepted(zone, label, net):
     return any(zone.GetNetname() == zone_net and target in (label.split(".")[0], net) for zone_net, target, _ in EXCEPTIONS)
 
 
-def zone_name(board, zone):
-    return f"{'teardrop' if zone.IsTeardropArea() else 'pour'} {zone.GetNetname()} on {board.GetLayerName(zone.GetLayer())}"
+def zone_name(board, zone, layer):
+    return f"{'teardrop' if zone.IsTeardropArea() else 'pour'} {zone.GetNetname()} on {board.GetLayerName(layer)}"
 
 
 def violations(board, report=False):
@@ -143,11 +153,18 @@ def violations(board, report=False):
         if zone.GetIsRuleArea():
             continue
         intended = pcbnew.ToMM(zone.GetLocalClearance() or 0)
-        key = ("teardrops" if zone.IsTeardropArea() else zone.GetNetname(), board.GetLayerName(zone.GetLayer()), intended)
-        for kind, label, net, gap in measure(board, zone, MARGIN if report else 0):
-            summary.setdefault(key, {}).setdefault(kind, []).append(gap)
-            if gap < intended - pcbnew.ToMM(TOLERANCE) and not excepted(zone, label, net):
-                found.append(f"{zone_name(board, zone)}: {gap:.4f} mm to {kind} {label} ({net}), below its {intended:.2f} mm")
+        for layer in copper_layers(zone):
+            if not intended:
+                found.append(f"{zone_name(board, zone, layer)}: no clearance of its own")
+                continue
+            if not filled(zone, layer):
+                found.append(f"{zone_name(board, zone, layer)}: not filled")
+                continue
+            key = ("teardrops" if zone.IsTeardropArea() else zone.GetNetname(), board.GetLayerName(layer), intended)
+            for kind, label, net, gap in measure(board, zone, layer, MARGIN if report else 0):
+                summary.setdefault(key, {}).setdefault(kind, []).append(gap)
+                if gap < intended - pcbnew.ToMM(TOLERANCE) and not excepted(zone, label, net):
+                    found.append(f"{zone_name(board, zone, layer)}: {gap:.4f} mm to {kind} {label} ({net}), below its {intended:.2f} mm")
     if report:
         for (name, layer, intended), kinds in sorted(summary.items()):
             for kind, gaps in sorted(kinds.items()):
