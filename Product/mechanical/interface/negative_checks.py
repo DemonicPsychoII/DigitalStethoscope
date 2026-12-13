@@ -244,6 +244,44 @@ def cutoff_leads_left_at_five() -> list[checks.Result]:
         return fit_results(lambda fit_check, report: fit_check.check_cutoff_insulation(report, by_reference(parts)))
 
 
+def cutoff_pocket_without_swing_relief() -> list[checks.Result]:
+    with patched(CUTOFF_POCKET_SWING_RELIEF=0.0):
+        parts = model.all_parts()
+    found = by_reference(parts)
+
+    def run(fit_check, report):
+        fit_check.check_cover_swing(report, fit_check.Body(found["BC1"]), fit_check.Body(found["HSG-B"]), found)
+
+    return fit_results(run)
+
+
+def cutoff_pocket_for_the_largest_cell_only() -> list[checks.Result]:
+    with patched(CELL_LENGTH_ACCEPTED=(52.0, 52.0), CELL_WIDTH_ACCEPTED=(34.5, 34.5)):
+        parts = model.all_parts()
+    return fit_results(lambda fit_check, report: fit_check.check_cell_cutoff(report, by_reference(parts)))
+
+
+def cutoff_pocket_ceiling_without_corner_allowance() -> list[checks.Result]:
+    flat = model.PRINTED_HEIGHT_TOLERANCE + model.CUTOFF_POCKET_SAG + model.CUTOFF_POCKET_FREE
+    with patched(cutoff_pocket_depth=lambda chamfer: flat):
+        parts = model.all_parts()
+    return fit_results(lambda fit_check, report: fit_check.check_cell_cutoff(report, by_reference(parts)))
+
+
+def nail_notch_leaving_a_thin_plate() -> list[checks.Result]:
+    def run(fit_check, report):
+        parts = fit_check.parts
+        saved = parts.COVER_NAIL_NOTCH
+        parts.COVER_NAIL_NOTCH = (1.8, 8.0, 0.8, 5.0)
+        try:
+            cover = parts.battery_cover()
+        finally:
+            parts.COVER_NAIL_NOTCH = saved
+        fit_check.check_printability(report, [cover], False)
+
+    return fit_results(run)
+
+
 CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("J3 at y +1.0…+8.95 under the USB-C stake pads", j3_under_usb_stakes),
     ("U14 reaching out of its zone over the cell bay", u14_outside_its_zone),
@@ -265,6 +303,10 @@ CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("a cutoff pocket without room for the cell's play in its bay", cutoff_pocket_without_the_cell_play),
     ("a cutoff pocket ceiling without the allowance for the sag of its bridge", cutoff_pocket_ceiling_without_sag),
     ("cutoff leads left at 5 mm, their tips nearer the seam under the rear wall", cutoff_leads_left_at_five),
+    ("a cutoff pocket without the relief for the cover's swing", cutoff_pocket_without_swing_relief),
+    ("a cutoff pocket sized for the largest cell only", cutoff_pocket_for_the_largest_cell_only),
+    ("a pocket ceiling as deep as the flat allowance alone, its chamfers nearer the cutoff's edges", cutoff_pocket_ceiling_without_corner_allowance),
+    ("a nail notch 0.8 deep, which leaves 0.8 of cover above it", nail_notch_leaving_a_thin_plate),
 ]
 
 

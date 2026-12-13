@@ -160,15 +160,26 @@ CELL_CUTOFF_WIRE_BEND = 0.9  # inner radius where a wire leaves its sleeve and t
 CELL_CUTOFF_SLACK_ZONE = (2.5, 7.0, 2.5, 8.5, 4.0, 13.4)
 CELL_CUTOFF_PAD_WIRE = 60.0  # length of the wire from RT2's wire pad 1 to the cutoff
 RT2_WIRE_PADS = ((6.25, 4.23), (6.25, 6.77))  # pad 1 and pad 2 on the PCB bottom
-# The cell has CELL_SHIFT of play in its bay along x and y; the cutoff sits on the cell within
-# CELL_CUTOFF_PLACEMENT of its place, measured with the caliper after taping.
+# The Jauch drawing gives only the largest cell; the assembly measures each cell's length and width
+# and accepts these ranges. A cell of the largest size has CELL_SHIFT of play in its bay along x and y;
+# a shorter or narrower one moves further towards the front stop and towards −y, since the cutoff is
+# placed from the cell's rear face and +y side, within CELL_CUTOFF_PLACEMENT, measured after taping.
+CELL_LENGTH_ACCEPTED = (51.5, CELL[1] - CELL[0])
+CELL_WIDTH_ACCEPTED = (34.0, CELL[3] - CELL[2])
 CELL_SHIFT = (CELL_POCKET[1] - CELL_POCKET[0] - (CELL[1] - CELL[0])) / 2
 CELL_CUTOFF_PLACEMENT = 0.3
 PRINTED_PLANE_TOLERANCE = 0.15  # position and size of a printed wall in the plane of the plate
 CUTOFF_POCKET_FREE = 0.1
 CUTOFF_POCKET_SAG = 0.3  # the pocket's ceiling is bridged, as the top of the cover in its print orientation
 CUTOFF_POCKET_WALL = 1.2
-CUTOFF_POCKET_CEILING_CHAMFER = 0.44  # keeps the bridged span of the ceiling within 12 and the cutoff's lower edges 0.25 from it
+# The bridge rule of the fit check probes 0.1 below a ceiling, so the flat part of a ceiling spans at most
+# this much; a 45° chamfer along its edges takes up the rest of the pocket's width.
+CUTOFF_POCKET_BRIDGE_FLAT = 11.8
+CUTOFF_POCKET_CEILING_CHAMFER_MINIMUM = 0.3
+# The end walls of the body pocket and the lead room's rear wall stand back by this much more, for the
+# cover's swing about its hooks, which carries the rear walls' lower parts and the front wall's upper part
+# towards the cutoff, its joints and wires.
+CUTOFF_POCKET_SWING_RELIEF = 0.25
 CUTOFF_POCKET_EDGE_CHAMFER = 1.0  # outer edges of the pocket below the cover
 CELL_TO_PCB_WORST_MINIMUM = 1.0  # cell after cycling to the PCB bottom, both printed heights at their worst
 CELL_TO_BAY_PARTS_WORST_MINIMUM = 0.4  # cell after cycling to U14 under the PCB, the same
@@ -1419,63 +1430,93 @@ def cutoff_wires(to_slack: bool = True) -> Solid:
     return solids[0] + solids[1]
 
 
-def cutoff_motion() -> float:
-    """How far the cutoff and its joints can sit from their nominal place along x and y: the cell's play
-    in its bay and the placement on the cell."""
-    return CELL_SHIFT + CELL_CUTOFF_PLACEMENT
+def cutoff_motion() -> tuple[float, float, float, float]:
+    """How far the cutoff and its joints can sit from their nominal place: towards −x, +x, −y and +y.
+    The cell's play in its bay, the extra travel of the shortest and narrowest accepted cell, and the
+    placement on the cell."""
+    shorter = CELL_LENGTH_ACCEPTED[1] - CELL_LENGTH_ACCEPTED[0]
+    narrower = CELL_WIDTH_ACCEPTED[1] - CELL_WIDTH_ACCEPTED[0]
+    base = CELL_SHIFT + CELL_CUTOFF_PLACEMENT
+    return base, base + shorter, base + narrower, base
 
 
-def cutoff_pocket_margins() -> tuple[float, float]:
-    """Room around the cutoff and its joints in the cover's pocket: along x and y, and below them."""
-    lateral = cutoff_motion() + PRINTED_PLANE_TOLERANCE + CUTOFF_POCKET_FREE
-    vertical = PRINTED_HEIGHT_TOLERANCE + CUTOFF_POCKET_SAG + CUTOFF_POCKET_FREE
-    return lateral, vertical
+def cutoff_pocket_corner_allowance() -> float:
+    """Room a 45° face of the pocket keeps to the cutoff: a printed wall and a printed height can both
+    move such a face towards the part, (0.15 + 0.15) / √2, and 0.1 more."""
+    return (PRINTED_PLANE_TOLERANCE + PRINTED_HEIGHT_TOLERANCE) / math.sqrt(2) + CUTOFF_POCKET_FREE
 
 
-def cutoff_pocket_boxes() -> list[tuple[float, float, float, float, float]]:
+def cutoff_pocket_chamfer(width: float) -> float:
+    """Chamfer along a ceiling's edges that keeps its flat, bridged part within the bridge rule."""
+    return max(CUTOFF_POCKET_CEILING_CHAMFER_MINIMUM, (width - CUTOFF_POCKET_BRIDGE_FLAT) / 2 + 0.02)
+
+
+def cutoff_pocket_depth(chamfer: float) -> float:
+    """Room below the cutoff or its joints: a printed height, the sag of the bridge and 0.1, and at least
+    what keeps the chamfer's 45° face the corner allowance from a lower edge that sits the lateral room
+    from the wall."""
+    lateral = PRINTED_PLANE_TOLERANCE + CUTOFF_POCKET_FREE
+    flat = PRINTED_HEIGHT_TOLERANCE + CUTOFF_POCKET_SAG + CUTOFF_POCKET_FREE
+    return max(flat, math.sqrt(2) * cutoff_pocket_corner_allowance() - lateral + chamfer)
+
+
+def cutoff_pocket_boxes() -> list[tuple[float, float, float, float, float, float]]:
     """The two parts of the pocket's inside: around the body, and the lead room behind it. Each is x and y
-    ranges and the ceiling below the cover."""
+    ranges, the ceiling below the cover and the chamfer along the ceiling's edges."""
     length, _, _ = CELL_CUTOFF_SIZE
     tolerance_length, _, _ = CELL_CUTOFF_TOLERANCE
     lead_exit_x, centre_y = CELL_CUTOFF_ORIGIN
-    lateral, vertical = cutoff_pocket_margins()
+    x_minus, x_plus, y_minus, y_plus = cutoff_motion()
+    room = PRINTED_PLANE_TOLERANCE + CUTOFF_POCKET_FREE
     body = cell_cutoff(largest=True).bounding_box()
-    main = (lead_exit_x - lateral, lead_exit_x + length + tolerance_length + lateral, body.min.Y - lateral, body.max.Y + lateral, body.min.Z - vertical)
+    main_x = (lead_exit_x - x_minus - room - CUTOFF_POCKET_SWING_RELIEF, lead_exit_x + length + tolerance_length + x_plus + room + CUTOFF_POCKET_SWING_RELIEF)
+    main_y = (body.min.Y - y_minus - room, body.max.Y + y_plus + room)
+    main_chamfer = cutoff_pocket_chamfer(main_y[1] - main_y[0])
+    main = (*main_x, *main_y, body.min.Z - cutoff_pocket_depth(main_chamfer), main_chamfer)
     joint_diameter, joint_length = CELL_CUTOFF_JOINT
     pitch, _, _, offset, _ = CELL_CUTOFF_LEAD
     lead_z = CELL_SEAT_Z - offset
-    room_half = pitch / 2 + joint_diameter / 2 + lateral
-    room_rear = lead_exit_x - joint_length - CELL_CUTOFF_WIRE_BEND - CELL_CUTOFF_WIRE / 2 - lateral
-    room = (room_rear, main[0] + 1.0, centre_y - room_half, centre_y + room_half, lead_z - joint_diameter / 2 - vertical)
-    return [main, room]
+    room_y = (centre_y - pitch / 2 - joint_diameter / 2 - y_minus - room, centre_y + pitch / 2 + joint_diameter / 2 + y_plus + room)
+    room_rear = lead_exit_x - joint_length - CELL_CUTOFF_WIRE_BEND - CELL_CUTOFF_WIRE / 2 - x_minus - room - CUTOFF_POCKET_SWING_RELIEF
+    room_chamfer = cutoff_pocket_chamfer(room_y[1] - room_y[0])
+    lead_room = (room_rear, main_x[0] + 1.0, *room_y, lead_z - joint_diameter / 2 - cutoff_pocket_depth(room_chamfer), room_chamfer)
+    return [main, lead_room]
+
+
+def cutoff_pocket_margins() -> tuple[float, float]:
+    """Room around the cutoff and its joints in the pocket at their worst position, along x and y and below
+    the body."""
+    main = cutoff_pocket_boxes()[0]
+    return PRINTED_PLANE_TOLERANCE + CUTOFF_POCKET_FREE, cutoff_pocket_depth(main[5])
 
 
 def chamfered_cavity(x_min, x_max, y_min, y_max, ceiling, chamfer) -> Solid:
     """Inside of a pocket from its ceiling up through the cover, the ceiling's edges chamfered at 45°."""
-    upper = box(x_min, x_max, y_min, y_max, ceiling + chamfer, WALL_BOTTOM + 1.0)
+    upper = box(x_min, x_max, y_min, y_max, ceiling + chamfer - 0.01, WALL_BOTTOM + 1.0)
     face = Plane.XY.offset(ceiling) * Pos((x_min + x_max) / 2, (y_min + y_max) / 2) * Rectangle(x_max - x_min - 2 * chamfer, y_max - y_min - 2 * chamfer)
-    return upper + extrude(face, amount=chamfer + 0.01, taper=-45)
+    return upper + extrude(face, amount=chamfer, taper=-45)
 
 
 def chamfered_block(x_min, x_max, y_min, y_max, z_bottom, chamfer) -> Solid:
     """Outside of a pocket below the cover, its lower edges chamfered at 45°."""
-    core = box(x_min, x_max, y_min, y_max, z_bottom + chamfer, 0.01)
+    core = box(x_min, x_max, y_min, y_max, z_bottom + chamfer - 0.01, 0.01)
     face = Plane.XY.offset(z_bottom) * Pos((x_min + x_max) / 2, (y_min + y_max) / 2) * Rectangle(x_max - x_min - 2 * chamfer, y_max - y_min - 2 * chamfer)
-    return core + extrude(face, amount=chamfer + 0.01, taper=-45)
+    return core + extrude(face, amount=chamfer, taper=-45)
 
 
 def cutoff_pocket_cavity() -> Solid:
     """The inside of the cutoff's pocket, open to the cell."""
-    solids = [chamfered_cavity(x_min, x_max, y_min, y_max, ceiling, CUTOFF_POCKET_CEILING_CHAMFER) for x_min, x_max, y_min, y_max, ceiling in cutoff_pocket_boxes()]
+    solids = [chamfered_cavity(x_min, x_max, y_min, y_max, ceiling, chamfer) for x_min, x_max, y_min, y_max, ceiling, chamfer in cutoff_pocket_boxes()]
     return solids[0] + solids[1]
 
 
 def cutoff_pocket() -> Solid:
     """The pocket's walls and floor below the cover's outer face, solid; the cover subtracts the cavity."""
     wall = CUTOFF_POCKET_WALL
+    # An outer edge chamfer more than 0.5 larger than the inner one would leave less than the wall at the corners.
     solids = [
-        chamfered_block(x_min - wall, x_max + wall, y_min - wall, y_max + wall, ceiling - wall, CUTOFF_POCKET_EDGE_CHAMFER)
-        for x_min, x_max, y_min, y_max, ceiling in cutoff_pocket_boxes()
+        chamfered_block(x_min - wall, x_max + wall, y_min - wall, y_max + wall, ceiling - wall, min(CUTOFF_POCKET_EDGE_CHAMFER, chamfer + 0.5))
+        for x_min, x_max, y_min, y_max, ceiling, chamfer in cutoff_pocket_boxes()
     ]
     return solids[0] + solids[1]
 

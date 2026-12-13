@@ -112,13 +112,16 @@ LEDGE_INNER_Y = contract.COVER[3] + SPLIT_CLEARANCE  # inner edge of the bottom-
 COVER_BOSS_BOTTOM_Z = contract.COVER_BOSS_BOTTOM_Z
 COVER_BOSS_RIB_BOTTOM_Z = contract.COVER_BOSS_RIB_BOTTOM_Z
 COVER_CAPTIVE_RING = (2.2, 0.6)  # hole and thickness of the ring the screw threads through once, at the inner face
-COVER_TAB_Y = (10.5, 16.5)  # |y| range of the two front hook tabs, beside the adapter flange
-COVER_TAB_FOOT = 0.6  # vertical front face of a tab above the underside
-COVER_TAB_REACH = 1.4  # tab tip in front of the cover edge
+# The cover's inner face is the print plane at 1.6, so the tabs end there. Beside the adapter flange and
+# wider towards the cover's sides, their lip stands 1.3 high at its root and 0.8 at its tip, and its width
+# times the square of its root height exceeds that of the 2.0 cover's tabs.
+COVER_TAB_Y = (10.5, 18.0)  # |y| range of the two front hook tabs, beside the adapter flange
+COVER_TAB_FOOT = 0.3  # vertical front face of a tab above the underside
+COVER_TAB_REACH = 0.8  # tab tip in front of the cover edge
 COVER_TAB_HEADROOM = 0.35  # space above the tabs so the cover can swing out about their lower edge
 COVER_COLUMN_NOTCH_RADIUS = (contract.ADAPTER_COLUMN_DIAMETER + 0.4) / 2 + 1.2 + SPLIT_CLEARANCE
-COVER_LABEL = (30.6, 20.8, 0.2, 47.1)  # recess for a 30 × 20 label: length, width, depth, centre x; in front of the cutoff pocket
-COVER_NAIL_NOTCH = (1.8, 8.0, 0.8, 5.0)  # depth in x from the rear face, width, height, centre y
+COVER_LABEL = (30.3, 20.8, 0.2, 47.45)  # recess for a 30 × 20 label: length, width, depth, centre x; in front of the cutoff pocket
+COVER_NAIL_NOTCH = (1.8, 8.0, 0.4, 5.0)  # depth in x from the rear face, width, height, centre y; 1.2 of cover stays above it
 # The cover forms the rear R3 edge up to the bottom-wall top, so the rear wall of the bottom shell
 # over the cover ends 1.2 or more thick instead of in a feather edge. Where these y ranges cross the
 # rear edge, the bottom shell comes down to the underside through notches in the cover, so that the
@@ -979,12 +982,13 @@ def gel_gauge() -> Part:
 
 
 # Validation cover: the battery cover with an exit for the wires of the charge cut-off validation through
-# its plate behind the cell, beside the cell connector, and a groove in its inner face for the two
-# thermocouples on the cell's underside, so that the cell lies flat on them.
-VALIDATION_SLOT = (3.5, 6.5, -7.0, -2.0)  # x and y ranges
+# its plate behind the cell, beside the cell connector, wide enough for the cell's crimped plug and the
+# adapter's header, and a groove in its inner face for the thermocouple on the cell's underside, so that
+# the cell lies flat on it.
+VALIDATION_SLOT = (3.35, 9.3, -7.8, -1.7)  # x and y ranges
 VALIDATION_GROOVE = (0.4, 1.4)  # depth, width
-VALIDATION_GROOVE_PATH = ((34.0, 0.0), (31.8, -3.0), (5.0, -3.0))
-VALIDATION_THERMOCOUPLE_TIPS = {"cell, under the middle of the cover": (34.0, 0.0), "cell, beside the cutoff": (21.0, -3.0)}
+VALIDATION_GROOVE_PATH = ((34.0, 0.0), (31.9, -3.4), (5.0, -3.4))
+VALIDATION_THERMOCOUPLE_TIPS = {"cell's underside, under the middle of the cover": (34.0, 0.0)}
 VALIDATION_THERMOCOUPLE_WIRE = 0.36  # one PFA-insulated type K pair laid flat, as it lies in the groove
 
 
@@ -997,6 +1001,8 @@ def validation_wires() -> list[tuple[str, list[tuple[float, float, float]], floa
     board = contract.PCB_BOTTOM_Z
     wires = [
         ("TS wire from RT2's wire pad 1", [(pad_x, pad_y, board - 0.6), (3.0, 2.0, 12.0), (3.0, 0.3, 6.0), (3.0, 0.0, 2.6), (4.0, -2.7, 2.1), (4.0, -2.7, below)], 0.8, ("PCB",)),
+        ("thermocouple on the cutoff's bracket tab, under the body and between the sleeves", [(26.0, 5.5, -3.7), (12.5, 5.5, -3.7), (11.8, 5.5, -2.5), (6.0, 5.5, -1.0), (5.5, 5.5, 3.0), (3.4, 1.0, 3.0), (6.4, -2.4, 2.1), (6.4, -2.4, below)], VALIDATION_THERMOCOUPLE_WIRE, ("CUT1",)),
+        ("thermocouple on the cell's top face, under the middle of the PCB", [(36.0, 8.0, 11.85), (12.0, 9.0, 11.85), (10.0, 9.0, 11.85), (6.5, 9.5, 11.0), (3.9, 9.5, 6.0), (3.4, 1.0, 3.0), (7.2, -2.4, 2.1), (7.2, -2.4, below)], VALIDATION_THERMOCOUPLE_WIRE, ("BT1",)),
         ("CE wire from TP37", [(87.7, 8.0, board - 0.6), (66.0, 8.0, 12.9), (14.0, 8.0, 12.9), (3.3, 0.7, 12.5), (3.3, 0.7, 2.6), (4.8, -2.7, 2.1), (4.8, -2.7, below)], 0.8, ("PCB",)),
         ("thermocouple on the PCB bottom beside U14", [(53.2, -2.0, board - 0.4), (51.0, -2.0, 13.1), (12.0, -0.4, 13.1), (3.6, -0.4, 13.0), (3.6, -0.4, 2.6), (5.6, -2.7, 2.1), (5.6, -2.7, below)], 0.4, ("PCB", "U14")),
         ("adapter lead at J3, positive wire", [(6.0, -2.93, 5.7), (5.0, -3.6, 3.0), (5.0, -3.6, below)], 0.8, ("J3",)),

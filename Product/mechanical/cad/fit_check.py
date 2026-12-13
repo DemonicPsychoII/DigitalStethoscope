@@ -382,9 +382,10 @@ def check_gap_filler(report: Report, by_reference: dict[str, Part]) -> None:
 
 
 def cutoff_offsets() -> list[tuple[float, float]]:
-    """Positions of the cutoff and its joints around their nominal place: the cell's play and the placement, along x and y."""
-    motion = contract.cutoff_motion()
-    return [(dx, dy) for dx in (-motion, 0.0, motion) for dy in (-motion, 0.0, motion)]
+    """Positions of the cutoff and its joints around their nominal place: the cell's play, the extra travel
+    of the shortest and narrowest accepted cell, and the placement, along x and y."""
+    x_minus, x_plus, y_minus, y_plus = contract.cutoff_motion()
+    return [(dx, dy) for dx in (-x_minus, 0.0, x_plus) for dy in (-y_minus, 0.0, y_plus)]
 
 
 def shifted(solid: Solid, offset: tuple[float, float]) -> Solid:
@@ -412,7 +413,8 @@ def check_cell_cutoff(report: Report, by_reference: dict[str, Part]) -> None:
     length, width, thickness = contract.CELL_CUTOFF_SIZE
     tolerance_length, tolerance_width, tolerance_thickness = contract.CELL_CUTOFF_TOLERANCE
     size = f"{length + tolerance_length:.2f} × {width + 2 * tolerance_width:.2f} × {thickness + tolerance_thickness:.2f} with {contract.CELL_CUTOFF_TAPE} tape"
-    moved_by = f"moved {motion:.2f} along x and y (cell play {contract.CELL_SHIFT:.2f}, placement {contract.CELL_CUTOFF_PLACEMENT})"
+    moved_by = (f"moved −{motion[0]:.2f}…+{motion[1]:.2f} along x and −{motion[2]:.2f}…+{motion[3]:.2f} along y (cell play {contract.CELL_SHIFT:.2f}, "
+                f"cells down to {contract.CELL_LENGTH_ACCEPTED[0]} × {contract.CELL_WIDTH_ACCEPTED[0]}, placement {contract.CELL_CUTOFF_PLACEMENT})")
     for label, solid in (("cell cutoff at its largest", largest), ("its sleeved joints", joints), ("its wires on the cell", wires)):
         gaps = [(clearance(shifted(solid, offset), cover), offset) for offset in offsets]
         gap, worst = min(gaps)
@@ -426,6 +428,13 @@ def check_cell_cutoff(report: Report, by_reference: dict[str, Part]) -> None:
         gap = footprint.min.Z - ceiling
         report.record(gap >= vertical - 1e-6, "cell temperature", f"pocket ceiling below {label}",
                       f"{gap:.2f} mm (≥ {vertical:.2f}: printed height {contract.PRINTED_HEIGHT_TOLERANCE}, sag of the bridged ceiling {contract.CUTOFF_POCKET_SAG}, {contract.CUTOFF_POCKET_FREE})")
+    corner = contract.cutoff_pocket_corner_allowance()
+    bands = [parts.box(x_min, x_max, y_min, y_max, ceiling + 0.001, ceiling + chamfer) for x_min, x_max, y_min, y_max, ceiling, chamfer in contract.cutoff_pocket_boxes()]
+    chamfers = cover & (bands[0] + bands[1])
+    for label, solid in (("cell cutoff at its largest", largest), ("its sleeved joints", joints)):
+        gap, worst = min((clearance(shifted(solid, offset), chamfers), offset) for offset in offsets)
+        report.record(gap >= corner - 1e-6, "cell temperature", f"{label} clears the 45° chamfers along the pocket's ceilings wherever it sits",
+                      f"{gap:.3f} mm at ({worst[0]:+.2f}, {worst[1]:+.2f}) (≥ {corner:.3f}: a printed wall and a printed height together, (0.15 + 0.15) / √2, and {contract.CUTOFF_POCKET_FREE})")
     cover_top = cover.bounding_box().max.Z
     report.record(cover_top <= contract.CELL_SEAT_Z + 1e-6, "cell temperature", "the cell rests on the cover's flat inner face around the pocket; nothing of the cover reaches above it",
                   f"cover top z {cover_top:.2f}, seat z {contract.CELL_SEAT_Z:.2f}")
@@ -470,7 +479,7 @@ def check_cutoff_insulation(report: Report, by_reference: dict[str, Part]) -> No
     offsets = cutoff_offsets()
     outside = parts.box(-5.0, contract.COVER[1] + 5.0, contract.COVER[2] - 5.0, contract.COVER[3] + 5.0, -20.0, 0.0) - cover - contract.cutoff_pocket_cavity()
     wall = clearance(contract.cutoff_pocket_cavity(), outside, exact_within=5.0)
-    report.record(wall >= contract.CUTOFF_POCKET_WALL - 0.05, "patient protection", f"cutoff pocket: one piece with the cover, its wall {contract.CUTOFF_POCKET_WALL} or thicker everywhere towards the outside",
+    report.record(wall >= contract.CUTOFF_POCKET_WALL - 1e-3, "patient protection", f"cutoff pocket: one piece with the cover, its wall {contract.CUTOFF_POCKET_WALL} or thicker everywhere towards the outside",
                   f"thinnest wall {wall:.2f} mm, no seam")
     through = min(clearance(shifted(metal, offset), outside, exact_within=5.0) for offset in offsets)
     report.record(through >= contract.CUTOFF_POCKET_WALL, "patient protection", "cutoff metal to the outside through the pocket wall, wherever the cutoff sits",
@@ -1368,36 +1377,58 @@ COVER_SLIDE = 3.0
 
 def check_cover_swing(report: Report, cover: Body, bottom_shell: Body, by_reference: dict[str, Part]) -> None:
     """Removal of the cover: the rear swings down about the lower front edge, then the cover slides back off
-    its hooks. Its pocket leaves the cutoff, the joints and the wires on the cell wherever they sit."""
+    its hooks. It stays free of the bottom shell, and its pocket keeps the printed-wall allowance and 0.1 to
+    the cutoff, its joints and the wires on the cell over the whole path, wherever they sit."""
     pivot = (contract.COVER[1] + parts.COVER_TAB_FOOT, 0.0, 0.0)
 
-    def swung(angle: float) -> manifold3d.Manifold:
-        return cover.manifold.translate((-pivot[0], 0, -pivot[2])).rotate((0.0, -angle, 0.0)).translate(pivot)
+    direction = (-math.cos(math.radians(COVER_SWING_DEGREES)), 0.0, -math.sin(math.radians(COVER_SWING_DEGREES)))
 
-    def positions():
+    def path():
         for angle in np.arange(0.25, COVER_SWING_DEGREES + 0.01, 0.25):
-            yield swung(angle)
-        direction = (-math.cos(math.radians(COVER_SWING_DEGREES)), 0.0, -math.sin(math.radians(COVER_SWING_DEGREES)))
+            yield f"{angle:.2f}°", float(angle), 0.0
         for step in np.arange(SWEEP_STEP, COVER_SLIDE + 0.01, SWEEP_STEP):
-            yield swung(COVER_SWING_DEGREES).translate(tuple(step * component for component in direction))
+            yield f"{COVER_SWING_DEGREES:.0f}° and {step:.2f} back", COVER_SWING_DEGREES, float(step)
+
+    def swung(angle: float, step: float) -> manifold3d.Manifold:
+        moved = cover.manifold.translate((-pivot[0], 0, -pivot[2])).rotate((0.0, -angle, 0.0)).translate(pivot)
+        return moved.translate(tuple(step * component for component in direction))
+
+    def swung_solid(angle: float, step: float) -> Solid:
+        moved = cover.part.solid.translate((-pivot[0], 0, -pivot[2])).rotate(Axis.Y, -angle).translate(pivot)
+        return moved.translate(tuple(step * component for component in direction))
 
     on_cell = contract.cell_cutoff(largest=True) + by_reference["CUT1-JOINTS"].solid + contract.cutoff_wires(to_slack=False)
     cell = by_reference["BT1"].solid
-    obstacles = [("bottom shell", bottom_shell.manifold)] + [
-        (f"cell with the cutoff at ({dx:+.2f}, {dy:+.2f})", to_manifold(to_mesh(shifted(on_cell + cell, (dx, dy)))))
-        for dx, dy in cutoff_offsets()
-    ]
-    worst = (0.0, "")
-    for moved in positions():
-        for label, obstacle in obstacles:
-            volume = overlap_volume(moved, obstacle)
-            if volume > worst[0]:
-                worst = (volume, label)
+    offsets = cutoff_offsets()
+    obstacles = [to_manifold(to_mesh(shifted(on_cell, offset))) for offset in offsets]
+    cells = [to_manifold(to_mesh(shifted(cell, offset))) for offset in offsets]
+    required = contract.PRINTED_PLANE_TOLERANCE + contract.CUTOFF_POCKET_FREE
+    shell_overlap = 0.0
+    screened = []
+    for where, angle, step in path():
+        moved = swung(angle, step)
+        shell_overlap = max(shell_overlap, overlap_volume(moved, bottom_shell.manifold))
+        for cell_body in cells:
+            shell_overlap = max(shell_overlap, overlap_volume(moved, cell_body))
+        for offset, obstacle in zip(offsets, obstacles):
+            screened.append((moved.min_gap(obstacle, 2.0), where, angle, step, offset))
+    # The meshes find the closest positions; OCCT measures those exactly.
+    smallest = (math.inf, "", "")
+    for _, where, angle, step, offset in sorted(screened)[:5]:
+        gap = clearance(swung_solid(angle, step), shifted(on_cell, offset), exact_within=5.0)
+        if gap < smallest[0]:
+            smallest = (gap, where, f"({offset[0]:+.2f}, {offset[1]:+.2f})")
     report.record(
-        worst[0] <= INTERFERENCE_TOLERANCE,
+        shell_overlap <= INTERFERENCE_TOLERANCE,
         "assembly path",
-        f"battery cover out: rear swung down {COVER_SWING_DEGREES:.0f}° about the hook edge, then slid {COVER_SLIDE:.0f} mm back, clear of the bottom shell and of the cell with the cutoff, its joints and wires wherever they sit",
-        f"largest overlap {worst[0]:.3f} mm³" + (f" with the {worst[1]}" if worst[1] else ""),
+        f"battery cover out: rear swung down {COVER_SWING_DEGREES:.0f}° about the hook edge, then slid {COVER_SLIDE:.0f} mm back, free of the bottom shell and the cell",
+        f"largest overlap {shell_overlap:.3f} mm³",
+    )
+    report.record(
+        smallest[0] >= required - 1e-6,
+        "assembly path",
+        "battery cover out and in: its pocket keeps the printed-wall allowance and 0.1 to the cutoff, its joints and wires over the whole path, wherever they sit",
+        f"smallest gap {smallest[0]:.3f} mm at {smallest[1]}, cutoff at {smallest[2]} (≥ {required:.2f})",
     )
 
 
@@ -1716,10 +1747,9 @@ def thin_region_reason(reference: str, region) -> str:
         if contract.COVER[1] - 0.5 < x < contract.COVER[1] + parts.COVER_TAB_REACH + 1.0 and z < contract.WALL_BOTTOM + 0.5:
             return "seat of a 45° hook tab"
     if reference in ("BC1", "FIX3"):  # the validation cover is the battery cover with its wire exit and groove
-        if x > contract.COVER[1] - 0.5 and z < contract.WALL_BOTTOM + 0.1:
-            return "45° hook tab"
-        if x < contract.COVER[0] + 3.5 or abs(y) > contract.COVER[3] - 3.5:
-            return "edge of the cover along the R3 outer edge"
+        at_outer_edge = x < contract.COVER[0] + 0.6 or abs(y) > contract.COVER[3] - 0.6
+        if at_outer_edge and z > contract.CELL_SEAT_Z - 0.4 and volume < 0.5:
+            return "taper where the flat inner face meets the R3 round of the outer edge"
     return ""
 
 
