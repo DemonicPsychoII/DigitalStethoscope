@@ -80,8 +80,10 @@ every board arrives with charging disabled (Release states).
   confirm the allocation.
 - Confirm with JLCPCB in writing: the 0.20 mm lands of U3 (BQ25185) and U15 (SN74AXC4T774) below the
   published 0.25 mm minimum, the U10 paste apertures as drawn (four arcs around the sound hole, 0.12 mm
-  stencil), Epoxy Filled & Capped vias in the exposed pads, and the dimensioned panel with its process rails
-  together with the order of 5 PCBs, 2 of them assembled with Standard PCBA.
+  stencil), Epoxy Filled & Capped vias in the exposed pads, the dimensioned panel with its process rails
+  together with the order of 5 PCBs, 2 of them assembled with Standard PCBA, and the two vias at J2 that lie
+  0.339 and 0.395 mm from a component hole ([ORDER-GUIDE.md](ORDER-GUIDE.md), "Written confirmations from
+  JLCPCB", 5).
 - Order the parts of the table above, the display screws (Misumi CBSTSE2-6: M2 × 6, head Ø4.0 × 0.5 mm,
   Torx T4, length +0/−0.4 mm), the display wire and the thermal gel for U14 (below);
   `Product/production/ordering-list.md` names the sources.

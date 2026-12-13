@@ -18,8 +18,8 @@ The statements of this guide are of three kinds:
   buttons, their order and their defaults may read differently. Where a label differs, select the option with the
   value of the "Select" column; where that value is not offered, stop and ask JLCPCB support.
 
-Whatever the form shows, the four written confirmations under "Before the order" decide: no payment without a
-"yes" to all four.
+Whatever the form shows, the five written confirmations under "Before the order" decide: no payment without a
+"yes" to all five.
 
 ## The smallest order
 
@@ -201,11 +201,19 @@ Ask JLCPCB support (chat or ticket, with the Gerber zip attached) before paying,
 >    Gerber unchanged. The short edges must stay free: the ESP32 module overhangs one of them by 6 mm, and the
 >    USB-C receptacle sits at the other. Please confirm that you accept the order of 5 PCBs, 2 of them assembled
 >    on the top side with Standard PCBA, in this panel.
+> 5. Your capabilities page lists "Pad Hole-to-Hole Spacing 0.45mm" in its drilling table. At the USB-C receptacle
+>    J2, two holes are closer than that to a component hole, measured wall to wall, at (u, v) in mm from the lower
+>    left corner of the outline: the GND via (0.30 mm hole) at (8.15, 18.75) lies 0.339 mm from the plated slot of
+>    J2 pad 2 (0.70 × 1.70 mm, at (6.93, 19.18)), which is on the same net, GND; the USB_CC2 via (0.30 mm hole) at
+>    (5.65, 20.95) lies 0.395 mm from J2's non-plated locating hole (0.65 mm, at (6.45, 20.61)). Will you build
+>    these two as designed?
 
-**Go:** a "yes" to 1 to 3 without conditions, and for 4 a dimensioned panel drawing that keeps both short edges
-free, with the written acceptance of 5 PCBs, 2 of them assembled with Standard PCBA. **Stop and ask again:** any
-answer that changes a land, an aperture, the via process or the outline, offers "plugged" or "tented" vias
-instead of filled and capped, puts a rail on a short edge, or leaves a geometry default unstated.
+**Go:** a "yes" to 1 to 3 and to 5 without conditions, and for 4 a dimensioned panel drawing that keeps both short
+edges free, with the written acceptance of 5 PCBs, 2 of them assembled with Standard PCBA. **Stop and ask again:**
+any answer that changes a land, an aperture, the via process or the outline, offers "plugged" or "tented" vias
+instead of filled and capped, puts a rail on a short edge, or leaves a geometry default unstated. **Do not pay** on a
+"no" to 5 or a request to change these holes: the two vias are moved first, which is a change of the board with
+its own release.
 
 **If JLCPCB does not take this board as Standard PCBA**, it takes it as Economic PCBA, which accepts single boards
 from 10 × 10 mm without rails and covers 6 layers, 0402 parts, 0.4 mm pitch and one assembled side
@@ -375,6 +383,8 @@ JLCPCB's engineers check the files and may hold the order with a question. Answe
 |---|---|
 | Pads of U3 or U15 are narrower than 0.25 mm / spacing below the standard | Build as designed; confirmed by support before the order (quote the reply). |
 | Vias in or beside pads (U3, U7, Q7 and the others of confirmation 3) | Keep them; Epoxy Filled & Capped as ordered. |
+| Via holes close to each other | Build as designed. 44 pairs of vias of different nets lie 0.450 to 0.498 mm apart, hole wall to hole wall, and vias of the same net at least 0.289 mm, above the "Via Hole-to-Hole Spacing 0.2mm" of the capabilities page (JLCPCB, *PCB capabilities*, https://jlcpcb.com/capabilities/pcb-capabilities, accessed 2026-12-13). |
+| Holes close to a component hole at J2 | As confirmed before the order (confirmation 5; quote the reply). |
 | The 0.6 mm hole at U10 is non-plated inside a copper ring / no paste over it | Correct: non-plated, ring and paste arcs as drawn. |
 | The board is smaller than 70 × 70 mm, rails are needed | Yes, on the two long edges only, as in the confirmed panel drawing. |
 | Parts not placed (SW1, J3, RT2, U14, R3, C29–C32; U17 on route 2) | Correct; they stay unplaced. |
