@@ -12,8 +12,9 @@ order guide of the board release names them.
 
 Prices are per unit or per pack, as the shop showed them on the date in the last column. "net"
 excludes and "gross" includes German VAT; Mouser prices come from the Part-DB supplier API and
-include VAT. Method: **browser** means the product page was read in a browser; **Part-DB API**
-means Mouser's data through the Part-DB supplier search.
+include VAT. Method: **browser** means the product page was read in a browser; **page fetch** means its
+text was fetched without a browser; **search listing** means a search engine's listing of the page;
+**Part-DB API** means Mouser's data through the Part-DB supplier search.
 
 ## Board parts JLCPCB does not place
 
@@ -24,7 +25,7 @@ means Mouser's data through the Part-DB supplier search.
 | Cell temperature sensor RT2: leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 %, bead Ø2.41 × 6.5 mm, AWG 30 leads 50 mm | TDK B57861S0103F040 | 1 | 4 | [DigiKey 495-2142-ND](https://www.digikey.de/en/products/detail/tdk/B57861S0103F040/739889), [LCSC C209896](https://www.lcsc.com/product-detail/C209896.html) | DigiKey 1.81 € net each, 10,492 in stock; LCSC US$0.48, 10,607 in stock | 2026-12-12, browser |
 | Temperature switch U14, SOT-563, bottom side | TI TMP390A2DRLR | 1 | 6 | [DigiKey 296-TMP390A2DRLRCT-ND](https://www.digikey.de/de/products/result?keywords=TMP390A2DRLR), [LCSC C5219772](https://www.lcsc.com/product-detail/C5219772.html) | DigiKey 0.692 € net each from 5, 7,590 in stock; LCSC US$0.42 | 2026-12-12, browser |
 | Timer U17 for the forced switch-off, SON-6: only when the board is ordered by the fallback of the order guide, step 0, which solders U17 by hand | TI TPS3420DDRYR | 1 (JLCPCB places it otherwise) | 6, conditional | [DigiKey 296-TPS3420DDRYRCT-ND](https://www.digikey.de/en/products/detail/texas-instruments/TPS3420DDRYR/4134658) | 1.50 € net each (1.091 € from 10), 2,644 in stock | 2026-12-12, browser |
-| Cell cutoff in RT2's lead: bimetal thermostat, TO-220-2 with copper bracket, normally closed, opens on rise at 40 ± 5 °C | Sensata Airpax 67L040 | 1 | 5 | [DigiKey 67L040](https://www.digikey.de/en/products/detail/sensata-airpax/67L040/5082088) | 9.662 € net each from 5, 48.31 € net for five (10.67 € for one) | 2026-12-12, browser |
+| Cell cutoff in RT2's lead: bimetal thermostat, TO-220-2 with copper bracket, normally closed, opens on rise at 40 ± 5 °C | Sensata Airpax 67L040 | 1 | 10 | [DigiKey 67L040](https://www.digikey.de/en/products/detail/sensata-airpax/67L040/5082088) | 9.287 € net each from 10, 92.87 € net for ten (9.662 € from 5, 10.67 € for one) | 2026-12-13, page fetch |
 | Charge setting resistor R3, 18.0 kΩ 1 %, 0402: the charger's ILIM/VSET, soldered by hand in bring-up item 3, when the board leaves the bench state | UNI-ROYAL 0402WGF1802TCE | 1 | the smallest pack, 100 | [LCSC C25762](https://www.lcsc.com/product-detail/Chip-Resistor-Surface-Mount_Uniroyal-Elec-0402WGF1802TCE_C25762.html) | US$0.0014 each from 100 | 2026-12-12, search listing |
 | Fallback resistor for R8, 499 kΩ 1 %, 0402: fitted only on a board whose converter start-up peak at TP41 exceeds 3.6 V (bring-up item 11) | UNI-ROYAL 0402WGF4993TCE | 0 | the smallest pack, 100 | [LCSC C25793](https://www.lcsc.com/product-detail/C25793.html) | about US$0.0014 each from 100 | 2026-12-13, search listing; part number from the LCSC page |
 
@@ -39,12 +40,13 @@ means Mouser's data through the Part-DB supplier search.
   (Murata NXFT15XH103) do not fit.
 - The cell cutoff (board release README, "Charge cut-off at the cell") takes RT2 off the charger's TS
   input above 35 to 45 °C at the cell. Every part goes through the part check on arrival, which takes only
-  a part that opens at a reading of 35.0 to 39.5 °C and closes again at 26 °C or above: 45 °C less 2.5 K for
-  the thermocouple and 3.0 K for the difference between the hottest point of the cell and the cutoff. If the
-  openings spread evenly or normally over Sensata's band of 35 to 45 °C, about four parts in ten pass; the
-  spread is not published. Five, DigiKey's first price break, give one accepted part for the first device
-  with a probability of about 0.9 (1 − 0.6⁵ = 0.92); the second board's part is bought after the first
-  device has passed, if none of the five is left. The smaller Airpax 66L040 (8-DIP, 10.16 × 6.35 × 3.30)
+  a part that opens at a reading of 35.0 to 39.3 °C and closes again at a reading of 27.7 °C or above: 45 °C
+  less 2.7 K for a class 1 thermocouple read with the UT320D and 3.0 K for the difference between the hottest
+  point of the cell and the cutoff, and 25.0 °C plus 2.7 K for the reset. The check accepts 34 to 43 % of the
+  parts if their openings spread normally or evenly over Sensata's band of 35 to 45 °C, and 15 to 18 % if
+  their resets spread evenly between Sensata's bounds; neither spread is published (board release README,
+  "Charge cut-off at the cell", Verification 1). Ten give at least one accepted part with a probability of
+  0.81 or more in either case, five only of 0.57 in the second; the parts left over serve the second board. The smaller Airpax 66L040 (8-DIP, 10.16 × 6.35 × 3.30)
   would fit on the cell's rear face, but DigiKey has none in stock and its marketplace sells it only from
   100 pieces (11.98 € each, 2026-12-12).
 - JLCPCB does not place R3: the BOM lists it as hand-soldered and the placement file leaves it out, so every
@@ -172,7 +174,7 @@ means Mouser's data through the Part-DB supplier search.
 | Closed headphones, 32 Ω, 3.5 mm plug | Sennheiser HD 200 PRO (507182) | – | 1 | [Thomann 467697](https://www.thomann.de/de/sennheiser_hd_200_pro.htm) | 65 € gross | 2026-12-01, browser |
 
 - The cutoff's part check, its check after wiring, bring-up items 2 to 5 and the validation of one device
-  (board release README, "Charge cut-off at the cell" and "Bring-up") need the two thermometers, the three
+  (board release README, "Charge cut-off at the cell" and "Bring-up") need the two thermometers, the four
   fine-wire thermocouples with their plugs, the two multimeters with the four hook leads, the push-button
   lead, the USB current meter, the aluminium piece, a hair dryer, a card and ice water; the validation runs
   in a room at 20 to 25 °C with the validation cover FIX3, printed on plate 6. Bought new, these and the

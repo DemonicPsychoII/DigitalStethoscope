@@ -1,6 +1,6 @@
 {
- "cad_head": "298e1a86a149d1409375890f627a431a59005a52",
- "board_head": "53ef11888cc4311f9f66ea6665359484fcfe1d8c",
+ "cad_head": "b0e258ce7b3b942666b14bbc1c9a111f7791608a",
+ "board_head": "d21f502e2c95f66d26cbff4c75fe4e9b7a3da28b",
  "board_step": "DigitalStethoscope-revB-board.step.zip",
  "units": "mm, housing coordinates: x to the front, y to the left, z up",
  "base": [
@@ -83,6 +83,7 @@
     "C15",
     "L1",
     "C36",
+    "R80",
     "C26",
     "R12",
     "R28",
@@ -120,7 +121,6 @@
     "R63",
     "C39",
     "C1",
-    "R80",
     "Y1",
     "U7",
     "C23",
@@ -160,7 +160,6 @@
     "R36",
     "R45",
     "R6",
-    "R79",
     "R66",
     "R5",
     "R29",
@@ -197,6 +196,7 @@
     "U5",
     "R8",
     "C42",
+    "R79",
     "Q7",
     "R19",
     "R27",
@@ -1287,6 +1287,25 @@
    "triangles": 380
   },
   {
+   "reference": "R80",
+   "name": "1k, R_0402",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     110.05,
+     -11.5,
+     15.56
+    ],
+    [
+     110.55,
+     -10.5,
+     15.91
+    ]
+   ],
+   "triangles": 340
+  },
+  {
    "reference": "C26",
    "name": "220uF 6.3V, C_1206",
    "group": "pcb",
@@ -2064,25 +2083,6 @@
     ]
    ],
    "triangles": 380
-  },
-  {
-   "reference": "R80",
-   "name": "1k, R_0402",
-   "group": "pcb",
-   "designators": [],
-   "bounds": [
-    [
-     110.05,
-     -11.5,
-     15.56
-    ],
-    [
-     110.55,
-     -10.5,
-     15.91
-    ]
-   ],
-   "triangles": 340
   },
   {
    "reference": "Y1",
@@ -2883,25 +2883,6 @@
    "triangles": 340
   },
   {
-   "reference": "R79",
-   "name": "1k, R_0402",
-   "group": "pcb",
-   "designators": [],
-   "bounds": [
-    [
-     108.72,
-     -11.5,
-     15.56
-    ],
-    [
-     109.22,
-     -10.5,
-     15.91
-    ]
-   ],
-   "triangles": 340
-  },
-  {
    "reference": "R66",
    "name": "100k, R_0402",
    "group": "pcb",
@@ -3603,6 +3584,25 @@
     ]
    ],
    "triangles": 380
+  },
+  {
+   "reference": "R79",
+   "name": "1k, R_0402",
+   "group": "pcb",
+   "designators": [],
+   "bounds": [
+    [
+     108.72,
+     -11.5,
+     15.56
+    ],
+    [
+     109.22,
+     -10.5,
+     15.91
+    ]
+   ],
+   "triangles": 340
   },
   {
    "reference": "Q7",

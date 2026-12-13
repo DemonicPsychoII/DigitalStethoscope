@@ -176,7 +176,7 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   more over the bottom wall's lip with the cover at its rear stop and the hook and lip tips each 0.15
   short;
 - the wires of the charge cut-off validation, from RT2's wire pad 1, from TP37, from the adapter lead
-  at J3 and the cell's leads, and from the three thermocouples, each along its path out of the closed
+  at J3 and the cell's leads, and from the four thermocouples, each along its path out of the closed
   housing through the exit of the validation cover FIX3, clear of every part;
 - a region of a check that a board leaves empty passes only for the J3 body, which a board may place
   elsewhere; every other empty region fails;
@@ -500,8 +500,9 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
 
 0. Measure the bought parts before any of them is changed: the display module's pad row and
    standoff bores (Display), the cell's thickness, length and width, the lens, and each cell cutoff in the part check of
-   the board release README (opens at a reading of 35.0 to 39.5 °C and closes again at 26 °C or above,
-   two cycles, read with a type K thermocouple of class 2 or better). A module, cell, lens or cutoff
+   the board release README (opens at a reading of 35.0 to 39.3 °C and closes again at a reading of
+   27.7 °C or above, two cycles, read with a class 1 type K thermocouple and a UNI-T UT320D or a
+   thermometer of at least its accuracy). A module, cell, lens or cutoff
    outside its range stays unchanged and goes back.
 1. Solder SW1, J3, U14, the J2 stakes, RT2 and the cell cutoff in RT2's lead by hand; R3 stays off the
    board (bench state). Cut the cutoff's leads to 4, slide a 2.4/1.2 heat-shrink sleeve over each lead,

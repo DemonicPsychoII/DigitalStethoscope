@@ -483,7 +483,7 @@ them.
 it takes RT2 off the charger's TS input, and charging stops. RT2 on the cell stops charging below 1.9 to
 6.3 °C and above 50.8 to 58.8 °C; U14 on the board stops it at 38 ± 1.5 °C and reads at most about half of
 the cell's temperature through the gel. The board release README ("Charge cut-off at the cell", "Release
-states") gives the part check of every cutoff, the board check of every board, the validation of one device
+states") gives the part check of every cutoff, the board check of every board, the validation of every device
 and the release state each of them sets. For the validation, in a room at 20 to 25 °C, the device is
 closed with the validation cover FIX3, a copy of the battery cover with an exit through its plate behind
 the cell, at x 3.25…10.1, y −7.95…−1.1, which passes the 5.9 × 4.5 body of the cell's plug and of the
