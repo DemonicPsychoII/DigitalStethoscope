@@ -3,7 +3,7 @@
 | Folder or file | Content |
 |---|---|
 | [design-notes.md](design-notes.md) | Block diagram, power tree, pin map, design decisions with their data-sheet references, differences from the housing interface |
-| `altium/` | Altium Designer project `DigitalStethoscope.PrjPcb`: five schematic sheets, PCB, `DigitalStethoscope.SchLib` and `DigitalStethoscope.PcbLib`, output job `DigitalStethoscope.OutJob`. The PCB embeds the module's 3D model and every model under 1 MB; the complete board model is the release STEP |
+| `altium/` | Altium Designer project `DigitalStethoscope.PrjPcb`: five schematic sheets, PCB, `DigitalStethoscope.SchLib` and `DigitalStethoscope.PcbLib`, output job `DigitalStethoscope.OutJob`. The PCB embeds the module's 3D model and every model under 1 MB except those of the chip resistors, capacitors and inductors; the complete board model is the release STEP |
 | [altium/scripts/](altium/scripts/) | Scripts that build the Altium project from the KiCad design inside Altium Designer 26 and export its copper |
 | `kicad/` | Source design in KiCad 9: schematic, PCB, project library, 3D models |
 | [kicad/generator/](kicad/generator/) | Generator scripts; `design.py` holds every part, net and position |

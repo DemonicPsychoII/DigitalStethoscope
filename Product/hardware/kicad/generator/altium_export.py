@@ -224,14 +224,19 @@ def custom_pad_region(pad, transform, owner, writer):
 
 ALTIUM_MODEL_LIMIT = 1_000_000  # bytes; Altium embeds each model in the PcbDoc, which stays under 5 MiB
 ALTIUM_LARGE_MODELS_KEPT = {"WIRELM-SMD_ESP32-S3-WROOM-1.step"}
+# KiCad's models of chip resistors, capacitors and inductors; Altium embeds one copy per part.
+CHIP_MODEL = re.compile(r"[RCL]_\d{4}_\d{4}Metric\.step")
 
 
 def model_records(footprint, prefix, owner, writer, flipped=False):
-    """3D bodies for the Altium PCB. The LCSC package models of 1 to 3 MB stay out, except the module's,
-    because Altium embeds every model in the PcbDoc; the release STEP from KiCad has all of them."""
+    """3D bodies for the Altium PCB. The LCSC package models of 1 to 3 MB stay out, except the module's, and so
+    do the chip resistors, capacitors and inductors, because Altium embeds every model in the PcbDoc once per
+    part; the release STEP from KiCad has all of them."""
     for model in footprint.Models():
         path = pathlib.Path(model.m_Filename.replace("${KIPRJMOD}", str(PROJECT)))
         filename = path.name
+        if CHIP_MODEL.fullmatch(filename):
+            continue
         if path.exists() and path.stat().st_size > ALTIUM_MODEL_LIMIT and filename not in ALTIUM_LARGE_MODELS_KEPT:
             continue
         offset = model.m_Offset
