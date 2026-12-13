@@ -1,6 +1,6 @@
 {
- "cad_head": "05d77e33ad4c3cfbab470ed2a9ffad1e8dcfb88a",
- "board_head": "d3ac6d4b43474798589acc218530b186554e9be6",
+ "cad_head": "c946db6fc0c29a343d50e416e9a0092939a41e30",
+ "board_head": "39e9c0ac283edb23c8745e009b95cf67ce186046",
  "board_step": "DigitalStethoscope-revB-board.step.zip",
  "units": "mm, housing coordinates: x to the front, y to the left, z up",
  "base": [
