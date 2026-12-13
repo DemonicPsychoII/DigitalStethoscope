@@ -22,9 +22,10 @@ slicing in [../plates/](../plates/). The single parts in print orientation are i
 | Test sections: rear plugs, thumb dish, cutoff pocket | TST1, TST2, TST3 | 1 each | [plate-6-test-sections](plate-6-test-sections.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.20mm Strength @BBL X1C |
 | Validation cover (fixture): the battery cover with the wire exit of the charge cut-off validation | FIX3 | 1 | [plate-6-test-sections](plate-6-test-sections.gcode.3mf) | PETG, Bambu PETG Basic @BBL X1C | 0.20mm Strength @BBL X1C |
 
-Print plate 6 first: its sections try the real plugs in the rear openings, the thumb-dish bridge, and the
-bridged ceiling of the cutoff pocket with the real cutoff, all with the shells' settings; the validation
-cover FIX3 prints with them, with the battery cover's settings. The shells carry designed supports (two tubes under the rear bosses of the bottom
+Print plate 6 first, and plate 1 once its sections have passed: they try the real plugs in the rear
+openings, the thumb-dish bridge, and the bridged ceiling of the cutoff pocket with the real cutoff, all
+with the shells' settings, and the pocket section takes the knock of the steel ball (assembly plan, Q1).
+The validation cover FIX3 prints with them, with the battery cover's settings. The shells carry designed supports (two tubes under the rear bosses of the bottom
 shell, a ring in the lens pocket of the top shell), which break out before assembly; the slicer adds
 none.
 
