@@ -112,16 +112,16 @@ LEDGE_INNER_Y = contract.COVER[3] + SPLIT_CLEARANCE  # inner edge of the bottom-
 COVER_BOSS_BOTTOM_Z = contract.COVER_BOSS_BOTTOM_Z
 COVER_BOSS_RIB_BOTTOM_Z = contract.COVER_BOSS_RIB_BOTTOM_Z
 COVER_CAPTIVE_RING = (2.2, 0.6)  # hole and thickness of the ring the screw threads through once, at the inner face
-# The cover's inner face is the print plane at 1.6, so the tabs end there. Beside the adapter flange and
-# wider towards the cover's sides, their lip stands 1.3 high at its root and 0.8 at its tip, and its width
-# times the square of its root height exceeds that of the 2.0 cover's tabs.
+# Each front tab ends in a hook whose flat underside lies over a lip of the bottom wall. The cover prints
+# inner face down and the bottom shell outer face down, so both faces print as top surfaces, and an
+# outward pull on the cover presses the hook straight onto the lip without pushing the cover rearwards.
 COVER_TAB_Y = (10.5, 18.0)  # |y| range of the two front hook tabs, beside the adapter flange
-COVER_TAB_FOOT = 0.3  # vertical front face of a tab above the underside
-COVER_TAB_REACH = 0.8  # tab tip in front of the cover edge
+COVER_TAB_FOOT = 0.3  # front face of a tab below its hook, in front of the cover edge
+COVER_TAB_REACH = 1.3  # hook tip in front of the cover edge
+COVER_TAB_UNDERSIDE_Z = 0.8  # flat underside of a hook; 0.8 of hook above it, the lip below it 0.65 thick
 COVER_TAB_HEADROOM = 0.35  # space above the tabs so the cover can swing out about their lower edge
 COVER_COLUMN_NOTCH_RADIUS = (contract.ADAPTER_COLUMN_DIAMETER + 0.4) / 2 + 1.2 + SPLIT_CLEARANCE
 COVER_LABEL = (30.3, 20.8, 0.2, 47.45)  # recess for a 30 × 20 label: length, width, depth, centre x; in front of the cutoff pocket
-COVER_NAIL_NOTCH = (1.8, 8.0, 0.4, 5.0)  # depth in x from the rear face, width, height, centre y; 1.2 of cover stays above it
 # The cover forms the rear R3 edge up to the bottom-wall top, so the rear wall of the bottom shell
 # over the cover ends 1.2 or more thick instead of in a feather edge. Where these y ranges cross the
 # rear edge, the bottom shell comes down to the underside through notches in the cover, so that the
@@ -526,9 +526,9 @@ def lens_pocket_support() -> Solid:
 def battery_cover_shape(clearance: float = 0.0, tab_headroom: float = 0.0) -> Solid:
     """Battery cover plate with its two front hook tabs, grown by ``clearance`` for the bottom-shell cut.
 
-    The tabs lean forward at 45°: the bottom wall in front of the cover overlaps them from inside,
-    so the cover front cannot drop once the rear screw holds the cover against the tabs. The plate
-    has a notch at the front middle so that 1.2 of bottom wall stays around the adapter opening.
+    Each tab's hook lies over a lip of the bottom wall in front of the cover, so the cover front
+    cannot drop while the rear screw holds the cover. The plate has a notch at the front middle so
+    that 1.2 of bottom wall stays around the adapter opening.
     """
     rear_x, front_x, _, half_width = contract.COVER
     z_min, z_max = -1.0, contract.WALL_BOTTOM + clearance
@@ -536,14 +536,13 @@ def battery_cover_shape(clearance: float = 0.0, tab_headroom: float = 0.0) -> So
     plate -= cylinder_z(*contract.ACOUSTIC_HOLE, 2 * (COVER_COLUMN_NOTCH_RADIUS - clearance), z_min - 1, z_max + 1)
     for (foot_y_min, foot_y_max), foot_front_x in zip(COVER_REAR_FEET_Y, COVER_REAR_FEET_FRONT_X):
         plate -= box(rear_x - 2.0, foot_front_x - clearance, foot_y_min + clearance, foot_y_max - clearance, z_min - 1, z_max + 1)
-    shift = 0.414 * clearance  # the 45° face moves by clearance × (√2 − 1) along z where it meets a vertical face
-    foot, reach = COVER_TAB_FOOT, COVER_TAB_REACH
+    foot, reach, underside = COVER_TAB_FOOT, COVER_TAB_REACH, COVER_TAB_UNDERSIDE_Z
     top = contract.WALL_BOTTOM + max(clearance, tab_headroom)
     profile = [
         (front_x - 1.0, z_min),
         (front_x + foot + clearance, z_min),
-        (front_x + foot + clearance, foot - shift),
-        (front_x + reach + clearance, reach - shift),
+        (front_x + foot + clearance, underside - clearance),
+        (front_x + reach + clearance, underside - clearance),
         (front_x + reach + clearance, top),
         (front_x - 1.0, top),
     ]
@@ -558,7 +557,7 @@ def cover_cut_for_bottom_shell() -> Solid:
 
 
 def cover_tab_backing() -> Solid:
-    """Thickens the bottom wall above the hook tabs so that the 45° overlap does not end in a thin edge."""
+    """Thickens the bottom wall above the hook tabs, whose pockets in the bottom shell reach above the wall."""
     front_x = contract.COVER[1]
     blocks = []
     for side in (1, -1):
@@ -760,8 +759,6 @@ def battery_cover_solid(markings: bool = MARKINGS) -> Solid:
     cover -= cone_z(cover_x, cover_y, SCREW_HEAD_RECESS_M2_5 + 2 * EDGE_CHAMFER + 0.04, SCREW_HEAD_RECESS_M2_5 - 0.04, boss_face - 0.02, boss_face + EDGE_CHAMFER + 0.02)
     cover -= cylinder_z(cover_x, cover_y, SCREW_CLEARANCE_M2_5, boss_face - 1, contract.CELL_SEAT_Z - ring_thickness)
     cover -= cylinder_z(cover_x, cover_y, ring_hole, boss_face - 1, contract.CELL_SEAT_Z + 1)
-    notch_depth, notch_width, notch_height, notch_y = COVER_NAIL_NOTCH
-    cover -= box(-1, notch_depth, notch_y - notch_width / 2, notch_y + notch_width / 2, -1, notch_height)
     label_length, label_width, label_depth, label_x = COVER_LABEL
     cover -= box(label_x - label_length / 2, label_x + label_length / 2, -label_width / 2, label_width / 2, -1, label_depth)
     cover -= contract.cutoff_pocket_cavity()
@@ -982,10 +979,11 @@ def gel_gauge() -> Part:
 
 
 # Validation cover: the battery cover with an exit for the wires of the charge cut-off validation through
-# its plate behind the cell, beside the cell connector, wide enough for the cell's crimped plug and the
-# adapter's header, and a groove in its inner face for the thermocouple on the cell's underside, so that
-# the cell lies flat on it.
-VALIDATION_SLOT = (3.35, 9.3, -7.8, -1.7)  # x and y ranges
+# its plate behind the cell, beside the cell connector, and a groove in its inner face for the thermocouple
+# on the cell's underside, so that the cell lies flat on it. The exit passes the 5.9 × 4.5 body of the
+# cell's crimped plug and of the adapter's header either way round with about 0.47 on each side; 1.25 or
+# more of cover remains to the foot notch, the counterbore and the pocket's lead room.
+VALIDATION_SLOT = (3.25, 10.1, -7.95, -1.1)  # x and y ranges
 VALIDATION_GROOVE = (0.4, 1.4)  # depth, width
 VALIDATION_GROOVE_PATH = ((34.0, 0.0), (31.9, -3.4), (5.0, -3.4))
 VALIDATION_THERMOCOUPLE_TIPS = {"cell's underside, under the middle of the cover": (34.0, 0.0)}

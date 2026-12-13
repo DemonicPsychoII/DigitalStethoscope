@@ -191,7 +191,7 @@ face. All top-side parts sit on z 15.6, the bottom-side part hangs from z 14.0.
 | LENS1 | Cover lens, flat mineral watch glass | — | 51.0 | 0 | 26.3…27.3 | Ø36.0 ± 0.1 × 1.0 | bonded into its pocket with a ring of 3M 467MP outside the window, 0.30 proud of the top face | — | [33], [39] |
 | J4 | Display connection: eight wire pads at 1.5 pitch in a row along y, with the harness soldered on | top | 30.8…32.1, centres 31.45 | −6.25…+5.15, pad 1 at +4.70, pad 8 at −5.80 | 15.6…17.1 with the joints | pads and joints inside the zone, behind the module board | wires arrive from +x | u 29.1…30.4, v 11.75…23.15 | [der] |
 | BT1 | Cell Jauch LP103450JH+PCM+PTC, 2 wires 70 mm | — | 10.0…62.0 | −17.25…+17.25 | 1.6…11.6, 1.6…12.6 after cycling | 52.0 × 34.5 × 10.0, 11.0 after cycling | flat, leads at the rear end | — | [18] |
-| BC1 | Battery cover, PETG, one piece with the pocket of the cell cutoff | — | 0…64.0 | −19.0…+19.0 | −5.49…1.6 | 64.0 × 38.0 plate 1.6 thick, R3 corners; its inner face flat at z 1.6, the cell seat; forms the rear R3 edge up to z 1.6; screw boss Ø7.6, 1.9 proud of the outer face; cutoff pocket below the outer face: inside x 11.70…30.78, y −1.32…+11.82, ceiling at −4.29 with 45° chamfers 0.69 wide, and its lead room x 4.40…12.70, y +0.21…+10.29, ceiling at −2.94 with chamfers 0.3 wide; walls and floor 1.2, outer edges chamfered 0.8 to 1.0; outside x 3.20…31.98, y −2.52…+13.02, down to −5.49; nail notch 0.4 deep | screw at x 5.5, y −12.0 | — | section 8 |
+| BC1 | Battery cover, PETG, one piece with the pocket of the cell cutoff | — | 0…65.3 | −19.0…+19.0 | −5.49…1.6 | 64.0 × 38.0 plate 1.6 thick, R3 corners; its inner face flat at z 1.6, the cell seat; forms the rear R3 edge up to z 1.6; screw boss Ø7.6, 1.9 proud of the outer face; cutoff pocket below the outer face: inside x 11.70…30.78, y −1.32…+11.82, ceiling at −4.29 with 45° chamfers 0.69 wide, and its lead room x 4.40…12.70, y +0.21…+10.29, ceiling at −2.94 with chamfers 0.3 wide; walls and floor 1.2, outer edges chamfered 0.8 to 1.0; outside x 3.20…31.98, y −2.52…+13.02, down to −5.49; hooks at y ±10.5…18.0 reaching x 65.3, underside at z 0.8 | screw at x 5.5, y −12.0 | — | section 8 |
 | CUT1 | Cell cutoff Sensata Airpax 67L040, bimetal thermostat in RT2's lead, normally closed, opens at 40 ± 5 °C | **cell** | 13.0…28.24 | +0.42…+10.58 | −3.1…1.6 | 15.24 ± 0.74 (lead exit to bracket end) × 10.16 ± 0.13 × 4.70 ± 0.25; two leads at 5.08 pitch towards −x, cut to 4, each with its joint in a heat-shrink sleeve Ø2.4 reaching to x 7.0 | copper bracket flat on the cell's underside under a strip of polyimide tape across the body, placed within 0.3; inside the battery cover's pocket | — | [40] |
 | AD1 | Chestpiece adapter | — | column 69.0; flange 64.5…81.5; neck 64.5…79.0 | column 0; flange ±10.0, ±13.0 at x 75.5…81.5; neck ±6.0 | column 0…13.25; flange −2.0…0; neck −14.5…−2.0 | column Ø9.0 | section 9 | — | [der] |
 | PAD1 | Chestpiece support pad, elastomer | — | 103.0 | 0 | −1.8…0 | Ø39.0 × 1.0, widened to Ø42.0 over the rear half; half ring 0.8 high around the rear half of the bell, 0.2 from its flank; all of it trimmed to the flat underside, 0.1 inside the start of the R3 edge (\|y\| ≤ 18.9, x ≤ 121.9) | bonded to the housing underside; the Ø38 bell rim rests on it; the half ring takes side and rearward loads on the head, and the open front half lets the head slide on along its stem | — | [der] |
@@ -277,9 +277,12 @@ force very low and gives no figure [38]. A trial closing shows the contact befor
   is pulled.
 - **Battery cover:** a 1.6 plate that forms the rear underside, x 0…64.0, y ±19.0, R3 corners, its inner face flat at the cell seat, z 1.6; at the rear it forms the R3 edge up to z 1.6, and the rear wall of the bottom shell comes down to 0.15 above it, so it ends at its full thickness. The cover prints with its inner face on the plate, so all it carries stands out of its outer face.
 - **Cell cutoff and its pocket:** the cell cutoff in RT2's lead, Sensata Airpax 67L040 (TO-220, 10.16 × 4.70, 15.24 from the leads to the bracket end [40]), does not fit on the cell's rear face beside J3 or between the cell and the PCB. Its copper bracket lies flat on the cell's underside, x 13.0…28.24, y +0.42…+10.58, the face that a warm surface or the sun on the battery cover heats first, its leads towards the cell's rear face. The battery cover carries a pocket for it, printed in one piece with the cover; the cell rests on the cover's inner face around the pocket, so nothing presses the cutoff against the pouch at any cell thickness. Cells are measured and taken at 51.5 to 52.0 long and 34.0 to 34.5 wide; the cutoff, placed from the cell's rear face and +y side within 0.3, then sits 0.8 to 1.3 from its nominal place. The pocket leaves 0.25 around the largest part under its tape, and around its sleeved joints, wherever they sit, for a printed wall 0.15 off and 0.1; 0.55 or more below them, for a printed height 0.15, a sag of 0.3 of the bridged ceiling and 0.1; and 0.31 to its 45° ceiling chamfers, for a printed wall and height together. Its end walls stand 0.25 further back, so that the cover's swing keeps those 0.25. Its walls and floor are 1.2 thick, without a seam, and it stands 5.49 below the cover's outer face over the body and 4.14 over the lead room. Along any path the cutoff keeps 8.0 or more to the cover's edge gap, to the gaps round the rear feet, to the seam under the rear wall and to the cover screw. The cutoff moves to a new cell with the NTC.
-  Two 45° tabs at its front edge, at y ±10.5…18.0, 0.3 to 0.8 high on their 45° face, hook under the bottom wall in front of the
-  cover, beside the adapter flange; one ISO 7045 M2.5 × 6 screw at x 5.5, y −12.0 holds its rear
-  end. A boss Ø7.6, 1.9 proud of the outer face, takes a counterbore Ø5.6 × 2.3, so the head
+  Two tabs at its front edge, at y ±10.5…18.0 beside the adapter flange, end in hooks 1.3 in front of
+  the edge, 0.8 thick, whose flat underside lies over a lip of the bottom wall 0.65 thick, 0.15 below
+  it; with the cover at its rear stop, 0.15 back, and the hook and lip tips each printed 0.15 short,
+  0.40 of hook remains over the lip. One ISO 7045 M2.5 × 6 screw at x 5.5, y −12.0 holds its rear
+  end. The cover has no opening aid: with the screw out, the pocket gives the grip that swings its rear
+  down about the hooks. A boss Ø7.6, 1.9 proud of the outer face, takes a counterbore Ø5.6 × 2.3, so the head
   (Ø5.0 × 2.1 [17]) sits flush on 1.2 of material with the captive ring at the inner face; the
   bottom-shell boss stands on the inner face, and 4.8 of thread engages its insert. The front
   edge has a notch R6.05 around the adapter opening, so 1.2 of bottom wall stays between them.
@@ -483,15 +486,18 @@ the cell's temperature through the gel. The board release README ("Charge cut-of
 states") gives the part check of every cutoff, the board check of every board, the validation of one device
 and the release state each of them sets. For the validation, in a room at 20 to 25 °C, the device is
 closed with the validation cover FIX3, a copy of the battery cover with an exit through its plate behind
-the cell, at x 3.5…6.5, y −7.0…−2.0, and a groove 0.4 × 1.4 in its inner face from x 34.0, y 0 along
-y −3.0 to the exit. Its wires, each along a path the fit check keeps free, leave through that exit: a
-wire from RT2's wire pad 1 and one from TP37 (CE), both coming down between the rear wall and J3 at x 3.0
-to 3.6, y −0.4 to +0.7, the second over the bulkhead at z 12.9; the adapter lead at J3 with the cell's
-leads, the adapter's header and the cell's plug lying below the cover; the thermocouple on the PCB bottom
-at x 53.2, y −2.0, outside the gauge FIX2 and the largest gel spread, its wire along y −0.4; and the two
-thermocouples on the cell's underside, at x 34.0, y 0, under the middle of the cover, and at x 21.0,
-y −3.0, beside the cutoff's pocket, in the groove. These are the one exception to a free PCB bottom over
-the cell bay. After the validation the device is closed with its own battery cover.
+the cell, at x 3.25…10.1, y −7.95…−1.1, which passes the 5.9 × 4.5 body of the cell's plug and of the
+adapter's header either way round, and a groove 0.4 × 1.4 in its inner face from x 34.0, y 0 to x 31.9,
+y −3.4 and along y −3.4 to the exit. Its wires, each along a path the fit check keeps free, leave through
+that exit: a wire from RT2's wire pad 1 and one from TP37 (CE), both coming down between the rear wall and
+J3 at x 3.0 to 3.6, y −0.4 to +0.7, the second over the bulkhead at z 12.9; the adapter lead at J3 with
+the cell's leads, the adapter's header and the cell's plug lying below the cover; the thermocouple on the
+PCB bottom at x 53.2, y −2.0, outside the gauge FIX2 and the largest gel spread, its wire along y −0.4;
+the thermocouple on the cell's top face at x 36.0, y 8.0, its wire along the PCB bottom and down behind
+the cell; the thermocouple on the cutoff's bracket, its wire under the cutoff's body, between the sleeves
+and up through the pocket's lead room; and the thermocouple on the cell's underside at x 34.0, y 0, under
+the middle of the cover, in the groove. These are the one exception to a free PCB bottom over the cell
+bay. After the validation the device is closed with its own battery cover.
 
 **Conditions of use.** Charging and use follow the release state of the device (board release README,
 Release states). Charge at room temperature, not in direct sun or on a warm surface. No use on a patient

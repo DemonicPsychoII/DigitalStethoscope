@@ -1432,6 +1432,48 @@ def check_cover_swing(report: Report, cover: Body, bottom_shell: Body, by_refere
     )
 
 
+COVER_HOOK_OVERLAP_MINIMUM = 0.2  # mm, half the 0.4 nozzle's line at the hook's tip still bears on the lip
+CONTACT_VOLUME = 1e-3  # mm³, overlap of two meshes that counts as contact
+
+
+def rear_travel(cover: manifold3d.Manifold, obstacles: list[manifold3d.Manifold], limit: float = 1.0) -> float:
+    """How far the cover moves towards the rear before it meets one of the obstacles."""
+    low, high = 0.0, limit
+    for _ in range(14):
+        middle = (low + high) / 2
+        moved = cover.translate((-middle, 0.0, 0.0))
+        if any(overlap_volume(moved, obstacle) > CONTACT_VOLUME for obstacle in obstacles):
+            high = middle
+        else:
+            low = middle
+    return low
+
+
+def check_cover_retention(report: Report, cover: Body, bottom_shell: Body, by_reference: dict[str, Part]) -> None:
+    """The hooks hold the cover front: with the cover at its rear stop and the hook tip and the lip tip each
+    printed one plane tolerance short, the hook still lies over the bottom wall's lip."""
+    front_x = contract.COVER[1]
+    ring_thickness = parts.COVER_CAPTIVE_RING[1]
+    # The screw's shank in the cover's clearance hole; at the captive ring the thread cuts its own way.
+    shank = by_reference["SCR-BC"].solid & parts.box(-10, 20, -30, 0, contract.COVER_HEAD_SEAT_Z + 0.05, contract.CELL_SEAT_Z - ring_thickness - 0.05)
+    travel = rear_travel(cover.manifold, [bottom_shell.manifold, to_manifold(to_mesh(shank))])
+    overlaps = []
+    for side in (1, -1):
+        y_min, y_max = sorted((side * parts.COVER_TAB_Y[0], side * parts.COVER_TAB_Y[1]))
+        tip_x = (cover.part.solid & parts.box(front_x, front_x + 5.0, y_min, y_max, -1.0, contract.WALL_BOTTOM + 1.0)).bounding_box().max.X
+        underside_z = (cover.part.solid & parts.box(tip_x - 0.05, tip_x + 1.0, y_min, y_max, -1.0, contract.WALL_BOTTOM + 1.0)).bounding_box().min.Z
+        lip_x = (bottom_shell.part.solid & parts.box(front_x, tip_x + 1.0, y_min, y_max, -1.0, underside_z)).bounding_box().min.X
+        overlaps.append(tip_x - lip_x)
+    release = min(overlaps)
+    held = release - travel - 2 * contract.PRINTED_PLANE_TOLERANCE
+    report.record(
+        held >= COVER_HOOK_OVERLAP_MINIMUM - 1e-6,
+        "assembly path",
+        f"battery cover hooks over the bottom wall's lip, the cover at its rear stop, hook and lip tips each {contract.PRINTED_PLANE_TOLERANCE:.2f} short",
+        f"{held:.2f} mm over the lip; released after {release:.2f} of rearward travel, rear stop at {travel:.2f} (≥ {COVER_HOOK_OVERLAP_MINIMUM:.2f})",
+    )
+
+
 # 4. Acoustic channel
 
 
@@ -1745,11 +1787,14 @@ def thin_region_reason(reference: str, region) -> str:
         if abs(y) > parts.LEDGE_INNER_Y - 0.5 and z < contract.WALL_BOTTOM + 0.3:
             return "edge of the bottom-wall strip along the R3 outer edge beside the battery cover"
         if contract.COVER[1] - 0.5 < x < contract.COVER[1] + parts.COVER_TAB_REACH + 1.0 and z < contract.WALL_BOTTOM + 0.5:
-            return "seat of a 45° hook tab"
+            return "lip of the bottom wall under a hook of the battery cover, printed on the plate"
     if reference in ("BC1", "FIX3"):  # the validation cover is the battery cover with its wire exit and groove
         at_outer_edge = x < contract.COVER[0] + 0.6 or abs(y) > contract.COVER[3] - 0.6
         if at_outer_edge and z > contract.CELL_SEAT_Z - 0.4 and volume < 0.5:
             return "taper where the flat inner face meets the R3 round of the outer edge"
+        in_hook = x > contract.COVER[1] + parts.COVER_TAB_FOOT and parts.COVER_TAB_Y[0] - 0.3 < abs(y) < parts.COVER_TAB_Y[1] + 0.3
+        if in_hook and z > parts.COVER_TAB_UNDERSIDE_Z - 0.2 and thickness >= 0.45:
+            return "hook of a front tab, 0.8 thick: the first four layers on the plate"
     return ""
 
 
@@ -1832,6 +1877,7 @@ def main() -> int:
     check_assembly_order(report, bodies_by_reference, arguments.pcb_step is not None)
     check_paths(report, bodies_by_reference, arguments.pcb_step is not None)
     check_cover_swing(report, bodies_by_reference["BC1"], bodies_by_reference["HSG-B"], by_reference)
+    check_cover_retention(report, bodies_by_reference["BC1"], bodies_by_reference["HSG-B"], by_reference)
     check_validation_wiring(report, bodies_by_reference, fixtures[2])
     check_acoustic_channel(report, by_reference["AD1"], by_reference["GASKET1"])
     check_plugs(report, by_reference)
