@@ -76,9 +76,9 @@
       "print_note": "inner face on the plate; the screw boss and the cutoff pocket stand up, the pocket's ceilings bridged",
       "designed_supports": 0,
       "print_size": [
-        65.05,
+        64.45,
         38.0,
-        6.76
+        7.09
       ]
     },
     {
@@ -282,9 +282,9 @@
       "print_note": "as the battery cover, with its settings",
       "designed_supports": 0,
       "print_size": [
-        65.05,
+        64.45,
         38.0,
-        6.76
+        7.09
       ]
     },
     {
@@ -348,9 +348,9 @@
       "print_note": "as the part it is cut from",
       "designed_supports": 0,
       "print_size": [
-        29.0,
-        16.66,
-        6.76
+        29.98,
+        17.14,
+        7.09
       ]
     }
   ],

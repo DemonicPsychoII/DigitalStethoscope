@@ -1,5 +1,5 @@
 {
- "cad_head": "9bd7caa0d999ac2c3347aafed6ed7f1048d90122",
+ "cad_head": "ed0292d7fd388000e651a55db949ce6c2b353615",
  "board_head": "53ef11888cc4311f9f66ea6665359484fcfe1d8c",
  "board_step": "DigitalStethoscope-revB-board.step.zip",
  "units": "mm, housing coordinates: x to the front, y to the left, z up",
@@ -429,7 +429,7 @@
      17.69
     ]
    ],
-   "triangles": 11700
+   "triangles": 11648
   },
   {
    "reference": "HSG-B-SUPPORT",
@@ -459,15 +459,15 @@
     [
      0.35,
      -19.0,
-     -5.16
+     -5.49
     ],
     [
-     65.4,
+     64.8,
      19.0,
      1.6
     ]
    ],
-   "triangles": 5536
+   "triangles": 5504
   },
   {
    "reference": "W1",
