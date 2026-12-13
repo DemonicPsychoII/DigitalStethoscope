@@ -1,0 +1,33 @@
+* 3.3 V converter TPS63802 U5: load step from 50 mA to 420 mA (the 3V3 budget's peak) and back after start-up,
+* forced PWM, at the corner with the least margin: cell 3.0 V and the smallest effective capacitance.
+* Needs Texas Instruments' TPS63802 PSpice transient model TPS63802_TRANS.LIB (README.md); the runner copies
+* it into the work folder when --vendor-models names its folder.
+* The smallest effective capacitance of C5, C6, C7 and C11 at their DC bias (Samsung data) and tolerance limit is
+* computed by run_simulations.py.
+.include params.inc
+.lib TPS63802_TRANS.LIB
+* reltol, abstol and vntol relaxed: with the defaults the vendor model stalls in a time-step loop at a cell
+* voltage of 3.0 V during the soft start.
+.options tnom=25 reltol=0.003 abstol=1e-9 vntol=1e-5
+.save V(3v3_converter)
+.param cell={cell_cut_off}
+.param input_capacitance={input_capacitance_minimum}
+.param output_capacitance={output_capacitance_minimum}
+Vsys vsys 0 {cell}
+C5 vsys 0 {input_capacitance}
+Venable buck_enable 0 PWL(0 0 100u 0 101u {cell})
+XU5 0 buck_enable buck_feedback 0 buck_switch_input buck_switch_output vsys power_good vsys 3v3_converter TPS63802_TRANS
+L1 buck_switch_input buck_switch_output {value_L1} Rser=20m
+* ESR 3 mOhm: below the 10 mOhm that TI lists for 22 uF 0603 capacitors, so the damping is not overstated.
+Coutput 3v3_converter 0 {output_capacitance} Rser=3m
+R8 3v3_converter buck_feedback {value_R8}
+R9 buck_feedback 0 {value_R9}
+* The module's idle load as a resistor of 3.3 V / 50 mA, and 370 mA more from 0.9 ms to 1.4 ms.
+Rload 3v3_converter 0 66
+Iload 3v3_converter 0 PWL(0 0 0.9m 0 0.901m 370m 1.4m 370m 1.401m 0)
+.tran 0 1.8m 0
+.meas tran settled FIND V(3v3_converter) AT 0.89m
+.meas tran load_step_minimum MIN V(3v3_converter) FROM 0.9m TO 1.4m
+.meas tran load_release_maximum MAX V(3v3_converter) FROM 1.4m TO 1.8m
+.meas tran ripple_at_420ma PP V(3v3_converter) FROM 1.3m TO 1.4m
+.end

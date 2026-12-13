@@ -1,15 +1,5 @@
 [
  {
-  "nets": [
-   "3V3",
-   "BATTERY_TEMPERATURE",
-   "BUCK_FEEDBACK",
-   "CHARGER_FAULT",
-   "GND",
-   "I2C_CLOCK",
-   "POWER_BUTTON_GATE",
-   "START_STOP_BUTTON",
-   "UART_TRANSMIT"
-  ]
+  "nets": []
  }
 ]

@@ -1,0 +1,25 @@
+* Cell temperature network on TS of the BQ25185 (U3): cold cut-off, cold resume and the TS hot trip
+* over the tolerances of the TS current, the TS thresholds, R40 and the NTC, Monte Carlo.
+* sensor 1: leaded cell NTC RT2 (JP4 bridged 1-2, as delivered); sensor 2: board NTC RT1 (JP4 bridged 2-3).
+* The node "temperature" carries the NTC temperature in degrees Celsius as a voltage.
+.include params.inc
+.options tnom=25
+.func x(T) {1/(T+273.15)-1/298.15}
+.step param sensor list 1 2
+.step param run 1 400 1
+.param k_its=mc(1,its_tolerance) k_r40=mc(1,resistor_tolerance)
+.param r25_tolerance=if(sensor==1,ntc_cell_r25_tolerance,ntc_board_r25_tolerance)
+.param b_tolerance=if(sensor==1,ntc_cell_b_tolerance,ntc_board_b_tolerance)
+.param k_r25=mc(1,r25_tolerance) k_b=mc(1,b_tolerance)
+.param vcold=mc(vcold_typical,vcold_tolerance) vcold_exit=mc(vcold_exit_typical,vcold_exit_tolerance)
+.param vhot=mc(vhot_typical,vhot_tolerance)
+.param b1=if(sensor==1,ntc_cell_b1,ntc_board_b1) c1=if(sensor==1,ntc_cell_c1,ntc_board_c1)
+Vtemperature temperature 0 0
+Its 0 ts {its_typical*k_its}
+R40 ts ntc {max(value_R40*k_r40,1m)}
+Rntc ntc 0 R=ntc_r25*k_r25*exp(k_b*(b1*x(V(temperature))+c1*x(V(temperature))**2))
+.dc Vtemperature -15 120 0.02
+.meas dc cold_cutoff FIND V(temperature) WHEN V(ts)=vcold
+.meas dc cold_resume FIND V(temperature) WHEN V(ts)=vcold_exit
+.meas dc hot_cutoff_ts FIND V(temperature) WHEN V(ts)=vhot
+.end

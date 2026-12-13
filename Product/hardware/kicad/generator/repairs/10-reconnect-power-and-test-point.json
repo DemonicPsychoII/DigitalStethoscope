@@ -1,9 +1,0 @@
-[
- {
-  "nets": ["VBAT"],
-  "remove": ["657b5d18", "8a79e5ae", "0ee6b330", "1ed09f4b", "aff8a94e"]
- },
- {
-  "nets": ["BUCK_FEEDBACK", "UART_TRANSMIT"]
- }
-]

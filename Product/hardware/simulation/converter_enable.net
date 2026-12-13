@@ -1,0 +1,41 @@
+* Converter enable: D6 (BAT54C) OR-s VBUS through R46 and the power latch (VSYS through Q1 and R47) onto EN of
+* the TPS63802 U5; R11 pulls EN down. DC operating points per scenario, at 0, 25 and 85 degrees Celsius.
+*   1  USB only, VBUS at its minimum            5  latch only, cell at 4.2 V, D6 reverse leakage at 85 C
+*   2  USB only, VBUS at its maximum            6  latch only, cell at 4.2 V, D6 reverse leakage at 25 C
+*   3  latch only, cell at the 3.0 V cut-off    7  both off, cell at 4.2 V, Q1 drain leakage at 55 C
+*   4  latch only, cell at 4.2 V                8  both off, cell at 4.2 V, Q1 drain leakage at 25 C
+*                                               9  as 5 with twice the reverse leakage of D6
+* Without USB, VBUS is a node loaded by the dividers R43/R44 and R50/R51; leakage of D6 diode 1 can lift it.
+.include params.inc
+.include models/datasheet_models.lib
+.lib standard.dio
+.options tnom=25
+.param p_channel_threshold=p_channel_threshold_typical n_channel_threshold=n_channel_threshold_typical
+.step temp list 0 25 85
+.step param scenario list 1 2 3 4 5 6 7 8 9
+.param vbus={table(scenario,1,vbus_minimum,2,vbus_maximum,3,0,4,0,5,0,6,0,7,0,8,0,9,0)}
+.param vsys={table(scenario,1,0,2,0,3,cell_cut_off,4,cell_full,5,cell_full,6,cell_full,7,cell_full,8,cell_full,9,cell_full)}
+.param latch={table(scenario,1,0,2,0,3,1,4,1,5,1,6,1,7,0,8,0,9,1)}
+.param d6_leakage={table(scenario,1,0,2,0,3,0,4,0,5,bat54_reverse_current_85,6,bat54_reverse_current_25,7,0,8,0,9,2*bat54_reverse_current_85)}
+.param q1_leakage={table(scenario,1,0,2,0,3,0,4,0,5,0,6,0,7,ao3401a_drain_leakage_55,8,ao3401a_drain_leakage_25,9,0)}
+Vbus_source vbus_source 0 {vbus}
+Rbus_source vbus_source vbus {if(vbus>0,0.01,1e12)}
+Rbus_load vbus 0 {1/(1/(value_R43+value_R44)+1/(value_R50+value_R51))}
+Vsys vsys 0 {vsys}
+Vgate power_button_gate 0 {if(latch>0,0,vsys)}
+MQ1 buck_enable_switch power_button_gate vsys vsys AO3401A_SWITCH
+Bq1_leakage vsys buck_enable_switch I={q1_leakage}
+R47 buck_enable_switch buck_enable_latch {value_R47}
+D6_latch buck_enable_latch buck_enable BAT54
+R46 vbus buck_enable_usb {value_R46}
+D6_usb buck_enable_usb buck_enable BAT54
+* Reverse current of diode 1 from the data-sheet curve at 3.3 V, scaled with the reverse voltage.
+Bd6_leakage buck_enable buck_enable_usb I={d6_leakage}*max(0,V(buck_enable,buck_enable_usb))/3.3
+R11 buck_enable 0 {value_R11}
+Vdummy dummy 0 0
+Rdummy dummy 0 1k
+.dc Vdummy 0 1 1
+.meas dc enable FIND V(buck_enable) AT 0
+.meas dc vbus_node FIND V(vbus) AT 0
+.meas dc usb_power_sense FIND V(vbus)*value_R51/(value_R50+value_R51) AT 0
+.end

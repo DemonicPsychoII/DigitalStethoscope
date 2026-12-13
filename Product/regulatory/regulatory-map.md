@@ -112,6 +112,7 @@ Harmonised status is taken from the Commission's Summary List of harmonised stan
 - **Company/legal entity**: manufacturer of record, PRRC (Art. 15; can be external for micro/small enterprises), product-liability insurance, stiftung ear / LUCID / EUDAMED accounts, GS1 company prefix for UDI.
 - **Notified body** (class IIa): ISO 13485 QMS audit and Annex IX technical documentation assessment. Expect a long lead time. Find candidates in NANDO under MDR codes such as MDA 0306/0311/0315 (codes not verified).
 - **Test house**: IEC 60601-1 (+ CB report), IEC 60601-1-2 EMC, RED radio/EMC/SAR-exposure (EN 300 328, EN 301 489-1/-17, EN 62479), ISO 10993 biocompatibility lab (or material data), battery (IEC 62133-2/UN 38.3 from the cell supplier).
+- **Component makers**: TDK's T5848 datasheet states that its sensors "should not be used or sold [...] in any other life critical applications such as medical equipment" [TDK T5848]. A series device with this microphone needs TDK's written approval of the medical use, or a microphone whose maker permits it; the purchasing controls of EN ISO 13485 §7.4 cover that evidence.
 - **Clinical**: a clinical investigation is probably not needed if bench and literature data are enough (MDCG 2023-7 discussion; project assumption). Any study on patients in Germany goes through BfArM via DMIDS (MPDG Kapitel 4).
 
 ---
@@ -133,6 +134,7 @@ Harmonised status is taken from the Commission's Summary List of harmonised stan
 - [MDCG 2025-10] Post-market surveillance, Dec 2025. https://health.ec.europa.eu/document/download/a9ad86b7-1b8e-4bae-beb4-48b2b3ed2f05_en?filename=mdcg_2025-10_en.pdf
 - [MDCG 2023-3] rev.2 Vigilance Q&A, Jan 2025. https://health.ec.europa.eu/document/download/af1433fd-ed64-4c53-abc7-612a7f16f976_en?filename=mdcg_2023-3_en.pdf
 - [MDCG 2019-13] rev.1 Sampling of technical documentation, Dec 2024. https://health.ec.europa.eu/document/download/36268741-3591-4130-ad21-b09487ff2074_en?filename=md_mdcg_2019_13_sampling_mdr_ivdr_en.pdf
+- [TDK T5848] TDK InvenSense, *T5848 Bottom Port I²S Digital Output Multi-Mode Microphone*, DS-000479 Rev 1.1, 15 September 2026, last page (notice on life-critical applications). https://d17t6iyxenbwp1.cloudfront.net/s3fs-public/2026-10/DS-000479%20T5848%20Datasheet%20v1.1.pdf, accessed 2026-12-03.
 - [MDCG 2025-6] FAQ MDR/IVDR and AI Act, Jun 2025. https://health.ec.europa.eu/document/download/b78a17d7-e3cd-4943-851d-e02a2f22bbb4_en?filename=mdcg_2025-6_en.pdf
 - MDCG guidance index: https://health.ec.europa.eu/medical-devices-sector/new-regulations/guidance-mdcg-endorsed-documents-and-other-guidance_en
 - [Decision 2025/2371] Commission Decision (EU) 2025/2371 of 26 Nov 2025, OJ L 27.11.2025, Eudamed functionality. https://eur-lex.europa.eu/eli/dec/2025/2371/oj

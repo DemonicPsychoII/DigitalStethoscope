@@ -1,0 +1,28 @@
+* Cell temperature network on TS of the BQ25185 (U3) with the closed cell cutoff in series with the cell NTC RT2:
+* cold cut-off, cold resume, hot trip, hot resume and the 90 mV button-press level at all 256 corners of the TS
+* current, R40, NTC R25, NTC B and the four thresholds, for a closed cutoff of 0 ohm and of cutoff_closed_maximum
+* (contact resistance and the added lead). The open cutoff leaves TS without a path to ground.
+.include params.inc
+.options tnom=25
+.func x(T) {1/(T+273.15)-1/298.15}
+.func corner_sign(index,bit) {2*(floor(index/2**bit)-2*floor(index/2**(bit+1)))-1}
+.step param contact list 0 1
+.step param corner 0 255 1
+.param k_its={1+its_tolerance*corner_sign(corner,0)} k_r40={1+resistor_tolerance*corner_sign(corner,1)}
+.param k_r25={1+ntc_cell_r25_tolerance*corner_sign(corner,2)} k_b={1+ntc_cell_b_tolerance*corner_sign(corner,3)}
+.param vcold={vcold_typical*(1+vcold_tolerance*corner_sign(corner,4))}
+.param vcold_exit={vcold_exit_typical*(1+vcold_exit_tolerance*corner_sign(corner,5))}
+.param vhot={vhot_typical*(1+vhot_tolerance*corner_sign(corner,6))}
+.param vhot_exit={vhot_exit_typical*(1+vhot_exit_tolerance*corner_sign(corner,7))}
+Vtemperature temperature 0 0
+Its 0 ts {its_typical*k_its}
+R40 ts link {max(value_R40*k_r40,1m)}
+Rcutoff link ntc {max(contact*cutoff_closed_maximum,1m)}
+Rntc ntc 0 R=ntc_r25*k_r25*exp(k_b*(ntc_cell_b1*x(V(temperature))+ntc_cell_c1*x(V(temperature))**2))
+.dc Vtemperature -15 90 0.01
+.meas dc cold_cutoff FIND V(temperature) WHEN V(ts)=vcold
+.meas dc cold_resume FIND V(temperature) WHEN V(ts)=vcold_exit
+.meas dc hot_cutoff_ts FIND V(temperature) WHEN V(ts)=vhot
+.meas dc hot_resume FIND V(temperature) WHEN V(ts)=vhot_exit
+.meas dc button_ts FIND V(temperature) WHEN V(ts)=0.09
+.end

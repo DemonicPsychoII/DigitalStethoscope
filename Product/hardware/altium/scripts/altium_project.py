@@ -21,6 +21,7 @@ import design  # noqa: E402
 ALTIUM_SHARED = pathlib.Path("C:/Users/Public/Documents/Altium/AD26")
 SHEETS = ["power", "mcu", "audio", "interface", "test"]
 OUTPUT_ROOT = rf"..\releases\rev-{design.REVISION}\altium-outputs"
+INTERNAL_PLANE_IDS = (16842753, 16842754, 16842755)
 
 
 def write_lines(path: pathlib.Path, lines: list[str]) -> None:
@@ -58,9 +59,28 @@ def find_output(source: dict[str, str], output_type: str) -> dict[str, str]:
 def metric(item: str) -> str:
     item = item.replace("GerberUnit=Imperial", "GerberUnit=Metric").replace("Units=Imperial", "Units=Metric")
     item = re.sub(r"NumberOfDecimals=\d", "NumberOfDecimals=5", item)
+    # The drill formats in millimetres are 4:2 to 4:4; the template's two integer digits end at 99.99999 mm,
+    # inside the 114.3 mm board.
+    if "Record=DrillView" in item:
+        item = re.sub(r"NumberOfUnits=\d", "NumberOfUnits=4", item)
+        item = item.replace("NumberOfDecimals=5", "NumberOfDecimals=4")
     item = item.replace("GenerateSeparatePlatedNonPlatedFiles=False", "GenerateSeparatePlatedNonPlatedFiles=True")
     item = item.replace("GenerateDrilledSlotsG85=False", "GenerateDrilledSlotsG85=True")
+    # KiCad plots the ring of every plated hole on an inner signal layer, connected or not.
+    item = item.replace("IncludeUnconnectedMidLayerPads=False", "IncludeUnconnectedMidLayerPads=True")
+    # The Gerber output plots the three internal planes (layer ids of Internal Plane 1 to 3) too.
+    planes = ",".join(f"{layer}~1" for layer in INTERNAL_PLANE_IDS)
+    item = re.sub(r"(\|Plot\.Set=SerializeLayerHash\.Version~2,ClassName~TLayerToBoolean)((?:,\d+~\d)*)",
+                  lambda match: match.group(1) + match.group(2) + ("," + planes if str(INTERNAL_PLANE_IDS[0]) not in match.group(2) else ""),
+                  item)
     return item
+
+
+def placed_parts_only(block: dict[str, str]) -> dict[str, str]:
+    """Pick and place without the parts of kind Standard (No BOM): the hand-soldered, unplaced and unassembled parts."""
+    key = "Configuration#_Item1"
+    value = re.sub(r"\|IncludeStandardNoBOM=\w+", "", block[key])
+    return {**block, key: value.replace("|IncludeVariations=", "|IncludeStandardNoBOM=False|IncludeVariations=")}
 
 
 def write_outjob() -> None:
@@ -73,7 +93,7 @@ def write_outjob() -> None:
         (find_output(fabrication, "Gerber"), "Fabrication", True),
         (find_output(fabrication, "NC Drill"), "Fabrication", True),
         (find_output(sentinel, "ODB"), "Fabrication", False),
-        (find_output(assembly, "Pick Place"), "Assembly", False),
+        (placed_parts_only(find_output(assembly, "Pick Place")), "Assembly", False),
         (find_output(assembly, "BOM_PartType"), "Assembly", False),
         (find_output(assembly, "Schematic Print"), "Documentation", False),
         (find_output(assembly, "Assembly"), "Documentation", False),

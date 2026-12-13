@@ -1,0 +1,19 @@
+* Headphone output, left channel: TLV320DAC3100 driver (ideal voltage source), C23 and C24 in parallel,
+* the ferrite bead FB3 (its DC resistance; its impedance rises far above the audio band), the bleed R20 and the headphone. The right channel has the 10 kohm bleed R21
+* and is less loaded. Capacitance: nominal x DC-bias retention at the common mode x tolerance limit.
+.include params.inc
+.options tnom=25
+.step param load list 16 32 64 300
+.step param capacitance_case list -1 0 1
+.param capacitance_factor={coupling_retention*(1+coupling_tolerance*capacitance_case)}
+Vdriver headphone_left_driver 0 AC 1
+C23 headphone_left_driver headphone_left_coupled {value_C23*capacitance_factor}
+C24 headphone_left_driver headphone_left_coupled {value_C24*capacitance_factor}
+RFB3 headphone_left_coupled headphone_left {ferrite_bead_resistance}
+R20 headphone_left 0 {value_R20}
+Rheadphone headphone_left 0 {load}
+.ac dec 200 1 100k
+.meas ac level_1khz FIND mag(V(headphone_left)) AT 1k
+.meas ac level_20hz FIND mag(V(headphone_left)) AT 20
+.meas ac corner WHEN mag(V(headphone_left))=0.70711*level_1khz RISE=1
+.end

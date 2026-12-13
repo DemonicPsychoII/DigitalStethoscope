@@ -1,0 +1,8 @@
+[
+ {"nets": ["1V8", "1V8_MICROPHONE"], "layers": ["F.Cu", "In2.Cu", "B.Cu"]},
+ {"nets": ["GND"], "area": [61.0, 9.0, 69.0, 22.0]},
+ {"nets": ["GND"], "area": [42.0, 10.0, 54.0, 20.0]},
+ {"nets": ["GND"], "area": [39.0, 21.0, 43.0, 25.0]},
+ {"nets": ["HEADPHONE_LEFT_DRIVER"], "layers": ["F.Cu"]},
+ {"nets": ["CHARGER_STATUS", "CHARGER_FAULT", "USB_CC2", "DISPLAY_CLOCK_MCU", "MICROPHONE_CHANNEL_SELECT", "EXPANDER_INTERRUPT", "BATTERY_TEMPERATURE_NTC", "FUEL_GAUGE_ALERT", "I2C_CLOCK", "I2C_DATA"], "layers": ["F.Cu", "In2.Cu", "B.Cu"]}
+]
