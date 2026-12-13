@@ -120,7 +120,7 @@ Take it only when route 1 has not put U17 into the library by the time the board
 
 - **Order:** in Step 5, set U17 to "do not place"; C36 beside it is still placed. The matching screen then shows
   60 matched lines (29 Basic, 31 Extended) and ten lines not placed (SW1, J3, RT2, U14, U17, R3 and C29 to C32),
-  and JLCPCB places 154 parts per board with 516 SMD pads. Buy 6 TPS3420DDRYR at DigiKey for delivery to you
+  and JLCPCB places 156 parts per board with 520 SMD pads. Buy 6 TPS3420DDRYR at DigiKey for delivery to you
   (€1.50 each, €9.00; page above); the four spares cover parts lost in placing. U17's Extended feeder fee of
   $1.53 drops out of the assembly price.
 - **How hard it is:** U17 is a SON-6 (DRY) of 1.45 × 1.00 mm with 0.5 mm pitch and no leads; its six pads, about
@@ -169,7 +169,7 @@ The quantities are for this order: two assembled boards and spares.
 | J3 | JST B2B-PH-K-S(LF)(SN) | 4 | 2 boards, 2 spares; where a shop sells only larger packs, buy the pack |
 | RT2 | TDK B57861S0103F040 | 4 | 2 boards, 2 spares for a lead damaged while taping or soldering |
 | U14 | TI TMP390A2DRLR | 6 | 2 boards, 4 spares: a SOT-563 soldered by hand on the bottom side |
-| Cell cutoff in RT2's lead | Sensata Airpax 67L040 (second source Airpax 66L040) | 5 | the part check accepts readings of 35.0 to 39.5 °C opening and 26 °C or above reset, about four parts in ten; five give one accepted part for the first device with a probability of about 0.9 (€48.31 at DigiKey's price for 5, €9.662 each, 2026-12-12); the second board is built after the first device has passed, so its part is bought then if none of the five is left (README, "Charge cut-off at the cell") |
+| Cell cutoff in RT2's lead | Sensata Airpax 67L040 (second source Airpax 66L040) | 10 | the part check accepts an opening at a reading of 35.0 to 39.3 °C and a reset at 27.7 °C or above: 34 to 43 % of the parts, or 15 to 18 % if the resets spread evenly over Sensata's bounds (README, "Charge cut-off at the cell", Verification 1). Ten give at least one accepted part with a probability of 0.81 or more in either case, five only of 0.57 in the second; at DigiKey's price for 5, €9.662 each on 2026-12-12, ten cost at most €96.62. Parts left over serve the second board |
 | R3 | 18.0 kΩ 1 % 0402, UNI-ROYAL 0402WGF1802TCE (LCSC C25762) | the shop's smallest pack | JLCPCB does not place R3, so the boards arrive with charging disabled; it is soldered by hand at Bring-up item 3 (README, "Release states") |
 | U17 | TI TPS3420DDRYR | 6, route 2 only | Step 0 |
 | R8 fallback | 499 kΩ 1 % 0402, UNI-ROYAL 0402WGF4993TCE (LCSC C25793) | the shop's smallest pack | replaces R8 (511 kΩ) only on a board whose converter start-up peak exceeds 3.6 V (README, Bring-up item 11) |

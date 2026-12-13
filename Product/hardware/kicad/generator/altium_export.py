@@ -390,6 +390,13 @@ def custom_rules() -> list[tuple[str, str, str, float]]:
     rules = []
     for name, condition, constraint, value in re.findall(
             r'\(rule "([^"]+)"\s*\(condition "([^"]+)"\)\s*\(constraint (\w+) \(min ([\d.]+)mm\)\)\)', text):
+        # "A.Type != 'Zone' && B.Type != 'Zone' && (...)" keeps the pours out of the rule; in Altium the
+        # component scope holds no polygon, and the second scope leaves out the primitives of the polygons.
+        # A clearance rule matches these with InPolygon; IsPolygon is not valid in it.
+        no_zones = "A.Type != 'Zone' && B.Type != 'Zone' && " in condition
+        condition = condition.replace("A.Type != 'Zone' && B.Type != 'Zone' && ", "").strip()
+        if no_zones and condition.startswith("(") and condition.endswith(")"):
+            condition = condition[1:-1]
         references = re.findall(r"[AB]\.(?:Parent == |intersectsCourtyard\()'([^']+)'", condition)
         terms = re.split(r"\s*(?:\|\||&&)\s*", condition)
         if len(references) != len(terms) or constraint not in ("clearance", "hole_clearance"):
@@ -398,7 +405,7 @@ def custom_rules() -> list[tuple[str, str, str, float]]:
         if "&&" in condition:
             scope1, scope2 = components, components
         else:
-            scope1, scope2 = components, "All"
+            scope1, scope2 = components, "Not InPolygon" if no_zones else "All"
         rules.append((name, scope1, scope2, constraint, float(value)))
     if text.count("(rule ") != len(rules):
         raise SystemExit("a rule of the .kicad_dru file has no Altium translation")
@@ -417,7 +424,9 @@ def export_rules(board, writer):
         writer.add("RULE", kind, name, scope1, scope2, ";".join(f"{key}={int(round(value))}" for key, value in values.items()))
 
     # A keep-out region holds no copper; with a gap above zero Altium tests copper that lies inside it.
-    rule("CLEARANCE", "KeepOutEdges", "IsKeepOut", "All", gap=1000, hole=1000)
+    # The pours are solid regions of KiCad's fill, which reaches up to a keep-out's edge and stays out of it.
+    rule("CLEARANCE", "KeepOutEdges", "IsKeepOut", "Not IsRegion", gap=1000, hole=1000)
+    rule("CLEARANCE", "KeepOutPours", "IsKeepOut", "IsRegion", gap=0, hole=0)
     hole_rules = [item for item in custom_rules() if item[3] == "hole_clearance"]
     copper_rules = [item for item in custom_rules() if item[3] == "clearance"]
     non_plated = "IsPad And OnMultiLayer And IsPadHoleValid And Not PadIsPlated"
@@ -429,6 +438,14 @@ def export_rules(board, writer):
         rule("CLEARANCE", name.title().replace(" ", ""), f"({scope1}) And {non_plated}", scope2,
              gap=value * millimetre, hole=value * millimetre, footprint_pads_exempt=1)
     rule("CLEARANCE", "NonPlatedHoles", non_plated, "All", gap=hole_clearance, hole=hole_clearance, footprint_pads_exempt=1)
+    # A KiCad pour keeps its own clearance to the copper of other nets; the polygons of its nets keep the same.
+    pour_clearances = {}
+    for zone in board.Zones():
+        if not zone.GetIsRuleArea() and not zone.IsTeardropArea() and zone.GetLayer() not in PLANE_LAYERS:
+            pour_clearances.setdefault(zone.GetLocalClearance() or 0, set()).add(zone.GetNetname())
+    for index, (clearance, nets) in enumerate(sorted(pour_clearances.items(), key=lambda entry: -entry[0])):
+        members = " Or ".join(f"InNet('{net}')" for net in sorted(nets))
+        rule("CLEARANCE", f"PourClearance{index + 1}", f"InPolygon And ({members})", "All", gap=clearance, hole=hole_clearance)
     for name, scope1, scope2, _, value in copper_rules:
         rule("CLEARANCE", name.title().replace(" ", "").replace("-", ""), scope1, scope2, gap=value * millimetre,
              hole=hole_clearance)
@@ -464,6 +481,13 @@ def export_rules(board, writer):
          hole_maximum=max([via_hole] + [via.GetDrillValue() for via in vias]))
     holes = [max(pad.GetDrillSize().x, pad.GetDrillSize().y) for footprint in board.GetFootprints() for pad in footprint.Pads()]
     rule("HOLESIZE", "HoleSize", minimum=settings.m_MinThroughDrill, maximum=max(holes + [via_hole]))
+    # A KiCad plane keeps its clearance from the 0.6 mm land of a via that passes it; Altium measures the
+    # clearance of an internal plane from the hole, so its rule adds the width of the via's ring.
+    plane_clearance = max((zone.GetLocalClearance() or 0) for zone in board.Zones()
+                          if zone.GetLayer() in PLANE_LAYERS and not zone.GetIsRuleArea())
+    rule("PLANECLEARANCE", "PlaneClearance", f"Not ({non_plated})", gap=plane_clearance + (via_size - via_hole) / 2)
+    # A non-plated hole has no land; KiCad's planes keep the hole clearance from it.
+    rule("PLANECLEARANCE", "PlaneClearanceNonPlatedHoles", non_plated, gap=hole_clearance)
     rule("ANNULARRING", "MinimumAnnularRing", minimum=settings.m_ViasMinAnnularWidth)
     rule("HOLETOHOLE", "HoleToHoleClearance", gap=settings.m_HoleToHoleMin)
     # Copper on the signal layers; the plane layers keep their own pull-back from the edge.
@@ -573,9 +597,14 @@ def export_board(writer):
             writer.add("NREGION", LAYERS[zone.GetLayer()], zone.GetNetname(), len(points), *flat)
         elif zone.GetLayer() in PLANE_LAYERS:
             if zone.GetNetname() != nets_of_planes[zone.GetLayer()]:
-                writer.add("SPLIT", LAYERS[zone.GetLayer()], zone.GetNetname(), len(points), *flat)
+                # The split line runs on the zone's outline and is as wide as the gap KiCad keeps between the
+                # two zones. Altium connects a via to a split plane only with room to the line's centre, which a
+                # line that follows the fill's notches around nearby vias does not leave.
+                clearance = zone.GetLocalClearance() or 0
+                writer.add("SPLIT", LAYERS[zone.GetLayer()], zone.GetNetname(), nm(clearance), len(points), *flat)
         else:
-            writer.add("POLY", LAYERS[zone.GetLayer()], zone.GetNetname(), zone.GetAssignedPriority(), len(points), *flat)
+            # The pour goes over as KiCad's fill, solid regions of its net, so that both tools put out the same
+            # copper.
             for layer in zone.GetLayerSet().Seq():
                 if not zone.HasFilledPolysForLayer(layer):
                     continue

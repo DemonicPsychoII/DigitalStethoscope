@@ -3,17 +3,22 @@
 Run with KiCad's Python after finish.py:  "<KiCad 9>/bin/python.exe" silkscreen.py
 
 - Footprint silkscreen that touches a solder-mask opening or lies within 0.3 mm of the board edge
-  moves to the fabrication layer, where it still shows in the assembly drawings.
+  moves to the fabrication layer, where it still shows in the assembly drawings. A line thinner than
+  JLCPCB's 0.15 mm minimum gets that width first.
 - Each reference designator takes the first free place around its part (above, below, left, right,
   then turned), 1.0 mm high with a 0.17 mm stroke; where no place is free it is hidden on the
   silkscreen. The assembly drawings and the test-point map of release.py print every designator.
   Test points carry their number alone ("36" for TP36) as a board text. Order: the parts of
-  design.SILKSCREEN_REQUIRED, the one with the fewest free places first; then the other test points;
-  then the other jumpers, connectors, ICs, transistors and diodes, which like the required parts may
-  also stand up to REQUIRED_REACH from their part; then the large parts; then the small passives.
-  Function labels, test-point numbers and these required designators may stand over vias that the
-  solder mask covers on that side, where no other place is free. The silkscreen removes no via.
-- A filled dot marks pin 1 of every diode, transistor and IC.
+  design.SILKSCREEN_REQUIRED, the parts soldered by hand first, then by free_places(); then the other
+  test points; then design.SILKSCREEN_PREFERRED; then the other jumpers, connectors, ICs, transistors and
+  diodes; then the large parts; then the small passives. Required designators may also stand up to
+  REQUIRED_REACH from their part. Function labels, test-point numbers and designators may stand over vias
+  that the solder mask covers on that side, where no other place is free. The silkscreen removes no via.
+- A designator farther than REFERENCE_REACH from its part gets a leader, a line of at most LEADER_SEGMENTS
+  straight pieces through free silkscreen to the part; a designator that is not required and gets no
+  leader is hidden.
+- A filled dot marks pin 1 of every diode, transistor and IC, where it keeps DOT_TO_MASK from the pads and
+  pin 1 is the pad nearest to it.
 - Board texts: the labels of design.SILKSCREEN_LABELS (name and revision, serial-number field,
   function labels), the pin-1 mark of J5 and the short pad labels of design.PIN_LABELS, each level
   with its pad. Other board texts are deleted. The "+" of the cell connector J3 is drawn as two
@@ -41,6 +46,7 @@ import sexp  # noqa: E402
 
 TEXT_HEIGHT = 1.0  # JLCPCB minimum legend text height
 TEXT_THICKNESS = 0.17  # JLCPCB minimum line width 0.15 mm; its preferred width-to-height ratio of 1:6
+LINE_MINIMUM = 0.15  # JLCPCB minimum silkscreen line width; thinner footprint and board lines get this width
 SILK_TO_MASK = 0.2  # JLCPCB 0.15 mm, plus room for the Altium stroke font, which reaches below its anchor
 SILK_TO_SILK = 0.1
 SILK_TO_EDGE = 0.3
@@ -53,6 +59,7 @@ PLACEMENT_MARGIN = 0.05  # KiCad computes text boxes slightly differently after 
 REFERENCE_REACH = 1.5  # largest gap between a designator and its part body
 TEST_POINT_REACH = 2.5  # largest gap between a test-point number and its pad
 REQUIRED_REACH = 3.0  # a designator that must stand on the silkscreen may stand this far from its part
+DISTANT_GAP = 1.0  # a required designator farther than this from its part reads as belonging to its neighbour
 REQUIRED_PREFIXES = ("TP", "JP", "J", "U", "Q", "D", "SW", "RT")
 MARK_REACH = 3.0
 LABEL_REACH = 6.0
@@ -67,6 +74,9 @@ PIN_LABEL_SHIFT = 0.3  # a pad label's centre may sit this far off its pad's cen
 PIN_LABEL_GAP = 0.3  # least distance from a pad to its label
 PIN_LABEL_REACH = 6.0  # farthest a pad label sits from its pad along the pad's row
 PIN_LEGENDS = {"1:3V3 2:EN 3:GND", "4:IO0 5:TX 6:RX"}  # Tag-Connect pin-out; the silkscreen keeps the pin-1 mark
+# (u, v) of each pin legend on the fabrication layer: below J5's lower row and above R79/R80, clear of both.
+PIN_LEGEND_PLACES = {"1:3V3 2:EN 3:GND": (106.0, 1.0), "4:IO0 5:TX 6:RX": (106.0, 8.45)}
+LEADER_GAP = 0.15  # a leader starts and ends this far from its designator and its part
 
 
 def mm(value):
@@ -144,6 +154,15 @@ class Silkscreen:
     def blocked(self, layer, box, owner=None):
         return (self.touches_mask(layer, box) or self.near_edge(box) or self.touches_via(box)
                 or self.under_part(layer, box, owner))
+
+    def blocked_over_vias(self, layer, box, owner=None):
+        """blocked(), but vias that the solder mask covers on this side do not block."""
+        return (self.touches_mask(layer, box) or self.near_edge(box) or self.touches_open_via(layer, box)
+                or self.under_part(layer, box, owner))
+
+    def free_over_vias(self, layer, box, owner=None):
+        return (not self.blocked_over_vias(layer, box, owner)
+                and not any(overlaps(grow(box, SILK_TO_SILK), other) for other in self.placed[layer]))
 
     def free(self, layer, box, owner=None):
         return (not self.blocked(layer, box, owner)
@@ -321,6 +340,9 @@ def footprint_graphics(silk, footprint):
                 item.SetLayer(pcbnew.F_Fab if layer == pcbnew.F_SilkS else pcbnew.B_Fab)
                 moved += 1
             continue
+        if not item.IsFilled() and item.GetWidth() < pcbnew.FromMM(LINE_MINIMUM):
+            item.SetWidth(pcbnew.FromMM(LINE_MINIMUM))
+            box = box_mm(item.GetBoundingBox())
         if silk.touches_mask(layer, box) or silk.near_edge(box):
             item.SetLayer(pcbnew.F_Fab if layer == pcbnew.F_SilkS else pcbnew.B_Fab)
             moved += 1
@@ -358,7 +380,7 @@ def designator_levels(reference):
         return ((REFERENCE_REACH, False), (REFERENCE_REACH, True), (TEST_POINT_REACH, False), (TEST_POINT_REACH, True))
     if required(reference):
         return ((REFERENCE_REACH, False), (REFERENCE_REACH, True), (REQUIRED_REACH, False), (REQUIRED_REACH, True))
-    return ((REFERENCE_REACH, False),)
+    return ((REFERENCE_REACH, False), (REFERENCE_REACH, True))
 
 
 def place_designator(silk, footprint, text, layer):
@@ -375,10 +397,36 @@ def place_designator(silk, footprint, text, layer):
     return placed
 
 
+def body_gap(footprint, text):
+    """Distance in mm between a designator's box and its part body."""
+    body = body_box(footprint)
+    box = box_mm(text.GetBoundingBox())
+    return math.hypot(max(body[0] - box[2], box[0] - body[2], 0), max(body[1] - box[3], box[1] - body[3], 0))
+
+
+def text_state(text):
+    return text.GetPosition(), text.GetTextAngle(), text.GetLayer(), text.IsVisible(), text.IsMirrored(), text.GetHorizJustify()
+
+
+def restore_text(text, state):
+    position, angle, layer, visible, mirrored, justify = state
+    text.SetLayer(layer)
+    text.SetMirrored(mirrored)
+    text.SetHorizJustify(justify)
+    text.SetTextAngle(angle)
+    text.SetPosition(position)
+    text.SetVisible(visible)
+
+
 def free_places(silk, footprint, text, layer):
-    """Number of free places of a designator at its widest level."""
+    """Order of a designator among the required ones: first those with the fewest free places within
+    REFERENCE_REACH, so that one with few near places is not crowded out by a neighbour that has more; a
+    designator without any near place goes last, as it stands farther out anyway."""
+    body = body_box(footprint)
+    near = find_place(silk, text, layer, body, REFERENCE_REACH, over_vias=True)[1]
     reach, over_vias = designator_levels(footprint.GetReference())[-1]
-    return find_place(silk, text, layer, body_box(footprint), reach, over_vias=over_vias)[1]
+    far = find_place(silk, text, layer, body, reach, over_vias=over_vias)[1]
+    return near == 0, near, far
 
 
 LAYER_NAMES = {pcbnew.F_SilkS: "F.SilkS", pcbnew.B_SilkS: "B.SilkS"}
@@ -478,6 +526,8 @@ def board_texts(silk, board):
             drawing.SetTextThickness(pcbnew.FromMM(size * 0.2 if bold else TEXT_THICKNESS))
         elif text in PIN_LEGENDS:
             drawing.SetLayer(pcbnew.F_Fab)
+            u, v = PIN_LEGEND_PLACES[text]
+            drawing.SetPosition(pcbnew.VECTOR2I(pcbnew.FromMM(board_builder.ORIGIN_X + u), pcbnew.FromMM(board_builder.ORIGIN_Y - v)))
         elif text in (CELL_LABEL, "+") and cell is not None:
             pad = next(pad for pad in cell.Pads() if pad.GetNumber() == "1")
             pad = next(pad for pad in cell.Pads() if pad.GetNumber() == "1")
@@ -493,6 +543,8 @@ def board_texts(silk, board):
     cell_strokes = {stroke.m_Uuid.AsString() for stroke in cell_mark_strokes(board)}
     for drawing in on_silkscreen:
         if drawing.GetClass() != "PCB_TEXT" and drawing.m_Uuid.AsString() not in cell_strokes:
+            if not drawing.IsFilled() and drawing.GetWidth() < pcbnew.FromMM(LINE_MINIMUM):
+                drawing.SetWidth(pcbnew.FromMM(LINE_MINIMUM))
             silk.claim(drawing.GetLayer(), box_mm(drawing.GetBoundingBox()))
     # The pad labels, which must stand level with their pad, take their places before the labels that
     # may stand anywhere within their reach.
@@ -602,6 +654,7 @@ def pad_labels(silk, board):
         for number, text in names.items():
             pad = next(pad for pad in footprint.Pads() if pad.GetNumber() == number)
             label = board_builder.silkscreen_text(board, text, 0.0, 0.0, TEXT_HEIGHT, layer=layer)
+            label.SetTextThickness(pcbnew.FromMM(TEXT_THICKNESS))
             label.SetPosition(pad.GetPosition())
             if not place_level(silk, label, layer, box_mm(pad.GetBoundingBox())):
                 missing.append(f"{text} ({reference} pad {number})")
@@ -610,6 +663,8 @@ def pad_labels(silk, board):
 
 
 PIN_ONE_RADIUS = 0.1  # filled dot, 0.37 mm across with the 0.17 mm line
+PIN_ONE_FAR_GAPS = (0.35, 0.5, 0.7, 0.9, 1.1)  # distance of the dot from pad 1 where it may stand over vias
+DOT_TO_MASK = 0.15  # JLCPCB's pad-to-silkscreen distance; the room of SILK_TO_MASK for Altium's font concerns text only
 
 
 def is_pin_one_dot(item):
@@ -657,6 +712,25 @@ def pin_one_marks(silk, board):
                     break
             if placed:
                 break
+        # Where no place is free next to pin 1, the dot may stand over vias the solder mask covers and a
+        # little farther out, as long as pin 1 of its part is the pad nearest to it.
+        for gap in (() if placed else PIN_ONE_FAR_GAPS):
+            for dx, dy in directions:
+                x = pad_centre[0] + dx * ((pad_box[2] - pad_box[0]) / 2 + gap)
+                y = pad_centre[1] + dy * ((pad_box[3] - pad_box[1]) / 2 + gap)
+                reach = PIN_ONE_RADIUS + TEXT_THICKNESS / 2
+                box = (x - reach, y - reach, x + reach, y + reach)
+                nearest = nearest_pad(board, (x, y), layer)
+                if (silk.free_over_vias(layer, dot_test_box(box), owner=reference) and nearest is not None
+                        and nearest.m_Uuid.AsString() == pad.m_Uuid.AsString()):
+                    dot.SetLayer(layer)
+                    dot.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(x), pcbnew.FromMM(y)))
+                    dot.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(x + PIN_ONE_RADIUS), pcbnew.FromMM(y)))
+                    silk.claim(layer, box)
+                    placed = True
+                    break
+            if placed:
+                break
         if not placed:
             dot.SetLayer(pcbnew.B_Fab if footprint.IsFlipped() else pcbnew.F_Fab)
             dot.SetStart(pad.GetPosition())
@@ -665,7 +739,195 @@ def pin_one_marks(silk, board):
     return unmarked
 
 
+def dot_test_box(box):
+    """The box of a pin-1 dot shrunk so that the mask zones, grown by SILK_TO_MASK, test it at DOT_TO_MASK."""
+    return grow(box, DOT_TO_MASK - SILK_TO_MASK)
+
+
+def nearest_pad(board, point, layer):
+    """The pad on the copper side of a silkscreen layer whose edge is nearest to a point (mm)."""
+    copper = pcbnew.B_Cu if layer == pcbnew.B_SilkS else pcbnew.F_Cu
+    position = pcbnew.VECTOR2I(pcbnew.FromMM(point[0]), pcbnew.FromMM(point[1]))
+    best, best_distance = None, None
+    for footprint in board.GetFootprints():
+        for pad in footprint.Pads():
+            if not pad.IsOnLayer(copper):
+                continue
+            box = box_mm(pad.GetBoundingBox())
+            if box[2] < point[0] - 3 or box[0] > point[0] + 3 or box[3] < point[1] - 3 or box[1] > point[1] + 3:
+                continue
+            shape = pad.GetEffectiveShape(copper)
+            low, high = 0, pcbnew.FromMM(3)
+            if not shape.Collide(position, high):
+                continue
+            while high - low > pcbnew.FromMM(0.005):
+                middle = (low + high) // 2
+                if shape.Collide(position, middle):
+                    high = middle
+                else:
+                    low = middle
+            if best_distance is None or high < best_distance:
+                best, best_distance = pad, high
+    return best
+
+
+LEADER_GROUP = "designator leaders"
+
+
+def delete_leaders(board_file):
+    """Deletes the leader lines of an earlier run, the members of the group LEADER_GROUP, and the group."""
+    members = set()
+
+    def is_leader_group(block):
+        if len(block) > 1 and block[1] == LEADER_GROUP:
+            members.update(str(member) for member in (sexp.find(block, "members") or [])[1:])
+            return True
+        return False
+
+    delete_blocks(board_file, "group", is_leader_group)
+    return delete_blocks(board_file, "gr_line", lambda block: sexp.find(block, "uuid")[1] in members)
+
+
+def segment_free(space, start, end):
+    """True if a silkscreen line from start to end (mm) covers only free cells of the raster."""
+    length = math.hypot(end[0] - start[0], end[1] - start[1])
+    count = max(2, int(length / RASTER) + 1)
+    xs = np.linspace(start[0], end[0], count)
+    ys = np.linspace(start[1], end[1], count)
+    half = TEXT_THICKNESS / 2
+    return bool(np.all(space.free(xs - half, ys - half, xs + half, ys + half)))
+
+
+def perimeter(box, step=0.1):
+    """Points on the outline of a box, about step apart."""
+    x0, y0, x1, y1 = box
+    points = []
+    for start, end in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+        count = max(1, int(math.hypot(end[0] - start[0], end[1] - start[1]) / step))
+        points += [(start[0] + (end[0] - start[0]) * k / count, start[1] + (end[1] - start[1]) * k / count) for k in range(count)]
+    return points
+
+
+def leaders(silk, board, footprints, hidden):
+    """A line from each designator that stands farther than REFERENCE_REACH from its part to the part: the
+    shortest path of at most LEADER_SEGMENTS straight pieces between the two, LEADER_GAP short of both, that
+    crosses no pad, open via, part body, board edge zone or other silkscreen. The lines form the group
+    LEADER_GROUP. A designator that is not required and gets no leader is hidden and added to hidden.
+    Returns the required references that need a leader and get none."""
+    group = pcbnew.PCB_GROUP(board)
+    group.SetName(LEADER_GROUP)
+    board.Add(group)
+    missing = []
+    for footprint in footprints:
+        text = footprint.Reference()
+        if footprint.GetReference().startswith("TP") or not text.IsVisible():
+            continue
+        layer = text.GetLayer()
+        box, body = text_box(text), body_box(footprint)
+        if gap(np.array(box[0]), np.array(box[1]), np.array(box[2]), np.array(box[3]), body) <= REFERENCE_REACH + 0.01:
+            continue
+        space = silk.space(layer, True)
+        path = leader_path(space, box, body)
+        if path is None:
+            if footprint.GetReference() in design.SILKSCREEN_REQUIRED:
+                missing.append(footprint.GetReference())
+            else:
+                # A designator far from its part without a leader names the wrong part as easily as its own.
+                text.SetVisible(False)
+                hidden.append(footprint.GetReference())
+            continue
+        for line in zip(path, path[1:]):
+            add_leader_stroke(silk, board, group, layer, line)
+    return missing
+
+
+def add_leader_stroke(silk, board, group, layer, line):
+    """One straight piece of a leader, a member of the group, claimed on the silkscreen."""
+    stroke = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_SEGMENT)
+    stroke.SetLayer(layer)
+    stroke.SetWidth(pcbnew.FromMM(TEXT_THICKNESS))
+    stroke.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(float(line[0][0])), pcbnew.FromMM(float(line[0][1]))))
+    stroke.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(float(line[1][0])), pcbnew.FromMM(float(line[1][1]))))
+    board.Add(stroke)
+    group.AddItem(stroke)
+    half = TEXT_THICKNESS / 2
+    count = max(2, int(math.hypot(line[1][0] - line[0][0], line[1][1] - line[0][1]) / RASTER) + 1)
+    for x, y in zip(np.linspace(line[0][0], line[1][0], count), np.linspace(line[0][1], line[1][1], count)):
+        silk.claim(layer, (float(x) - half, float(y) - half, float(x) + half, float(y) + half))
+
+
+LEADER_SEARCH = 1.5  # the path of a leader stays within this distance of its designator and its part
+LEADER_LENGTH = 5.0  # longest leader
+LEADER_SEGMENTS = 3  # most straight pieces of a leader
+
+
+def leader_path(space, box, body):
+    """The shortest path on the raster from just outside the designator's box to just outside the part's
+    body through free cells, straightened into at most LEADER_SEGMENTS pieces; None if there is none."""
+    x0 = min(box[0], body[0]) - LEADER_SEARCH
+    y0 = min(box[1], body[1]) - LEADER_SEARCH
+    x1 = max(box[2], body[2]) + LEADER_SEARCH
+    y1 = max(box[3], body[3]) + LEADER_SEARCH
+    xs = np.arange(x0, x1, RASTER)
+    ys = np.arange(y0, y1, RASTER)
+    grid_x, grid_y = np.meshgrid(xs, ys)
+    half = TEXT_THICKNESS / 2
+    free = space.free(grid_x - half, grid_y - half, grid_x + half, grid_y + half)
+
+    def ring(target, low, high):
+        distance = gap(grid_x, grid_y, grid_x, grid_y, target)
+        return (distance >= low) & (distance <= high) & free
+
+    starts = ring(box, LEADER_GAP + SILK_TO_SILK, LEADER_GAP + SILK_TO_SILK + 2 * RASTER)
+    goals = ring(body, LEADER_GAP, LEADER_GAP + 2 * RASTER)
+    if not starts.any() or not goals.any():
+        return None
+    rows, columns = free.shape
+    previous = {}
+    frontier = [tuple(int(value) for value in index) for index in np.argwhere(starts)]
+    for node in frontier:
+        previous[node] = None
+    found = None
+    while frontier and found is None:
+        following = []
+        for row, column in frontier:
+            for step_row, step_column in ((1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)):
+                node = (row + step_row, column + step_column)
+                if 0 <= node[0] < rows and 0 <= node[1] < columns and free[node] and node not in previous:
+                    previous[node] = (row, column)
+                    if goals[node]:
+                        found = node
+                        break
+                    following.append(node)
+            if found is not None:
+                break
+        frontier = following
+    if found is None:
+        return None
+    cells = []
+    while found is not None:
+        cells.append((float(xs[found[1]]), float(ys[found[0]])))
+        found = previous[found]
+    cells.reverse()
+    # Straighten: from each corner go to the farthest cell that a straight free line reaches.
+    path = [cells[0]]
+    index = 0
+    while index < len(cells) - 1:
+        reach = index + 1
+        for candidate in range(len(cells) - 1, index, -1):
+            if segment_free(space, cells[index], cells[candidate]):
+                reach = candidate
+                break
+        path.append(cells[reach])
+        index = reach
+    length = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(path, path[1:]))
+    if len(path) - 1 > LEADER_SEGMENTS or length > LEADER_LENGTH:
+        return None
+    return path
+
+
 def main():
+    delete_leaders(board_builder.BOARD_FILE)
     deleted = delete_stale_texts(board_builder.BOARD_FILE)
     board = pcbnew.LoadBoard(str(board_builder.BOARD_FILE))
     silk = Silkscreen(board)
@@ -679,7 +941,8 @@ def main():
         body = box_mm(footprint.GetBoundingBox(False, False))
         width = max(body[2] - body[0], body[3] - body[1])
         reference = footprint.GetReference()
-        rank = 0 if reference.startswith("TP") else 1 if required(reference) else 2 if width >= 3.0 else 3
+        rank = (0 if reference.startswith("TP") else 1 if reference in design.SILKSCREEN_PREFERRED else 2 if required(reference)
+                else 3 if width >= 3.0 else 4)
         return rank, -width
 
     footprints = []
@@ -690,19 +953,55 @@ def main():
         else:
             footprints.append(footprint)
     texts = {footprint.GetReference(): designator(board, footprint) for footprint in footprints}
-    hidden = []
-    # The required designators go first, the one with the fewest free places each time, so that one with
-    # a single free place is not crowded out by a neighbour that has others.
-    pending = [footprint for footprint in footprints if footprint.GetReference() in design.SILKSCREEN_REQUIRED]
-    while pending:
-        footprint = min(pending, key=lambda item: free_places(silk, item, *texts[item.GetReference()]))
-        pending.remove(footprint)
-        if not place_designator(silk, footprint, *texts[footprint.GetReference()]):
-            hidden.append(footprint.GetReference())
-    for footprint in sorted(footprints, key=priority):
-        if footprint.GetReference() not in design.SILKSCREEN_REQUIRED and not place_designator(
-                silk, footprint, *texts[footprint.GetReference()]):
-            hidden.append(footprint.GetReference())
+    # The required designators go first, in the order of free_places(); parts soldered by hand before all,
+    # because their designator must stand unmistakably at the part. A required designator that finds no
+    # place, or only one farther than DISTANT_GAP from its part, moves to the front in a new attempt; the
+    # attempt with the fewest such designators stays.
+    hand = {item.reference for item in design.PARTS if item.assembly == design.HAND}
+    required_footprints = [footprint for footprint in footprints if footprint.GetReference() in design.SILKSCREEN_REQUIRED]
+    snapshot = {layer: list(boxes) for layer, boxes in silk.placed.items()}
+    promoted = []
+    best = None
+    for _attempt in range(len(required_footprints)):
+        silk.placed = {layer: list(boxes) for layer, boxes in snapshot.items()}
+        silk.spaces = {}
+        hidden = []
+        distant = []
+        pending = list(required_footprints)
+        while pending:
+            footprint = min(pending, key=lambda item: (item.GetReference() not in hand, item.GetReference() not in promoted,
+                                                       free_places(silk, item, *texts[item.GetReference()])))
+            pending.remove(footprint)
+            text, layer = texts[footprint.GetReference()]
+            text.SetLayer(layer)
+            if not place_designator(silk, footprint, text, layer):
+                hidden.append(footprint.GetReference())
+            elif body_gap(footprint, text) > DISTANT_GAP:
+                distant.append(footprint.GetReference())
+        result = (len(hidden) + len(distant), len(hidden))
+        if best is None or result < best[0]:
+            best = (result, {layer: list(boxes) for layer, boxes in silk.placed.items()}, list(hidden),
+                    {footprint.GetReference(): text_state(texts[footprint.GetReference()][0]) for footprint in required_footprints})
+        if not hidden and not distant:
+            break
+        promoted += [reference for reference in hidden + distant if reference not in promoted]
+    _result, silk.placed, hidden, states = best
+    silk.spaces = {}
+    for reference, state in states.items():
+        restore_text(texts[reference][0], state)
+    # The other designators by rank (priority()); within a rank, the one with the fewest free near places
+    # first, so that more of them find a place.
+    others = [footprint for footprint in footprints if footprint.GetReference() not in design.SILKSCREEN_REQUIRED]
+    for rank in sorted({priority(footprint)[0] for footprint in others}):
+        pending = [footprint for footprint in others if priority(footprint)[0] == rank]
+        while pending:
+            footprint = min(pending, key=lambda item: free_places(silk, item, *texts[item.GetReference()]))
+            pending.remove(footprint)
+            if not place_designator(silk, footprint, *texts[footprint.GetReference()]):
+                hidden.append(footprint.GetReference())
+    missing = leaders(silk, board, footprints, hidden)
+    if missing:
+        print("no free line for the leader of " + " ".join(sorted(missing)))
     pcbnew.SaveBoard(str(board_builder.BOARD_FILE), board)
     print(f"{deleted} stale board texts deleted")
     print(f"{moved} footprint silkscreen items moved to the fabrication layer; "

@@ -1,5 +1,5 @@
 ----------------------------------------------------------------------------------------------------------------------------------
-NCDrill File Report For: DigitalStethoscope.PcbDoc   12.12.2026  23:20:43
+NCDrill File Report For: DigitalStethoscope.PcbDoc   13.12.2026  03:49:53
 ----------------------------------------------------------------------------------------------------------------------------------
 
 Layer Pair : L1 F.Cu signals to L6 B.Cu signals
@@ -9,7 +9,7 @@ ASCII Plated SlotHoles File : DigitalStethoscope-SlotHoles-Plated.TXT
 
 Tool       Hole Size               Hole Tolerance               Hole Type       Hole Count   Plated         Tool Travel
 ----------------------------------------------------------------------------------------------------------------------------------
-T1      0.3mm (12mil)                                             Round             558       PTH        1433.98mm (56.46inch)
+T1      0.3mm (12mil)                                             Round             558       PTH        1433.97mm (56.46inch)
 T2      0.7mm (28mil)                                             Slot              4         PTH        37.76mm (1.49inch)
 T3      0.75mm (30mil)                                            Round             4         PTH        78.76mm (3.10inch)
 T4      1mm (39mil)                                               Round             4         PTH        17.50mm (0.69inch)

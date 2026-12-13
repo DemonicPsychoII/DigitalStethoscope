@@ -1,6 +1,9 @@
 DRC Rules Export File for PCB: Product\hardware\altium\DigitalStethoscope.PcbDoc
 RuleKind=Clearance|RuleName=KeepOutEdges|Scope=Board|Minimum=0.04
+RuleKind=Clearance|RuleName=KeepOutPours|Scope=Board|Minimum=0.00
 RuleKind=Clearance|RuleName=NonPlatedHoles|Scope=Board|Minimum=7.87
+RuleKind=Clearance|RuleName=PourClearance1|Scope=Board|Minimum=9.84
+RuleKind=Clearance|RuleName=PourClearance2|Scope=Board|Minimum=7.87
 RuleKind=Clearance|RuleName=FinePitchSupplyPins|Scope=Board|Minimum=3.94
 RuleKind=Clearance|RuleName=TranslatorPads|Scope=Board|Minimum=5.91
 RuleKind=Clearance|RuleName=Clearance_Supply|Scope=Board|Minimum=7.87

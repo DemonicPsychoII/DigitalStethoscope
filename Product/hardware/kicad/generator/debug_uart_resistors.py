@@ -40,14 +40,15 @@ RENAMED = [
     ("UART_TRANSMIT", "DEBUG_UART_TRANSMIT", None, (107.27, 2.66), (107.27, 2.66)),
 ]
 # New copper: (net, layer, start, end); a via where layer is None. Each piece ends exactly on the pad
-# centre, via or track end of the approved board that it joins.
+# centre, via or track end of the approved board that it joins. The via keeps 0.31 mm of copper from J5's
+# alignment hole, against JLCPCB's 0.2 mm from a non-plated hole to copper.
 ADDED = [
     ("DEBUG_UART_RECEIVE", pcbnew.F_Cu, (107.27, 4.635), (107.27, 6.49)),
     ("UART_RECEIVE", pcbnew.F_Cu, (107.27, 7.51), (107.27, 7.8233)),
-    ("DEBUG_UART_TRANSMIT", pcbnew.In2_Cu, (107.27, 2.6561), (107.27, 5.22)),
-    ("DEBUG_UART_TRANSMIT", pcbnew.In2_Cu, (107.27, 5.22), (107.95, 5.9)),
-    ("DEBUG_UART_TRANSMIT", None, (107.95, 5.9), (107.95, 5.9)),
-    ("DEBUG_UART_TRANSMIT", pcbnew.F_Cu, (107.95, 5.9), (108.54, 6.49)),
+    ("DEBUG_UART_TRANSMIT", pcbnew.In2_Cu, (107.27, 2.6561), (107.27, 5.28)),
+    ("DEBUG_UART_TRANSMIT", pcbnew.In2_Cu, (107.27, 5.28), (107.92, 5.93)),
+    ("DEBUG_UART_TRANSMIT", None, (107.92, 5.93), (107.92, 5.93)),
+    ("DEBUG_UART_TRANSMIT", pcbnew.F_Cu, (107.92, 5.93), (108.48, 6.49)),
     ("UART_TRANSMIT", pcbnew.F_Cu, (108.6, 7.51), (108.6, 7.8098)),
     ("UART_TRANSMIT", pcbnew.F_Cu, (108.6, 7.8098), (108.99, 8.1998)),
 ]

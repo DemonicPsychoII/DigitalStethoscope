@@ -570,6 +570,9 @@ SILKSCREEN_REQUIRED = ("C3", "C6", "C7", "J1", "J2", "J3", "J4", "J5", "JP1", "J
                        "R3", "R5", "R8", "R9", "R25", "R40", "R45", "R79", "R80", "RT2", "SW1", "U10", "U14", "U15",
                        "U17", "TP1", "TP2", "TP5", "TP15", "TP33", "TP34", "TP35", "TP36", "TP37", "TP38", "TP41",
                        "TP43", "TP44", "TP45")
+# Designators placed ahead of the other passives: parts that a measurement or a rework at the USB input, the
+# converter and the headphone outputs looks for.
+SILKSCREEN_PREFERRED = ("C1", "L1", "FB3", "C24")
 SERIAL_NUMBER_BOX = (48.8, 1.0, 58.0, 2.0)  # (u0, v0, u1, v1) of the field the serial number is written into
 
 SHEETS = {

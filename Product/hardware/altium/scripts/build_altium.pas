@@ -323,35 +323,6 @@ Begin
   L('outline points now ' + IntToStr(Board.BoardOutline.PointCount) + ', first vx ' + IntToStr(Board.BoardOutline.Segments[0].vx));
 End;
 
-Function MakePolygon(Board : IPCB_Board; Start : Integer) : Boolean;
-Var
-  Poly : IPCB_Polygon;
-  Count, I : Integer;
-  Segment : TPolySegment;
-Begin
-  Result := False;
-  Poly := PCBServer.PCBObjectFactory(ePolyObject, eNoDimension, eCreate_Default);
-  Poly.Layer := LayerOf(F(Start));
-  Poly.Net := FindNet(Board, F(Start + 1));
-  Poly.PolyHatchStyle := ePolySolid;
-  Poly.PourOver := ePolygonPourOver_SameNet;
-  Poly.RemoveDead := True;
-  Try Poly.PourIndex := NI(Start + 2); Except End;
-  Count := NI(Start + 3);
-  Poly.PointCount := Count;
-  For I := 0 To Count - 1 Do
-  Begin
-    Segment := TPolySegment;
-    Segment.Kind := ePolySegmentLine;
-    Segment.vx := Ox + CC(Start + 4 + 2 * I);
-    Segment.vy := Oy + CC(Start + 5 + 2 * I);
-    Poly.Segments[I] := Segment;
-  End;
-  Board.AddPCBObject(Poly);
-  Poly.Rebuild;
-  Result := True;
-End;
-
 Function DoSave(Doc : IServerDocument; Path, Kind : String) : Boolean;
 Begin
   Try
@@ -407,28 +378,6 @@ Begin
   Except
     L('rule MicrophoneLandPattern: ' + ExceptionMessage);
   End;
-End;
-
-Procedure RepourPolygons(Board : IPCB_Board);
-Var
-  Iterator : IPCB_BoardIterator;
-  Poly : IPCB_Polygon;
-  Count : Integer;
-Begin
-  Count := 0;
-  Iterator := Board.BoardIterator_Create;
-  Iterator.AddFilter_ObjectSet(MkSet(ePolyObject));
-  Iterator.AddFilter_LayerSet(AllLayers);
-  Iterator.AddFilter_Method(eProcessAll);
-  Poly := Iterator.FirstPCBObject;
-  While Poly <> Nil Do
-  Begin
-    Poly.Rebuild;
-    Count := Count + 1;
-    Poly := Iterator.NextPCBObject;
-  End;
-  Board.BoardIterator_Destroy(Iterator);
-  L('polygons repoured ' + IntToStr(Count));
 End;
 
 Procedure TryRule(Rule : IPCB_Rule; Name : String);
@@ -578,6 +527,19 @@ Begin
     Try
       If (Kind = 'SHORTCIRCUIT') Or (Kind = 'UNROUTEDNET') Then
         Rule := FindRuleByName(Board, F(2))
+      Else If Kind = 'PLANECLEARANCE' Then
+      Begin
+        { The default rule of that name, or a new one, gets the scope and clearance of the exchange file. }
+        Rule := FindRuleByName(Board, F(2));
+        If Rule = Nil Then
+        Begin
+          Rule := PCBServer.PCBRuleFactory(eRule_PowerPlaneClearance);
+          Rule.Name := F(2);
+          Board.AddPCBObject(Rule);
+        End;
+        Rule.Scope1Expression := F(3);
+        Rule.Clearance := NmToCoord(Values.Values['gap']);
+      End
       Else
       Begin
         If Kind = 'CLEARANCE' Then
@@ -717,24 +679,24 @@ Begin
 End;
 
 Procedure AddSplitLines(Board : IPCB_Board);
-{ SPLIT record (plane layer, net, count, points): a closed split line on the plane encloses the region of
-  another net; AssignSplitPlanes gives the enclosed split plane that net. }
+{ SPLIT record (plane layer, net, line width, count, points): a closed split line on the plane encloses the
+  region of another net; AssignSplitPlanes gives the enclosed split plane that net. }
 Var
   Count, I, J : Integer;
   X1, Y1, X2, Y2, MinX, MinY, MaxX, MaxY : TCoord;
 Begin
-  Count := NI(3);
+  Count := NI(4);
   MinX := 2147483647; MinY := 2147483647; MaxX := -2147483647; MaxY := -2147483647;
   For I := 0 To Count - 1 Do
   Begin
     J := (I + 1) Mod Count;
-    X1 := Ox + CC(4 + 2 * I); Y1 := Oy + CC(5 + 2 * I);
-    X2 := Ox + CC(4 + 2 * J); Y2 := Oy + CC(5 + 2 * J);
+    X1 := Ox + CC(5 + 2 * I); Y1 := Oy + CC(6 + 2 * I);
+    X2 := Ox + CC(5 + 2 * J); Y2 := Oy + CC(6 + 2 * J);
     If X1 < MinX Then MinX := X1;
     If X1 > MaxX Then MaxX := X1;
     If Y1 < MinY Then MinY := Y1;
     If Y1 > MaxY Then MaxY := Y1;
-    AddTrack(Nil, Board, F(1), X1, Y1, X2, Y2, MMsToCoord(0.5), '');
+    AddTrack(Nil, Board, F(1), X1, Y1, X2, Y2, CC(3), '');
   End;
   SplitNets.Add(F(2));
   SplitBoxes.Add(IntToStr(MinX) + ',' + IntToStr(MinY) + ',' + IntToStr(MaxX) + ',' + IntToStr(MaxY));
@@ -1053,7 +1015,6 @@ Var
   Text : IPCB_Text;
   Track : IPCB_Track;
   Arc : IPCB_Arc;
-  PolygonsOk : Boolean;
 Begin
   Doc := CreateNewDocumentFromDocumentKind('PCB');
   Board := PCBServer.GetCurrentPCBBoard;
@@ -1069,7 +1030,6 @@ Begin
   ConfigureRules(Board);
   PCBServer.PreProcess;
   PendingComp := Nil;
-  PolygonsOk := True;
   For I := 0 To Data.Count - 1 Do
   Begin
     Line := Data[I];
@@ -1113,8 +1073,10 @@ Begin
           L('designator style: ' + ExceptionMessage);
         End;
         Comp.CommentOn := False;
-        { A net tie (solder jumper) joins the nets of its pads with its own copper. }
-        If F(18) = '1' Then Comp.ComponentKind := eComponentKind_NetTie_BOM;
+        { A net tie (solder jumper) joins the nets of its pads with its own copper. A part that JLCPCB does not
+          place (soldered by hand, not placed, or no part at all) stays out of the BOM and the pick and place. }
+        If F(18) = '1' Then Comp.ComponentKind := eComponentKind_NetTie_NoBOM
+        Else If (F(11) <> 'smt') And (F(11) <> 'consigned') Then Comp.ComponentKind := eComponentKind_Standard_NoBOM;
         Comp.SourceDesignator := F(1);
         Comp.SourceUniqueId := '\' + Copy(F(1) + 'XXXXXXXX', 1, 8);
         PendingComp := Comp;
@@ -1192,13 +1154,9 @@ Begin
       End
       Else If Kind = 'KEEPOUT' Then AddKeepOut(Board)
       Else If Kind = 'SPLIT' Then AddSplitLines(Board)
-      Else If Kind = 'POLY' Then
+      Else If (Kind = 'NREGION') Or (Kind = 'FILL') Then
       Begin
-        If Not MakePolygon(Board, 1) Then PolygonsOk := False;
-      End
-      Else If Kind = 'NREGION' Then
-      Begin
-        { A solid copper region of a net, such as a teardrop: layer, net, point count, points. }
+        { A solid copper region of a net, a teardrop or a piece of a pour's fill: layer, net, point count, points. }
         Obj := MakeRegion(3, Ox, Oy);
         Obj.Layer := LayerOf(F(1));
         Obj.Net := FindNet(Board, F(2));
@@ -1214,7 +1172,6 @@ Begin
   AddNetClasses(Board);
   AddExchangeRules(Board);
   AddMicrophoneRules(Board);
-  RepourPolygons(Board);
   Try Board.DisplayUnit := eMetric; Except L('display unit: ' + ExceptionMessage); End;
   L('components ' + IntToStr(CompNames.Count) + ', nets ' + IntToStr(NetNames.Count));
   ReportPads(Board);
@@ -1392,6 +1349,8 @@ Begin
         AddParameter(Comp, 'Manufacturer Part Number', F(9));
         AddParameter(Comp, 'Manufacturer', F(10));
         AddParameter(Comp, 'Assembly', F(11));
+        If (F(11) <> 'smt') And (F(11) <> 'consigned') Then
+          Try Comp.ComponentKind := eComponentKind_Standard_NoBOM; Except L('component kind ' + F(2) + ': ' + ExceptionMessage); End;
         Try
           Impl := Comp.AddSchImplementation;
           Impl.ModelName := F(7);

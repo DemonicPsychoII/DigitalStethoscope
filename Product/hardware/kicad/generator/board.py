@@ -106,9 +106,11 @@ def apply_assembly(footprint, item):
     attributes = footprint.GetAttributes() & ~(pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_DNP)
     if item.assembly == design.NONE:
         attributes |= pcbnew.FP_EXCLUDE_FROM_BOM | pcbnew.FP_EXCLUDE_FROM_POS_FILES
-    elif item.assembly == design.DNP:
-        attributes |= pcbnew.FP_DNP | pcbnew.FP_EXCLUDE_FROM_POS_FILES
-        # The stencil carries no paste for a part that is not placed; a footprint refresh restores it.
+    if item.assembly in (design.DNP, design.HAND):
+        if item.assembly == design.DNP:
+            attributes |= pcbnew.FP_DNP | pcbnew.FP_EXCLUDE_FROM_POS_FILES
+        # The stencil carries no paste for a part that JLCPCB does not place: a part soldered by hand later
+        # goes onto bare pads more easily than onto reflowed solder. A footprint refresh restores the paste.
         for pad in footprint.Pads():
             layers = pad.GetLayerSet()
             layers.RemoveLayer(pcbnew.F_Paste)
@@ -456,13 +458,14 @@ def write_project():
         "  (condition \"A.Parent == 'U15' && B.Parent == 'U15'\")\n"
         "  (constraint clearance (min 0.15mm)))\n"
         "# The fine-pitch supply pins of the converter U5, the charger U3, the fuel gauge U4 and the USB-C\n"
-        "# receptacle J2 leave 0.2 to 0.25 mm between pads; copper that reaches into these courtyards keeps\n"
-        "# 0.1 mm, above JLCPCB's 0.09 mm (3.5 mil) minimum spacing.\n"
+        "# receptacle J2 leave 0.2 to 0.25 mm between pads; pads, tracks and vias that reach into these courtyards\n"
+        "# keep 0.1 mm, above JLCPCB's 0.09 mm (3.5 mil) minimum spacing. Zones keep their own clearance: a pour\n"
+        "# spans the whole board and so intersects every courtyard.\n"
         "(rule \"Fine-pitch supply pins\"\n"
-        "  (condition \"A.intersectsCourtyard('U5') || B.intersectsCourtyard('U5') || "
+        "  (condition \"A.Type != 'Zone' && B.Type != 'Zone' && (A.intersectsCourtyard('U5') || B.intersectsCourtyard('U5') || "
         "A.intersectsCourtyard('U3') || B.intersectsCourtyard('U3') || "
         "A.intersectsCourtyard('U4') || B.intersectsCourtyard('U4') || "
-        "A.intersectsCourtyard('J2') || B.intersectsCourtyard('J2')\")\n"
+        "A.intersectsCourtyard('J2') || B.intersectsCourtyard('J2'))\")\n"
         "  (constraint clearance (min 0.1mm)))\n", encoding="utf-8")
 
 

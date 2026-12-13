@@ -2,6 +2,8 @@
 
     python run_altium.py <exchange file> [stages]     stages: lib,sch,pcb,compile,outputs (default: all),
                                                      verify, drc
+With both 'pcb' and 'outputs', the output job runs in a second session on the saved project. After the outputs,
+altium_output_checks.py compares them with the KiCad release files, run through uv; a difference fails the run.
 
 Altium Designer must not be running: the script starts X2.EXE with the scripting-system command line,
 waits for the marker file and ends that Altium process again, and no other. Afterwards the absolute paths
@@ -37,6 +39,8 @@ X2 = pathlib.Path(r"C:\Program Files\Altium\AD26\X2.EXE")
 REPOSITORY = HARDWARE.parent.parent
 PCB_DOCUMENT = ALTIUM / "DigitalStethoscope.PcbDoc"
 REPORTS = HARDWARE / "releases" / "rev-B" / "altium-outputs" / "Reports"
+OUTPUT_CHECKS = ["uv", "run", "--python", "3.12", "--with", "gerbonara", "--with", "numpy", "--with", "scipy",
+                 "--with", "pillow", "python", str(HERE / "altium_output_checks.py")]
 TEXT_SUFFIXES = {".txt", ".rul", ".ldp", ".html", ".rep", ".extrep", ".drr", ".apr", ".apr_lib", ".csv", ".outjob", ".prjpcb"}
 BINARY_SUFFIXES = {".pcbdoc", ".pcblib", ".schdoc", ".schlib"}
 
@@ -170,6 +174,22 @@ def report_summary(report: pathlib.Path) -> str:
 def main() -> int:
     data = pathlib.Path(sys.argv[1]).resolve()
     stages = sys.argv[2] if len(sys.argv) > 2 else "lib,sch,pcb,compile,outputs"
+    names = stages.split(",")
+    if "pcb" in names and "outputs" in names:
+        # The output job runs in a new session on the saved project: in the session that built the PCB,
+        # Altium plots the internal planes before it has joined the vias to the split planes, and runs the
+        # design rule check before the rule kinds are set.
+        built = session(data, ",".join(name for name in names if name != "outputs"))
+        result = session(data, "compile,outputs") if built == 0 else built
+    else:
+        result = session(data, stages)
+    if result == 0 and "outputs" in names:
+        result = subprocess.run(OUTPUT_CHECKS).returncode
+    return result
+
+
+def session(data: pathlib.Path, stages: str) -> int:
+    """One Altium session with the given stages; 0 if it finished."""
     work = pathlib.Path(tempfile.mkdtemp(prefix="altium-build-"))
     settings = work / "build_settings.txt"
     done = work / "done.txt"

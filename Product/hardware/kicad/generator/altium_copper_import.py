@@ -16,7 +16,8 @@
    the names of altium_export.py (MID1 is In2.Cu). Copper on a plane layer (the split line of the power
    plane) and copper without a net are left out and counted.
    Polygon pours, solid regions and fills on Top, MID1 and Bottom replace the KiCad board's copper zones on
-   these layers; a zone with the same net, layer and outline stays as it is. A new pour becomes a zone with
+   these layers; a zone with the same net, layer and outline stays as it is, and so does a zone whose fill
+   the PcbDoc carries as solid regions, one per fill piece, as altium_export.py writes a pour. A new pour becomes a zone with
    the pour index as its priority, a new region or fill a zone that takes priority over the pours; both
    connect pads and vias of their net solidly, as the PcbDoc's polygon connect rule does. Arcs of a polygon outline come back
    as straight pieces within CHORD_ERROR, and the holes of a region are left out and counted. The plane
@@ -209,6 +210,36 @@ def signal_zones(board) -> list:
     return [zone for zone in board.Zones() if not zone.GetIsRuleArea() and zone.GetLayer() in SIGNAL_LAYERS]
 
 
+def fill_pieces(board) -> dict[tuple, list]:
+    """The fill of each signal-layer zone in the pieces altium_export.py writes: (layer, net, point count) to
+    (zone, points) of each piece."""
+    pieces = collections.defaultdict(list)
+    for zone in signal_zones(board):
+        if zone.IsTeardropArea() or not zone.HasFilledPolysForLayer(zone.GetLayer()):
+            continue
+        filled = pcbnew.SHAPE_POLY_SET(zone.GetFilledPolysList(zone.GetLayer()))
+        filled.Fracture()
+        for index in range(filled.OutlineCount()):
+            chain = filled.Outline(index)
+            # CPoint refers into the polygon set, which ends with this function; the points are copied.
+            points = [pcbnew.VECTOR2I(chain.CPoint(point).x, chain.CPoint(point).y) for point in range(chain.PointCount())]
+            pieces[(zone.GetLayer(), zone.GetNetname(), len(points))].append((zone, points))
+    return pieces
+
+
+def same_points(points: list, others: list) -> bool:
+    """Whether every point of one outline has a point of the other within TOLERANCE."""
+    cells = collections.defaultdict(list)
+    for point in others:
+        cells[(point.x // OUTLINE_GRID, point.y // OUTLINE_GRID)].append(point)
+    for point in points:
+        column, row = point.x // OUTLINE_GRID, point.y // OUTLINE_GRID
+        if not any(abs(other.x - point.x) <= TOLERANCE and abs(other.y - point.y) <= TOLERANCE
+                   for dx in (-1, 0, 1) for dy in (-1, 0, 1) for other in cells.get((column + dx, row + dy), [])):
+            return False
+    return True
+
+
 def new_zone(board, layer: int, net_item, points: list, priority: int):
     zone = pcbnew.ZONE(board)
     zone.SetLayer(layer)
@@ -231,6 +262,8 @@ def import_zones(board, copper: pathlib.Path, counts: collections.Counter) -> tu
     existing = {}
     for zone in signal_zones(board):
         existing.setdefault(zone_key(zone), []).append(zone)
+    fills = fill_pieces(board)
+    filled_zones = set()
     added = []
     for line in copper.read_text(encoding="utf-8", errors="replace").splitlines():
         fields = line.split("|")
@@ -259,10 +292,15 @@ def import_zones(board, copper: pathlib.Path, counts: collections.Counter) -> tu
         if existing.get(key):
             existing[key].pop()
             continue
+        owner = next((zone for zone, piece in fills.get((layer, fields[2], len(points)), []) if same_points(points, piece)), None)
+        if fields[0] == "R" and owner is not None:
+            filled_zones.add(owner.m_Uuid.AsString())
+            counts["solid regions that are pieces of a zone's fill"] += 1
+            continue
         zone = new_zone(board, layer, net_item, points, priority)
         board.Add(zone)
         added.append(zone)
-    removed = [zone for zones in existing.values() for zone in zones]
+    removed = [zone for zones in existing.values() for zone in zones if zone.m_Uuid.AsString() not in filled_zones]
     for zone in removed:
         board.Remove(zone)
     return added, removed

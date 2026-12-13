@@ -4,14 +4,15 @@ Run with KiCad's Python:  "<KiCad 9>/bin/python.exe" board_checks.py [board.kica
 
 - Every straight track piece runs at a multiple of 45 degrees.
 - Every visible silkscreen text reads from the bottom edge (0 degrees) or from the right edge
-  (90 degrees) and overlaps no other text. Texts keep clear of solder-mask openings, vias without
-  solder mask and the board edge, pin-1 dots of every via too; texts also keep clear of the body of
-  every part, pin-1 dots of every part but their own. Every part of design.SILKSCREEN_REQUIRED shows
+  (90 degrees) and overlaps no other text. Texts, pin-1 dots and designator leaders keep clear of
+  solder-mask openings, vias without solder mask and the board edge; texts and leaders also keep clear of
+  the body of every part, pin-1 dots of every part but their own. Every part of design.SILKSCREEN_REQUIRED shows
   its designator, a test point its number.
 - No copper on any layer, planes included, lies within design.INSULATION_KEEPOUT_DIAMETER around a
   mounting hole whose screw belongs to the insulation path (design.INSULATED_HOLES), and every mounting
   hole is non-plated.
 - No part lies on the display spacer pads or in the harness drop.
+- Every copper pour keeps its own clearance to the copper of other nets (pour_clearance_checks.py).
 - No copper on any layer reaches into the antenna area of the module U1, the 18 x 6 mm end of its body that
   Espressif's land pattern marks (ESP32-S3-WROOM-1 data sheet v1.8, Figure 11-1).
 - The planes and supply nets meet plane_checks.py, and every supply pin has its capacitor within the
@@ -31,6 +32,7 @@ import board as board_builder  # noqa: E402
 import design  # noqa: E402
 import decoupling_checks  # noqa: E402
 import plane_checks  # noqa: E402
+import pour_clearance_checks  # noqa: E402
 import silkscreen  # noqa: E402
 
 # KiCad stores coordinates in whole nanometres; rounding from millimetres leaves up to 2 nm of skew.
@@ -119,8 +121,24 @@ def silkscreen_violations(board):
         for item in footprint.GraphicalItems():
             if silkscreen.is_pin_one_dot(item) and item.GetLayer() in (pcbnew.F_SilkS, pcbnew.B_SilkS):
                 box = silkscreen.box_mm(item.GetBoundingBox())
-                if layout.blocked(item.GetLayer(), box, owner=footprint.GetReference()):
-                    violations.append(f"pin-1 mark of {footprint.GetReference()} lies on a pad, a via, a part or the edge")
+                if layout.blocked_over_vias(item.GetLayer(), silkscreen.dot_test_box(box), owner=footprint.GetReference()):
+                    violations.append(f"pin-1 mark of {footprint.GetReference()} lies on a pad, an open via, a part or the edge")
+    leader_members = set()
+    for group in board.Groups():
+        if group.GetName() == silkscreen.LEADER_GROUP:
+            leader_members |= {item.m_Uuid.AsString() for item in group.GetItems()}
+    for drawing in board.GetDrawings():
+        if drawing.m_Uuid.AsString() not in leader_members:
+            continue
+        start, end = drawing.GetStart(), drawing.GetEnd()
+        half = silkscreen.TEXT_THICKNESS / 2
+        steps = max(2, int(pcbnew.ToMM((end - start).EuclideanNorm()) / 0.05) + 1)
+        for step in range(steps):
+            x = silkscreen.mm(start.x + (end.x - start.x) * step // (steps - 1))
+            y = silkscreen.mm(start.y + (end.y - start.y) * step // (steps - 1))
+            if layout.blocked_over_vias(drawing.GetLayer(), (x - half, y - half, x + half, y + half)):
+                violations.append(f"designator leader at ({x:.2f}, {y:.2f}) lies on a pad, an open via, a part or the edge")
+                break
     return violations
 
 
@@ -290,6 +308,7 @@ def board_violations(board, report=False):
     violations += decoupling_checks.decoupling_violations(board, report=report)
     violations += display_zone_violations(board)
     violations += antenna_violations(board, report=report)
+    violations += pour_clearance_checks.violations(board)
     return violations
 
 
