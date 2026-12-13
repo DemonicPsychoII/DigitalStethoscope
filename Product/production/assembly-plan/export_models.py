@@ -1,4 +1,4 @@
-"""Converts the revision A assembly into the models of the assembly plan page.
+"""Converts the revision B assembly into the models of the assembly plan page.
 
 Every part comes from the parametric CAD source in its assembled position, in housing
 coordinates (x to the front, y to the left, z up, millimetres): the printed parts and the gasket
@@ -7,7 +7,7 @@ STEP file. assembly.py splits the board into one body per reference designator; 
 sub-features the assembly steps point at, such as the jack nose, are cut from their parent here.
 
 Output:
-- models/assembly-rev-A.glb: one node per part, named by its reference, decimated for phones;
+- models/assembly-rev-B.glb: one node per part, named by its reference, decimated for phones;
 - models/parts.json: reference, name, group, board designators and bounds of every part, and the
   assembly sequence of the interface with the parts each step moves.
 """
@@ -157,7 +157,9 @@ def main() -> int:
         if feature_shape.volume > 1e-6:
             shapes[feature] = (interface_names.get(feature, f"{parent_name}, {feature}"), feature_shape, group)
             shapes[parent] = (parent_name, parent_shape - region, group)
-    plug_region = parts.box(-1, 130, -30, 30, -1, contract.PCB_BOTTOM_Z - contract.J3_TAIL_PROTRUSION_MAXIMUM)
+    # The PHR-2 plug is the part of the contract's mated connector below the header of the board STEP.
+    header_bottom = shapes["J3"][1].bounding_box().min.Z if "J3" in shapes else contract.PCB_BOTTOM_Z - contract.CELL_CONNECTOR_MATED_HEIGHT / 2
+    plug_region = parts.box(-1, 130, -30, 30, -1, header_bottom)
     shapes["J3-PLUG"] = (PURCHASED_NAMES["J3-PLUG"], contract.cell_connector() & plug_region, "purchased")
 
     scene = trimesh.Scene()
@@ -225,7 +227,7 @@ def main() -> int:
         if "BT1" in step["parts"]:
             step["parts"].append("J3-PLUG")
 
-    glb_path = arguments.out / "assembly-rev-A.glb"
+    glb_path = arguments.out / "assembly-rev-B.glb"
     glb_path.write_bytes(trimesh.exchange.gltf.export_glb(scene, include_normals=False))
     manifest = {
         "cad_head": git_head(arguments.mechanical),

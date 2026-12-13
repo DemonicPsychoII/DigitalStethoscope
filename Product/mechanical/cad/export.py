@@ -33,6 +33,12 @@ FILE_NAMES = {
     "AD1": "chestpiece-adapter",
     "GASKET1": "acoustic-gasket",
     "FIX1": "assembly-nest",
+    "FIX2": "u14-gel-gauge",
+    "DSPF": "display-spacer-frame",
+    "TST1": "plug-fit-test-section",
+    "TST2": "thumb-dish-test-section",
+    "TST3": "cutoff-pocket-test-section",
+    "FIX3": "validation-cover",
 }
 
 COLORS = {
@@ -47,6 +53,12 @@ COLORS = {
     "AD1": (0.95, 0.95, 0.95),
     "GASKET1": (0.95, 0.50, 0.10),
     "FIX1": (0.20, 0.45, 0.75),
+    "FIX2": (0.20, 0.45, 0.75),
+    "DSPF": (0.25, 0.28, 0.32),
+    "TST1": (0.85, 0.87, 0.90),
+    "TST2": (0.85, 0.87, 0.90),
+    "TST3": (0.70, 0.73, 0.78),
+    "FIX3": (0.20, 0.45, 0.75),
 }
 
 
@@ -61,10 +73,13 @@ class Plate:
 
 PLATES = [
     Plate("plate-1-shells", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Strength @BBL X1C", [("HSG-T", 1), ("HSG-B", 1), ("BC1", 1)]),
-    Plate("plate-2-small-parts", "PETG", "Bambu PETG Basic @BBL X1C", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1)]),
+    Plate("plate-2-small-parts", "PETG", "Bambu PETG Basic @BBL X1C", "0.12mm Fine @BBL X1C", [("W1", 2), ("KNOB1", 1), ("AD1", 1), ("DSPF", 1)]),
     Plate("plate-3-start-stop-cap", "PETG translucent", "Bambu PETG Translucent @BBL X1C", "0.12mm Fine @BBL X1C", [("CAP1", 1)]),
     Plate("plate-4-support-pad", "TPU 95A", "Bambu TPU 95A HF @BBL P1S", "0.20mm Standard @BBL X1C", [("PAD1", 1)]),
-    Plate("plate-5-assembly-nest", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Standard @BBL X1C", [("FIX1", 1)]),
+    Plate("plate-5-assembly-nest", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Standard @BBL X1C", [("FIX1", 1), ("FIX2", 1)]),
+    # Printed before the shells, with the shells' settings: plug fit at the rear openings, the thumb-dish bridge
+    # and the cutoff pocket; the validation cover prints with the battery cover's settings as well.
+    Plate("plate-6-test-sections", "PETG", "Bambu PETG Basic @BBL X1C", "0.20mm Strength @BBL X1C", [("TST1", 1), ("TST2", 1), ("TST3", 1), ("FIX3", 1)]),
 ]
 PLATE_SPACING = 6.0
 
@@ -115,6 +130,8 @@ def arrange_plate(placed: list[tuple[str, object]]) -> list[tuple[str, object]]:
 def export(output: Path) -> dict:
     designed, purchased = assembly.assembly()
     fixtures = parts.fixture_parts()
+    designed_by_reference = {part.reference: part for part in designed}
+    fixtures += parts.test_section_parts(designed_by_reference["HSG-T"].solid, designed_by_reference["HSG-B"].solid, designed_by_reference["BC1"].solid)
     by_reference = {part.reference: part for part in designed + fixtures}
     for folder in ("step", "stl", "3mf", "plates"):
         (output / folder).mkdir(parents=True, exist_ok=True)
@@ -152,7 +169,8 @@ def export(output: Path) -> dict:
         assembly_children.append(solid)
     whole = Compound(children=assembly_children)
     whole.label = f"DigitalStethoscope housing rev {parts.REVISION}"
-    export_step(whole, str(output / "step" / f"assembly_rev-{parts.REVISION}.step"))
+    # Without the 2D parameter curves, which STEP readers rebuild, the assembly file stays small.
+    export_step(whole, str(output / "step" / f"assembly_rev-{parts.REVISION}.step"), write_pcurves=False)
     print("exported assembly", flush=True)
 
     for plate in PLATES:

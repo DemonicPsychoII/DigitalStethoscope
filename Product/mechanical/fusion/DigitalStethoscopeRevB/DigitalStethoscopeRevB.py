@@ -32,9 +32,11 @@ HOUSING_PARTS = [
     "PAD1_chestpiece-support-pad",
     "AD1_chestpiece-adapter",
     "GASKET1_acoustic-gasket",
+    "DSPF_display-spacer-frame",
 ]
 
 # Fixed interface of electromechanical-interface.md, in millimetres
+WHEEL_AXIS_Y = 15.5  # the wheels at y ±15.5
 CHESTPIECE_AXIS_X = 103.0
 HEAD_TOP_Z = -1.0
 ACOUSTIC_HOLE_X = 69.0
@@ -43,14 +45,14 @@ COLUMN_TOP_Z = 13.25
 SEAL_RIM_INNER_DIAMETER = 7.4
 SEAL_RIM_HEIGHT = 0.4
 FLANGE = (64.5, 81.5, 10.0)  # x range and half width
-FLANGE_EARS = (75.5, 12.5)  # x start and half width
+FLANGE_EARS = (75.5, 13.0)  # x start and half width
 FLANGE_THICKNESS = 2.0
 NECK_REAR_X = 64.5
 NECK_HALF_WIDTH = 6.0
 NECK_FRONT_GAP = 0.5
 WALL_BELOW_BORE = 1.6
 CHANNEL_DIAMETER = 2.1  # 2.0 nominal plus the print allowance
-INSERT_POSITIONS = [(79.0, 8.0), (79.0, -8.0)]
+INSERT_POSITIONS = [(79.0, 10.5), (79.0, -10.5)]
 SCREW_CLEARANCE = 2.4
 SCREW_HEAD_RECESS = 4.4
 
@@ -297,9 +299,9 @@ def build_housing(app, mesh_directory=None):
     imported = {}
     for stem in HOUSING_PARTS:
         imported[stem] = add_part(app, root, stem, mesh_directory=mesh_directory)
-    # The right wheel is the same part as the left one, moved from y +14.5 to y -14.5.
+    # The right wheel is the same part as the left one, moved from y +15.5 to y -15.5.
     transform = adsk.core.Matrix3D.create()
-    transform.translation = adsk.core.Vector3D.create(0, -29.0 * CENTIMETRE_PER_MILLIMETRE, 0)
+    transform.translation = adsk.core.Vector3D.create(0, -2 * WHEEL_AXIS_Y * CENTIMETRE_PER_MILLIMETRE, 0)
     imported["W2_volume-wheel"] = add_part(app, root, "W1_volume-wheel", transform, "W2_volume-wheel", mesh_directory)
     return document, design, imported
 

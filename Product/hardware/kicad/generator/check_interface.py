@@ -22,21 +22,21 @@ BOARD_THICKNESS = 1.6
 # (reference, quantity, expected value, interface source)
 EXPECTED = [
     ("MK1 sound port u", "hole:U10:u", 67.3, "section 3/6"), ("MK1 sound port v", "hole:U10:v", 18.0, "section 3/6"),
-    ("acoustic hole diameter", "hole:U10:d", 0.8, "section 3"),
+    ("acoustic hole diameter", "hole:U10:d", 0.6, "section 6/9"),
     ("SW1 centre u", "box:SW1:cu", 78.3, "section 6"), ("SW1 centre v", "box:SW1:cv", 18.0, "section 6"),
     ("SW1 plunger top above board top", "box:SW1:top", 7.2, "section 5"),
-    ("D1 centre u", "box:D1:cu", 62.3, "section 6"), ("D1 centre v", "box:D1:cv", 18.0, "section 6"),
-    ("SW2 centre u", "mount:SW2:u", 50.3, "section 6/13"), ("SW2 centre v", "mount:SW2:v", 18.0, "section 6/13"),
-    ("SW2 terminal 1 u", "mount:SW2:pin1u", 46.3, "section 13"), ("SW2 terminal 1 v", "mount:SW2:pin1v", 15.25, "section 13"),
-    ("E1 shaft u", "shaft:E1:u", 82.3, "section 6"), ("E1 shaft v", "shaft:E1:v", 32.5, "section 6"),
-    ("E2 shaft u", "shaft:E2:u", 82.3, "section 6"), ("E2 shaft v", "shaft:E2:v", 3.5, "section 6"),
+    ("D1 centre u", "box:D1:cu", 10.3, "section 6"), ("D1 centre v", "box:D1:cv", 18.0, "section 6"),
+    ("SW2 centre u", "mount:SW2:u", 22.3, "section 6/13"), ("SW2 centre v", "mount:SW2:v", 18.0, "section 6/13"),
+    ("SW2 terminal 1 u", "mount:SW2:pin1u", 18.3, "section 13"), ("SW2 terminal 1 v", "mount:SW2:pin1v", 15.25, "section 13"),
+    ("E1 shaft u", "shaft:E1:u", 82.3, "section 6"), ("E1 shaft v", "shaft:E1:v", 33.5, "section 6"),
+    ("E2 shaft u", "shaft:E2:u", 82.3, "section 6"), ("E2 shaft v", "shaft:E2:v", 2.5, "section 6"),
     ("J1 nose tip u", "box:J1:umin", -1.5, "section 6: nose 0.2…2.7 → u −1.5…1.0"),
     ("J1 axis v", "box:J1:cv", 7.0, "section 6"), ("J1 body top above board top", "box:J1:top", 5.0, "section 6"),
     ("J2 shell front u", "box:J2:umin", 0.15, "section 6/13"), ("J2 centre v", "box:J2:cv", 23.5, "section 6"),
     ("J2 top above board top", "box:J2:top", 3.31, "section 6"),
     ("D2 lens face u", "box:D2:umin", 1.3, "section 6"), ("D2 centre v", "box:D2:cv", 15.0, "section 6"),
     ("S3 centre u", "box:S3:cu", 26.3, "section 6"), ("S3 centre v", "box:S3:cv", 5.0, "section 6"),
-    ("S4 centre u", "box:S4:cu", 34.3, "section 6"), ("S4 centre v", "box:S4:cv", 5.0, "section 6"),
+    ("S4 centre u", "box:S4:cu", 34.9, "section 6"), ("S4 centre v", "box:S4:cv", 4.8, "section 6"),
     ("U1 rear edge u", "box:U1:umin", 94.8, "section 6"), ("U1 antenna end u", "box:U1:umax", 120.3, "section 6"),
     ("U1 centre v", "box:U1:cv", 18.0, "section 6"),
     ("H1 u", "hole:H1:u", 3.8, "section 4"), ("H1 v", "hole:H1:v", 32.5, "section 4"),
@@ -45,10 +45,16 @@ EXPECTED = [
     ("H4 u", "hole:H4:u", 95.8, "section 4"), ("H4 v", "hole:H4:v", 31.5, "section 4"),
     ("H5 u", "hole:H5:u", 95.8, "section 4"), ("H5 v", "hole:H5:v", 4.5, "section 4"),
     ("mounting hole diameter", "hole:H1:d", 2.7, "section 3"),
+    ("H6 u", "hole:H6:u", 40.0, "section 13"), ("H6 v", "hole:H6:v", 4.65, "section 13"),
+    ("H7 u", "hole:H7:u", 40.0, "section 13"), ("H7 v", "hole:H7:v", 31.35, "section 13"),
+    ("H8 u", "hole:H8:u", 58.6, "section 13"), ("H8 v", "hole:H8:v", 4.65, "section 13"),
+    ("H9 u", "hole:H9:u", 58.6, "section 13"), ("H9 v", "hole:H9:v", 31.35, "section 13"),
+    ("display hole diameter", "hole:H6:d", 2.2, "section 13"),
     ("board length", "board:length", 114.3, "section 3"), ("board width", "board:width", 36.0, "section 3"),
     ("board thickness", "board:thickness", 1.6, "section 3"),
-    ("J3 wafer rear end u", "box:J3:umin", 0.73, "section 13"),
-    ("J3 wafer v min", "box:J3:vmin", 10.07, "section 13"), ("J3 wafer v max", "box:J3:vmax", 18.08, "section 13"),
+    ("J3 body rear end u", "box:J3:umin", 2.6, "section 13"), ("J3 body front end u", "box:J3:umax", 7.1, "section 13"),
+    ("J3 body v min", "box:J3:vmin", 11.12, "section 13"), ("J3 body v max", "box:J3:vmax", 17.02, "section 13"),
+    ("U14 centre u", "box:U14:cu", 51.5, "section 7/13"), ("U14 centre v", "box:U14:cv", 6.5, "section 7/13"),
 ]
 
 
@@ -123,32 +129,34 @@ def zone_checks(solids, boxes, data) -> tuple[int, int]:
         return nearest, farthest
 
     # Interface section 13: nothing below the PCB bottom over the cell bay x 9.5…62.5, y ±17.75
-    # (u 7.8…60.8, v 0.25…35.75), except the J3 contact tails over x 9.5…10.7 (u 7.8…9.0), which end
-    # with their solder at most 0.6 below the PCB bottom (z 0). Real geometry: each solid that reaches
-    # under the bay is cut with it.
+    # (u 7.8…60.8, v 0.25…35.75), except U14 inside x 20.0…55.0, y ±15.0 (u 18.3…53.3, v 3.0…33.0),
+    # at most 0.7 below the PCB bottom (z 0) with its solder. Real geometry: each solid that reaches
+    # under the bay is cut with the region.
     from build123d import Box, Location
 
-    def region(u0, u1):
-        return Box(u1 - u0, 35.5, 20.0).moved(Location(((u0 + u1) / 2, 0.25 + 17.75, -10.0)))
+    def region(u0, u1, v0, v1):
+        return Box(u1 - u0, v1 - v0, 20.0).moved(Location(((u0 + u1) / 2, (v0 + v1) / 2, -10.0)))
 
-    for label, (u0, u1), limit in (("lowest point over the cell bay outside the J3 tail strip, below the PCB bottom", (9.0, 60.8), 0.0),
-                                   ("lowest point over the J3 tail strip u 7.8…9.0, below the PCB bottom", (7.8, 9.0), -0.6)):
-        bay = region(u0, u1)
+    bay = region(7.8, 60.8, 0.25, 35.75)
+    sensor_zone = region(18.3, 53.3, 3.0, 33.0)
+    for label, zone, limit in (("lowest point over the cell bay outside the U14 zone, below the PCB bottom", bay - sensor_zone, 0.0),
+                               ("lowest point inside the U14 zone u 18.3…53.3, v 3.0…33.0, below the PCB bottom", sensor_zone, -0.7)):
+        zone_box = zone.bounding_box()
         lowest = 0.0
         for solid, b in zip(solids, boxes):
-            if b[2] >= -0.01 or b[3] <= u0 or b[0] >= u1:
+            if b[2] >= -0.01 or b[3] <= zone_box.min.X or b[0] >= zone_box.max.X or b[4] <= zone_box.min.Y or b[1] >= zone_box.max.Y:
                 continue
-            common = solid & bay
-            if common.volume > 1e-6:
+            common = solid & zone
+            if common is not None and common.volume > 1e-6:
                 lowest = min(lowest, common.bounding_box().min.Z)
         rows.append((label, f"≥ {limit:.2f}", f"{lowest:.2f}", lowest >= limit - 1e-6))
-    # Status light shroud: annulus Ø3.6…6.4 around D1, parts at most 2.8 above the PCB top.
-    in_ring = [b for b in parts if b[5] > top + 0.01 and distances(b, 62.3, 18.0)[0] < 3.2 and distances(b, 62.3, 18.0)[1] > 1.8]
+    # Status light shroud: annulus Ø3.6…6.4 around D1, from z 19.3 up; parts in it at most 3.5 above the PCB top.
+    in_ring = [b for b in parts if b[5] > top + 0.01 and distances(b, 10.3, 18.0)[0] < 3.2 and distances(b, 10.3, 18.0)[1] > 1.8]
     tallest = max((b[5] - top for b in in_ring), default=0.0)
-    rows.append(("tallest part in the D1 shroud annulus Ø3.6…6.4", "≤ 2.80", f"{tallest:.2f}", tallest <= 2.8 + 1e-6))
+    rows.append(("tallest part in the D1 shroud annulus Ø3.6…6.4", "≤ 3.50", f"{tallest:.2f}", tallest <= 3.5 + 1e-6))
     # Wheel footprints R9.5 around the shafts: parts at most 2.5 high, the encoders excepted.
     encoders = [data["courtyards"][name] for name in ("E1", "E2")]
-    for name, (wu, wv) in (("left", (82.3, 32.5)), ("right", (82.3, 3.5))):
+    for name, (wu, wv) in (("left", (82.3, 33.5)), ("right", (82.3, 2.5))):
         near = [b for b in parts if b[5] > top + 0.01 and not any(inside(b, court) for court in encoders)
                 and distances(b, wu, wv)[0] < 9.5]
         tallest = max((b[5] - top for b in near), default=0.0)
@@ -186,7 +194,7 @@ def check(feature_file: str, step_file: str) -> int:
         margin = 0.5
         selected = [b for b in boxes
                     if u1 - margin <= (b[0] + b[3]) / 2 <= u2 + margin and v1 - margin <= (b[1] + b[4]) / 2 <= v2 + margin
-                    and ((b[5] <= 0.01) if bottom else b[5] > BOARD_THICKNESS + 0.05)
+                    and ((b[2] < -0.01) if bottom else b[5] > BOARD_THICKNESS + 0.05)
                     and (b[3] - b[0]) < 40]
         if not selected:
             return None
