@@ -175,7 +175,7 @@ only with the proof of its row, and a failed check moves it back as "If a check 
 | State | Permits | Hardware | Proof of entry |
 |---|---|---|---|
 | Bench | power, firmware, every check without charging, and use from the cell or from USB without charging | R3 not placed: the BOM and the placement file leave it out and the parts-matching screen shows it as not placed ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 5), or a board that came with R3 has it removed before any cell is connected. With ILIM/VSET open, or above 180 kΩ such as 220 kΩ, the charger disables charging, regulates SYS and limits the input current to 500 mA; it reads the pin when USB is connected and when CE enables charging (SLUSF65B, §6.3.6 and Table 6-1) | Bring-up item 2: with a cell of 3.1 to 4.0 V connected through a multimeter in the cell lead and USB plugged in afresh, VBUS present, CE low and TS inside RT2's charging window, no current flows into the cell; at a high system load the cell may supply current, which reads negative. STAT1 and STAT2 both read high |
-| Attended charging | charging at a room temperature of 20 to 25 °C, off the patient, with a person present; the device is not in use while it charges | R3 18.0 kΩ 1 % (0402WGF1802TCE) soldered by hand; in place it reads 17.8 to 18.2 kΩ before USB is connected (4.2 V, 500 mA input limit, SLUSF65B, Table 6-1) | the installed cutoff shown to open before any cell is connected (Bring-up item 1): unpowered, TP36 to GND rises from RT2's value to above 1 MΩ or open when the cutoff alone is warmed, and returns when it cools; Bring-up items 3 and 4 on this board, with the measured cell current and the evidence of which path acted: TP36 above 1.06 V and CE low for the cutoff and RT2, with STAT1 low for the cutoff; CE high, TP36 unchanged and STAT1 high for U14 |
+| Attended charging | charging at a room temperature of 20 to 25 °C, off the patient, with a person present; the device is not in use while it charges | R3 18.0 kΩ 1 % (0402WGF1802TCE) soldered by hand; in place it reads 17.8 to 18.2 kΩ before USB is connected (4.2 V, 500 mA input limit, SLUSF65B, Table 6-1) | the installed cutoff shown to open before any cell is connected (Bring-up item 1): unpowered, TP36 to GND rises from RT2's value to above 1 MΩ or open when the cutoff alone is warmed, and returns when it cools; Bring-up items 3 and 4 on this board, with the measured cell current and the evidence of which path acted: TP36 at the board's open-input level V_open within 5 %, CE low and STAT1 low for the cutoff (Bring-up item 4); TP36 above 1.06 V and CE low for RT2's cold limit; CE high, TP36 unchanged and STAT1 high for U14 |
 | Released for charging | charging without a person present, and charging while the device is in use | as attended charging | the device validation ("Charge cut-off at the cell", Verification 3) passed on this device, with its cell and its cutoff mount; repeated after a cell change or after the cutoff's tape has been lifted or renewed, and the device is in attended charging until then |
 | Use on a patient with USB connected | in addition, use on a patient while USB-C is connected | as released for charging | in addition, the dielectric-strength and leakage tests of the assembled device with the intended supply (mechanics README, Patient protection) |
 
@@ -262,14 +262,27 @@ leaves it below VCOLD_EXIT, 0.7775 to 0.86 V (SLUSF65B, §5.5). RT2 reads 12.34 
 at 25 °C and 4.29 to 4.45 kΩ at 45 °C (TDK, R/T characteristic 8016 of the B57861S, R25 and B ±1 %).
 A path of 24.7 kΩ or more keeps TS in the cold fault with RT2 at 45 °C at every corner, so the cutoff still stops
 charging. A path below 11.6 kΩ with RT2 at 20 °C, or below 14.1 kΩ with RT2 at 25 °C, gives no stop at any corner.
-Bring-up item 1 shows the open cutoff above 1 MΩ on the open board; bring-up item 4 and runs A and B show TS at the
-board's open-input level at each opening ("The cutoff on the TS input"). The closing check sees the device with its
-own cover and without wires: it fails a path that gives no stop, and one that lets TS fall back into range while the
-heat is on, after the replug at the end of the heating or before the cover has cooled. A path that keeps the inhibit
-through the replug with RT2 at its temperature T at the end of the heating, but not with RT2 at 45 °C, lies in a band
-RT2(T) − RT2(45 °C) wide: 5.5 to 5.7 kΩ if RT2 is still at 25 °C, 2.1 to 2.2 kΩ at 35 °C and 1.0 kΩ at 40 °C, between
-14.1 and 24.7 kΩ over all corners. RT2's temperature is not read with the cover fitted, so the closing check does not
-exclude a path in that band.
+The closing check sees the device with its own cover and without wires: it fails a path that gives no stop, and one
+that lets TS fall back into range while the heat is on, after the replug that follows the heat or before the cover
+has cooled. A path that keeps the inhibit through the replug with RT2 at its temperature T then, but not with RT2 at
+45 °C, lies in a band RT2(T) − RT2(45 °C) wide for a given thermistor:
+
+| RT2 at the replug | Band, all corners | Width for a given thermistor |
+|---|---|---|
+| 20 °C | 11.6 to 24.7 kΩ | 8.0 to 8.3 kΩ |
+| 25 °C | 14.1 to 24.7 kΩ | 5.5 to 5.7 kΩ |
+| 30 °C | 16.1 to 24.7 kΩ | 3.6 to 3.7 kΩ |
+| 35 °C | 17.6 to 24.7 kΩ | 2.1 to 2.2 kΩ |
+| 40 °C | 18.8 to 24.7 kΩ | 1.0 kΩ |
+
+RT2's temperature at the replug is not read with the cover fitted, and nothing in the check fixes it above the
+room's: RT2's bead sits on the cell's rear face, not at the heated pocket, and the cutoff's opening gives the
+temperature at the cutoff only. The lowest temperature RT2 can have at the replug is therefore the lowest room
+temperature the check permits, 20 °C, and the closing check does not exclude a path of 11.6 to 24.7 kΩ, a band 8.0 to
+8.3 kΩ wide for a given thermistor. Where a wire reaches, in bring-up item 4 and runs A and B, the reading at V_open
+within 5 % excludes the part of that band below 0.95 × V_open / 39.5 µA − 12.7 kΩ ("The cutoff on the TS input"): up
+to 12.8 kΩ for the lowest level that item 4 accepts, 1.06 V, up to 23.4 kΩ for 1.5 V, and the whole band from a level
+of 1.55 V.
 
 **U14, the limit on the board.** U14 is soldered into the board's bottom-side GND copper, which runs on under and
 around it on the bottom layer, with the ground planes L2 and L4 above it; the cell reaches U14 only through the
@@ -419,18 +432,18 @@ below its reset, a reading of 27.7 °C or above for an accepted part, so that ch
      low flow or a hair dryer, the reading rising by at most 1 K per minute, the rest of the device shielded with a
      card and the top shell at room temperature, until the reading reaches 41.8 °C or 20 min after the heat went
      on, whichever comes first; the heat stays on when charging stops. While the heat is on, the cover's outside,
-     where the heat enters, is warmer than the cell behind it: 41.8 °C is 45 °C less 2.7 K for the thermocouple and
-     its thermometer and 0.5 K for the reading interval, and in 20 min a ramp of 1 K per minute takes the cover from
-     a room at 25 °C to 45 °C, so that the cell stays below its charge limit of 45 °C either way. Charging must stop
+     where the heat enters, is warmer than the cell behind it. The budget to the cell's charge limit of 45 °C: 41.8 °C
+     is 45 °C less 2.7 K for the thermocouple and its thermometer and 0.5 K for the reading interval, and in 20 min a
+     ramp of 1 K per minute takes the cover from a room at 25 °C to 45 °C; the replug below follows the heat and adds
+     no heating. Charging must stop
      before the heating ends, the charge light going off with CHARGER_FAULT low; note the outside reading at the
      stop. CHARGER_FAULT low identifies the cutoff: the charger reports a TS fault as STAT1 low and STAT2 high, and a
      stop through CE by U14 or by termination as both high (SLUSF65B, Table 6-2). RT2 cannot give the TS fault in
      this check: it stops charging below 1.9 to 6.3 °C and above 50.8 to 58.8 °C, and the check warms the cell from
      a room at 20 to 25 °C and keeps it below 45 °C. From the stop on, the light stays off and CHARGER_FAULT low
-     without interruption while the heat is on. At the end of the heating, with the heat still on, unplug USB and
-     plug it in again: within 10 s CHARGER_FAULT reads low again and the light stays off. Then switch the heat off:
-     the light stays off and CHARGER_FAULT low until the outside reading has fallen 3.8 K below its reading at the
-     stop. The cutoff closes only 4 K or more below its opening (Sensata, p. 4), its opening lies at or below the
+     without interruption while the heat is on. At 41.8 °C or 20 min, switch the heat off and at once unplug USB and
+     plug it in again: within 10 s CHARGER_FAULT reads low again and the light stays off. The light then stays off and
+     CHARGER_FAULT low until the outside reading has fallen 3.8 K below its reading at the stop. The cutoff closes only 4 K or more below its opening (Sensata, p. 4), its opening lies at or below the
      temperature of the cover's outside at the stop, and as the cover cools its outside is cooler than the cutoff
      behind it; 0.2 K is the resolution of the two readings. As the cover cools further, CHARGER_FAULT returns high
      and the charge light comes on again; if they have not once the outside reading is back at room temperature,
