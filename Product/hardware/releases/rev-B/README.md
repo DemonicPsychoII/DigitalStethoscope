@@ -7,14 +7,14 @@ step of JLCPCB's order form.
 |---|---|
 | `DigitalStethoscope-revB-gerber.zip` | Gerber RS-274X (X2 attributes) of the 6 copper layers (L1 to L6), paste, silkscreen, mask and outline, plus the Excellon drill files (plated and non-plated) and drill maps; upload this for the PCB |
 | `gerber/` | The same files unpacked |
-| `DigitalStethoscope-revB-ODB++.zip` | ODB++ of the board, as an alternative to the Gerber set |
+| `DigitalStethoscope-revB-ODB++.zip` | ODB++ of the board, as an alternative to the Gerber set for the bare board; it is fabrication data only: it does not mark every part that is not placed (R3 and the other parts soldered by hand carry no no-population attribute), so placement comes from the BOM and the CPL alone |
 | `DigitalStethoscope-revB-BOM-JLCPCB.csv` | Bill of materials in JLCPCB format: Comment, Designator, Footprint, LCSC Part #, and the JLCPCB library type (Basic or Extended) |
 | `DigitalStethoscope-revB-CPL-JLCPCB.csv` | Placement in JLCPCB format: Designator, Mid X, Mid Y, Layer, Rotation |
 | `DigitalStethoscope-revB-schematic.pdf` | Schematic |
 | `DigitalStethoscope-revB-assembly-top.pdf`, `-assembly-bottom.pdf` | Assembly drawings with every designator at its part, top and bottom (bottom mirrored) |
 | `DigitalStethoscope-revB-test-points-top.pdf`, `-test-points-bottom.pdf` | Test-point map: outline and part outlines with only the test points named, each by its number n for TPn as on the silkscreen, top and bottom (bottom mirrored) |
 | `DigitalStethoscope-revB-board.step.zip` | Board with all parts as STEP, in PCB coordinates (u, v, board bottom at z 0), zipped |
-| `altium-outputs/` | Gerber of the six copper layers, NC drill, ODB++, BOM and pick-and-place from the Altium project's output job, with the copper, plane connections, holes and placements of the files above (`altium/scripts/altium_output_checks.py`); the files above are the order set |
+| `altium-outputs/` | Gerber of the six copper layers, NC drill, ODB++, BOM and pick-and-place from the Altium project's output job, with the copper, plane connections, holes and placements of the files above (`altium/scripts/altium_output_checks.py`); its ODB++ is fabrication data only, like the one above; the files above are the order set |
 
 Coordinates of the CPL and the Gerber files start at the lower left corner of the board outline
 (u = 0, v = 0), seen from the top.
@@ -58,7 +58,7 @@ with spares; `Product/production/ordering-list.md` names the sources.
 | C29 to C32 | 10 nF footprints at the encoders | 0 | do not place; the BOM lists them as DO NOT PLACE |
 | J3 | JST B2B-PH-K-S(LF)(SN) cell header, through hole, body on the bottom side | 4 | solder by hand after assembly from the top side |
 | RT2 | TDK B57861S0103F040 leaded NTC, 10 kΩ ±1 %, B25/100 3988 K ±1 % (B25/50 3934 K), 50 mm; second source Murata NXFT15XV103FEAB050 (same curve, end of life); a part with B25/50 3380 K (Murata NXFT15XH103) does not fit | 4 | solder its leads to the bottom-side wire pads on the open board, before bring-up; its bead stays loose until it is taped to the rear face of the cell when the cell goes in |
-| Cell cutoff (in RT2's lead) | Sensata Airpax 67L040 thermostat, TO-220-2 with metal bracket, SPST normally closed, opens at 40 ± 5 °C, gold-plated contacts; second source Airpax 66L040 (8-DIP, the same setting), which needs its own place in the housing | 10 (2 boards; the part check accepts 15 to 43 % of the parts, Verification 1, so ten give at least one accepted part with a probability of 0.81 or more) | part check, then in series with RT2's lead on the open board; its bracket taped to the cell's underside, over the pocket of the battery cover, when the cell goes in (below) |
+| Cell cutoff (in RT2's lead) | Sensata Airpax 67L040 thermostat, TO-220-2 with metal bracket, SPST normally closed, opens at 40 ± 5 °C, gold-plated contacts; second source Airpax 66L040 (8-DIP, the same setting), which needs its own place in the housing | 10 (2 boards, one accepted cutoff per device; the part check accepts 15 to 43 % of the parts, Verification 1, so ten give at least one accepted part with a probability of 0.81 or more and at least two with 0.47 or more) | part check, then in series with RT2's lead on the open board; its bracket taped to the cell's underside, over the pocket of the battery cover, when the cell goes in (below) |
 | R3 | 18.0 kΩ 1 % 0402 resistor, UNI-ROYAL 0402WGF1802TCE (LCSC C25762); the BOM lists it as hand-soldered and the placement file leaves it out | the shop's smallest pack | soldered by hand at the change from the bench state to attended charging (Release states, Bring-up item 3); it sets the charger's 4.2 V and 500 mA input limit |
 | U14 | TI TMP390A2DRLR temperature switch, SOT-563, bottom side | 6 | solder by hand on the bottom side after assembly: pin 1 (SETA, CHARGE_HOT_SET) at u 52.25, v 7.0, beside the silkscreen dot; fine tip or hot air, then inspect all six joints under magnification for bridges. It is the 38 °C charge cut-off: without it charging runs without a hot limit, so the trip test below is required for every board |
 | U17 | TI TPS3420DDRYR push-button timer, SON-6, top side; only when it is not placed by JLCPCB ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 0, route 2) | 6 | hot air and flux under a microscope, as in the guide; then the forced switch-off, Bring-up item 12 |
@@ -168,11 +168,11 @@ Every joint is soldered with USB and the cell unplugged.
 ## Release states
 
 Every board and device is in one of four states. A state permits only what its row names; a board enters a state
-only with the proof of its row, and falls back to the bench state when a later check fails.
+only with the proof of its row, and a failed check moves it back as "If a check fails" below states.
 
 | State | Permits | Hardware | Proof of entry |
 |---|---|---|---|
-| Bench | power, firmware, every check without charging, and use from the cell or from USB without charging | R3 not placed: the BOM and the placement file leave it out and the parts-matching screen shows it as not placed ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 5), or a board that came with R3 has it removed before any cell is connected. With ILIM/VSET open, or above 180 kΩ such as 220 kΩ, the charger disables charging, regulates SYS and limits the input current to 500 mA; it reads the pin when USB is connected and when CE enables charging (SLUSF65B, §6.3.6 and Table 6-1) | Bring-up item 2: with a cell of 3.6 to 4.0 V connected through a multimeter in the cell lead and USB plugged in afresh, no current flows into the cell; at a high system load the cell may supply current, which reads negative. STAT1 and STAT2 both read high |
+| Bench | power, firmware, every check without charging, and use from the cell or from USB without charging | R3 not placed: the BOM and the placement file leave it out and the parts-matching screen shows it as not placed ([ORDER-GUIDE.md](ORDER-GUIDE.md), Step 5), or a board that came with R3 has it removed before any cell is connected. With ILIM/VSET open, or above 180 kΩ such as 220 kΩ, the charger disables charging, regulates SYS and limits the input current to 500 mA; it reads the pin when USB is connected and when CE enables charging (SLUSF65B, §6.3.6 and Table 6-1) | Bring-up item 2: with a cell of 3.1 to 4.0 V connected through a multimeter in the cell lead and USB plugged in afresh, no current flows into the cell; at a high system load the cell may supply current, which reads negative. STAT1 and STAT2 both read high |
 | Attended charging | charging at a room temperature of 20 to 25 °C, off the patient, with a person present; the device is not in use while it charges | R3 18.0 kΩ 1 % (0402WGF1802TCE) soldered by hand; in place it reads 17.8 to 18.2 kΩ before USB is connected (4.2 V, 500 mA input limit, SLUSF65B, Table 6-1) | the installed cutoff shown to open before any cell is connected (Bring-up item 1): unpowered, TP36 to GND rises from RT2's value to ten times that value or open when the cutoff alone is warmed, and returns when it cools; Bring-up items 3 and 4 on this board, with the measured cell current and the evidence of which path acted: TP36 above 1.06 V and CE low for the cutoff and RT2, CE high with TP36 unchanged for U14 |
 | Released for charging | charging without a person present, and charging while the device is in use | as attended charging | the device validation ("Charge cut-off at the cell", Verification 3) passed on this device, with its cell and its cutoff mount; repeated after a cell change or after the cutoff's tape has been lifted or renewed, and the device is in attended charging until then |
 | Use on a patient with USB connected | in addition, use on a patient while USB-C is connected | as released for charging | in addition, the dielectric-strength and leakage tests of the assembled device with the intended supply (mechanics README, Patient protection) |
@@ -183,6 +183,14 @@ person at the bench and USB unplugged at once if a reading leaves its range:
 - bring-up items 3 and 4 on the open board, R3 fitted, the cell exposed at room temperature; only the loose sensors
   and TP35 are stimulated;
 - the device validation, instrumented as Verification 3 describes, with its abort temperature.
+
+**If a check fails.** A protection that did not act when it had to puts the board or device into the bench state:
+R3 comes off its pads. This applies to a failed bring-up item 3 or 4, to an abort in any run of the device
+validation, to run A or B without a stop before the abort, to a stop that TS, CE and the cell current do not
+identify, and to a failed closing check. Where the protection acted and only a criterion of the enclosure was
+missed, the device stays in attended charging: run A with its stop before the abort and a difference above 2.8 K,
+and run C ended by the cutoff or by U14. A board that fails any other bring-up item is set aside in the bench
+state.
 
 A 10 kΩ resistor across RT2's wire pads, instead of RT2 and the cutoff, takes both cell sensors out of the TS input. It
 is used only for power checks without a cell, or in the bench state.
@@ -308,9 +316,9 @@ below its reset, a reading of 27.7 °C or above for an accepted part, so that ch
      middle of the board (x 36, y +8); on the back of the cutoff's bracket tab, under a small piece of polyimide
      tape, its wire under the body and between the two sleeves, the cutoff's own tape not lifted; and on the
      board's bottom side at x 53.2, y −2.0, just outside the largest gel spread around U14 (9.5 mm from its centre,
-     the spread reaching 8.1 mm). The thermocouples for the underside and the bracket are first taped side by side
-     on an aluminium block at about 38 °C on one thermometer; their difference is recorded and taken off the run A
-     reading. A fifth probe reads the outside: the cover in run A, the top shell in run B; a room thermometer reads
+     the spread reaching 8.1 mm). The thermocouples for the underside, the top face and the bracket are first taped side
+     by side on an aluminium block at about 38 °C on one thermometer; the difference of each cell thermocouple to the
+     bracket's is recorded and taken off its run A reading. A fifth probe reads the outside: the cover in run A, the top shell in run B; a room thermometer reads
      the room in run C.
    - Load: the device runs as in use during runs A and B, with the display on and its firmware working, the cell at
      3.6 to 3.9 V at the start and charging with at least 100 mA into the cell.
@@ -318,11 +326,12 @@ below its reset, a reading of 27.7 °C or above for an accepted part, so that ch
      unplug USB; the device has failed. 40.8 °C is 45 °C less 2.7 K for the thermocouple and its thermometer,
      0.5 K for a reading interval of 30 s at 1 K per minute and 1.0 K for the rise after the heat is off.
    - Run A, heat from below: warm the battery cover from outside with a hot-air tool at low flow or a hair dryer
-     whose ramp at the thermocouple stays at or below 1 K per minute, the thermocouple under the middle of the cover
-     rising by at most 1 K per minute, the air kept off the cutoff's pocket with a card.
+     whose ramp at the thermocouple stays at or below 1 K per minute, the air aimed at the middle of the cover, over
+     the underside thermocouple (x 34, y 0), so that this thermocouple sits at the heated spot, and kept off the
+     cutoff's pocket with a card; the underside thermocouple rises by at most 1 K per minute.
      Charging must stop before the abort: the cell current falls to zero or below and the TS wire rises above
-     1.06 V, which identifies the cutoff. At the stop the underside thermocouple, less the bracket thermocouple and
-     corrected by their side-by-side difference, reads at most 2.8 K: the 3.0 K that the part check leaves between
+     1.06 V, which identifies the cutoff. At the stop the hotter of the two cell thermocouples, less the bracket
+     thermocouple and corrected by its side-by-side difference, reads at most 2.8 K: the 3.0 K that the part check leaves between
      the hottest point of the cell and the cutoff, less 0.2 K for the resolution of the two readings. Switch the heat off at the stop: for 10 min the hottest cell thermocouple stays at or below
      42.5 °C and charging stays off. During this pause unplug USB and plug it in again: no charging while TS stays
      high. As the device cools, charging must resume when the cutoff closes: TS returns to RT2's value and the cell
@@ -331,15 +340,17 @@ below its reset, a reading of 27.7 °C or above for an accepted part, so that ch
      then warm the top shell over the board with the hot-air tool or a hair dryer, the battery cover in room air,
      the thermocouple on the cell's top face rising by at most 1 K per minute. Charging must stop before the abort,
      the cell current at zero or below, and the stop must be identified: by U14 (CE at least 1.3 V, TS within 5 %
-     of its value before the stop) or by the cutoff (TS above 1.06 V, CE at most 0.4 V). The heat soak and the USB
-     replug of run A apply. As the device cools, U14 releases (CE at most 0.4 V, the cell current positive, TS
+     of its value before the stop) or by the cutoff (TS above 1.06 V, CE at most 0.4 V). The heat soak of run A
+     applies; during it unplug USB and plug it in again: no charging while CE stays high (U14) or while TS stays high
+     (cutoff). As the device cools, U14 releases (CE at most 0.4 V, the cell current positive, TS
      unchanged) or the cutoff closes (TS back within 5 %, the cell current positive). A stop that neither pattern
      identifies is a failure.
    - Run C, heat in use: in a room at 20 to 25 °C, with the instruments above, the device closed, the display
      on and its firmware running as in use, the cell at 3.6 V or less at the start, USB plugged in: record both
      cell thermocouples, the bracket, the board, the cell current, TS and the room temperature every 30 s until the
-     charge ends (the charge light goes off), and CE at the end. The abort of run A applies. Pass: the charge ends
-     by the charger's termination, identified by the cell current falling to its termination level and then to zero
+     charge ends (the charge light goes off), and CE at the end. The abort of run A applies, and a cell thermocouple
+     rising faster than 1 K per minute is an abort as well, as the abort's 0.5 K for the reading interval holds only up
+     to that ramp. Pass: the charge ends by the charger's termination, identified by the cell current falling to its termination level and then to zero
      while TS stays within RT2's range and CE at most 0.4 V, and the hottest cell thermocouple stays at or below
      35.0 °C, the lowest reading at which an accepted cutoff may open, so that charging in use does not pause. The record gives the
      rise of the cell and of the board above the room during a full charge in use.
@@ -348,14 +359,17 @@ below its reset, a reading of 27.7 °C or above for an accepted part, so that ch
      own battery cover. Before the cover closes, RT2's wire pad 1 reads about 10 kΩ to GND at room temperature.
      Closing check: with USB connected the device charges; warmed over the pocket from outside, the rest of the
      device shielded with a card and the top shell at room temperature, charging stops, and it resumes as the cover
-     cools.
+     cools. A device whose charging does not stop fails ("If a check fails").
 
-**If the validation fails**, the device stays in attended charging. In run A, a difference above 2.8 K between the
-underside and the bracket means the cutoff sits too far from the hottest point: it already lies on the heated face, in the rear half of the cover; move it nearer the middle of the cover, for which the cover's pocket moves, and repeat
-the validation. A failure of run B leaves heat from above without a limit in time; the device then is not released. An abort in any run, a failure of run A or B, or a stop in run C that TS, CE and the cell current do
-not identify leaves the device in attended charging. A run C that ends by the cutoff (TS high) or by U14 (CE high)
-before the abort, with runs A and B passed, means that the device's own heat in use stops a charge at room
-temperature; the device is then released for charging only while it is not in use.
+**If the validation fails**, "If a check fails" (Release states) decides. An abort in any run, run A or B without a
+stop before the abort, a stop that TS, CE and the cell current do not identify, or a failed closing check: the
+protection did not act, R3 comes off, and the device is in the bench state. In run A, a stop before the abort with a
+difference above 2.8 K between the hotter cell thermocouple and the bracket means the cutoff sits too far from the
+hottest point: it already lies on the heated face, in the rear half of the cover; the device stays in attended
+charging, the cutoff moves nearer the middle of the cover, for which the cover's pocket moves, and the validation is
+repeated. A run C that ends by the cutoff (TS high) or by U14 (CE high) before the abort, with runs A and B passed,
+means that the device's own heat in use stops a charge at room temperature; the device is then released for charging
+only while it is not in use.
 
 ## Conditions of use
 
@@ -377,7 +391,7 @@ temperature; the device is then released for charging only while it is not in us
 ## Bring-up
 
 Each check names the board state and its release state ("Release states"); a board that fails one is set aside in the
-bench state. A jumper cut for a check (JP1 in
+bench state ("If a check fails"). A jumper cut for a check (JP1 in
 items 3 and 10, JP2 in item 7) is bridged again with solder before the board goes into the housing.
 
 1. Before the first power, in the bench state (R3 not fitted): the polarity of the cell plug; RT2 and the cell
@@ -400,14 +414,20 @@ items 3 and 10, JP2 in item 7) is bridged again with solder before the board goe
    On the cell alone, or a supply at J3 set to 4.2 V, USB unplugged, before the first image is flashed: a press of
    Start/Stop brings 3V3 (TP5) up only while it is held, and item 11's start-up peak is taken on this press, because
    no firmware sets POWER_HOLD (GPIO46, TP32): 3V3 falls when Start/Stop is released, and after 10 to 15 s held,
-   U17 switches it off (item 12). USB only, no cell, the USB-C plug inserted once each way round, which also shows the CC pull-downs of J2 in both
-   orientations: VBUS (TP1) 4.75 to 5.5 V; VSYS (TP2) about 4.5 V; 3V3 (TP5) 3.2 to 3.4 V; STAT2 (TP34) at
+   U17 switches it off (item 12). USB only, no cell, from a USB-C source that switches VBUS on only when it sees a pull-down on CC (a USB-C charger,
+   or a USB-C port with a C-to-C cable; a USB-A to USB-C cable supplies VBUS either way and shows nothing), the plug
+   inserted once each way round, which shows the CC pull-downs of J2 in both orientations: VBUS (TP1) 4.75 to 5.5 V; VSYS (TP2) about 4.5 V; 3V3 (TP5) 3.2 to 3.4 V; STAT2 (TP34) at
    most 5.0 V in its high state, measured with the source used for the lot; without a cell STAT2 may toggle. Then the
-   proof of the bench state: USB unplugged, connect a cell of 3.6 to 4.0 V (a cell below 3.6 V is first brought into
-   range with a laboratory supply at 4.20 V and 0.20 A, attended) through a multimeter in the cell lead (a
+   proof of the bench state: USB unplugged, connect a cell of 3.1 to 4.0 V through a multimeter in the cell lead (a
    short adapter lead from a JST PHR-2 plug to a spare J3 header, or through cut JP1), and plug USB in afresh: no
    current flows into the cell (a multimeter range that resolves 0.1 mA reads zero or a negative current), and STAT1
-   and STAT2 read high.
+   and STAT2 read high. With charging enabled the charger would charge any cell in this range: it pre-charges below
+   VLOWV, 3.0 V, and fast-charges above it, up to its recharge threshold below the 4.2 V regulation (SLUSF65B, §5.5),
+   so a cell of 3.1 to 4.0 V shows whether charging is disabled. 3.1 V keeps the pack above its protection's
+   over-discharge threshold of 3.00 ± 0.05 V, where the pack's output may be switched off (Jauch, MATD 246520). A
+   cell outside 3.1 to 4.0 V is set aside for this proof and charged later on a board in attended charging; a cell
+   that arrives below 3.0 V, the cut-off voltage of its data sheet, is not used at all. Jauch delivers the pack at
+   30 % charge or less (MATD 246520).
 3. Attended charging: USB unplugged, solder R3 (18.0 kΩ; 17.8 to 18.2 kΩ in place). With the cell connected through
    the meter, plug USB in: the signed cell current is positive and at least 100 mA (the input limit and the system
    load can hold it below the programmed 397 to 485 mA); CE (TP37) at most 0.4 V, STAT1 (TP33) high, STAT2 (TP34)

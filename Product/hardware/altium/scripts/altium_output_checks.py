@@ -12,8 +12,8 @@ files of releases/rev-<revision>/altium-outputs are compared with them. Both use
    by their position in the stack. Copper inside a non-plated hole is left out, as the drill removes it, and
    so are the pieces of an inner layer that consist of pad flashes alone, lands that connect to nothing,
    which a negative plane cannot show. Every plated hole and every pad flash of the KiCad layer is an
-   anchor. The anchors that share a piece of copper with an anchor must be the same in both outputs; an
-   anchor without copper shares none. This compares the plane connection of every via and plated hole and
+   anchor. Copper must lie at an anchor in both outputs or in neither, and the anchors that share its piece of
+   copper must be the same in both. This compares the plane connection of every via and plated hole and
    the connections that each track and pour makes. The area that only one output covers, beyond EDGE_PIXELS
    of drawing tolerance, is printed per layer and must stay below DIFFERENCE_LIMIT; on a plane it leaves out
    the surroundings of the plated holes, where Altium cuts a round antipad from the hole and draws no land
@@ -25,7 +25,7 @@ files of releases/rev-<revision>/altium-outputs are compared with them. Both use
 3. Assembly: the Altium pick-and-place file has the designators, sides, positions and rotations of the KiCad
    placement file, and the Altium BOM lists the same designators.
 
-The exit code is 1 if any comparison differs.
+The exit code is 1 if any comparison differs, and also if an input file is missing or a compared set is empty.
 """
 
 from __future__ import annotations
@@ -80,6 +80,12 @@ MINIMUM_WIDTH = 0.2
 LIST_LIMIT = 20
 
 
+def require(condition, message: str) -> None:
+    """Stops the check with exit code 1: a comparison of missing or empty inputs would pass on nothing."""
+    if not condition:
+        raise SystemExit(f"altium_output_checks: {message}")
+
+
 class Release:
     """The files of one release folder that the comparisons read."""
 
@@ -87,9 +93,13 @@ class Release:
         self.kicad_gerber = folder / "gerber"
         self.altium_gerber = folder / "altium-outputs" / "Fabrication" / "Gerber"
         self.altium_drill = folder / "altium-outputs" / "Fabrication" / "NC Drill"
-        self.kicad_placement = next(folder.glob("*-CPL-JLCPCB.csv"))
+        placements = sorted(folder.glob("*-CPL-JLCPCB.csv"))
+        require(placements, f"no KiCad placement file in {folder}")
+        self.kicad_placement = placements[0]
         self.altium_placement = folder / "altium-outputs" / "Assembly" / "Pick Place" / "Pick Place for DigitalStethoscope.txt"
         self.altium_bom = folder / "altium-outputs" / "Assembly" / "BOM" / "Bill of Materials-DigitalStethoscope.xlsx"
+        for path in (self.kicad_gerber, self.altium_gerber, self.altium_drill, self.altium_placement, self.altium_bom):
+            require(path.exists(), f"{path} is missing")
 
 
 def drill_holes(paths: list[tuple[pathlib.Path, bool]]) -> list[tuple]:
@@ -129,6 +139,7 @@ def compare_drill(release: Release) -> list[str]:
     kicad = drill_holes([(path, not path.name.endswith("-NPTH.drl")) for path in release.kicad_gerber.glob("*.drl")])
     altium = drill_holes([(path, "NonPlated" not in path.name) for path in release.altium_drill.glob("*.TXT")])
     print(f"drill: KiCad {len(kicad)} holes, Altium {len(altium)} holes")
+    require(kicad and altium, "a drill set is empty")
     findings = []
     for name, holes, others in (("KiCad", kicad, altium), ("Altium", altium, kicad)):
         for plated, diameter, x1, y1, x2, y2 in unmatched(holes, others)[:LIST_LIMIT]:
@@ -277,8 +288,8 @@ def split_band(gerber: GerberFile, frame: tuple) -> numpy.ndarray:
     return band.mask()
 
 
-def shared_anchors(mask: numpy.ndarray, cells: list[tuple[int, int]]) -> list[frozenset]:
-    """For each anchor, the other anchors on the same piece of copper."""
+def shared_anchors(mask: numpy.ndarray, cells: list[tuple[int, int]]) -> list[tuple[bool, frozenset]]:
+    """For each anchor, whether copper lies at it and the other anchors on the same piece of copper."""
     labels, _ = ndimage.label(mask)
     anchor_labels = [int(labels[row, column]) for row, column in cells]
     pieces = collections.defaultdict(set)
@@ -286,15 +297,18 @@ def shared_anchors(mask: numpy.ndarray, cells: list[tuple[int, int]]) -> list[fr
         if label:
             pieces[label].add(index)
     pieces = {label: frozenset(members) for label, members in pieces.items()}
-    return [pieces[label] - {index} if label else frozenset() for index, label in enumerate(anchor_labels)]
+    return [(True, pieces[label] - {index}) if label else (False, frozenset()) for index, label in enumerate(anchor_labels)]
 
 
 def compare_copper(release: Release) -> list[str]:
-    edge = GerberFile.open(next(release.kicad_gerber.glob("*-Edge_Cuts.gm1"))).bounding_box(unit=MM)
+    outlines = sorted(release.kicad_gerber.glob("*-Edge_Cuts.gm1"))
+    plated = drill_holes([(path, True) for path in release.kicad_gerber.glob("*-PTH.drl")])
+    kicad, altium = kicad_layers(release), altium_layers(release)
+    require(outlines and plated and kicad and altium, "the outline, the plated holes or a copper layer set is missing")
+    edge = GerberFile.open(outlines[0]).bounding_box(unit=MM)
     (left, bottom), (right, top) = edge
     frame = (left - 1, top + 1, int((right - left + 2) / PIXEL) + 1, int((top - bottom + 2) / PIXEL) + 1)
     inside = board_area(release, frame)
-    plated = drill_holes([(path, True) for path in release.kicad_gerber.glob("*-PTH.drl")])
     holes = numpy.array([((x1 + x2) / 2, (y1 + y2) / 2) for _, _, x1, y1, x2, y2 in plated])
     via_drill = min(diameter for _, diameter, *_ in plated)
     # The drill removes any copper inside a non-plated hole.
@@ -302,7 +316,6 @@ def compare_copper(release: Release) -> list[str]:
     for _, diameter, x1, y1, x2, y2 in drill_holes([(path, False) for path in release.kicad_gerber.glob("*-NPTH.drl")]):
         drilled.stroke([(x1, y1), (x2, y2)], diameter, 255)
     kept = ~drilled.mask()
-    kicad, altium = kicad_layers(release), altium_layers(release)
     if sorted(kicad) != sorted(altium):
         return [f"copper: KiCad layers {sorted(kicad)}, Altium layers {sorted(altium)}"]
     findings = []
@@ -357,17 +370,20 @@ def compare_copper(release: Release) -> list[str]:
         if plane:
             difference &= ~split_band(altium_gerber, frame)
         area = difference.sum() * PIXEL * PIXEL
-        connected_holes = sum(1 for index in range(len(holes)) if kicad_shared[index])
+        connected_holes = sum(1 for index in range(len(holes)) if kicad_shared[index][1])
         print(f"L{position} {kicad[position].name} / {altium[position].name}: {len(anchors)} anchors, "
               f"{connected_holes} of {len(holes)} plated holes on shared copper, "
               f"{len(differing)} anchors connect differently, area in one output only {area:.4f} mm2")
         for index in differing[:LIST_LIMIT]:
             x, y = anchors[index]
-            only_kicad = len(kicad_shared[index] - altium_shared[index])
-            only_altium = len(altium_shared[index] - kicad_shared[index])
+            (kicad_copper_here, kicad_others), (altium_copper_here, altium_others) = kicad_shared[index], altium_shared[index]
+            if kicad_copper_here != altium_copper_here:
+                findings.append(f"copper L{position}: {kinds[index]} at ({x:.3f}, {y:.3f}) has copper in "
+                                f"{'KiCad' if kicad_copper_here else 'Altium'} only")
+                continue
             findings.append(f"copper L{position}: {kinds[index]} at ({x:.3f}, {y:.3f}) shares copper with "
-                            f"{len(kicad_shared[index])} anchors in KiCad and {len(altium_shared[index])} in Altium "
-                            f"({only_kicad} only in KiCad, {only_altium} only in Altium)")
+                            f"{len(kicad_others)} anchors in KiCad and {len(altium_others)} in Altium "
+                            f"({len(kicad_others - altium_others)} only in KiCad, {len(altium_others - kicad_others)} only in Altium)")
         if len(differing) > LIST_LIMIT:
             findings.append(f"copper L{position}: {len(differing) - LIST_LIMIT} more anchors connect differently")
         if area > DIFFERENCE_LIMIT:
@@ -432,6 +448,7 @@ def compare_assembly(release: Release) -> list[str]:
     kicad, altium = kicad_placements(release), altium_placements(release)
     bom = altium_bom_designators(release)
     print(f"assembly: KiCad {len(kicad)} placements, Altium {len(altium)} placements, Altium BOM {len(bom)} designators")
+    require(kicad and altium and bom, "a placement list or the BOM is empty")
     findings = []
     for designator in sorted(set(altium) - set(kicad)):
         findings.append(f"assembly: {designator} placed by Altium only")
