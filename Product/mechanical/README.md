@@ -164,14 +164,15 @@ the knob, the pad, the cell, the chestpiece, the PCB and its parts and checks:
   the PCB but U14 and the display screw heads; the gauge lies on the PCB bottom clear of U14 and the
   screw heads; the microphone sound hole, measured on the PCB, is Ø0.6 inside the gasket bore;
 - the cell cutoff at its largest with its tape, its sleeved joints and its wires on the cell 0.25 or
-  more from the battery cover's pocket wherever the cell's play in its bay and the placement on the
-  cell put them, the pocket's ceiling 0.55 or more below them, nothing of the cover above the cell
+  more from the battery cover's pocket wherever the cell's travel in its bay, for the accepted cell
+  sizes, and the placement on the cell put them, the pocket's ceiling 0.55 or more below them and its
+  45° chamfers 0.31 or more from them, nothing of the cover above the cell
   seat, the bracket inside the cell's outline, the two joints apart, the wire from RT2's pad long
   enough for a cell change and the room for the folded spare wire free; the pocket's wall 1.2 or
   thicker, and the cutoff 8.0 or more from every opening of the cover and from the cover screw; the
   cell with the cutoff and its joints out through the cover opening; the battery cover swung out
-  about its hooks, clear of the bottom shell and of the cell with the cutoff, its joints and wires
-  wherever they sit;
+  about its hooks, clear of the bottom shell and the cell, its pocket 0.25 or more from the cutoff, its
+  joints and wires over the whole path, measured exactly at the closest positions;
 - the wires of the charge cut-off validation, from RT2's wire pad 1, from TP37, from the adapter lead
   at J3 and the cell's leads, and from the three thermocouples, each along its path out of the closed
   housing through the exit of the validation cover FIX3, clear of every part;
@@ -231,7 +232,7 @@ is connected.
 | Chestpiece metal to the PCB copper | 15.0 | CAD, fit check |
 | Chestpiece metal to the microphone | 16.6 | CAD, fit check |
 | Adapter screws and inserts, counted with the chestpiece, to the electronics | 9.8 nominal, adapter insert to SW1; 9.41 with every gap 0.35 shorter: screw play in the PCB holes 0.1, print tolerance 0.15, insert seat 0.1. The inserts are modelled at their knurl diameter, Ø3.6 for RX-M2x4 and Ø4.6 for RX-M2.5x5.7 [5] | CAD, fit check |
-| Cell cutoff and its joints, a conductor in the cell bay, to the outside of the battery cover | the pocket's wall, one piece with the cover, 1.2 or thicker, without a seam: 1.45 or more of air and wall from the metal; along any path at least 8.32 to the cover's edge gap and the gaps round the rear feet, 8.35 to the seam under the rear wall and 10.75 to the cover screw, wherever the cell's play and the placement put the cutoff | CAD, fit check |
+| Cell cutoff and its joints, a conductor in the cell bay, to the outside of the battery cover | the pocket's wall, one piece with the cover, 1.2 or thicker, without a seam: 1.45 or more of air and wall from the metal; along any path at least 8.32 to the cover's edge gap and the gaps round the rear feet, 8.35 to the seam under the rear wall and 10.32 to the cover screw, wherever the cell's travel and the placement put the cutoff | CAD, fit check; the knock test of the pocket, the access check of the closed cover, and the dielectric-strength and leakage tests of the assembled device (assembly plan, Q1 and Q2) |
 | Screws and inserts on no net | the H2 to H5 screws are polyamide 66, the H1 screw is steel and lies outside every path; each metal part bridges a path, the gaps along a chain add, and a gap under 1.5 after the tolerance counts as zero. The standard's rule for such parts is not confirmed from its text | CAD, fit check; non-plated holes from the board drill file |
 | Copper around the mounting holes | read from the Gerber files beside the board STEP, all six layers | fit check |
 | Acoustic bore, dry | 25.5 along the centre line of the channel, 23.4 along its wall round the inner corner, nominal | CAD, fit check |
@@ -336,13 +337,19 @@ runs.
 The battery cover carries a pocket for it, printed in one piece with the cover; the cover prints with its
 flat inner face on the plate, so the pocket stands up and its ceiling is bridged. The cell rests on the
 cover's inner face around the pocket and touches only the flat bracket, so nothing presses the cutoff
-against the pouch at any cell thickness: swelling moves the cell's top face. The pocket leaves room for
-the largest part, 15.98 × 10.42 × 4.95 under its 0.06 tape, wherever the cell's 0.5 of play in its bay and the
-0.3 within which the cutoff is placed on the cell put it: 0.25 at the worst position, for a printed wall
-0.15 off and 0.1 more, and 0.55 below it, for a printed height of 0.15, a sag of the bridged ceiling of
-0.3 and 0.1 more. Its walls and floor are 1.2 thick, without a seam; it stands 5.2 below the cover's outer
-face over the body and 4.1 over its lead room behind the cell. The test section TST3 of the pocket, printed
-first, shows the bridge and takes the real cutoff.
+against the pouch at any cell thickness: swelling moves the cell's top face. The assembly measures each
+cell's length and width and takes cells of 51.5 to 52.0 by 34.0 to 34.5; a shorter or narrower cell travels
+further in its bay, since the cutoff is placed from the cell's rear face and +y side. The pocket leaves room
+for the largest part, 15.98 × 10.42 × 4.95 under its 0.06 tape, wherever the cell's travel and the 0.3
+within which the cutoff is placed on the cell put it, 0.8 to 1.3 from its nominal place: 0.25 at the worst
+position, for a printed wall 0.15 off and 0.1 more, and 0.55 or more below it, for a printed height of 0.15,
+a sag of the bridged ceiling of 0.3 and 0.1 more. The 45° chamfers along the ceiling's edges, 0.69 wide,
+keep the bridged part of the ceiling within 12 and keep 0.31 to the part's lower edges, for a printed wall
+and a printed height together, (0.15 + 0.15) / √2, and 0.1; the ceiling therefore lies 0.88 below the
+part. The pocket's end walls stand 0.25 further back for the cover's swing. Its walls and floor are 1.2
+thick, without a seam; it stands 5.49 below the cover's outer face over the body and 4.14 over its lead
+room behind the cell. The test section TST3 of the pocket, printed first, shows the bridge and takes the
+real cutoff (assembly plan, Q1).
 
 The leads are cut to 4. Each lead with its joint lies in its own heat-shrink sleeve, the sleeves 2.68
 apart, in the pocket's lead room behind the cell's rear face. The two wires turn up out of the lead room
@@ -351,7 +358,8 @@ and its wires move together and no movement presses the joints together; they th
 to the wire pads. The wire to pad 1 is 60 long, enough for the cell to come 30 out of the bay with both
 sensors on it; its spare length and that of RT2's second lead lie folded between the rear wall and RT2,
 x 2.5…7.0, y 2.5…8.5, below the PCB. The cover comes off without touching them: its rear swings down 10°
-about the hooks, and it slides 3 back. As a conductor in the cell bay, the cutoff keeps the distances of
+about the hooks, and it slides 3 back, its pocket keeping 0.25 to the cutoff, its joints and wires over the
+whole path. As a conductor in the cell bay, the cutoff keeps the distances of
 patient protection to every opening of the cover (Patient protection). The cutoff and RT2 move to a new
 cell together; their joints and wires are looked at for damage at every cell change.
 
@@ -489,7 +497,7 @@ force of the shell screws would go into the TL1240RQ's end stop (0.25 travel) an
 actuator. A foam mat at least 3 thick serves when no nest is at hand.
 
 0. Measure the bought parts before any of them is changed: the display module's pad row and
-   standoff bores (Display), the cell's thickness, the lens, and each cell cutoff in the part check of
+   standoff bores (Display), the cell's thickness, length and width, the lens, and each cell cutoff in the part check of
    the board release README (opens at a reading of 35.0 to 39.5 °C and closes again at 26 °C or above,
    two cycles, read with a type K thermocouple of class 2 or better). A module, cell, lens or cutoff
    outside its range stays unchanged and goes back.
@@ -583,12 +591,12 @@ their designed supports. Elephant-foot compensation 0.15; thick bridges on. The 
 
 | Plate | Parts | Filament profile | Process | Time | Filament |
 |---|---|---|---|---|---|
-| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 49 min | 44.0 g |
+| [plate-1-shells](exports/rev-B/print/plate-1-shells.gcode.3mf) | HSG-T, HSG-B, BC1 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 1 h 49 min | 44.1 g |
 | [plate-2-small-parts](exports/rev-B/print/plate-2-small-parts.gcode.3mf) | W1 × 2, KNOB1, AD1, DSPF | Bambu PETG Basic @BBL X1C | 0.12mm Fine, brim | 39 min | 4.8 g |
 | [plate-3-start-stop-cap](exports/rev-B/print/plate-3-start-stop-cap.gcode.3mf) | CAP1 | Bambu PETG Translucent | 0.12mm Fine | 7 min | 0.6 g |
 | [plate-4-support-pad](exports/rev-B/print/plate-4-support-pad.gcode.3mf) | PAD1 | Bambu TPU 95A HF @BBL P1S | 0.20mm Standard | 3 min | 1.6 g |
 | [plate-5-assembly-nest](exports/rev-B/print/plate-5-assembly-nest.gcode.3mf) | FIX1, FIX2 | Bambu PETG Basic @BBL X1C | 0.20mm Standard | 33 min | 20.5 g |
-| [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3, FIX3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 28 min | 10.1 g |
+| [plate-6-test-sections](exports/rev-B/print/plate-6-test-sections.gcode.3mf) | TST1, TST2, TST3, FIX3 | Bambu PETG Basic @BBL X1C | 0.20mm Strength | 27 min | 10.2 g |
 
 Times and weights are the slicer's estimates in the sliced files. TPU prints from the external
 spool holder, not through the AMS. The plate models without slicing are in
@@ -628,7 +636,7 @@ files. The adapter archive is fully parametric either way.
 | Volume direction | "+" at the front end and "–" at the rear end of each wheel slot, 4.0 high, debossed 0.6 | Rolling the rim forwards raises the volume on either side; the two encoders then turn in opposite senses, and the interface, section 10, gives the sign of each |
 | Rear symbols | "USB" and a headphone pictogram debossed under the openings | Jack and USB-C sit side by side on the rear face |
 | Cell orientation | "CELL LEADS" and an arrow to the rear debossed inside the cover | Shows how the cell goes in; the keyed JST PH plug fixes the polarity, so no polarity mark is needed |
-| Device label | Recess 30.6 × 20.8 × 0.2 on the outer face of the battery cover, in front of the cutoff pocket, for a 30 × 20 label (CE, UDI, serial number, ISO 15223-1 symbols, WEEE bin) | The cover is the only flat face outside the hand zone that is large enough for a label; the serial number also belongs on the PCB silkscreen, because the cover is replaceable |
+| Device label | Recess 30.3 × 20.8 × 0.2 on the outer face of the battery cover, x 32.3…62.6, in front of the cutoff pocket, for a 30 × 20 label (CE, UDI, serial number, ISO 15223-1 symbols, WEEE bin) | The cover is the only flat face outside the hand zone that is large enough for a label; the serial number also belongs on the PCB silkscreen, because the cover is replaceable |
 | Traceability | Part reference and revision debossed inside each shell and the cover; bore diameter on the adapter | A loose part identifies itself |
 | One way only | Cover: hooks at the front, screw at the rear. Adapter: column and screws asymmetric in x. Wheels: shaft on one face only. Knob: stem fits the slot in one orientation; its lower stem takes the top 1.5 of the slide-switch actuator in a socket, and its skirt rises at 45° from the lower stem, so it prints socket down without support. Cap: rectangular socket on the rectangular plunger. Shells: H1 boss and lip asymmetric, so the top shell does not close turned round | Each part assembles only the right way |
 | Cell lead | The leads fold in the rear zone; a strip of polyimide tape under the cell serves as pull tab | The bay floor is the removable cover, so a printed lead clip would leave with it; the tab keeps hands off the leads |
