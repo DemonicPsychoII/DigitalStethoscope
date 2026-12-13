@@ -315,15 +315,17 @@ Charging follows the release state of each board and device (board release READM
 Every board arrives in the bench state: JLCPCB does not place R3, which sets the charger's 4.2 V and its
 input limit, and without it the charger does not charge. Before any cell is charged, the cutoff soldered
 into RT2's lead is shown to open on the unpowered board: warmed alone, it takes the reading from TP36 to
-GND from RT2's value to ten times that value or open, and cooled, back; a bridged cutoff fails here. That
+GND from RT2's value to above 1 MΩ or open, and cooled, back; a bridged cutoff fails here. That
 the closed contact conducts at the real sensor current is shown powered, by TP36 in bring-up item 4. Bring-up item 2 proves the
 bench state, item 3 solders R3 and enters attended charging, and item 4 checks the TS paths; items 3 and 4
 and the device validation charge in the attended exception, with a person at the bench and USB unplugged
 at once when a reading leaves its range. The validation of the board release README, on the closed device
 with its cell and its cutoff mount, releases the device for charging without a person present; a cell
 change, or the cutoff's tape lifted or renewed, takes it back to attended charging until it has passed
-again. A board that fails a later check goes back to the bench state, R3 off its pads, which needs the
-board out of the housing. Conditions of use: charging and use follow the release state; charge at room
+again. A protection that did not act when it had to, in bring-up items 3 and 4, in the validation or in
+its closing check, puts the board or device into the bench state, R3 off its pads, which needs the board
+out of the housing; where the protection acted and only a criterion of the enclosure was missed, the
+device stays in attended charging (board release README, If a check fails). Conditions of use: charging and use follow the release state; charge at room
 temperature, not in direct sun or on a warm surface; no use on a patient while USB-C is connected until
 the assembled device has passed the dielectric-strength and leakage tests with the intended supply.
 
@@ -509,7 +511,7 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
    solder the wires and shrink each sleeve over its own joint, from the body to 2 past the joint. Before
    any cell is connected, show that the installed cutoff opens: unpowered, TP36 to GND reads RT2 through
    it, about 10 kΩ at 25 °C; warmed alone, RT2 and the board shielded with a card, the cutoff opens and
-   the reading rises to ten times RT2's value or open; cooled, it comes back. A cutoff that does not open is replaced. Flash the
+   the reading rises to above 1 MΩ or open; cooled, it comes back. A cutoff that does not open is replaced. Flash the
    firmware over USB-C and run the bring-up of the board release README on the open board, where BOOT,
    RESET and the test points of both sides are still reachable: the start-up peak of item 11 at the first
    power, item 2 with the blank module and the proof of the bench state, item 3 solders R3 and enters
@@ -572,7 +574,8 @@ actuator. A foam mat at least 3 thick serves when no nest is at hand.
     validation of the board release README follows with the validation cover FIX3 in place of the
     battery cover, its wires out through the cover's exit (assembly plan, V1); then the device is
     restored, closed with its own cover and checked once more: warmed over the pocket from outside,
-    charging stops, and cooled, it resumes.
+    charging stops with the firmware's CHARGER_FAULT low, which identifies the cutoff, and stays off until
+    the cover has cooled 3.8 K below its reading at the stop; cooled further, it resumes.
 
 Loctite 406 bonds the TPU pad and the PETG directly; the silicone gasket gets the SF 770 primer,
 which for Loctite 401 on silicone rubber raises the shear strength about threefold (Henkel, *Design Guide for Bonding Rubber and
