@@ -18,3 +18,5 @@
 *.PrjPcb text eol=crlf
 *.OutJob text eol=crlf
 *.glb filter=lfs diff=lfs merge=lfs -text
+# The assembly plan's model as a script, so that the page opens as file:// without a server.
+production/assembly-plan/models/*.js filter=lfs diff=lfs merge=lfs -text

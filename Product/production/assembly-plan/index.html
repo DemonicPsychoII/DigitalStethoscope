@@ -105,14 +105,20 @@ footer { padding: 20px; color: var(--faint); font-size: 0.8rem; border-top: 1px 
   .cue { font-size: 10.5px; padding: 1px 5px; }
 }
 </style>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-} }
+<script src="vendor/three-0.170.0/modules.js" data-inline="three"></script>
+<script>
+// A page opened as file:// loads no module files, so the vendored modules become data: URLs in an import map.
+(() => {
+  const imports = Object.fromEntries(Object.entries(window.THREE_MODULES).map(([name, source]) =>
+    [name, `data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`]));
+  const map = document.createElement("script");
+  map.type = "importmap";
+  map.textContent = JSON.stringify({ imports });
+  document.currentScript.after(map);
+})();
 </script>
 <script src="plan-data.js" data-inline="plan"></script>
-<script data-inline="model"></script>
+<script src="models/assembly-rev-B.js" data-inline="model"></script>
 </head>
 <body>
 <header class="page">
@@ -175,20 +181,13 @@ const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (character) => ({ "
 const withSources = (text) => escapeHtml(text).replace(/\[(\w+)\]/g, (match, key) => SOURCES[key]
   ? `<a class="source-tag" href="${SOURCES[key].url}" target="_blank" rel="noopener" title="${escapeHtml(SOURCES[key].label)}">[source]</a>` : match);
 
-async function loadModel() {
-  const inline = window.ASSEMBLY_MODEL;
-  if (inline) {
-    const binary = Uint8Array.from(atob(inline.glbBase64), (character) => character.charCodeAt(0));
-    return { manifest: inline.parts, buffer: binary.buffer };
-  }
-  const [manifest, buffer] = await Promise.all([
-    fetch("models/parts.json").then((response) => response.json()),
-    fetch("models/assembly-rev-B.glb").then((response) => response.arrayBuffer()),
-  ]);
-  return { manifest, buffer };
+function loadModel() {
+  const model = window.ASSEMBLY_MODEL;
+  const binary = Uint8Array.from(atob(model.glbBase64), (character) => character.charCodeAt(0));
+  return { manifest: model.parts, buffer: binary.buffer };
 }
 
-const { manifest, buffer } = await loadModel();
+const { manifest, buffer } = loadModel();
 const partRecords = Object.fromEntries(manifest.parts.map((record) => [record.reference, record]));
 document.getElementById("heads").innerHTML =
   `Housing CAD at <span class="mono">${manifest.cad_head.slice(0, 8)}</span>, board <span class="mono">${escapeHtml(manifest.board_step)}</span> at <span class="mono">${manifest.board_head.slice(0, 8)}</span>. Tap or hover a part for its designator.`;

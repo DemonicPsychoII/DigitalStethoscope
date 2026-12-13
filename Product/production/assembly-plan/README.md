@@ -6,12 +6,14 @@ pre-check of the assembly order. It runs in a desktop or phone browser.
 
 | File | Content |
 |---|---|
-| [index.html](index.html) | Page source: three.js viewer (pinned to 0.170.0 on jsDelivr), step card, pre-check and bill of materials |
+| [index.html](index.html) | The page: three.js viewer, step card, pre-check and bill of materials; it opens as `file://` from a copy of this folder, without a server or network |
 | [plan-data.js](plan-data.js) | Steps, tools, cues, checks, bill of materials and the pre-check with its issues |
 | [export_models.py](export_models.py) | Converts the CAD source and the board STEP into the models |
-| [build_page.py](build_page.py) | Inlines the data and the models into one file, `dist/index.html` |
+| [build_page.py](build_page.py) | Writes the model and the three.js modules as classic scripts, and `dist/index.html` with everything inlined |
 | `models/assembly-rev-B.glb` | Every part in its assembled position, one node per reference, decimated (Git LFS) |
 | [models/parts.json](models/parts.json) | Reference, name, group, board designators and bounds of every part, and the assembly sequence of the interface |
+| `models/assembly-rev-B.js` | parts.json and the GLB as a classic script, which the page loads (Git LFS) |
+| [vendor/three-0.170.0](vendor/three-0.170.0/README.md) | three.js 0.170.0 from npm, the four modules the page imports, and `modules.js`, which carries them for the page |
 
 ## Sources
 
@@ -45,8 +47,9 @@ RELEASE=../board/Product/hardware/releases/rev-B
 ~/venvs/build123d/Scripts/python Product/production/assembly-plan/build_page.py
 ```
 
-`dist/index.html` is the self-contained page (about 3 MB); open it in a browser or publish it.
-`index.html` alone loads `models/` over HTTP, for example from `python -m http.server`.
+`index.html` opens in a browser from a copy of this folder, `file://` included; it needs `plan-data.js`,
+`models/assembly-rev-B.js` and `vendor/three-0.170.0/modules.js` beside it. `dist/index.html` is the same page
+in one file (about 5 MB) for publishing.
 
 ---
 
