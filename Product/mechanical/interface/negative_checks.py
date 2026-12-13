@@ -277,13 +277,13 @@ def rear_edge_notch_leaving_a_thin_plate() -> list[checks.Result]:
     return fit_results(run)
 
 
-def cover_hooks_with_short_reach() -> list[checks.Result]:
+def cover_hooks_reaching(reach: float) -> list[checks.Result]:
     screw = by_reference(model.all_parts())["SCR-BC"]
 
     def run(fit_check, report):
         parts = fit_check.parts
         saved = parts.COVER_TAB_REACH
-        parts.COVER_TAB_REACH = 0.8
+        parts.COVER_TAB_REACH = reach
         try:
             cover, shell = parts.battery_cover(), parts.bottom_shell()
         finally:
@@ -291,6 +291,15 @@ def cover_hooks_with_short_reach() -> list[checks.Result]:
         fit_check.check_cover_retention(report, fit_check.Body(cover), fit_check.Body(shell), {"SCR-BC": screw})
 
     return fit_results(run)
+
+
+def cover_hooks_with_short_reach() -> list[checks.Result]:
+    return cover_hooks_reaching(0.8)
+
+
+def cover_hooks_held_only_at_nominal_stops() -> list[checks.Result]:
+    """Reach 1.1 keeps 0.2 with the hook and lip tips short, and loses the lip with the stops at their limits."""
+    return [result for result in cover_hooks_reaching(1.1) if "worst case" in result[1]]
 
 
 CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
@@ -319,6 +328,7 @@ CASES: list[tuple[str, Callable[[], list[checks.Result]]]] = [
     ("a pocket ceiling as deep as the flat allowance alone, its chamfers nearer the cutoff's edges", cutoff_pocket_ceiling_without_corner_allowance),
     ("a notch 0.8 deep in the cover's rear edge, which leaves 0.8 of cover above it", rear_edge_notch_leaving_a_thin_plate),
     ("cover hooks reaching 0.8 in front of the cover edge", cover_hooks_with_short_reach),
+    ("cover hooks reaching 1.1, held only while the rear stops are nominal", cover_hooks_held_only_at_nominal_stops),
 ]
 
 

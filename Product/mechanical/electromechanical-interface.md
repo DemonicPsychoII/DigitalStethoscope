@@ -280,7 +280,8 @@ force very low and gives no figure [38]. A trial closing shows the contact befor
   Two tabs at its front edge, at y ±10.5…18.0 beside the adapter flange, end in hooks 1.3 in front of
   the edge, 0.8 thick, whose flat underside lies over a lip of the bottom wall 0.65 thick, 0.15 below
   it; with the cover at its rear stop, 0.15 back, and the hook and lip tips each printed 0.15 short,
-  0.40 of hook remains over the lip. One ISO 7045 M2.5 × 6 screw at x 5.5, y −12.0 holds its rear
+  0.40 of hook remains over the lip, and 0.10 with both rear stops at their limits as well (feet faces,
+  clearance hole and insert hole 0.15 each, the insert's seat 0.1). One ISO 7045 M2.5 × 6 screw at x 5.5, y −12.0 holds its rear
   end. The cover has no opening aid: with the screw out, the pocket gives the grip that swings its rear
   down about the hooks. A boss Ø7.6, 1.9 proud of the outer face, takes a counterbore Ø5.6 × 2.3, so the head
   (Ø5.0 × 2.1 [17]) sits flush on 1.2 of material with the captive ring at the inner face; the

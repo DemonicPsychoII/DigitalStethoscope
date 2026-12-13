@@ -29,6 +29,10 @@ The validation cover FIX3 prints with them, with the battery cover's settings. T
 shell, a ring in the lens pocket of the top shell), which break out before assembly; the slicer adds
 none.
 
+At 0.2 mm layers the bottom shell's 0.65 mm lip under each hook of the battery cover prints as 0.6 mm,
+while the hook's underside, 0.8 from the cover's inner face, falls on a layer; the gap under the hook is then
+0.2 mm instead of 0.15, and the cover's front edge can stand up to 0.2 mm proud of the bottom face.
+
 No printed part of the device comes in variants. The values measured at assembly change bought parts only: the display
 screws (used as they are, filed or exchanged), the lengths of the display wires and the cell's gel dose.
 

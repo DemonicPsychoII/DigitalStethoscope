@@ -168,7 +168,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 
-const { STEPS, BOM, PRECHECK, SOURCES, HAND_SOLDERED, FRONT_REAR_CUES, links } = window.ASSEMBLY_PLAN;
+const { STEPS, BOM, bomTotals, PRECHECK, SOURCES, HAND_SOLDERED, FRONT_REAR_CUES, links } = window.ASSEMBLY_PLAN;
 const GROUP_LABELS = { housing: "Housing (printed)", pcb: "PCB and parts", purchased: "Purchased parts" };
 const GROUP_COLOURS = { housing: 0x9eadb8, pcb: 0x1d5e3a, purchased: 0xdba84d };
 const ACCENT = 0x52c7b4;
@@ -563,13 +563,7 @@ function renderPrecheck() {
     </tbody></table></div>`;
 }
 function renderBom() {
-  const totals = new Map();
-  for (const step of STEPS) for (const [key, quantity] of step.bom) {
-    const entry = totals.get(key) || { quantity: 0, steps: [] };
-    if (!(key === "adhesive" && entry.quantity)) entry.quantity += quantity;
-    entry.steps.push(step.id);
-    totals.set(key, entry);
-  }
+  const totals = bomTotals(STEPS, BOM);
   const rows = [...totals.entries()].map(([key, entry]) => {
     const item = BOM[key];
     const status = item.missing ? `<span class="badge missing">${escapeHtml(item.missing)}</span>` : `<span class="badge pass">listed</span>`;
@@ -577,7 +571,7 @@ function renderBom() {
   }).join("");
   document.getElementById("bom").innerHTML = `
     <h2>Bill of materials, one device</h2>
-    <p class="step-meta">Quantities per device, by the step that uses them. Links go to the <a href="${links.ORDERING_LIST}" target="_blank" rel="noopener">ordering list</a>; a red badge marks a line that list does not carry.</p>
+    <p class="step-meta">Quantities as the ordering list buys them for one device: a part counts in the step it is bought for, and a step that takes it from that purchase does not add it again; a tool or a shared pack counts with the largest number one step uses. Links go to the <a href="${links.ORDERING_LIST}" target="_blank" rel="noopener">ordering list</a>; a red badge marks a line that list does not carry.</p>
     <div class="table-wrap"><table><thead><tr><th>Qty</th><th>Item</th><th>MPN</th><th>Steps</th><th>Ordering list</th><th>Link</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 

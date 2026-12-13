@@ -155,6 +155,7 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | assembly path | battery cover out: rear swung down 10° about the hook edge, then slid 3 mm back, free of the bottom shell and the cell | largest overlap 0.000 mm³ |
 | pass | assembly path | battery cover out and in: its pocket keeps the printed-wall allowance and 0.1 to the cutoff, its joints and wires over the whole path, wherever they sit | smallest gap 0.250 mm at 0.25°, cutoff at (-0.80, -1.30) (≥ 0.25) |
 | pass | assembly path | battery cover hooks over the bottom wall's lip, the cover at its rear stop, hook and lip tips each 0.15 short | 0.40 mm over the lip; released after 0.85 of rearward travel, rear stop at 0.15 (≥ 0.20) |
+| pass | assembly path | battery cover hooks over the lip at the worst case: hook and lip tips, both faces of the feet stop, the clearance hole, the insert hole and the insert's seat at their limits | 0.10 mm over the lip; rear stop at 0.45: feet 0.15 + 2 × 0.15, screw 0.15 + 2 × 0.15 + 0.10 (> 0) |
 | pass | validation wiring | TS wire from RT2's wire pad 1, Ø0.8, leaves the closed housing through the validation cover | free |
 | pass | validation wiring | thermocouple on the cutoff's bracket tab, under the body and between the sleeves, Ø0.36, leaves the closed housing through the validation cover | free |
 | pass | validation wiring | thermocouple on the cell's top face, under the middle of the PCB, Ø0.36, leaves the closed housing through the validation cover | free |
@@ -227,4 +228,4 @@ PCB: board STEP `DigitalStethoscope-revB-board.step.zip`. Chestpiece: values of 
 | pass | print | TST3 walls ≥ 1.2 mm | none |
 | pass | print | TST3 overhangs ≤ 45° or bridged | 208.2 mm² at print (3.5, 0.0, 5.9), 90°, width 7.1 mm (bridge); 66.4 mm² at print (-9.6, -0.0, 4.5), 90°, width 4.0 mm (bridge) |
 
-222 of 222 checks passed.
+223 of 223 checks passed.

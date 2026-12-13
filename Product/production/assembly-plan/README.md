@@ -47,6 +47,10 @@ RELEASE=../board/Product/hardware/releases/rev-B
 ~/venvs/build123d/Scripts/python Product/production/assembly-plan/build_page.py
 ```
 
+`build_page.py` needs Node.js on the path: it runs `bomTotals` of `plan-data.js`, which the page uses for its bill
+of materials, and stops unless every total equals the quantity of its row in the [ordering list](../ordering-list.md),
+the per-device or the buy column as the catalogue entry names it.
+
 `index.html` opens in a browser from a copy of this folder, `file://` included; it needs `plan-data.js`,
 `models/assembly-rev-B.js` and `vendor/three-0.170.0/modules.js` beside it. `dist/index.html` is the same page
 in one file (about 5 MB) for publishing.

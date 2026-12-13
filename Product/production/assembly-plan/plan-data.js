@@ -21,57 +21,58 @@ const SOURCES = {
 };
 
 // Bill of materials catalogue. `link` points to the ordering-list section; `missing` marks lines the
-// ordering list does not carry.
+// ordering list does not carry. `order` names the ordering-list row by text of its MPN cell and the column
+// whose quantity the page shows; a `reused` tool or pack counts with the largest number one step uses.
 const BOM = {
   pcba: { name: "Main board rev. B, JLCPCB PCBA (all parts but SW1, J3, RT2, U14 and R3; C29–C32 not fitted)", mpn: "DigitalStethoscope rev. B", link: BOARD_RELEASE, source: "board release" },
-  sw1: { name: "Illuminated tact switch, red LED (SW1, Start/Stop)", mpn: "E-Switch TL1240RQ", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place` },
-  j3: { name: "JST PH header, 2 positions, through hole, body on the bottom side (J3)", mpn: "JST B2B-PH-K-S(LF)(SN)", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place` },
-  u14: { name: "Temperature switch, SOT-563, bottom side (U14)", mpn: "TI TMP390A2DRLR", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place` },
-  rt2: { name: "Leaded NTC 10 kΩ, bead Ø2.41 × 6.5, 50 mm AWG 30 leads (RT2)", mpn: "TDK B57861S0103F040", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place` },
-  insertM25: { name: "Heat-set insert M2.5 × 5.7", mpn: "ruthex RX-M2.5x5.7", link: `${ORDERING_LIST}#mechanical-hardware` },
-  insertM2: { name: "Heat-set insert M2 × 4", mpn: "ruthex RX-M2x4", link: `${ORDERING_LIST}#mechanical-hardware` },
-  screwM25x16: { name: "Pan head screw M2.5 × 16, cross recess H, A2 (H1)", mpn: "ISO 7045 M2.5×16 A2", link: `${ORDERING_LIST}#mechanical-hardware` },
-  screwM25x16Pa66: { name: "Pan head screw M2.5 × 16, cross recess, polyamide 66 (H2 to H5)", mpn: "DIN 7985 M2.5×16 PA66", link: `${ORDERING_LIST}#mechanical-hardware` },
-  screwM25x6: { name: "Pan head screw M2.5 × 6, cross recess H, A2 (battery cover)", mpn: "ISO 7045 M2.5×6 A2", link: `${ORDERING_LIST}#mechanical-hardware` },
-  screwM2x6: { name: "Pan head screw M2 × 6, cross recess H, A2 (adapter)", mpn: "ISO 7045 M2×6 A2", link: `${ORDERING_LIST}#mechanical-hardware` },
-  displayModule: { name: "Display, 1.28 inch round LCD module, its PH2.0 connector unsoldered", mpn: "Waveshare 1.28inch LCD Module (SKU 19192)", link: `${ORDERING_LIST}#display` },
-  displayWire: { name: "Wire 30 AWG, silicone, Ø0.8: eight pieces cut from the length table", mpn: "LightingWill 30 AWG silicone set (or Cooner AS155-30)", link: `${ORDERING_LIST}#display` },
-  displayScrew: { name: "Display screw M2 × 6, ultra-low head Ø4.0 × 0.5, Torx T4, chosen or filed by measurement", mpn: "MISUMI CBSTSE2-6", link: `${ORDERING_LIST}#display` },
-  displayNut: { name: "Hex nut M2, A2: holds the thread while a display screw is filed", mpn: "ISO 4032 M2 A2", link: `${ORDERING_LIST}#display` },
-  lens: { name: "Cover lens: flat mineral watch glass Ø36.00 ± 0.1 × 1.0", mpn: "Master Watch Parts mineral glass 1 mm, Ø36.00", link: `${ORDERING_LIST}#display` },
-  lensTape: { name: "Transfer adhesive 0.06, 12 mm wide: ring under the lens", mpn: "3M 467MP", link: `${ORDERING_LIST}#display` },
-  thermalGel: { name: "Thermal gel on U14, dosed with the gauge FIX2", mpn: "Parker Chomerics THERM-A-GAP GEL 35VT, 10 cc (65-00-GEL35VT-0010)", link: `${ORDERING_LIST}#power` },
-  depthPin: { name: "HSS twist drill Ø1.0, its shank as depth pin for the standoff bores", mpn: "HELLER 17790 (pack of 3)", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  thermocouple: { name: "Fine-wire thermocouple type K, class 1, Ø0.076 wire, with a miniature plug (part check, validation; buy only if none is at hand)", mpn: "RS PRO 397-1589 + 455-9764", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  labSupply: { name: "Laboratory power supply, 0–30 V, 0–5 A, current limit: a low cell brought into range, the 4.2 V start-up test with a 1.0 A limit (buy only if none is at hand)", mpn: "KORAD KD3005D", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  steelBall: { name: "Steel ball Ø50, 511 g: the knock test of the cover's pocket (buy only if none is at hand)", mpn: "stainless solid ball Ø50", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  thermometer: { name: "Type K thermometer, two channels each, two of them (buy only if none is at hand)", mpn: "UNI-T UT320D", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  multimeter: { name: "Digital multimeter with DC current to 10 A and ohms, two of them (buy only if none is at hand)", mpn: "UNI-T UT131D", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  hookLead: { name: "Test lead, SMD hook clip to 4 mm, 10 cm (buy only if none is at hand)", mpn: "ELECTRO PJP 6035-PRO-M10", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  pushButtonLead: { name: "Push-button lead: two SMD hook clips joined through a normally open tactile switch (buy only if none is at hand)", mpn: "ELECTRO PJP 6012-PRO, DIP DTS-63R", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  usbMeter: { name: "Inline USB-C current meter (item 5, closing check; buy only if none is at hand)", mpn: "UNI-T UT658D", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  aluminiumBlock: { name: "Small aluminium block as thermal mass for the cutoff's part check (buy only if none is at hand)", mpn: "aluminium flat bar 20 × 5 mm, a 20 mm piece", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  cutoff: { name: "Cell cutoff in RT2's lead: bimetal thermostat, normally closed, opens at 40 ± 5 °C, TO-220-2 with copper bracket", mpn: "Sensata Airpax 67L040", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place` },
-  heatShrink: { name: "Heat-shrink sleeve 2.4/1.2, a 6 mm piece over each joint of the cutoff", mpn: "Reichelt SDH 2,4 SW", link: `${ORDERING_LIST}#mechanical-hardware` },
-  r3: { name: "Charge setting resistor R3, 18.0 kΩ 1 %, 0402, soldered in bring-up item 3", mpn: "UNI-ROYAL 0402WGF1802TCE (LCSC C25762)", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place` },
-  r8Fallback: { name: "R8 fallback 499 kΩ 1 %, 0402, only for a board whose start-up peak at TP41 exceeds 3.6 V", mpn: "UNI-ROYAL 0402WGF4993TCE (LCSC C25793)", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place` },
-  oscilloscope: { name: "Oscilloscope, 100 MHz or more, with a short ground spring (item 11; buy only if none is at hand)", mpn: "UNI-T UTD2102CL+", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  tagConnect: { name: "Tag-Connect cable for the programming pads J5 (item 13; buy only if none is at hand)", mpn: "Tag-Connect TC2030-IDC-NL", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  usbUart: { name: "USB-UART adapter, 3.3 V logic (item 13; buy only if none is at hand)", mpn: "Delock 83117 (FT232RL)", link: `${ORDERING_LIST}#tools-and-test-equipment` },
-  gelTip: { name: "Dispensing tip 14 GA, Luer lock, for the gel syringe", mpn: "Nordson EFD 7018043", link: `${ORDERING_LIST}#power` },
-  lightPipeStatus: { name: "Light pipe Ø2.8 × 9.53, press fit (LP1, status)", mpn: "Bivar PLP2-375", link: `${ORDERING_LIST}#mechanical-hardware` },
-  lightPipeCharge: { name: "Light pipe Ø2.8 × 2.5, press fit (LP2, charge)", mpn: "Bivar PLP2-100-D", link: `${ORDERING_LIST}#mechanical-hardware` },
-  cell: { name: "Li-ion polymer pack 1900 mAh, protection circuit, 2 wires 70 mm (BT1)", mpn: "Jauch LP103450JH+PCM+PTC", link: `${ORDERING_LIST}#power` },
-  plugHousing: { name: "JST PH receptacle housing, 2 positions", mpn: "JST PHR-2", link: `${ORDERING_LIST}#power` },
-  crimpContact: { name: "JST PH crimp contact, AWG 30–24", mpn: "JST SPH-002T-P0.5S", link: `${ORDERING_LIST}#power` },
-  chestpiece: { name: "Chestpiece Riester 13231 (from the duplex® 2.0, stainless steel)", mpn: "Riester duplex® 2.0", link: `${ORDERING_LIST}#chestpiece-and-acoustics` },
-  gasketSheet: { name: "Silicone sheet 1.0 mm, Shore 40A, for GASKET1 Ø6.0 / Ø2.5", mpn: "KE 1744100001", link: `${ORDERING_LIST}#chestpiece-and-acoustics` },
-  adhesive: { name: "Instant adhesive for the gasket and the support pad, 20 g", mpn: "Loctite 406", link: `${ORDERING_LIST}#mechanical-hardware` },
-  primer: { name: "Primer for the silicone gasket before bonding, 10 g", mpn: "Loctite SF 770", link: `${ORDERING_LIST}#mechanical-hardware` },
-  polyimideTape: { name: "Polyimide tape: harness, NTC and cutoff on the cell, their wires, the pull tab under the cell", mpn: "CELLCON PA-N163", link: `${ORDERING_LIST}#mechanical-hardware` },
-  petgGray: { name: "PETG, gray (HSG-T, HSG-B, BC1, W1, W2, KNOB1, AD1, DSPF, FIX1, FIX2, FIX3, test sections)", mpn: "Bambu Lab PETG Basic Gray", link: `${ORDERING_LIST}#printing` },
-  petgTranslucent: { name: "PETG translucent (CAP1; plate 3)", mpn: "Bambu PETG Translucent", link: `${ORDERING_LIST}#printing` },
-  tpu: { name: "TPU 95A (PAD1; plate 4)", mpn: "Bambu TPU 95A HF", link: `${ORDERING_LIST}#printing` },
+  sw1: { name: "Illuminated tact switch, red LED (SW1, Start/Stop)", mpn: "E-Switch TL1240RQ", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place`, order: { row: "E-Switch TL1240RQ", quantity: "per device" } },
+  j3: { name: "JST PH header, 2 positions, through hole, body on the bottom side (J3)", mpn: "JST B2B-PH-K-S(LF)(SN)", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place`, order: { row: "JST B2B-PH-K-S(LF)(SN)", quantity: "per device" } },
+  u14: { name: "Temperature switch, SOT-563, bottom side (U14)", mpn: "TI TMP390A2DRLR", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place`, order: { row: "TI TMP390A2DRLR", quantity: "per device" } },
+  rt2: { name: "Leaded NTC 10 kΩ, bead Ø2.41 × 6.5, 50 mm AWG 30 leads (RT2)", mpn: "TDK B57861S0103F040", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place`, order: { row: "TDK B57861S0103F040", quantity: "per device" } },
+  insertM25: { name: "Heat-set insert M2.5 × 5.7", mpn: "ruthex RX-M2.5x5.7", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "ruthex RX-M2.5x5.7", quantity: "per device" } },
+  insertM2: { name: "Heat-set insert M2 × 4", mpn: "ruthex RX-M2x4", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "ruthex RX-M2x4", quantity: "per device" } },
+  screwM25x16: { name: "Pan head screw M2.5 × 16, cross recess H, A2 (H1)", mpn: "ISO 7045 M2.5×16 A2", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "ISO 7045 M2.5×16 A2", quantity: "per device" } },
+  screwM25x16Pa66: { name: "Pan head screw M2.5 × 16, cross recess, polyamide 66 (H2 to H5)", mpn: "DIN 7985 M2.5×16 PA66", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "DIN 7985 M2.5×16 PA66", quantity: "per device" } },
+  screwM25x6: { name: "Pan head screw M2.5 × 6, cross recess H, A2 (battery cover)", mpn: "ISO 7045 M2.5×6 A2", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "ISO 7045 M2.5×6 A2", quantity: "per device" } },
+  screwM2x6: { name: "Pan head screw M2 × 6, cross recess H, A2 (adapter)", mpn: "ISO 7045 M2×6 A2", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "ISO 7045 M2×6 A2", quantity: "per device" } },
+  displayModule: { name: "Display, 1.28 inch round LCD module, its PH2.0 connector unsoldered", mpn: "Waveshare 1.28inch LCD Module (SKU 19192)", link: `${ORDERING_LIST}#display`, order: { row: "Waveshare 1.28inch LCD Module", quantity: "per device" } },
+  displayWire: { name: "Wire 30 AWG, silicone, Ø0.8: eight pieces cut from the length table", mpn: "LightingWill 30 AWG silicone set (or Cooner AS155-30)", link: `${ORDERING_LIST}#display`, order: { row: "LightingWill 30 AWG silicone set", quantity: "per device" } },
+  displayScrew: { name: "Display screw M2 × 6, ultra-low head Ø4.0 × 0.5, Torx T4, chosen or filed by measurement", mpn: "MISUMI CBSTSE2-6", link: `${ORDERING_LIST}#display`, order: { row: "MISUMI CBSTSE2-6", quantity: "per device" } },
+  displayNut: { name: "Hex nut M2, A2: holds the thread while a display screw is filed", mpn: "ISO 4032 M2 A2", link: `${ORDERING_LIST}#display`, order: { row: "ISO 4032 / DIN 934 M2 A2", quantity: "per device" } },
+  lens: { name: "Cover lens: flat mineral watch glass Ø36.00 ± 0.1 × 1.0", mpn: "Master Watch Parts mineral glass 1 mm, Ø36.00", link: `${ORDERING_LIST}#display`, order: { row: "Master Watch Parts mineral glass", quantity: "per device" } },
+  lensTape: { name: "Transfer adhesive 0.06, 12 mm wide: ring under the lens", mpn: "3M 467MP", link: `${ORDERING_LIST}#display`, order: { row: "3M 467MP", quantity: "buy" }, reused: true },
+  thermalGel: { name: "Thermal gel on U14, dosed with the gauge FIX2", mpn: "Parker Chomerics THERM-A-GAP GEL 35VT, 10 cc (65-00-GEL35VT-0010)", link: `${ORDERING_LIST}#power`, order: { row: "THERM-A-GAP GEL 35VT", quantity: "buy" }, reused: true },
+  depthPin: { name: "HSS twist drill Ø1.0, its shank as depth pin for the standoff bores", mpn: "HELLER 17790 (pack of 3)", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "HELLER 17790", quantity: "buy" }, reused: true },
+  thermocouple: { name: "Fine-wire thermocouple type K, class 1, Ø0.076 wire, with a miniature plug (part check, validation; buy only if none is at hand)", mpn: "RS PRO 397-1589 + 455-9764", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "RS 397-1589", quantity: "buy" }, reused: true },
+  labSupply: { name: "Laboratory power supply, 0–30 V, 0–5 A, current limit: a low cell brought into range, the 4.2 V start-up test with a 1.0 A limit (buy only if none is at hand)", mpn: "KORAD KD3005D", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "KORAD KD3005D", quantity: "buy" }, reused: true },
+  steelBall: { name: "Steel ball Ø50, 511 g: the knock test of the cover's pocket (buy only if none is at hand)", mpn: "stainless solid ball Ø50", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "stainless solid ball Ø50", quantity: "buy" }, reused: true },
+  thermometer: { name: "Type K thermometer, two channels each, two of them (buy only if none is at hand)", mpn: "UNI-T UT320D", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "UNI-T UT320D", quantity: "buy" }, reused: true },
+  multimeter: { name: "Digital multimeter with DC current to 10 A and ohms, two of them (buy only if none is at hand)", mpn: "UNI-T UT131D", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "UNI-T UT131D", quantity: "buy" }, reused: true },
+  hookLead: { name: "Test lead, SMD hook clip to 4 mm, 10 cm (buy only if none is at hand)", mpn: "ELECTRO PJP 6035-PRO-M10", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "ELECTRO PJP 6035-PRO-M10", quantity: "buy" }, reused: true },
+  pushButtonLead: { name: "Push-button lead: two SMD hook clips joined through a normally open tactile switch (buy only if none is at hand)", mpn: "ELECTRO PJP 6012-PRO, DIP DTS-63R", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "ELECTRO PJP 6012-PRO-SW", quantity: "buy" }, reused: true },
+  usbMeter: { name: "Inline USB-C current meter (item 5, closing check; buy only if none is at hand)", mpn: "UNI-T UT658D", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "UNI-T UT658D", quantity: "buy" }, reused: true },
+  aluminiumBlock: { name: "Small aluminium block as thermal mass for the cutoff's part check (buy only if none is at hand)", mpn: "aluminium flat bar 20 × 5 mm, a 20 mm piece", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "Hornbach 6069565", quantity: "buy" }, reused: true },
+  cutoff: { name: "Cell cutoff in RT2's lead: bimetal thermostat, normally closed, opens at 40 ± 5 °C, TO-220-2 with copper bracket", mpn: "Sensata Airpax 67L040", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place`, order: { row: "Sensata Airpax 67L040", quantity: "buy" } },
+  heatShrink: { name: "Heat-shrink sleeve 2.4/1.2, a 6 mm piece over each joint of the cutoff", mpn: "Reichelt SDH 2,4 SW", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "SDH 2,4 SW", quantity: "per device" } },
+  r3: { name: "Charge setting resistor R3, 18.0 kΩ 1 %, 0402, soldered in bring-up item 3", mpn: "UNI-ROYAL 0402WGF1802TCE (LCSC C25762)", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place`, order: { row: "UNI-ROYAL 0402WGF1802TCE", quantity: "per device" } },
+  r8Fallback: { name: "R8 fallback 499 kΩ 1 %, 0402, only for a board whose start-up peak at TP41 exceeds 3.6 V", mpn: "UNI-ROYAL 0402WGF4993TCE (LCSC C25793)", link: `${ORDERING_LIST}#board-parts-jlcpcb-does-not-place`, order: { row: "UNI-ROYAL 0402WGF4993TCE", quantity: "per device" } },
+  oscilloscope: { name: "Oscilloscope, 100 MHz or more, with a short ground spring (item 11; buy only if none is at hand)", mpn: "UNI-T UTD2102CL+", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "UNI-T UTD2102CL+", quantity: "buy" }, reused: true },
+  tagConnect: { name: "Tag-Connect cable for the programming pads J5 (item 13; buy only if none is at hand)", mpn: "Tag-Connect TC2030-IDC-NL", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "Tag-Connect TC2030-IDC-NL", quantity: "buy" }, reused: true },
+  usbUart: { name: "USB-UART adapter, 3.3 V logic (item 13; buy only if none is at hand)", mpn: "Delock 83117 (FT232RL)", link: `${ORDERING_LIST}#tools-and-test-equipment`, order: { row: "Delock 83117", quantity: "buy" }, reused: true },
+  gelTip: { name: "Dispensing tip 14 GA, Luer lock, for the gel syringe", mpn: "Nordson EFD 7018043", link: `${ORDERING_LIST}#power`, order: { row: "Nordson EFD 7018043", quantity: "per device" } },
+  lightPipeStatus: { name: "Light pipe Ø2.8 × 9.53, press fit (LP1, status)", mpn: "Bivar PLP2-375", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "Bivar PLP2-375", quantity: "per device" } },
+  lightPipeCharge: { name: "Light pipe Ø2.8 × 2.5, press fit (LP2, charge)", mpn: "Bivar PLP2-100-D", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "Bivar PLP2-100-D", quantity: "per device" } },
+  cell: { name: "Li-ion polymer pack 1900 mAh, protection circuit, 2 wires 70 mm (BT1)", mpn: "Jauch LP103450JH+PCM+PTC", link: `${ORDERING_LIST}#power`, order: { row: "LP103450JH+PCM+PTC", quantity: "per device" } },
+  plugHousing: { name: "JST PH receptacle housing, 2 positions", mpn: "JST PHR-2", link: `${ORDERING_LIST}#power`, order: { row: "JST PHR-2", quantity: "per device" } },
+  crimpContact: { name: "JST PH crimp contact, AWG 30–24", mpn: "JST SPH-002T-P0.5S", link: `${ORDERING_LIST}#power`, order: { row: "JST SPH-002T-P0.5S", quantity: "per device" } },
+  chestpiece: { name: "Chestpiece Riester 13231 (from the duplex® 2.0, stainless steel)", mpn: "Riester duplex® 2.0", link: `${ORDERING_LIST}#chestpiece-and-acoustics`, order: { row: "MBS 101588", quantity: "per device" } },
+  gasketSheet: { name: "Silicone sheet 1.0 mm, Shore 40A, for GASKET1 Ø6.0 / Ø2.5", mpn: "KE 1744100001", link: `${ORDERING_LIST}#chestpiece-and-acoustics`, order: { row: "KE 1744100001", quantity: "buy" }, reused: true },
+  adhesive: { name: "Instant adhesive for the gasket and the support pad, 20 g", mpn: "Loctite 406", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "Loctite 406", quantity: "buy" }, reused: true },
+  primer: { name: "Primer for the silicone gasket before bonding, 10 g", mpn: "Loctite SF 770", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "Loctite SF 770", quantity: "buy" }, reused: true },
+  polyimideTape: { name: "Polyimide tape: harness, NTC and cutoff on the cell, their wires, the pull tab under the cell", mpn: "CELLCON PA-N163", link: `${ORDERING_LIST}#mechanical-hardware`, order: { row: "CELLCON PA-N163", quantity: "buy" }, reused: true },
+  petgGray: { name: "PETG, gray (HSG-T, HSG-B, BC1, W1, W2, KNOB1, AD1, DSPF, FIX1, FIX2, FIX3, test sections)", mpn: "Bambu Lab PETG Basic Gray", link: `${ORDERING_LIST}#printing`, order: { row: "Bambu Lab PETG Basic Gray", quantity: "buy" }, reused: true },
+  petgTranslucent: { name: "PETG translucent (CAP1; plate 3)", mpn: "Bambu PETG Translucent", link: `${ORDERING_LIST}#printing`, order: { row: "Bambu Lab PETG Translucent", quantity: "buy" }, reused: true },
+  tpu: { name: "TPU 95A (PAD1; plate 4)", mpn: "Bambu TPU 95A HF", link: `${ORDERING_LIST}#printing`, order: { row: "Bambu Lab TPU 95A HF", quantity: "buy" }, reused: true },
   printedTopShell: { name: "Top shell HSG-T (printed, plate 1)", mpn: "HSG-T rev. B", link: PRINT_FILES, printed: true },
   printedBottomShell: { name: "Bottom shell HSG-B (printed, plate 1)", mpn: "HSG-B rev. B", link: PRINT_FILES, printed: true },
   printedCover: { name: "Battery cover BC1 (printed, plate 1)", mpn: "BC1 rev. B", link: PRINT_FILES, printed: true },
@@ -93,6 +94,26 @@ const FRONT_REAR_CUES = [
   { at: [128, 0, 13.5], text: "FRONT · chestpiece", kind: "axis" },
   { at: [-3, 0, 13.5], text: "REAR · USB-C, jack", kind: "axis" },
 ];
+
+// A step's bill of materials lists [key, quantity] or [key, quantity, step]: the third element names the
+// earlier step whose purchase the part is taken from, so that it is not bought again.
+function bomTotals(steps, catalogue) {
+  const totals = new Map();
+  const seen = new Map();
+  for (const step of steps) {
+    for (const [key, quantity, takenFrom] of step.bom) {
+      if (!catalogue[key]) throw new Error(`${step.id}: no catalogue entry ${key}`);
+      if (takenFrom && !(seen.get(key) || []).includes(takenFrom)) throw new Error(`${step.id}: ${key} taken from ${takenFrom}, which does not buy it earlier`);
+      const entry = totals.get(key) || { quantity: 0, steps: [] };
+      if (catalogue[key].reused) entry.quantity = Math.max(entry.quantity, quantity);
+      else if (!takenFrom) entry.quantity += quantity;
+      entry.steps.push(step.id);
+      totals.set(key, entry);
+      seen.set(key, [...(seen.get(key) || []), step.id]);
+    }
+  }
+  return totals;
+}
 
 // Step kinds: "prep" before the housing, "assembly" for the housing steps. `sweep` is the step
 // number of fit_check.py / check_envelope.py, `interface` the step of section 12 of the interface,
@@ -133,7 +154,7 @@ const STEPS = [
       "The knock, on the same TST3: seat face down on a firm bench, the same cutoff in the pocket, its bracket on the kitchen foil on the bench; the steel ball of 0.511 kg released from rest 1.3 m above the pocket's floor, 0.511 kg × 9.81 m/s² × 1.3 m = 6.5 J, once onto the middle of the floor and once onto its outer edge over the lead room; a drop that misses is repeated.",
       "What the knock loads, looked at afterwards: the pocket's floor, walls and edge chamfers under the loupe, no crack, no whitening and no opening, and, in a dark room with the torch inside the pocket from the seat side, no point or line of light through a wall; the depth from the seat face to the ceiling's middle at most 0.1 less than before, and TST3 still flat on the glass plate over the cutoff at every corner; the foil under the bracket without an imprint of the bracket's edges, so the floor did not drive the cutoff into the cell; the cutoff's body unmarked and its leads straight. The cutoff goes through the part check of A1 again before it is used in a device. A failure: no cover is printed with this print setting and filament; the pocket's wall is the subject of a design change.",
     ],
-    bom: [["printedPocketSection", 1], ["cutoff", 1], ["steelBall", 1]],
+    bom: [["printedPocketSection", 1], ["cutoff", 1, "A1"], ["steelBall", 1]],
   },
   {
     id: "P1", kind: "prep", title: "Board arrival inspection",
@@ -186,7 +207,7 @@ const STEPS = [
       "The installed cutoff opens, before any cell is connected (board README, Bring-up item 1): the ohmmeter stays on TP36 and J3's pin 2 with two hook leads; warm the cutoff alone with the hair dryer, RT2 and the board shielded with a card: at its opening the reading rises from RT2's value to ten times that value or open (the unpowered charger's TS pin stays on that node, so a meter may not read open), and it returns to RT2's value when the cutoff cools. A reading that stays near RT2's value means a bridged or faulty cutoff: replace it and repeat. No cell is connected to this board before the check has passed. This proves that the installed cutoff opens, the bimetal's snap, which does not depend on the current; that the closed contact conducts at the real sensor current is the powered TP36 check of bring-up item 4 (P5).",
       "Each sleeve covers its lead and joint with no copper showing; the two sleeves do not touch.",
     ],
-    bom: [["sw1", 1], ["j3", 1], ["u14", 1], ["rt2", 1], ["cutoff", 1], ["heatShrink", 2], ["polyimideTape", 1], ["multimeter", 1], ["hookLead", 2]],
+    bom: [["sw1", 1], ["j3", 1], ["u14", 1], ["rt2", 1], ["cutoff", 1, "A1"], ["heatShrink", 2], ["polyimideTape", 1], ["multimeter", 1], ["hookLead", 2]],
   },
   {
     id: "P3", kind: "prep", title: "Trim the SW1 leads and check the bottom side",
@@ -260,7 +281,7 @@ const STEPS = [
       "FIX3's exit tried now, long before the validation needs it: the adapter lead's header and the cell's crimped plug each pass it without force, either way round. One that sticks: the exit is filed out, keeping 1.2 of cover round it.",
       "The temporary tails come off with braid, the pads are clean and flat; a jumper cut for a check (JP1 in items 3 and 10, JP2 in item 7) is bridged again with solder before the board goes into the housing (board README, Bring-up). Unplug the cell again; record the firmware version and the board serial.",
     ],
-    bom: [["r3", 1], ["multimeter", 2], ["hookLead", 4], ["pushButtonLead", 1], ["plugHousing", 1], ["crimpContact", 2], ["j3", 1], ["usbMeter", 1], ["oscilloscope", 1], ["labSupply", 1], ["tagConnect", 1], ["usbUart", 1]],
+    bom: [["r3", 1], ["multimeter", 2], ["hookLead", 4], ["pushButtonLead", 1], ["plugHousing", 1, "P4"], ["crimpContact", 2, "P4"], ["j3", 1, "P2"], ["usbMeter", 1], ["oscilloscope", 1], ["labSupply", 1], ["tagConnect", 1], ["usbUart", 1]],
   },
   {
     id: "P6", kind: "prep", title: "Test-fit the spacer frame and choose the display screws",
@@ -369,7 +390,7 @@ const STEPS = [
     tools: ["Kitchen scale to 5 kg, reading 1 g", "The 20 mm aluminium piece of the part check, standing on its 20 × 5 face", "Phillips PH1 screwdriver", "Caliper with depth rod", "Loupe 10×"],
     cues: [{ part: "BC1", text: "hooks at the front edge, y ±10.5…18.0", kind: "warn" }],
     checks: [
-      "The cover hooked in, swung up and pushed rearwards to its stop, held there while its screw is driven until the head seats. With the caliper's depth rod, the step from the bottom face to the cover's front edge beside each hook, before the test.",
+      "The cover hooked in, swung up and pushed rearwards to its stop, held there while its screw is driven until the head seats. With the caliper's depth rod, the step from the bottom face to the cover's front edge beside each hook, before the test: up to 0.2 proud, since at 0.2 mm layers the 0.65 lip under each hook prints as 0.6 and leaves 0.2 under the hook (print file index).",
       "The pull: the aluminium piece standing on the scale, the scale zeroed; the shell held by hand outer face up over it and lowered until the piece meets the cover's inner face at x 52 to 62, y 12 to 17 (then y −12 to −17), beside one hook; the shell pressed down until the scale reads 2.0 kg, 20 N outwards on the cover, held 10 s. The lip under a hook reaches PETG Basic's bending strength at about 60 N (mechanics README, Cover hooks), so 20 N leaves a factor of three.",
       "Pass: during each pull the cover's front edge stays in its opening and no hook slips off its lip; afterwards the step beside each hook is within 0.05 of its value before the test, the screw is as tight, and under the loupe neither the hooks nor the lips show whitening or a crack. A failure: the cover and the bottom shell are not used; plate 1 is printed again and tested, and a second failure makes the hooks the subject of a design change.",
     ],
@@ -629,8 +650,8 @@ const PRECHECK = {
   summary: "Every part reaches its place along its path, every screw and insert is reachable when it is needed, and the housing opens for service. The display module, the cell and the lens are measured on arrival, before any of them is changed, and each has a branch for a value outside its range; the screws, the wires and the U14 gel are chosen or checked at the step that uses them. RT2 and the cutoff are soldered on the open board, so the bring-up of the board release runs with them in place. Every board arrives in the bench state; R3 goes on in bring-up item 3. The cell comes out with one screw and a plug; a new cell needs a new gel dose with the gauge FIX2 (open point C1). The cell cutoff in RT2's lead sets the charge limit at the cell; it is checked on arrival (A1), shown to open on the unpowered board before any cell is connected (P2), checked live in bring-up item 4 (P5), and each device is validated with the validation cover and released for charging by it (V1, open point C2); the printed pocket is qualified on its test section, knock included, before plate 1 is printed (Q1), the printed cover's hooks by a pull test (Q2), the dressed harness is checked after assembly and after every cell change (S1), and the access, dielectric-strength and leakage checks, with the cutoff's closing check after them, come before use on a patient with USB connected (Q3).",
   runs: [
     { script: "check_envelope.py", head: "product/mechanics-rev-b-round-3", model: "interface envelope", result: "69 of 69 passed", detail: "all 16 assembly steps free, the cutoff with its sleeved joints and wires on the cell, the cover with its pocket in one piece; the cell plug comes out downwards" },
-    { script: "fit_check.py", head: "product/mechanics-rev-b-round-3", model: "CAD parts, envelope PCB", result: "220 of 220 passed", detail: "every assembly-order step and path passes; the largest cutoff, its joints and wires clear the pocket by 0.25 wherever the cell's travel and the placement put them, and over the whole swing of the cover; the cover's hooks 0.40 over the lip at the rear stop with both tips 0.15 short; the cutoff 8.32 or more from every opening of the cover; every validation wire leaves through the validation cover" },
-    { script: "fit_check.py --pcb-step", head: "product/mechanics-rev-b-round-3, board d21f502e, STEP b731304c", model: "CAD parts, board STEP, one part per designator", result: "222 of 222 passed", detail: "spacer frame shifted 0.49 and printed 0.15 low against every part within reach; cap at its high corner clear of the shell wherever it sits sideways; every assembly-order step and path passes; the validation wires clear every board part" },
+    { script: "fit_check.py", head: "product/mechanics-rev-b-round-3", model: "CAD parts, envelope PCB", result: "221 of 221 passed", detail: "every assembly-order step and path passes; the largest cutoff, its joints and wires clear the pocket by 0.25 wherever the cell's travel and the placement put them, and over the whole swing of the cover; the cover's hooks 0.40 over the lip at the rear stop with both tips 0.15 short, and 0.10 with both rear stops, the screw's hole and its insert at their limits as well; the cutoff 8.32 or more from every opening of the cover; every validation wire leaves through the validation cover" },
+    { script: "fit_check.py --pcb-step", head: "product/mechanics-rev-b-round-3, board d21f502e, STEP b731304c", model: "CAD parts, board STEP, one part per designator", result: "223 of 223 passed", detail: "spacer frame shifted 0.49 and printed 0.15 low against every part within reach; cap at its high corner clear of the shell wherever it sits sideways; every assembly-order step and path passes; the validation wires clear every board part" },
   ],
   sweep: [
     ["1", "status light pipe from outside, before the shell lies face down", "free"],
@@ -667,4 +688,4 @@ const PRECHECK = {
   ],
 };
 
-window.ASSEMBLY_PLAN = { STEPS, BOM, PRECHECK, SOURCES, HAND_SOLDERED, DISPLAY, FRONT_REAR_CUES, links: { ORDERING_LIST, INTERFACE, MECHANICS_README, BOARD_RELEASE } };
+window.ASSEMBLY_PLAN = { STEPS, BOM, bomTotals, PRECHECK, SOURCES, HAND_SOLDERED, DISPLAY, FRONT_REAR_CUES, links: { ORDERING_LIST, INTERFACE, MECHANICS_README, BOARD_RELEASE } };

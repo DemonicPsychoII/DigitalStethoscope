@@ -1456,7 +1456,9 @@ def check_cover_retention(report: Report, cover: Body, bottom_shell: Body, by_re
     ring_thickness = parts.COVER_CAPTIVE_RING[1]
     # The screw's shank in the cover's clearance hole; at the captive ring the thread cuts its own way.
     shank = by_reference["SCR-BC"].solid & parts.box(-10, 20, -30, 0, contract.COVER_HEAD_SEAT_Z + 0.05, contract.CELL_SEAT_Z - ring_thickness - 0.05)
-    travel = rear_travel(cover.manifold, [bottom_shell.manifold, to_manifold(to_mesh(shank))])
+    feet_stop = rear_travel(cover.manifold, [bottom_shell.manifold])
+    screw_stop = rear_travel(cover.manifold, [to_manifold(to_mesh(shank))])
+    travel = min(feet_stop, screw_stop)
     overlaps = []
     for side in (1, -1):
         y_min, y_max = sorted((side * parts.COVER_TAB_Y[0], side * parts.COVER_TAB_Y[1]))
@@ -1471,6 +1473,18 @@ def check_cover_retention(report: Report, cover: Body, bottom_shell: Body, by_re
         "assembly path",
         f"battery cover hooks over the bottom wall's lip, the cover at its rear stop, hook and lip tips each {contract.PRINTED_PLANE_TOLERANCE:.2f} short",
         f"{held:.2f} mm over the lip; released after {release:.2f} of rearward travel, rear stop at {travel:.2f} (≥ {COVER_HOOK_OVERLAP_MINIMUM:.2f})",
+    )
+    # Worst case: each rear stop also at its limits. The feet's front faces and the notch ends are printed
+    # faces; the screw stop adds the printed clearance hole, the printed insert hole and the insert in its hole.
+    plane = contract.PRINTED_PLANE_TOLERANCE
+    worst_feet = feet_stop + 2 * plane
+    worst_screw = screw_stop + 2 * plane + INSERT_SEATING_TOLERANCE
+    worst = release - min(worst_feet, worst_screw) - 2 * plane
+    report.record(
+        worst > 0.0,
+        "assembly path",
+        "battery cover hooks over the lip at the worst case: hook and lip tips, both faces of the feet stop, the clearance hole, the insert hole and the insert's seat at their limits",
+        f"{worst:.2f} mm over the lip; rear stop at {min(worst_feet, worst_screw):.2f}: feet {feet_stop:.2f} + 2 × {plane:.2f}, screw {screw_stop:.2f} + 2 × {plane:.2f} + {INSERT_SEATING_TOLERANCE:.2f} (> 0)",
     )
 
 
