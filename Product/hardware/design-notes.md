@@ -318,14 +318,16 @@ net through its track; U4 pin 1 (GND) does so.
 hole that ties it to the GND planes on In1 and In3, and a piece with a single via reaches at most 5 mm from it; a longer
 piece carries a second via at its far end (`ground_stitching_vias.py`). Each of these vias keeps the clearances of
 the board's rules on all six layers, stays out of the antenna, mechanical, seal-land and display-screw keep-outs and
-off the display spacers, and touches no pad or mask opening. Four pieces have no such place and keep fewer vias:
-the copper inside U16's pad ring, which joins GND through U16 pin 18 and 0.78 mm of track to a via; the piece at
-R42 pad 2, the set resistor of U14's channel B, which carries microamperes and joins GND through its 0.25 mm track
-to a via; and two bottom-layer strips, between the J4, SW2 and C25 pads and between the R19 pads, TP16 and TP17,
-each under tracks on every layer above it. The ground pad of each capacitor reaches a GND via through its own
-layer's copper within 2.64 mm. C41 pad 2 reaches its via 9.7 mm away: the DAC lines on In2, the bottom tracks and the
-seal land leave no via place nearer, and C27 decouples the same microphone supply with its via 0.99 mm from its
-pad. `plane_checks.py` and `decoupling_checks.py` check both rules.
+off the display spacers, and touches no pad or mask opening. Four pieces have no such place and keep their own
+stitch and reach: the copper inside U16's pad ring, which U16 pin 18 joins to the via at (59.76, 19.79) through the
+neighbouring piece and through 0.78 mm of track, at most 4.9 mm from it; the piece at R42 pad 2, the set resistor of
+U14's channel B, which carries microamperes and joins the via at (55.84, 11.13) through its 0.25 mm track, at most
+2.8 mm from it; and two bottom-layer strips with one via each, between the J4, SW2 and C25 pads (at most 8.5 mm)
+and between the R19 pads, TP16 and TP17 (at most 10.6 mm), each under tracks on every layer above it. The ground pad
+of each capacitor reaches a GND via through its own layer's copper within 2.64 mm. C41 pad 2 reaches its via within
+10.0 mm: the DAC lines on In2, the bottom tracks and the seal land leave no via place nearer, and C27 decouples the
+same microphone supply with its via 0.99 mm from its pad. `plane_checks.py` and `decoupling_checks.py` check both
+rules and that both outer layers carry a filled GND pour.
 
 **Solder-mask webs.** The mask opening equals the pad (expansion 0). The narrowest webs between openings are
 0.155 mm between R2 pad 1 and J2, 0.1975 mm at U15 and 0.200 mm at the fine-pitch parts, all above JLCPCB's

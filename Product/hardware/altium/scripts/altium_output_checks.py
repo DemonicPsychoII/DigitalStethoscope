@@ -33,6 +33,7 @@ from __future__ import annotations
 import collections
 import csv
 import dataclasses
+import json
 import math
 import pathlib
 import re
@@ -248,6 +249,14 @@ def board_area(release: Release, frame: tuple) -> numpy.ndarray:
     return ndimage.binary_fill_holes(outline.mask())
 
 
+def copper_layer_count(release: Release) -> int:
+    """The number of copper layers of the board, from KiCad's Gerber job file."""
+    job = json.loads(single(release.kicad_gerber.glob("*-job.gbrjob"), "KiCad Gerber job").read_text(encoding="utf-8"))
+    count = job.get("GeneralSpecs", {}).get("LayerNumber")
+    require(isinstance(count, int) and count > 0, "the KiCad Gerber job names no copper layer count")
+    return count
+
+
 def kicad_layers(release: Release) -> dict[int, pathlib.Path]:
     """Copper Gerbers of KiCad by position in the stack, from their file function Copper,L<n>."""
     layers = {}
@@ -325,8 +334,9 @@ def compare_copper(release: Release) -> list[str]:
     for _, diameter, x1, y1, x2, y2 in drill_holes([(path, False) for path in release.kicad_gerber.glob("*-NPTH.drl")]):
         drilled.stroke([(x1, y1), (x2, y2)], diameter, 255)
     kept = ~drilled.mask()
-    if sorted(kicad) != sorted(altium):
-        return [f"copper: KiCad layers {sorted(kicad)}, Altium layers {sorted(altium)}"]
+    expected = list(range(1, copper_layer_count(release) + 1))
+    if sorted(kicad) != expected or sorted(altium) != expected:
+        return [f"copper: KiCad layers {sorted(kicad)}, Altium layers {sorted(altium)}, the board has layers {expected}"]
     findings = []
     for position in sorted(kicad):
         kicad_gerber = GerberFile.open(kicad[position])

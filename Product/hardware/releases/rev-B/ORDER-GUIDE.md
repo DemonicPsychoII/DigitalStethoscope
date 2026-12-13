@@ -240,7 +240,7 @@ the zip as it is; do not upload the `gerber/` folder or the `altium-outputs/` fi
 | Inner copper weight | 0.5 oz | README |
 | Specify stackup / impedance control | No requirement (JLCPCB's default 6-layer stack-up) | README: no line needs a controlled impedance; a named stack-up costs $100.27 |
 | Via covering | Epoxy Filled & Capped | README: required for the vias in the exposed pads of U3 and U7 |
-| Min via hole size / diameter | 0.3 mm hole (the option with 0.3 mm) | README: all 558 vias have a 0.30 mm hole and a 0.6 mm pad |
+| Min via hole size / diameter | 0.3 mm hole (the option with 0.3 mm) | README: all 566 vias have a 0.30 mm hole and a 0.6 mm pad |
 | Board outline tolerance | ±0.2 mm (regular) | README |
 | Confirm production file | Yes | not set by the README before; JLCPCB shows its production data for approval before building, so a single order cannot go wrong unseen |
 | Mark on PCB | Remove Mark | README: the board has no field for an order number |

@@ -7,7 +7,7 @@ pads, tracks, vias and fills of other nets on that layer. The intended clearance
 setting: 0.25 mm for the pours of board.copper_zone, 0.2 mm for the converter copper, 0.15 mm for the teardrops.
 Copper of another net inside that distance from the fill is a violation unless the pair is in EXCEPTIONS. A
 copper zone without a clearance of its own or without fill on one of its layers is a violation too, since
-nothing of it could be measured. KiCad's DRC checks a fill
+nothing of it could be measured, and so is a missing pour of EXPECTED_POURS. KiCad's DRC checks a fill
 against the resolved rules only, so a custom rule that lowers the clearance of a pour passes DRC; this check
 does not depend on the rules. With --report it prints per pour and item kind the smallest distance and how
 many items lie in each band of distance.
@@ -25,6 +25,11 @@ import board as board_builder  # noqa: E402
 
 # (zone net, footprint reference or net of the item, reason): pairs that may come closer than the zone's clearance.
 EXCEPTIONS: list[tuple[str, str, str]] = []
+# (net, layer) of every pour the generator lays: board.py the planes, finish.py the outer GND pours,
+# converter_copper.py the converter copper. A board without one of them has nothing of it to measure.
+EXPECTED_POURS = {("GND", "F.Cu"), ("GND", "In1.Cu"), ("GND", "In3.Cu"), ("GND", "B.Cu"), ("3V3", "In4.Cu"),
+                  ("VSYS", "In4.Cu"), ("VSYS", "F.Cu"), ("3V3_CONVERTER", "F.Cu"), ("BUCK_SWITCH_INPUT", "F.Cu"),
+                  ("BUCK_SWITCH_OUTPUT", "F.Cu")}
 TOLERANCE = board_builder.millimetres(0.0015)  # the fill's arc approximation lies within this of the clearance
 MARGIN = board_builder.millimetres(0.05)  # the report also counts items up to this much beyond the clearance
 ERROR = board_builder.millimetres(0.001)
@@ -147,7 +152,9 @@ def zone_name(board, zone, layer):
 
 
 def violations(board, report=False):
-    found = []
+    poured = {(zone.GetNetname(), board.GetLayerName(layer)) for zone in board.Zones()
+              if not zone.GetIsRuleArea() and not zone.IsTeardropArea() for layer in copper_layers(zone)}
+    found = [f"pour {net} on {layer} is missing" for net, layer in sorted(EXPECTED_POURS - poured)]
     summary = {}
     for zone in board.Zones():
         if zone.GetIsRuleArea():

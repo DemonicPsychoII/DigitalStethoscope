@@ -10,8 +10,9 @@ board_checks.py runs the same checks.
   shorter than 1 mm that end on a pad.
 - 3V3 reaches its loads through its region on L5: its tracks are stubs from pads to vias, none longer than
   STUB_LIMIT.
-- Every piece of the outer GND pours holds a GND via or plated GND hole, and a piece with only one reaches no
-  farther than ISLAND_REACH from it, except the pieces of ISLAND_EXCEPTIONS.
+- Both outer layers carry a filled GND pour. Every piece of it holds a GND via or plated GND hole, and no point of
+  a piece with a single one lies farther than ISLAND_REACH from it, except the pieces of ISLAND_EXCEPTIONS, which
+  keep their own stitch and reach.
 """
 
 from __future__ import annotations
@@ -32,17 +33,22 @@ NECK_LIMIT = 1.0
 STUB_LIMIT = 2.0
 SUPPLY_REGIONS = 2  # VSYS and 3V3 on L5
 OUTER_LAYERS = (pcbnew.F_Cu, pcbnew.B_Cu)
-# The farthest point of an outer GND piece from its only via, in mm; a longer piece takes a second via.
+# The farthest a point of an outer GND piece with a single GND via may lie from it, in mm.
 ISLAND_REACH = 5.0
-# (layer, the pad or the via (u, v) that the piece holds, reason): pieces of the outer GND pours that keep fewer
-# stitches than the rule asks.
+CIRCLE_POINTS = 360
+REACH_ERROR = 0.005
+REACH_SEARCH = 40.0
+SLIVER_AREA = 1e8  # nm², 100 µm²: what the polygon arithmetic leaves of a piece that the discs cover
+# (layer, the pad or the via (u, v) that the piece holds, the farthest reach in mm, reason): pieces of the outer GND
+# pours that a via cannot stitch as the rule asks. Such a piece still needs its stitch: a via in it, or for a piece
+# whose pad joins a via through a track, that via; and no point of it farther from that stitch than its reach.
 ISLAND_EXCEPTIONS = [
-    ("F.Cu", "R42.2", "TMP390 set resistor of channel B, microamperes; its 0.25 mm track joins the via at "
-                      "(55.84, 11.13)"),
-    ("F.Cu", "U16.25", "the copper inside U16's pad ring, between the pads; U16 pin 18 joins the via at "
-                       "(59.76, 19.79) through 0.78 mm of track"),
-    ("B.Cu", (24.30, 13.64), "a strip between the J4, SW2 and C25 pads and the tracks of every layer above it"),
-    ("B.Cu", (93.01, 11.50), "a strip between the R19 pads, TP16, TP17 and the tracks of every layer above it"),
+    ("F.Cu", "R42.2", 2.8, "TMP390 set resistor of channel B, microamperes; its 0.25 mm track joins the via at "
+                           "(55.84, 11.13)"),
+    ("F.Cu", "U16.25", 4.9, "the copper inside U16's pad ring, between the pads; U16 pin 18 joins it to the via at "
+                            "(59.76, 19.79), through the neighbouring piece and through 0.78 mm of track"),
+    ("B.Cu", (24.30, 13.64), 8.5, "a strip between the J4, SW2 and C25 pads and the tracks of every layer above it"),
+    ("B.Cu", (93.01, 11.50), 10.6, "a strip between the R19 pads, TP16, TP17 and the tracks of every layer above it"),
 ]
 
 
@@ -80,29 +86,120 @@ def ground_stitches(board, layer):
     return vias + holes
 
 
+def ground_pours(board, layer):
+    """The filled GND pours of an outer layer."""
+    return [zone for zone in board.Zones()
+            if not zone.GetIsRuleArea() and not zone.IsTeardropArea() and zone.GetNetname() == "GND" and zone.IsOnLayer(layer)
+            and zone.IsFilled() and zone.HasFilledPolysForLayer(layer) and zone.GetFilledPolysList(layer).OutlineCount() > 0]
+
+
+def missing_ground_pours(board):
+    """A violation for each outer layer without a filled GND pour, whose pieces the checks would otherwise not see."""
+    return [f"{board.GetLayerName(layer)} has no filled GND pour" for layer in OUTER_LAYERS if not ground_pours(board, layer)]
+
+
 def ground_islands(board, layer):
-    """The pieces of the outer GND pours on a layer: (piece, stitches inside it, outline points)."""
+    """The pieces of the outer GND pours on a layer: (piece, stitches inside it)."""
     stitches = ground_stitches(board, layer)
     pieces = []
-    for zone in board.Zones():
-        if zone.GetIsRuleArea() or zone.IsTeardropArea() or zone.GetNetname() != "GND" or not zone.IsOnLayer(layer):
-            continue
-        if not zone.HasFilledPolysForLayer(layer):
-            continue
+    for zone in ground_pours(board, layer):
         fill = zone.GetFilledPolysList(layer)
         for index in range(fill.OutlineCount()):
             piece = pcbnew.SHAPE_POLY_SET()
             piece.AddOutline(fill.Outline(index))
             for hole in range(fill.HoleCount(index)):
                 piece.AddHole(fill.Hole(index, hole))
-            outline = fill.Outline(index)
-            points = [uv(outline.CPoint(point)) for point in range(outline.PointCount())]
-            pieces.append((piece, [stitch for stitch in stitches if piece.Contains(stitch)], points))
+            pieces.append((piece, [stitch for stitch in stitches if piece.Contains(stitch)]))
     return pieces
 
 
+def ground_items(board, layer, pieces):
+    """The GND copper of an outer layer as (shape, box, stitch position or None, pad name or None, piece index or None)."""
+    ground = board.FindNet("GND").GetNetCode()
+    items = []
+    for track in board.GetTracks():
+        if track.GetNetCode() != ground or not track.IsOnLayer(layer):
+            continue
+        via = track.Type() == pcbnew.PCB_VIA_T
+        shape = track.GetEffectiveShape(layer) if via else track.GetEffectiveShape()
+        items.append((shape, track.GetBoundingBox(), track.GetPosition() if via else None, None, None))
+    for footprint in board.GetFootprints():
+        for pad in footprint.Pads():
+            if pad.GetNetCode() == ground and pad.IsOnLayer(layer) and pad.FlashLayer(layer):
+                items.append((pad.GetEffectiveShape(layer), pad.GetBoundingBox(), pad.GetPosition() if pad.HasHole() else None,
+                              f"{footprint.GetReference()}.{pad.GetNumber()}", None))
+    for index, (piece, _stitches) in enumerate(pieces):
+        items.append((piece, piece.BBox(), None, None, index))
+    return items
+
+
+def joined(first, second):
+    shape, box = first[:2]
+    other_shape, other_box = second[:2]
+    if not box.Intersects(other_box):
+        return False
+    if isinstance(shape, pcbnew.SHAPE_POLY_SET):
+        return shape.Collide(other_shape, 0) if not isinstance(other_shape, pcbnew.SHAPE_POLY_SET) else False
+    if isinstance(other_shape, pcbnew.SHAPE_POLY_SET):
+        return other_shape.Collide(shape, 0)
+    return shape.Collide(other_shape, 0)
+
+
+def ground_components(board, layer, pieces):
+    """The GND copper of an outer layer joined into connected groups: (items, root of each item index)."""
+    items = ground_items(board, layer, pieces)
+    parent = list(range(len(items)))
+
+    def root(index):
+        while parent[index] != index:
+            parent[index] = parent[parent[index]]
+            index = parent[index]
+        return index
+
+    for first in range(len(items)):
+        for second in range(first + 1, len(items)):
+            if root(first) != root(second) and joined(items[first], items[second]):
+                parent[root(first)] = root(second)
+    return items, [root(index) for index in range(len(items))]
+
+
+def disc(centre, radius):
+    """A polygon inside the circle of radius around centre, within REACH_ERROR of it."""
+    chain = pcbnew.SHAPE_LINE_CHAIN()
+    for step in range(CIRCLE_POINTS):
+        angle = 2 * math.pi * step / CIRCLE_POINTS
+        chain.Append(pcbnew.VECTOR2I(int(centre.x + radius * math.cos(angle)), int(centre.y + radius * math.sin(angle))))
+    chain.SetClosed(True)
+    return chain
+
+
+def uncovered(piece, stitches, radius):
+    """The part of a piece farther than radius from every stitch."""
+    discs = pcbnew.SHAPE_POLY_SET()
+    for stitch in stitches:
+        discs.AddOutline(disc(stitch, radius))
+    discs.Simplify()
+    rest = pcbnew.SHAPE_POLY_SET(piece)
+    rest.BooleanSubtract(discs)
+    return rest.Area() > SLIVER_AREA
+
+
+def reach(piece, stitches):
+    """The largest distance in mm from a point of the piece to its nearest stitch."""
+    low, high = 0, board_builder.millimetres(REACH_SEARCH)
+    while high - low > board_builder.millimetres(REACH_ERROR):
+        middle = (low + high) // 2
+        if uncovered(piece, stitches, middle):
+            low = middle
+        else:
+            high = middle
+    return millimetres(high)
+
+
 def island_exception(board, layer_name, piece):
-    for exception_layer, key, _reason in ISLAND_EXCEPTIONS:
+    """The entry of ISLAND_EXCEPTIONS whose pad or via lies in the piece, or None."""
+    for entry in ISLAND_EXCEPTIONS:
+        exception_layer, key = entry[:2]
         if exception_layer != layer_name:
             continue
         if isinstance(key, str):
@@ -110,34 +207,50 @@ def island_exception(board, layer_name, piece):
             footprint = board.FindFootprintByReference(reference)
             pad = next((pad for pad in footprint.Pads() if pad.GetNumber() == number), None) if footprint else None
             if pad is not None and piece.Contains(pad.GetPosition()):
-                return True
+                return entry
         elif piece.Contains(board_builder.point(*key)):
-            return True
-    return False
+            return entry
+    return None
 
 
 def island_violations(board, report=False):
-    violations = []
+    violations = missing_ground_pours(board)
     for layer in OUTER_LAYERS:
         name = board.GetLayerName(layer)
         pieces = ground_islands(board, layer)
-        single = 0
-        for piece, stitches, points in pieces:
-            if island_exception(board, name, piece):
-                continue
+        excepted = {index: island_exception(board, name, piece) for index, (piece, _stitches) in enumerate(pieces)}
+        joined_stitches = {}
+        if any(excepted.values()):
+            items, roots = ground_components(board, layer, pieces)
+            for index, item in enumerate(items):
+                if item[4] is not None and excepted.get(item[4]):
+                    joined_stitches[item[4]] = [other[2] for other, other_root in zip(items, roots)
+                                                if other_root == roots[index] and other[2] is not None]
+        for index, (piece, stitches) in enumerate(pieces):
             box = piece.BBox()
             where = (f"u {millimetres(box.GetLeft()) - board_builder.ORIGIN_X:.1f} to {millimetres(box.GetRight()) - board_builder.ORIGIN_X:.1f}, "
                      f"v {board_builder.ORIGIN_Y - millimetres(box.GetBottom()):.1f} to {board_builder.ORIGIN_Y - millimetres(box.GetTop()):.1f}")
-            if not stitches:
-                violations.append(f"{name} GND piece at {where} holds no GND via")
-                continue
-            if len(stitches) == 1:
-                single += 1
-                reach = max(math.dist(point, uv(stitches[0])) for point in points)
-                if reach > ISLAND_REACH:
-                    violations.append(f"{name} GND piece at {where} reaches {reach:.2f} mm from its only via, "
-                                      f"more than {ISLAND_REACH} mm")
+            entry = excepted[index]
+            if entry:
+                limit, stitches = entry[2], joined_stitches.get(index, [])
+                if not stitches:
+                    violations.append(f"{name} GND piece at {where} ({entry[1]}) reaches no GND via through its copper")
+                    continue
+            else:
+                limit = ISLAND_REACH
+                if not stitches:
+                    violations.append(f"{name} GND piece at {where} holds no GND via")
+                    continue
+                if len(stitches) > 1:
+                    continue
+            if uncovered(piece, stitches, board_builder.millimetres(limit)):
+                violations.append(f"{name} GND piece at {where} reaches {reach(piece, stitches):.2f} mm from its nearest "
+                                  f"GND via, more than {limit} mm")
+            elif report and entry:
+                print(f"{name} GND piece at {where} ({entry[1]}): {reach(piece, stitches):.2f} mm to its nearest GND via, "
+                      f"at most {limit} mm")
         if report:
+            single = sum(1 for _piece, stitches in pieces if len(stitches) == 1)
             print(f"{name} GND: {len(pieces)} pieces, {single} of them with one via")
     return violations
 
