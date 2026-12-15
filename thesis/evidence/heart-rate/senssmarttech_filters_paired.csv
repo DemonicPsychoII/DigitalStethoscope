@@ -1,0 +1,221 @@
+population,scope,filter,statistic,difference_to_40_150,low,high
+"all people, overload level",all activities,no filter,mae_bpm,-0.8674205420556116,-2.7640861435639894,0.12675326679243354
+"all people, overload level",all activities,no filter,valid_share,-0.0006117143294080973,-0.001962187309353014,0.0
+"all people, overload level",all activities,no filter,valid_mae_bpm,-0.8722661582676412,-2.764248664579441,0.11687183044751731
+"all people, overload level",all activities,no filter,valid_gross_share,-0.01040466531404518,-0.030880234233880335,0.0011784767091818987
+"all people, overload level",all activities,no filter,gross_share,-0.010399143599938827,-0.030880234233880335,0.001173738469757788
+"all people, overload level",all activities,25-150 Hz (planned),mae_bpm,-0.3432632763287904,-0.9831965840074115,0.024734878896745298
+"all people, overload level",all activities,25-150 Hz (planned),valid_share,-0.0001529285823520521,-0.0004905468273382535,0.0
+"all people, overload level",all activities,25-150 Hz (planned),valid_mae_bpm,-0.34495874865929843,-0.9889638918428301,0.021484504348147554
+"all people, overload level",all activities,25-150 Hz (planned),valid_gross_share,-0.004589564935951525,-0.011797724477048344,0.00016518890750236184
+"all people, overload level",all activities,25-150 Hz (planned),gross_share,-0.004587857470561248,-0.011797724477048344,0.00016488454353841522
+"all people, overload level",all activities,30-150 Hz,mae_bpm,-0.35304442930463864,-0.9953934031604628,0.00667329687737306
+"all people, overload level",all activities,30-150 Hz,valid_share,-0.0001529285823520521,-0.0004905468273382535,0.0
+"all people, overload level",all activities,30-150 Hz,valid_mae_bpm,-0.3542905667088232,-0.995433229335543,0.004467321190010263
+"all people, overload level",all activities,30-150 Hz,valid_gross_share,-0.004742610543542587,-0.01193008045630559,0.0
+"all people, overload level",all activities,30-150 Hz,gross_share,-0.004740786052913289,-0.011924424316125204,0.0
+"all people, overload level",all activities,50-150 Hz,mae_bpm,-0.2027170146344246,-0.871851527538237,0.2376412354313929
+"all people, overload level",all activities,50-150 Hz,valid_share,-0.0001529285823520521,-0.0004807366480360037,0.0
+"all people, overload level",all activities,50-150 Hz,valid_mae_bpm,-0.2024705024980531,-0.8721472913245432,0.23786052474918806
+"all people, overload level",all activities,50-150 Hz,valid_gross_share,-0.0010695159613570964,-0.008932941803475695,0.005561999900859668
+"all people, overload level",all activities,50-150 Hz,gross_share,-0.00107050007646429,-0.0089274418953058,0.005553535054219576
+"all people, overload level",all activities,60-150 Hz,mae_bpm,-0.15450085658424673,-0.854096673468678,0.3565988132613711
+"all people, overload level",all activities,60-150 Hz,valid_share,-0.00045878574705604525,-0.0014422099441079056,0.0
+"all people, overload level",all activities,60-150 Hz,valid_mae_bpm,-0.17506234915135765,-0.8558320114838349,0.2944155078058815
+"all people, overload level",all activities,60-150 Hz,valid_gross_share,-0.001066235743190723,-0.008906374721118292,0.005266343027220273
+"all people, overload level",all activities,60-150 Hz,gross_share,-0.0006117143294081667,-0.008840182424394267,0.006558067632229048
+"all people, overload level",all activities,80-150 Hz,mae_bpm,-0.12206448709325746,-0.8372577651461314,0.43630954846575143
+"all people, overload level",all activities,80-150 Hz,valid_share,-0.001835142988224403,-0.004524821898750417,0.0
+"all people, overload level",all activities,80-150 Hz,valid_mae_bpm,-0.17122807980406307,-0.8399052953636318,0.28570494963698867
+"all people, overload level",all activities,80-150 Hz,valid_gross_share,-0.0018179683424938246,-0.009507539214453823,0.004046800032371588
+"all people, overload level",all activities,80-150 Hz,gross_share,-0.0007646429117602084,-0.009289582264907453,0.0072132524126472
+"all people, overload level",all activities,40-100 Hz,mae_bpm,-0.3646090265164579,-1.009627030017438,-0.005094321828443835
+"all people, overload level",all activities,40-100 Hz,valid_share,0.0001529285823520521,0.0,0.0004905468273381451
+"all people, overload level",all activities,40-100 Hz,valid_mae_bpm,-0.3638208365782025,-1.0092067251493009,-0.004387093818854203
+"all people, overload level",all activities,40-100 Hz,valid_gross_share,-0.004744764796281017,-0.0119342494795059,0.0
+"all people, overload level",all activities,40-100 Hz,gross_share,-0.004740786052913289,-0.011924424316125204,0.0
+"all people, overload level",all activities,40-400 Hz,mae_bpm,-0.16249178154776178,-0.8406476376693996,0.29774198482683917
+"all people, overload level",all activities,40-400 Hz,valid_share,-0.0012234286588163057,-0.0031059047851459075,0.0
+"all people, overload level",all activities,40-400 Hz,valid_mae_bpm,-0.1667204299623133,-0.8443266333101607,0.29359997651972136
+"all people, overload level",all activities,40-400 Hz,valid_gross_share,-0.0007516069146710803,-0.008890647128988396,0.006179060745891063
+"all people, overload level",all activities,40-400 Hz,gross_share,-0.0006117143294081667,-0.008739936264581565,0.006241504779328748
+"all people, overload level",all activities,40-800 Hz,mae_bpm,-0.1438687533915064,-0.8344113555629639,0.3448254420541616
+"all people, overload level",all activities,40-800 Hz,valid_share,-0.0009175714941122015,-0.002663814896061828,0.0
+"all people, overload level",all activities,40-800 Hz,valid_mae_bpm,-0.1462201292467693,-0.8341539076375264,0.3430756777207157
+"all people, overload level",all activities,40-800 Hz,valid_gross_share,-0.00044866039960845573,-0.008777522405164518,0.007070150003000487
+"all people, overload level",all activities,40-800 Hz,gross_share,-0.00030585716470408336,-0.008659865006348709,0.0071812200338298654
+"all people, overload level",all activities,steep 60-150 Hz (4th order),mae_bpm,-0.42006987222196046,-1.763222251008402,0.4152783433480647
+"all people, overload level",all activities,steep 60-150 Hz (4th order),valid_share,-0.0007646429117601494,-0.0036934475681599773,0.0013423019102627941
+"all people, overload level",all activities,steep 60-150 Hz (4th order),valid_mae_bpm,-0.47026185555279065,-1.7714637535508597,0.26008966706462344
+"all people, overload level",all activities,steep 60-150 Hz (4th order),valid_gross_share,-0.005044576792884585,-0.019110637117828722,0.0035525254162400346
+"all people, overload level",all activities,steep 60-150 Hz (4th order),gross_share,-0.003976143141153081,-0.018862580918054716,0.006664820886639524
+"all people, overload level",all activities,100-800 Hz,mae_bpm,0.6562047404824634,-0.6485316531363393,1.9953160376123495
+"all people, overload level",all activities,100-800 Hz,valid_share,-0.003823214558800969,-0.007741236903086837,-0.000878061276699989
+"all people, overload level",all activities,100-800 Hz,valid_mae_bpm,0.5341130404221213,-0.744431879830683,1.7757712193763173
+"all people, overload level",all activities,100-800 Hz,valid_gross_share,0.012794864471938294,-0.004879274503341047,0.03572615367010793
+"all people, overload level",all activities,100-800 Hz,gross_share,0.015598715399908245,-0.003565527169621226,0.041272846897638195
+"all people, overload level",at rest,no filter,mae_bpm,-0.29187099004247297,-0.9786320629925946,0.037708893117877715
+"all people, overload level",at rest,no filter,valid_share,0.0,0.0,0.0
+"all people, overload level",at rest,no filter,valid_mae_bpm,-0.29187099004247297,-0.9786320629925946,0.037708893117877715
+"all people, overload level",at rest,no filter,valid_gross_share,-0.0076335877862595426,-0.02268041237113402,0.0
+"all people, overload level",at rest,no filter,gross_share,-0.0076335877862595426,-0.02268041237113402,0.0
+"all people, overload level",at rest,25-150 Hz (planned),mae_bpm,-0.2885144535758162,-0.9437007556630503,0.0052532720098766705
+"all people, overload level",at rest,25-150 Hz (planned),valid_share,0.0,0.0,0.0
+"all people, overload level",at rest,25-150 Hz (planned),valid_mae_bpm,-0.2885144535758162,-0.9437007556630503,0.0052532720098766705
+"all people, overload level",at rest,25-150 Hz (planned),valid_gross_share,-0.0065430752453653224,-0.02046421330436122,0.0
+"all people, overload level",at rest,25-150 Hz (planned),gross_share,-0.0065430752453653224,-0.02046421330436122,0.0
+"all people, overload level",at rest,30-150 Hz,mae_bpm,-0.28802325975537746,-0.9341675994032339,0.001175097979780185
+"all people, overload level",at rest,30-150 Hz,valid_share,0.0,0.0,0.0
+"all people, overload level",at rest,30-150 Hz,valid_mae_bpm,-0.28802325975537746,-0.9341675994032339,0.001175097979780185
+"all people, overload level",at rest,30-150 Hz,valid_gross_share,-0.0065430752453653224,-0.02046421330436122,0.0
+"all people, overload level",at rest,30-150 Hz,gross_share,-0.0065430752453653224,-0.02046421330436122,0.0
+"all people, overload level",at rest,50-150 Hz,mae_bpm,0.2940541101340699,0.0030405508596357033,0.9407033470345217
+"all people, overload level",at rest,50-150 Hz,valid_share,-0.0005452562704471031,-0.001777569308554508,0.0
+"all people, overload level",at rest,50-150 Hz,valid_mae_bpm,0.2945298232658353,0.0030405508596357033,0.9443165347409797
+"all people, overload level",at rest,50-150 Hz,valid_gross_share,0.007097552980288078,0.0,0.02235249813488866
+"all people, overload level",at rest,50-150 Hz,gross_share,0.0070883315158124325,0.0,0.022268572381815965
+"all people, overload level",at rest,60-150 Hz,mae_bpm,0.44184539214271457,0.009333299853768552,1.3961864812237543
+"all people, overload level",at rest,60-150 Hz,valid_share,-0.0016357688113413094,-0.005332707925663635,0.0
+"all people, overload level",at rest,60-150 Hz,valid_mae_bpm,0.3693016915590346,0.009333299853768552,1.1694778992588701
+"all people, overload level",at rest,60-150 Hz,valid_gross_share,0.006569876482033941,0.0,0.02070708372718563
+"all people, overload level",at rest,60-150 Hz,gross_share,0.008178844056706653,0.0,0.025877290536725554
+"all people, overload level",at rest,80-150 Hz,mae_bpm,0.5271090654424486,-0.01769858778245629,1.6855036608313667
+"all people, overload level",at rest,80-150 Hz,valid_share,-0.003816793893129722,-0.01244298515988189,0.0
+"all people, overload level",at rest,80-150 Hz,valid_mae_bpm,0.34928477412301073,-0.01769858778245629,1.1233900948671107
+"all people, overload level",at rest,80-150 Hz,valid_gross_share,0.0038690215052415624,-0.0031917448170939405,0.016055529556584996
+"all people, overload level",at rest,80-150 Hz,gross_share,0.0076335877862595426,-0.0031917448170939405,0.028007126870871906
+"all people, overload level",at rest,40-100 Hz,mae_bpm,-0.2994588244397691,-0.946242602511929,-0.006004694076507763
+"all people, overload level",at rest,40-100 Hz,valid_share,0.0,0.0,0.0
+"all people, overload level",at rest,40-100 Hz,valid_mae_bpm,-0.2994588244397691,-0.946242602511929,-0.006004694076507763
+"all people, overload level",at rest,40-100 Hz,valid_gross_share,-0.0065430752453653224,-0.02046421330436122,0.0
+"all people, overload level",at rest,40-100 Hz,gross_share,-0.0065430752453653224,-0.02046421330436122,0.0
+"all people, overload level",at rest,40-400 Hz,mae_bpm,0.3543743662509553,0.013794048272087949,1.0965095117889176
+"all people, overload level",at rest,40-400 Hz,valid_share,-0.0016357688113413094,-0.004411372466595084,0.0
+"all people, overload level",at rest,40-400 Hz,valid_mae_bpm,0.34619853422771896,0.010941553663984064,1.0893047977955685
+"all people, overload level",at rest,40-400 Hz,valid_gross_share,0.007116026127036672,0.0,0.023351097276632888
+"all people, overload level",at rest,40-400 Hz,gross_share,0.0076335877862595426,0.0,0.024072931459270763
+"all people, overload level",at rest,40-800 Hz,mae_bpm,0.41320246525590454,0.015947461571035423,1.2795664310798496
+"all people, overload level",at rest,40-800 Hz,valid_share,-0.0005452562704471031,-0.0016910935738444488,0.0
+"all people, overload level",at rest,40-800 Hz,valid_mae_bpm,0.4039760204175995,0.013901321338615795,1.2621827058069157
+"all people, overload level",at rest,40-800 Hz,valid_gross_share,0.008188660454374276,0.0,0.026728215740828568
+"all people, overload level",at rest,40-800 Hz,gross_share,0.008724100327153763,0.0,0.02768164961418034
+"all people, overload level",at rest,steep 60-150 Hz (4th order),mae_bpm,0.5464973770715922,0.024474562286925027,1.6635676203628005
+"all people, overload level",at rest,steep 60-150 Hz (4th order),valid_share,-0.004362050163576936,-0.014220554468436505,0.0
+"all people, overload level",at rest,steep 60-150 Hz (4th order),valid_mae_bpm,0.35228721708903077,0.024474562286925027,1.0493662895276215
+"all people, overload level",at rest,steep 60-150 Hz (4th order),valid_gross_share,0.0038765152809114908,-0.0015958724085469703,0.014502193845618636
+"all people, overload level",at rest,steep 60-150 Hz (4th order),gross_share,0.0076335877862595426,-0.0015958724085469703,0.026349792298999242
+"all people, overload level",at rest,100-800 Hz,mae_bpm,1.0460664057219256,0.25024736000174935,2.2715929505086825
+"all people, overload level",at rest,100-800 Hz,valid_share,-0.007633587786259555,-0.017609391675560304,-0.001630434782608714
+"all people, overload level",at rest,100-800 Hz,valid_mae_bpm,0.7943361779328098,0.18478623102610256,1.6524232132024488
+"all people, overload level",at rest,100-800 Hz,valid_gross_share,0.01820736515393004,0.002347913136662657,0.038428601906765905
+"all people, overload level",at rest,100-800 Hz,gross_share,0.02399127589967285,0.004459308807134894,0.049063594666880025
+"all people, rest level",all activities,no filter,mae_bpm,0.07627316810657758,0.051500367950337786,0.1122819475228118
+"all people, rest level",all activities,no filter,valid_share,-0.0001529285823520521,-0.0009212805158912929,0.00043213129118017333
+"all people, rest level",all activities,no filter,valid_mae_bpm,0.07252401503680961,0.05201946964257353,0.09872657325780247
+"all people, rest level",all activities,no filter,valid_gross_share,-0.0003048971782671035,-0.0009715755479859151,6.264742582043591e-06
+"all people, rest level",all activities,no filter,gross_share,-0.00030585716470408336,-0.0009734334432035053,0.0
+"all people, rest level",all activities,25-150 Hz (planned),mae_bpm,0.03244270380377423,0.020212828210096193,0.04801511866135145
+"all people, rest level",all activities,25-150 Hz (planned),valid_share,0.0,-0.00045782307741768223,0.00045438037222643424
+"all people, rest level",all activities,25-150 Hz (planned),valid_mae_bpm,0.029869283654140988,0.020211271119273837,0.04038368031163946
+"all people, rest level",all activities,25-150 Hz (planned),valid_gross_share,-0.00030599755201958425,-0.0009701515896927036,0.0
+"all people, rest level",all activities,25-150 Hz (planned),gross_share,-0.00015292858235204168,-0.00048671672160175263,0.0
+"all people, rest level",all activities,30-150 Hz,mae_bpm,0.019175588685626854,0.011216812129267981,0.029220271037595457
+"all people, rest level",all activities,30-150 Hz,valid_share,0.0001529285823520521,0.0,0.0004807366480358952
+"all people, rest level",all activities,30-150 Hz,valid_mae_bpm,0.01935841331357202,0.011920194171226303,0.028552655503662188
+"all people, rest level",all activities,30-150 Hz,valid_gross_share,-0.00015412221814662362,-0.0004875255563598681,0.0
+"all people, rest level",all activities,30-150 Hz,gross_share,-0.00015292858235204168,-0.00048671672160175263,0.0
+"all people, rest level",all activities,50-150 Hz,mae_bpm,-0.14355202040318193,-0.8716662177511252,0.4394190587015578
+"all people, rest level",all activities,50-150 Hz,valid_share,0.0001529285823520521,0.0,0.0004807366480358952
+"all people, rest level",all activities,50-150 Hz,valid_mae_bpm,-0.14271046348934235,-0.8716564038272847,0.4416860276993962
+"all people, rest level",all activities,50-150 Hz,valid_gross_share,0.00030480389474920027,-0.008807845917664375,0.010168694344939588
+"all people, rest level",all activities,50-150 Hz,gross_share,0.00030585716470408336,-0.008801481393361857,0.010159397595444998
+"all people, rest level",all activities,60-150 Hz,mae_bpm,0.1721724518356409,-0.02927785151474608,0.5751706492261078
+"all people, rest level",all activities,60-150 Hz,valid_share,0.0,0.0,0.0
+"all people, rest level",all activities,60-150 Hz,valid_mae_bpm,0.17009397724120423,-0.029116357030624918,0.5684863711928387
+"all people, rest level",all activities,60-150 Hz,valid_gross_share,0.0038249694002447984,-0.00042374277798636983,0.012443221262930468
+"all people, rest level",all activities,60-150 Hz,gross_share,0.003976143141153081,-0.0004236200755165113,0.012915263106081355
+"all people, rest level",all activities,80-150 Hz,mae_bpm,0.20448089825168947,-0.030353492280839396,0.6629739235926111
+"all people, rest level",all activities,80-150 Hz,valid_share,-0.0009175714941122015,-0.0023389179845960117,0.0
+"all people, rest level",all activities,80-150 Hz,valid_mae_bpm,0.1682130316560435,-0.03134809525665933,0.5570619443981201
+"all people, rest level",all activities,80-150 Hz,valid_gross_share,0.002763396882105189,-0.001293490606780147,0.009936066934041742
+"all people, rest level",all activities,80-150 Hz,gross_share,0.003517357394096956,-0.0012966076269853163,0.012366507298349136
+"all people, rest level",all activities,40-100 Hz,mae_bpm,-0.005435291633683725,-0.01317275979236628,0.0011083458627885634
+"all people, rest level",all activities,40-100 Hz,valid_share,0.00045878574705615627,0.0,0.0012476206249326031
+"all people, rest level",all activities,40-100 Hz,valid_mae_bpm,-0.0031125931379389904,-0.008859190753816377,0.0018980688903438452
+"all people, rest level",all activities,40-100 Hz,valid_gross_share,-0.0001563680715818078,-0.0004905798036473206,0.0
+"all people, rest level",all activities,40-100 Hz,gross_share,-0.00015292858235204168,-0.00048671672160175263,0.0
+"all people, rest level",all activities,40-400 Hz,mae_bpm,0.18982826431179278,0.008361792867511559,0.5535650393396253
+"all people, rest level",all activities,40-400 Hz,valid_share,-0.00045878574705604525,-0.0009852459653520219,0.0
+"all people, rest level",all activities,40-400 Hz,valid_mae_bpm,0.18514292363133533,0.006305730382861993,0.5505791714871443
+"all people, rest level",all activities,40-400 Hz,valid_gross_share,0.003524030433196608,-0.00044234719694000803,0.011528017434048727
+"all people, rest level",all activities,40-400 Hz,gross_share,0.0036702859764489977,0.0,0.011537679552862968
+"all people, rest level",all activities,40-800 Hz,mae_bpm,0.2154604018763009,0.009784298886263325,0.6258098174920735
+"all people, rest level",all activities,40-800 Hz,valid_share,-0.0001529285823520521,-0.0007106264982778221,0.00031691326965341266
+"all people, rest level",all activities,40-800 Hz,valid_mae_bpm,0.21074781179140123,0.00808403602603025,0.6239398254875629
+"all people, rest level",all activities,40-800 Hz,valid_gross_share,0.00397972409181706,-0.00044234719694000803,0.012943863752140771
+"all people, rest level",all activities,40-800 Hz,gross_share,0.004129071723505123,0.0,0.012979889496970841
+"all people, rest level",all activities,steep 60-150 Hz (4th order),mae_bpm,-0.09172546013827643,-0.9010598860615288,0.6265249616759061
+"all people, rest level",all activities,steep 60-150 Hz (4th order),valid_share,-0.0010705000764642536,-0.003365156536251712,0.0
+"all people, rest level",all activities,steep 60-150 Hz (4th order),valid_mae_bpm,-0.14549775081747862,-0.912086227150198,0.4609594106512368
+"all people, rest level",all activities,steep 60-150 Hz (4th order),valid_gross_share,-0.0004514506692952433,-0.009635616260735742,0.008604555627649323
+"all people, rest level",all activities,steep 60-150 Hz (4th order),gross_share,0.0006117143294081659,-0.009297110537740745,0.011966560305301643
+"all people, rest level",all activities,100-800 Hz,mae_bpm,0.9091758027521475,0.0862889957776685,1.9799451488891258
+"all people, rest level",all activities,100-800 Hz,valid_share,-0.00458785747056123,-0.010568604640786104,-0.0007021955624192253
+"all people, rest level",all activities,100-800 Hz,valid_mae_bpm,0.7550298437503142,0.04834094935764947,1.6718090453713865
+"all people, rest level",all activities,100-800 Hz,valid_gross_share,0.014943883830423364,0.002432253142783385,0.03204790472032137
+"all people, rest level",all activities,100-800 Hz,gross_share,0.01835142988224499,0.0033568434584979436,0.03959316694383212
+"all people, rest level",at rest,no filter,mae_bpm,0.04885275922837162,0.005840240531764996,0.08515970863405424
+"all people, rest level",at rest,no filter,valid_share,0.0005452562704471031,0.0,0.0017775693085545063
+"all people, rest level",at rest,no filter,valid_mae_bpm,0.05145526172048076,0.012185315843403271,0.08534035012703323
+"all people, rest level",at rest,no filter,valid_gross_share,-0.0010931897402581179,-0.0033907713790281516,0.0
+"all people, rest level",at rest,no filter,gross_share,-0.0010905125408942206,-0.0033821871476888386,0.0
+"all people, rest level",at rest,25-150 Hz (planned),mae_bpm,0.02482453958737807,-0.004040832430821659,0.05316383092205178
+"all people, rest level",at rest,25-150 Hz (planned),valid_share,0.0,-0.0016184307724778745,0.0016483516483516425
+"all people, rest level",at rest,25-150 Hz (planned),valid_mae_bpm,0.018035139480798046,0.0014651652844426767,0.03156789590044959
+"all people, rest level",at rest,25-150 Hz (planned),valid_gross_share,-0.0010911074740861974,-0.0033707188860576647,0.0
+"all people, rest level",at rest,25-150 Hz (planned),gross_share,-0.0005452562704471101,-0.0016910935738444193,0.0
+"all people, rest level",at rest,30-150 Hz,mae_bpm,0.013648226661101881,-0.0042760200614634595,0.031324174090804506
+"all people, rest level",at rest,30-150 Hz,valid_share,0.0005452562704471031,0.0,0.0017775693085545063
+"all people, rest level",at rest,30-150 Hz,valid_mae_bpm,0.01625072915321102,0.0034422804788192653,0.032234127325252666
+"all people, rest level",at rest,30-150 Hz,valid_gross_share,-0.0005479334698110074,-0.0016997994964177755,0.0
+"all people, rest level",at rest,30-150 Hz,gross_share,-0.0005452562704471101,-0.0016910935738444193,0.0
+"all people, rest level",at rest,50-150 Hz,mae_bpm,0.5312254935432548,-0.01166893895070445,1.7514019634175138
+"all people, rest level",at rest,50-150 Hz,valid_share,0.0005452562704471031,0.0,0.0017775693085545063
+"all people, rest level",at rest,50-150 Hz,valid_mae_bpm,0.5338279960353639,-0.01166893895070445,1.7601016813776884
+"all people, rest level",at rest,50-150 Hz,valid_gross_share,0.011992960750472527,0.0,0.03910604332420735
+"all people, rest level",at rest,50-150 Hz,gross_share,0.011995637949836425,0.0,0.03910652478820026
+"all people, rest level",at rest,60-150 Hz,mae_bpm,0.6717107023997415,-0.012516855337235757,2.2043670609736408
+"all people, rest level",at rest,60-150 Hz,valid_share,0.0,0.0,0.0
+"all people, rest level",at rest,60-150 Hz,valid_mae_bpm,0.6637894742811067,-0.012516855337235757,2.1812407420550635
+"all people, rest level",at rest,60-150 Hz,valid_gross_share,0.014184397163120569,0.0,0.04629910198811278
+"all people, rest level",at rest,60-150 Hz,gross_share,0.014721919302071975,0.0,0.04799437133097305
+"all people, rest level",at rest,80-150 Hz,mae_bpm,0.7458713226375566,-0.06119574528795439,2.4659701647361527
+"all people, rest level",at rest,80-150 Hz,valid_share,-0.0021810250817884125,-0.007110277234218254,0.0
+"all people, rest level",at rest,80-150 Hz,valid_mae_bpm,0.6243455789914235,-0.06119574528795439,2.086354359386497
+"all people, rest level",at rest,80-150 Hz,valid_gross_share,0.009852181484162685,-0.004787617225640909,0.03708392101674066
+"all people, rest level",at rest,80-150 Hz,gross_share,0.012540894220283535,-0.004787617225640909,0.04551158116516685
+"all people, rest level",at rest,40-100 Hz,mae_bpm,-0.014632647738662352,-0.031358181711291705,-0.0024679988135421892
+"all people, rest level",at rest,40-100 Hz,valid_share,0.0005452562704471031,0.0,0.0017775693085545063
+"all people, rest level",at rest,40-100 Hz,valid_mae_bpm,-0.012030145246553214,-0.02435254623346727,-0.0019582005783383514
+"all people, rest level",at rest,40-100 Hz,valid_gross_share,-0.0005479334698110074,-0.0016997994964177755,0.0
+"all people, rest level",at rest,40-100 Hz,gross_share,-0.0005452562704471101,-0.0016910935738444193,0.0
+"all people, rest level",at rest,40-400 Hz,mae_bpm,0.6266115337434286,0.010437222132414149,1.9926998249736088
+"all people, rest level",at rest,40-400 Hz,valid_share,-0.0010905125408942062,-0.0027472527472527375,0.0
+"all people, rest level",at rest,40-400 Hz,valid_mae_bpm,0.6183151953380853,0.004159805611699241,1.989033041125371
+"all people, rest level",at rest,40-400 Hz,valid_gross_share,0.012566805006699494,-0.0015754653664502645,0.042315747997389866
+"all people, rest level",at rest,40-400 Hz,gross_share,0.013086150490730645,0.0,0.04266166340530938
+"all people, rest level",at rest,40-800 Hz,mae_bpm,0.7085061000872288,0.012396430800860985,2.25130468785619
+"all people, rest level",at rest,40-800 Hz,valid_share,0.0,-0.0016184307724778745,0.0016483516483516425
+"all people, rest level",at rest,40-800 Hz,valid_mae_bpm,0.7012316116337151,0.007110784760609307,2.24491190628988
+"all people, rest level",at rest,40-800 Hz,valid_gross_share,0.014184397163120569,-0.0015754653664502645,0.04743793494788942
+"all people, rest level",at rest,40-800 Hz,gross_share,0.014721919302071975,0.0,0.04799437133097305
+"all people, rest level",at rest,steep 60-150 Hz (4th order),mae_bpm,0.783472409914342,-0.015362343801602861,2.5342989117028423
+"all people, rest level",at rest,steep 60-150 Hz (4th order),valid_share,-0.003816793893129833,-0.012442985159881997,0.0
+"all people, rest level",at rest,steep 60-150 Hz (4th order),valid_mae_bpm,0.5918600077935846,-0.015362343801602861,1.931340678557339
+"all people, rest level",at rest,steep 60-150 Hz (4th order),valid_gross_share,0.009876434767488344,-0.0015958724085469703,0.033858151664991724
+"all people, rest level",at rest,steep 60-150 Hz (4th order),gross_share,0.013631406761177755,-0.0015958724085469703,0.04568097439426389
+"all people, rest level",at rest,100-800 Hz,mae_bpm,1.2851655774418578,0.2182548372616223,3.126496081206964
+"all people, rest level",at rest,100-800 Hz,valid_share,-0.0065430752453653485,-0.01531034238668783,-0.001127175028815412
+"all people, rest level",at rest,100-800 Hz,valid_mae_bpm,1.038938411100816,0.1563929901087476,2.5342544070740143
+"all people, rest level",at rest,100-800 Hz,valid_gross_share,0.02309660615244407,0.0011741749275993461,0.0541776828979283
+"all people, rest level",at rest,100-800 Hz,gross_share,0.02889858233369684,0.004159710257468029,0.0678762299143484
