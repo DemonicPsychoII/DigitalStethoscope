@@ -4,7 +4,7 @@
 
 103 Quellenschlüssel aus Stage 1, nach Stage-2-Aufteilung 105. Doppelte Werke unter verschiedenen Schlüsseln bleiben für die Rückverfolgung erhalten. Die Zuordnung ist thematisch; alle zitierenden IDs werden genannt, auch ersetzte. „ok“ bezeichnet Linkzugang, nicht die Tragfähigkeit jeder Aussage. Seitenangaben sind getrennt zu prüfen.
 
-**BibTeX:** Für 11 neu geprüfte Einträge stehen belegte Metadaten bereit. Die übrigen Minimal-Einträge enthalten nur die in Stage 1 überprüfte URL, wenn sie dort als erreichbar markiert ist, und eine als unsicher gekennzeichnete Arbeitsnotiz. Autoren, Titel, Jahre und DOIs werden dort nicht aus Freitext erraten. Vor der finalen Abgabe Originalmetadaten importieren.
+**BibTeX:** Für 20 neu geprüfte Einträge stehen belegte Metadaten bereit. Die übrigen Minimal-Einträge enthalten nur die in Stage 1 überprüfte URL, wenn sie dort als erreichbar markiert ist, und eine als unsicher gekennzeichnete Arbeitsnotiz. Autoren, Titel, Jahre und DOIs werden dort nicht aus Freitext erraten. Vor der finalen Abgabe Originalmetadaten importieren.
 
 ## Akustik, Bruststück und Messmethoden
 
@@ -24,13 +24,15 @@
 <a id="digital_stethoscope_characterization"></a>
 ### digital_stethoscope_characterization
 
-Maharjan, S. et al. (2023). Technical characterization of digital stethoscopes: Toward scalable artificial intelligence-based auscultation. Journal of Medical Engineering & Technology, 47(3), 165–178.
+Youness Arjoune, Trong N. Nguyen, Robin W. Doroshow, Raj Shekhar. *Technical Characterization of Digital Stethoscopes: Toward Scalable Artificial Intelligence-Based Auscultation*. Journal of Medical Engineering & Technology 47(3), 165–178, 2023. DOI [10.1080/03091902.2023.2174198](https://doi.org/10.1080/03091902.2023.2174198).
 
-**Linkstatus:** reachable-blocked-by-bot-protection
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
 **Fundstelle:** [Quelle öffnen](https://pmc.ncbi.nlm.nih.gov/articles/PMC10753976/) · DOI aus Arbeitsdatensatz: [https://doi.org/10.1080/03091902.2023.2174198](https://doi.org/10.1080/03091902.2023.2174198)
 
 **Prüfnachweis Stage 1:** PMC full-text search result and journal/DOI record verified; PDF/body text did not open in this session.
+
+**Korrektur Stage 2:** Erstautor laut Original ist Arjoune. Abschnitte 2.1–2.3 beschreiben die Geräte, Abbildung 2 zeigt ihre Frequenzgänge. Die Verstärkungsstufen belegen allein keine Verstärkungsfaktoren.
 
 **Zitiert von:** [U011](04-stand-der-technik.md#u011), [U041](08-evaluation/03-filtervergleich-statistik.md#a001) (ersetzt), [U043](08-evaluation/03-filtervergleich-statistik.md#a010) (ersetzt), [U049](08-evaluation/03-filtervergleich-statistik.md#u049), [U058](06-systemarchitektur.md#b036) (ersetzt), [U060](06-systemarchitektur.md#u060), [U063](08-evaluation/06-akustische-kette.md#b057) (ersetzt), [U064](03-grundlagen-technisch/09-latenz.md#c001) (ersetzt)
 
@@ -255,13 +257,15 @@ Mühlen, J. M. et al. (2021). Recommendations for determining the validity of co
 <a id="hr_accuracy_review"></a>
 ### hr_accuracy_review
 
-Facial video photoplethysmography for measuring average and quasi-instantaneous heart rate: a pilot validation study. (2025). Frontiers in Physiology, 16, 1638809.
+Leszek Pstras, Tymoteusz Okupnik, Beata Ponikowska, Bartlomiej Paleczny. *Facial video photoplethysmography for measuring average and quasi-instantaneous heart rate: a pilot validation study*. Frontiers in Physiology 16, 1638809, 2025. DOI [10.3389/fphys.2025.1638809](https://doi.org/10.3389/fphys.2025.1638809).
 
-**Linkstatus:** ok
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
 **Fundstelle:** [Quelle öffnen](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1638809/full) · DOI aus Arbeitsdatensatz: [https://doi.org/10.3389/fphys.2025.1638809](https://doi.org/10.3389/fphys.2025.1638809)
 
 **Prüfnachweis Stage 1:** Publisher full text opened; title, journal, DOI and study scope verified. This is facial-video PPG and not direct PCG validation.
+
+**Korrektur Stage 2:** Abschnitt 4.2 zitiert für ANSI/AAMI EC13:2002 (R2007) den größeren Wert aus 5 bpm und 10 Prozent und nennt die Nachfolgenorm. Sekundärbeleg für EKG-Geräte.
 
 **Zitiert von:** Keine Einheit im Inventar.
 
@@ -406,13 +410,15 @@ Espressif Systems. ESP-DSP Library Benchmarks, ESP32S3 column.
 <a id="esp_i2s_s3"></a>
 ### esp_i2s_s3
 
-Espressif Systems. ESP-IDF Programming Guide, Inter-IC Sound (I2S), ESP32-S3, v6.1 documentation.
+Espressif Systems. *Inter-IC Sound (I2S) — ESP32-S3*. ESP-IDF Programming Guide v6.1.1, o. J..
 
-**Linkstatus:** ok
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
 **Fundstelle:** [Quelle öffnen](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html)
 
 **Prüfnachweis Stage 1:** Official ESP-IDF ESP32-S3 I2S documentation opened; controller features, mode matrix, PDM conversion, DMA, and power management sections inspected.
+
+**Korrektur Stage 2:** Introduction, Standard Mode und PDM Mode beschreiben zwei I2S-Peripherien, Zweikanalbetrieb, Wortbreiten und die Wandlung von PDM nach PCM.
 
 **Zitiert von:** [C008](03-grundlagen-technisch/03-i2s-audiopfad.md#c008), [C009](03-grundlagen-technisch/03-i2s-audiopfad.md#c009), [C010](03-grundlagen-technisch/03-i2s-audiopfad.md#c010), [C011](03-grundlagen-technisch/03-i2s-audiopfad.md#c011), [C012](03-grundlagen-technisch/03-i2s-audiopfad.md#c012), [C013](06-systemarchitektur.md#c013), [C014](03-grundlagen-technisch/07-embedded-rtos-esp32.md#c014), [C025](06-systemarchitektur.md#c025), [C026](06-systemarchitektur.md#c026), [C027](06-systemarchitektur.md#c027), [C028](06-systemarchitektur.md#c028)
 
@@ -510,13 +516,15 @@ Zephyr Project. espressif,esp32-i2s devicetree binding.
 <a id="zephyr_s3_board"></a>
 ### zephyr_s3_board
 
-Zephyr Project. ESP32-S3-DevKitC board documentation.
+The Zephyr Project. *ESP32-S3-DevKitC*. Zephyr Project Documentation, Stand 27.11.2026, 2026.
 
-**Linkstatus:** ok
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
 **Fundstelle:** [Quelle öffnen](https://docs.zephyrproject.org/latest/boards/espressif/esp32s3_devkitc/doc/index.html)
 
 **Prüfnachweis Stage 1:** Official Zephyr board documentation opened; board support and build configuration verified.
+
+**Korrektur Stage 2:** Board Overview und Supported Features nennen Hersteller, Boardstatus und unterstützte Peripherie.
 
 **Zitiert von:** [C010](03-grundlagen-technisch/03-i2s-audiopfad.md#c010), [C013](06-systemarchitektur.md#c013), [C014](03-grundlagen-technisch/07-embedded-rtos-esp32.md#c014)
 
@@ -551,13 +559,15 @@ Regulation (EU) 2016/679 (General Data Protection Regulation), in particular Art
 <a id="gdpr_text"></a>
 ### gdpr_text
 
-European Parliament and Council. Regulation (EU) 2016/679 (General Data Protection Regulation).
+European Parliament and Council of the European Union. *Regulation (EU) 2016/679 (General Data Protection Regulation)*. Official Journal of the European Union, L 119, 4 May 2016, 2016.
 
-**Linkstatus:** ok
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
-**Fundstelle:** [Quelle öffnen](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+**Fundstelle:** [Quelle öffnen](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng)
 
 **Prüfnachweis Stage 1:** EUR-Lex official act page reached but robot check blocked text inspection.
+
+**Korrektur Stage 2:** Artikel 9 Absatz 1 zählt Gesundheitsdaten zu den besonderen Kategorien personenbezogener Daten.
 
 **Zitiert von:** [B022](09-ethik-datenschutz-regulatorik.md#b022), [B023](09-ethik-datenschutz-regulatorik.md#b023), [B024](09-ethik-datenschutz-regulatorik.md#b024), [B025](09-ethik-datenschutz-regulatorik.md#b025), [B026](09-ethik-datenschutz-regulatorik.md#b026), [B027](09-ethik-datenschutz-regulatorik.md#b027), [B028](09-ethik-datenschutz-regulatorik.md#b028), [B029](09-ethik-datenschutz-regulatorik.md#b029), [B030](09-ethik-datenschutz-regulatorik.md#b030), [B031](09-ethik-datenschutz-regulatorik.md#b031), [B032](09-ethik-datenschutz-regulatorik.md#b032), [B033](09-ethik-datenschutz-regulatorik.md#b033), [B034](09-ethik-datenschutz-regulatorik.md#b034), [B035](09-ethik-datenschutz-regulatorik.md#b035)
 
@@ -834,13 +844,15 @@ Delgado-Trejos, E., Quiceno-Manrique, A. F., Godino-Llorente, J. I., Blanco-Vela
 <a id="digital_auscultation_review"></a>
 ### digital_auscultation_review
 
-Li, S., Li, F., Tang, S., & Xiong, W. (2020). A Review of Computer-Aided Heart Sound Detection Techniques. BioMed Research International, 2020, 5846191.
+Suyi Li, Feng Li, Shijie Tang, Wenji Xiong. *A Review of Computer-Aided Heart Sound Detection Techniques*. BioMed Research International 2020, 5846191, 2020. DOI [10.1155/2020/5846191](https://doi.org/10.1155/2020/5846191).
 
-**Linkstatus:** reachable-blocked-by-bot-protection
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
-**Fundstelle:** [Quelle öffnen](https://pubmed.ncbi.nlm.nih.gov/32420352/) · DOI aus Arbeitsdatensatz: [https://doi.org/10.1155/2020/5846191](https://doi.org/10.1155/2020/5846191)
+**Fundstelle:** [Quelle öffnen](https://pmc.ncbi.nlm.nih.gov/articles/PMC7201685/) · DOI aus Arbeitsdatensatz: [https://doi.org/10.1155/2020/5846191](https://doi.org/10.1155/2020/5846191)
 
 **Prüfnachweis Stage 1:** PubMed metadata opened/verified; PMC search result supports article scope.
+
+**Korrektur Stage 2:** Tabelle 1 nennt 50–150 Hz für S1, 50–200 Hz für S2, 25–70 Hz für S3 und unter 30 Hz für S4. Der anschließende Text ordnet Systole und Diastole zu.
 
 **Zitiert von:** [U011](04-stand-der-technik.md#u011), [U041](08-evaluation/03-filtervergleich-statistik.md#a001) (ersetzt), [U043](08-evaluation/03-filtervergleich-statistik.md#a010) (ersetzt), [U049](08-evaluation/03-filtervergleich-statistik.md#u049), [U053](08-evaluation/05-hoerstudie.md#b001) (ersetzt), [U073](02-grundlagen-medizinisch.md#u073), [U074](02-grundlagen-medizinisch.md#u074)
 
@@ -899,13 +911,15 @@ Noponen, A.-L., Lukkarinen, S., & Sepponen, R. Chapter 2: Phonocardiography. In 
 <a id="shannon_env"></a>
 ### shannon_env
 
-Arjoune, Y. et al. (2024). A Noise-Robust Heart Sound Segmentation Algorithm Based on Shannon Energy. IEEE Access, 12, 7747–7761. DOI: 10.1109/ACCESS.2024.3351570.
+Youness Arjoune, Trong N. Nguyen, Robin W. Doroshow, Raj Shekhar. *A Noise-Robust Heart Sound Segmentation Algorithm Based on Shannon Energy*. IEEE Access 12, 7747–7761, 2024. DOI [10.1109/ACCESS.2024.3351570](https://doi.org/10.1109/ACCESS.2024.3351570).
 
-**Linkstatus:** ok
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
 **Fundstelle:** [Quelle öffnen](https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/) · DOI aus Arbeitsdatensatz: [https://doi.org/10.1109/ACCESS.2024.3351570](https://doi.org/10.1109/ACCESS.2024.3351570)
 
 **Prüfnachweis Stage 1:** Search metadata/abstract inspected; direct open blocked by reCAPTCHA.
+
+**Korrektur Stage 2:** Abschnitt zur Hüllkurve beschreibt normierte Bandpassdaten und die Mittelung in überlappenden 20-ms-Fenstern. Die HTML-Fassung von Gleichung (1) zeigt vor dem Logarithmus keinen Exponenten.
 
 **Zitiert von:** [A007](03-grundlagen-technisch/04-dsp-filter.md#a007), [A008](03-grundlagen-technisch/04-dsp-filter.md#a008)
 
@@ -1121,13 +1135,15 @@ The influence of rhythm on detection of auditory and vibrotactile asynchrony (20
 <a id="sharma_audio_haptic_2023"></a>
 ### sharma_audio_haptic_2023
 
-Sharma, G., Yasuda, H. & Kuehner, M. (2023). Detection Threshold of Audio Haptic Asynchrony in a Driving Context. arXiv:2307.05451.
+Gyanendra Sharma, Hiroshi Yasuda, Manuel Kuehner. *Detection Threshold of Audio Haptic Asynchrony in a Driving Context*. arXiv:2307.05451v1, 2023.
 
-**Linkstatus:** ok
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
-**Fundstelle:** [Quelle öffnen](https://arxiv.org/abs/2307.05451)
+**Fundstelle:** [Quelle öffnen](https://arxiv.org/pdf/2307.05451)
 
 **Prüfnachweis Stage 1:** arXiv record opened; authors, title, abstract and reported detection interval inspected.
+
+**Korrektur Stage 2:** Versuche zur Wahrnehmung eines Versatzes zwischen Berührung und Schall im Fahrzeug. Keine klinische Latenzgrenze.
 
 **Zitiert von:** [C002](04-stand-der-technik.md#c002), [C004](04-stand-der-technik.md#c004)
 
@@ -1294,13 +1310,15 @@ Knowles/Syntiant. SPK18R1LM4H-1 Hyperion digital PDM microphone datasheet.
 <a id="mems_cardiorespiratory_review"></a>
 ### mems_cardiorespiratory_review
 
-MEMS and ECM Sensor Technologies for Cardiorespiratory Sound Monitoring – A Comprehensive Review. (2024). arXiv:2406.12432.
+Yasaman Torabi, Shahram Shirani, James P. Reilly, Gail M. Gauvreau. *MEMS and ECM Sensor Technologies for Cardiorespiratory Sound Monitoring—A Comprehensive Review*. arXiv:2406.12432, 2024.
 
-**Linkstatus:** ok
+**Linkstatus:** ok — Volltext geprüft am 2026-12-21
 
-**Fundstelle:** [Quelle öffnen](https://arxiv.org/abs/2406.12432)
+**Fundstelle:** [Quelle öffnen](https://arxiv.org/pdf/2406.12432)
 
 **Prüfnachweis Stage 1:** arXiv page opened; title and review scope verified.
+
+**Korrektur Stage 2:** Die Vergleichstabellen zu ECM und MEMS enthalten Baugrößen, Frequenzbereiche, SNR und Schnittstellen einzelner Sensoren.
 
 **Zitiert von:** [B039](06-systemarchitektur.md#b039), [B046](03-grundlagen-technisch/01-akustik-bruststueck.md#b046), [B048](03-grundlagen-technisch/02-mems-mikrofone.md#b048), [B049](03-grundlagen-technisch/02-mems-mikrofone.md#b049), [B050](03-grundlagen-technisch/02-mems-mikrofone.md#b050), [B051](03-grundlagen-technisch/02-mems-mikrofone.md#b051), [B052](03-grundlagen-technisch/02-mems-mikrofone.md#b052), [B053](03-grundlagen-technisch/02-mems-mikrofone.md#b053), [B054](03-grundlagen-technisch/02-mems-mikrofone.md#b054), [B055](03-grundlagen-technisch/02-mems-mikrofone.md#b055), [B078](03-grundlagen-technisch/02-mems-mikrofone.md#b078)
 
@@ -2078,3 +2096,225 @@ Mintti Health, *User Guide of Electronic Stethoscope, Model smartho-D2*, publica
 Thinklabs Medical LLC, *Thinklabs One User Manual*, document TLL102.31F, issue date 2023-10, distributor copy <https://www.oaktreeproducts.com/img/product/description/TLONE%20user%20manual%20updated%202024.pdf>, accessed 30 November 2026. PDF p. 3: the device amplifies body sounds with selectable filters; its display shows the volume and filter settings. The manual describes no heart-rate function.
 
 **Cited by:** [Stand der Technik, Digitale Stethoskope am Markt](04-stand-der-technik.md#digitale-stethoskope-am-markt).
+
+## Belege für die Kapitel 1 bis 4 der Bachelorarbeit
+
+<a id="newtec_about"></a>
+### newtec_about
+
+NewTec GmbH. *About NewTec: experts in safety and reliability*. NewTec, o. J.. <https://www.newtec.de/en/about-us>, abgerufen am 21.12.2026. NewTec in numbers nennt rund 300 Mitarbeitende und sechs Standorte. Die Seite nennt Hardware, Software, Safety, Security und die Branchen.
+
+<a id="newtec_development"></a>
+### newtec_development
+
+NewTec GmbH. *Development support: from a single expert to the whole project.*. NewTec, o. J.. <https://www.newtec.de/en/capabilities/development>, abgerufen am 21.12.2026. Services along the V-model benennt Anforderungen, Architektur, Komponentendesign, Implementierung, Integration, Verifikation und Validierung.
+
+<a id="newtec_electronics"></a>
+### newtec_electronics
+
+NewTec GmbH. *Electronics and software development across the full lifecycle*. NewTec, o. J.. <https://www.newtec.de/en/capabilities/electronics-software-development>, abgerufen am 21.12.2026. Kundenbeispiele zur Vernetzung umfassen den Austausch medizinischer Bilddaten über DICOM.
+
+<a id="seah_stethoscopes_2023"></a>
+### seah_stethoscopes_2023
+
+Jun Jie Seah, Jiale Zhao, De Yun Wang, Heow Pueh Lee. *Review on the Advancements of Stethoscope Types in Chest Auscultation*. Diagnostics 13(9), 1545, 2023. DOI [10.3390/diagnostics13091545](https://doi.org/10.3390/diagnostics13091545). <https://pmc.ncbi.nlm.nih.gov/articles/PMC10177339/>, abgerufen am 21.12.2026. Abschnitte 1.1–1.3 vergleichen Schallübertragung, Signalaufbereitung und drahtlose Anbindung. Auch akustische Stethoskope verändern den Frequenzgang.
+
+<a id="leng_electronic_stethoscope_2015"></a>
+### leng_electronic_stethoscope_2015
+
+Shuang Leng, Ru San Tan, Kevin Tshun Chuan Chai, Chao Wang, Dhanjoo Ghista, Liang Zhong. *The electronic stethoscope*. BioMedical Engineering OnLine 14, 66, 2015. DOI [10.1186/s12938-015-0056-y](https://doi.org/10.1186/s12938-015-0056-y). <https://pmc.ncbi.nlm.nih.gov/articles/PMC4496820/>, abgerufen am 21.12.2026. Sensorprinzipien, adaptive Störunterdrückung (Abb. 7), Peaks der Hüllkurve (Abb. 9) und Marktvergleich (Tab. 4, insbesondere JABES, Littmann und Thinklabs).
+
+<a id="cester_heart_sounds_2022"></a>
+### cester_heart_sounds_2022
+
+Lucrezia Cester, Ilya Starshynov, Yola Jones, Pierpaolo Pellicori, John G. F. Cleland, Daniele Faccio. *Remote laser-speckle sensing of heart sounds for health assessment and biometric identification*. Biomedical Optics Express 13(7), 3743–3750, 2022. DOI [10.1364/BOE.451416](https://doi.org/10.1364/BOE.451416). <https://pmc.ncbi.nlm.nih.gov/articles/PMC9352283/>, abgerufen am 21.12.2026. Einleitung zu Herzgeräuschen von 20 bis 1000 Hz, möglicher pathologischer Bedeutung und Ortsabhängigkeit.
+
+<a id="openstax_anatomy_2022"></a>
+### openstax_anatomy_2022
+
+J. Gordon Betts, Kelly A. Young, James A. Wise, Eddie Johnson, Brandon Poe, Dean H. Kruse, Oksana Korol, Jody E. Johnson, Mark Womble, Peter DeSaix. *Anatomy and Physiology 2e*. OpenStax, Houston, Texas, Kapitel 19, 2022. <https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy>, abgerufen am 21.12.2026. Abschnitte 19.1, [19.2](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-2-cardiac-muscle-and-electrical-activity) und [19.3](https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle) beschreiben beide Kreisläufe, das EKG und den Herzzyklus.
+
+<a id="gupta_shea_auscultation_2026"></a>
+### gupta_shea_auscultation_2026
+
+Jessica I. Gupta, Michael J. Shea. *Cardiac Auscultation*. Merck Manual Professional Edition, aktualisiert September 2026, 2026. <https://www.merckmanuals.com/professional/cardiovascular-disorders/approach-to-the-cardiac-patient/cardiac-auscultation>, abgerufen am 21.12.2026. Herztöne, Ventrikelfüllung, pathologische Befunde und Strömungsgeräusche einschließlich kontinuierlicher Geräusche.
+
+<a id="zhuge_auscultation_2023"></a>
+### zhuge_auscultation_2023
+
+Ying Zhuge, Liu Rong, Lei Ye, Jiaqi Liu, Lingyun Su, Zhiping Zhang, Junshan Wang, Zhi Zhang. *The value of the wireless stethoscope in patients with COVID-19 infection in a makeshift hospital*. BioMedical Engineering OnLine 22, 71, 2023. DOI [10.1186/s12938-023-01136-5](https://doi.org/10.1186/s12938-023-01136-5). <https://pmc.ncbi.nlm.nih.gov/articles/PMC10347834/>, abgerufen am 21.12.2026. Methoden und Abb. 3C nennen alle fünf Auskultationsstellen einschließlich Erb-Punkt.
+
+<a id="eko_core_attachment"></a>
+### eko_core_attachment
+
+Eko Health, Inc.. *CORE Digital Attachment - Stethoscope Amplifier*. Eko Health, o. J.. <https://www.ekohealth.com/products/core-digital-attachment>, abgerufen am 21.12.2026. Product Features nennt bis zu 40-fache Verstärkung, analogen und verstärkten Betrieb sowie aktive Geräuschunterdrückung.
+
+<a id="nidcd_hearing_2022"></a>
+### nidcd_hearing_2022
+
+National Institute on Deafness and Other Communication Disorders. *How Do We Hear?*. National Institutes of Health, 16 March 2022, 2022. <https://www.nidcd.nih.gov/health/how-do-we-hear>, abgerufen am 21.12.2026. Schallübertragung vom Trommelfell über das Innenohr und Umwandlung in elektrische Signale.
+
+<a id="smith_dsp_guide"></a>
+### smith_dsp_guide
+
+Steven W. Smith. *The Scientist and Engineer's Guide to Digital Signal Processing*. California Technical Publishing, Onlineausgabe, o. J.. <https://www.dspguide.com/pdfbook.htm>, abgerufen am 21.12.2026. Kap. 3 zu Quantisierung, Aliasing und Filtercharakteristiken, Kap. 9 zur Frequenzauflösung, Kap. 14, 19–21 zu Filtertypen, Rekursion, Stabilität und Rechenzeit. [ADC and DAC](https://www.dspguide.com/CH3.PDF), [Recursive Filters](https://www.dspguide.com/CH19.PDF), [Filter Comparison](https://www.dspguide.com/ch21/2.htm).
+
+<a id="mathworks_fir_2026"></a>
+### mathworks_fir_2026
+
+The MathWorks, Inc.. *FIR Filter Design*. Signal Processing Toolbox, R2026b, 2026. <https://www.mathworks.com/help/signal/ug/fir-filter-design.html>, abgerufen am 21.12.2026. FIR vs. IIR Filters vergleicht Stabilität, lineare Phase, Ordnung und Verzögerung bei vergleichbaren Anforderungen.
+
+<a id="mathworks_iir_2026"></a>
+### mathworks_iir_2026
+
+The MathWorks, Inc.. *IIR Filter Design*. Signal Processing Toolbox, R2026b, 2026. <https://www.mathworks.com/help/signal/ug/iir-filter-design.html>, abgerufen am 21.12.2026. IIR vs. FIR Filters und Comparison of Classical IIR Filter Types unterscheiden Tschebyscheff I und II und beschreiben die Gruppenlaufzeit des analogen Bessel-Prototyps.
+
+<a id="scipy_lfilter_118"></a>
+### scipy_lfilter_118
+
+SciPy community. *lfilter*. SciPy v1.18.0 Manual, o. J.. <https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.lfilter.html>, abgerufen am 21.12.2026. Notes gibt die Differenzengleichung mit negativer Rückkopplung an. Nach Normierung auf a[0] = 1 entfällt beim FIR-Fall die Rückkopplung.
+
+<a id="lyons_envelope_2016"></a>
+### lyons_envelope_2016
+
+Rick Lyons. *Digital Envelope Detection: The Good, the Bad, and the Ugly*. DSPRelated, 3 April 2016, 2016. <https://www.dsprelated.com/showarticle/938.php>, abgerufen am 21.12.2026. Abb. 2 mit Vollweggleichrichtung und Tiefpass, Abb. 4 mit Hilbert-Transformator.
+
+<a id="smith_hilbert"></a>
+### smith_hilbert
+
+Julius O. Smith. *Spectral Audio Signal Processing: Hilbert Transform*. DSPRelated, Onlineausgabe, o. J.. <https://www.dsprelated.com/freebooks/sasp/Hilbert_Transform.html>, abgerufen am 21.12.2026. Phasenverschiebung um minus 90 Grad für positive und plus 90 Grad für negative Frequenzen, Bildung des analytischen Signals.
+
+<a id="mathworks_envelope_2026"></a>
+### mathworks_envelope_2026
+
+The MathWorks, Inc.. *Envelope Detection in MATLAB*. DSP System Toolbox, R2026b, 2026. <https://www.mathworks.com/help/dsp/ug/envelope-detection.html>, abgerufen am 21.12.2026. Method 2 beschreibt die Hüllkurve als Betrag des analytischen Signals und den notwendigen Laufzeitausgleich.
+
+<a id="aosp_latency_2026"></a>
+### aosp_latency_2026
+
+Android Open Source Project. *Contributors to audio latency*. Android OS Core Topics, 9 October 2026, 2026. <https://source.android.com/docs/core/audio/latency/contrib>, abgerufen am 21.12.2026. Anzahl und Größe der Puffer sowie nachfolgende DSP-Verarbeitung als Beiträge zur Audiolatenz.
+
+<a id="castaneda_ppg_2018"></a>
+### castaneda_ppg_2018
+
+Denisse Castaneda, Aibhlin Esparza, Mohammad Ghamari, Cinna Soltanpur, Homer Nazeran. *A review on wearable photoplethysmography sensors and their potential future applications in health care*. International Journal of Biosensors & Bioelectronics 4(4), 195–202, 2018. DOI [10.15406/ijbsbe.2018.04.00125](https://doi.org/10.15406/ijbsbe.2018.04.00125). <https://pmc.ncbi.nlm.nih.gov/articles/PMC6426305/>, abgerufen am 21.12.2026. Beschreibt Reflexions- und Transmissionsmessung, pulsierende Blutvolumenschwankungen und tragbare PPG-Sensoren.
+
+<a id="mondal_localization_2013"></a>
+### mondal_localization_2013
+
+Ashok Mondal, Parthasarathi Bhattacharya, Goutam Saha. *An automated tool for localization of heart sound components S1, S2, S3 and S4 in pulmonary sounds using Hilbert transform and Heron’s formula*. SpringerPlus 2, 512, 2013. DOI [10.1186/2193-1801-2-512](https://doi.org/10.1186/2193-1801-2-512). <https://pmc.ncbi.nlm.nih.gov/articles/PMC3825056/>, abgerufen am 21.12.2026. Einleitung zu unterschiedlichen Frequenzbereichen von Herztönen und Herzgeräuschen sowie Hilbert-Transformation zur Lokalisation von Herztönen.
+
+<a id="abdessater_segmentation_2025"></a>
+### abdessater_segmentation_2025
+
+Elza Abdessater, Paniz Balali, Jimmy Pawlowski, Jérémy Rabineau, Cyril Tordeur, Vitalie Faoro, Philippe van de Borne, Amin Hossein. *A Novel Method for ECG-Free Heart Sound Segmentation in Patients with Severe Aortic Valve Disease*. Sensors 25(11), 3360, 2025. DOI [10.3390/s25113360](https://doi.org/10.3390/s25113360). <https://pmc.ncbi.nlm.nih.gov/articles/PMC12157725/>, abgerufen am 21.12.2026. Störungen bei der Aufnahme und Segmentierung, Gewichtung mittlerer Amplituden und Mittelung der Shannon-Energie im Umfeld von Gl. (5).
+
+<a id="mcdonald_pcg_2024"></a>
+### mcdonald_pcg_2024
+
+Andrew McDonald, Mark J. F. Gales, Anurag Agarwal. *A recurrent neural network and parallel hidden Markov model algorithm to segment and detect heart murmurs in phonocardiograms*. PLOS Digital Health 3(11), e0000436, 2024. DOI [10.1371/journal.pdig.0000436](https://doi.org/10.1371/journal.pdig.0000436). <https://pmc.ncbi.nlm.nih.gov/articles/PMC11588198/>, abgerufen am 21.12.2026. Segmentierung mit rekurrentem Netz und Markov-Modellen, Periodenschätzung über Autokorrelation, Training und Kreuzvalidierung.
+
+<a id="lehne_interoperability_2019"></a>
+### lehne_interoperability_2019
+
+Moritz Lehne, Julian Sass, Andrea Essenwanger, Josef Schepers, Sylvia Thun. *Why digital medicine depends on interoperability*. npj Digital Medicine 2, 79, 2019. DOI [10.1038/s41746-019-0158-1](https://doi.org/10.1038/s41746-019-0158-1). <https://pmc.ncbi.nlm.nih.gov/articles/PMC6702215/>, abgerufen am 21.12.2026. Proprietäre Systeme erschweren den Austausch. Internationale Standards und Terminologien unterstützen die Interoperabilität.
+
+<a id="hl7_fhir_r4_summary_2019"></a>
+### hl7_fhir_r4_summary_2019
+
+Health Level Seven International. *Introducing HL7 FHIR*. FHIR Release 4, Version 4.0.1, Abschnitt 2.17, 2019. <https://hl7.org/fhir/R4/summary.html>, abgerufen am 21.12.2026. Ressourcen, Profile, HL7 v2, v3 und CDA, HTTP, JSON, XML, weltweite Nutzung von FHIR sowie normative und noch in Erprobung befindliche Teile.
+
+<a id="ietf_x509_5280_2008"></a>
+### ietf_x509_5280_2008
+
+David Cooper, Stefan Santesson, Stephen Farrell, Sharon Boeyen, Russell Housley, Tim Polk. *Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile*. IETF RFC 5280, May 2008, 2008. DOI [10.17487/RFC5280](https://doi.org/10.17487/RFC5280). <https://www.rfc-editor.org/rfc/rfc5280.txt>, abgerufen am 21.12.2026. Abschnitte 4.1.2.5 und 6 zur Gültigkeit und Prüfung gegen die aktuelle Zeit.
+
+<a id="iec_62304_2006"></a>
+### iec_62304_2006
+
+International Electrotechnical Commission. *Medical device software - Software life cycle processes*. IEC 62304:2006, Edition 1.0, 2006. <https://webstore.iec.ch/en/publication/6792>, abgerufen am 21.12.2026. Öffentliche IEC-Beschreibung vom 9. Mai 2006 zu Anwendungsbereich und Lebenszyklusprozessen. Keine Aussage über einzelne Normklauseln.
+
+<a id="hauschild_lifecycle_2022"></a>
+### hauschild_lifecycle_2022
+
+Anne-Christin Hauschild, Roman Martin, Sabrina Celine Holst, Joachim Wienbeck, Dominik Heider. *Guideline for software life cycle in health informatics*. iScience 25(12), 105534, 2022. DOI [10.1016/j.isci.2022.105534](https://doi.org/10.1016/j.isci.2022.105534). <https://pmc.ncbi.nlm.nih.gov/articles/PMC9685384/>, abgerufen am 21.12.2026. Entwicklungsplanung und Wahl des V-Modells als gängige Option in der Medizintechnik, Rückverfolgbarkeit und Teststufen.
+
+<a id="fda_validation_2002"></a>
+### fda_validation_2002
+
+U.S. Food and Drug Administration. *General Principles of Software Validation; Final Guidance for Industry and FDA Staff*. CDRH and CBER, 11 January 2002, 2002. <https://www.fda.gov/media/73141/download>, abgerufen am 21.12.2026. Abschnitte 5.2.2–5.2.6 zu prüfbaren Anforderungen, Rückverfolgbarkeit sowie Planung und Durchführung von Tests. Historische Leitlinie.
+
+<a id="zephyr_devicetree_scope"></a>
+### zephyr_devicetree_scope
+
+The Zephyr Project. *Scope and purpose*. Zephyr Project Documentation, Introduction to devicetree, Stand 10.01.2023, 2023. <https://docs.zephyrproject.org/latest/build/dts/intro-scope-purpose.html>, abgerufen am 21.12.2026. Hardwarebeschreibung und Anfangskonfiguration durch Devicetree.
+
+<a id="zephyr_pin_control"></a>
+### zephyr_pin_control
+
+The Zephyr Project. *Pin Control*. Zephyr Project Documentation, Stand 11.12.2025, 2025. <https://docs.zephyrproject.org/latest/hardware/pinctrl/index.html>, abgerufen am 21.12.2026. Zuordnung von Peripheriesignalen zu Pins und Darstellung im Devicetree.
+
+<a id="zephyr_networking"></a>
+### zephyr_networking
+
+The Zephyr Project. *Overview*. Zephyr Project Documentation, Networking, Stand 01.12.2026, 2026. <https://docs.zephyrproject.org/latest/services/connectivity/networking/overview.html>, abgerufen am 21.12.2026. Unterstützte Protokolle und APIs für TLS über Mbed TLS und HTTP.
+
+<a id="nxp_i2s_2022"></a>
+### nxp_i2s_2022
+
+NXP Semiconductors. *I2S bus specification*. User manual UM11732, Rev. 3.0, 17 February 2022, 2022. <https://www.nxp.com/docs/en/user-manual/UM11732.pdf>, abgerufen am 21.12.2026. Serieller Takt und Wortauswahl, WS = 0 für links und WS = 1 für rechts.
+
+<a id="stetho_scope_2026"></a>
+### stetho_scope_2026
+
+DigitalStethoscope. *Product specification*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/spec/product-scope.md>, abgerufen am 21.12.2026. Einsatzbereich, Akteure und ausgeschlossene Funktionen.
+
+<a id="stetho_use_cases_2026"></a>
+### stetho_use_cases_2026
+
+DigitalStethoscope. *Use cases*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/requirements/use-cases.md>, abgerufen am 21.12.2026. F1 bis F4 für Abhören, Messung und Übermittlung, Einrichtung und Fehlerbehandlung.
+
+<a id="stetho_requirements_2026"></a>
+### stetho_requirements_2026
+
+DigitalStethoscope. *System requirements*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/requirements/system-requirements.md>, abgerufen am 21.12.2026. REQ-01 bis REQ-15, insbesondere Prüftöne, Start- und Mindestmessdauer, Toleranz, Referenzgeräte, Fehlerfälle und Versandfrist.
+
+<a id="stetho_firmware_2026"></a>
+### stetho_firmware_2026
+
+DigitalStethoscope. *Firmware structure and runtime ownership*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/architecture/system/firmware-structure.md>, abgerufen am 21.12.2026. Schichten, Zuständigkeiten, Prioritäten und Trennung von Abhören und Netzbetrieb.
+
+<a id="stetho_signal_paths_2026"></a>
+### stetho_signal_paths_2026
+
+DigitalStethoscope. *Listening filter and BPM analysis architecture*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/architecture/AUDIO/audio-processing.md>, abgerufen am 21.12.2026. Hörpfad und unabhängiger Analyseeingang, feste Filterung vor Lautstärkeregelung und Begrenzung.
+
+<a id="stetho_transport_2026"></a>
+### stetho_transport_2026
+
+DigitalStethoscope. *Secure transport architecture*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/architecture/COMMUNICATION/secure-transport.md>, abgerufen am 21.12.2026. TLS 1.3, Serverzertifikatsprüfung und Verzicht auf Clientzertifikate.
+
+<a id="stetho_carrier_2026"></a>
+### stetho_carrier_2026
+
+Nico Friedrich. *Eval carrier peripheral test*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9d4dea50dd3b48b1867c02f6cb6ebdead0765fa9/Development/system/testing/hardware/carrier-bringup/README.md>, abgerufen am 21.12.2026. Board and pin map sowie J8 as fitted, 10.11.2026. Schaltplan a8f23a2, Belegung J3, J4, J6–J8, GPIO48 und Dekodierlogik. Revision der früheren Scan-Firmware nicht dokumentiert.
+
+<a id="stetho_vent_decision_2026"></a>
+### stetho_vent_decision_2026
+
+DigitalStethoscope. *Equalizer for damped bands, mechanics deferred, median BPM, REQ-06 tolerance — 30 November 2026*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/planning/mvp-decisions-2026-11-30.md>, abgerufen am 21.12.2026. Besprechung am 30.11.2026 zu Druckstößen, 0,8-mm-Öffnung und mechanischem Kompromiss. Entscheidungsprotokoll, kein Messnachweis.
+
+<a id="stetho_sweep_2026"></a>
+### stetho_sweep_2026
+
+DigitalStethoscope. *Exciter frequency response: sweep method re-check*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/testing/hardware/acoustic-chain/exciter-sweep-recheck-2026-11-30.md>, abgerufen am 21.12.2026. Aufnahme vom 24.11.2026, ausgewertet am 30.11.2026. Vent loss per third-octave band, 125 Hz mit 14,8 bzw. 17,9 dB Verlust. Rohdaten-Hashes sind dokumentiert, beide Aufnahme-Firmwares sind unversioniert.
+
+<a id="stetho_audio_interfaces_2026"></a>
+### stetho_audio_interfaces_2026
+
+DigitalStethoscope. *Audio interfaces and behavior*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/design/AUDIO/interfaces-and-behavior.md>, abgerufen am 21.12.2026. Sample rate and block size rationale rechnet beim 160-MHz-Takt mit 256 × fS und einem Teiler von 39,0625 für 16 kHz.
+
+<a id="stetho_fhir_messages_2026"></a>
+### stetho_fhir_messages_2026
+
+DigitalStethoscope. *Device registration, FHIR messages and examination context*. DigitalStethoscope, 2026. <https://github.com/DemonicPsychoII/DigitalStethoscope/blob/9cac6606cf9b85bdb72bf288a41798ce0fe6bfd4/Development/system/design/COMMUNICATION/server-communication.md>, abgerufen am 21.12.2026. Observation construction and delivery legt die optionale Patientenreferenz und dataAbsentReason mit Code error bei unbrauchbarem Signal fest.

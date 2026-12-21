@@ -44,7 +44,7 @@ ESP-IDF I²S-Datenübertragung nutzt DMA; Datenblöcke werden über DMA-Puffer t
 Laut ESP-IDF-Modusübersicht besitzt der ESP32-S3 keine integrierte I²S-ADC/DAC-Funktion; die Audioausgabe des Prototyps ist daher auf einen externen Audio-DAC/-Codec oder Verstärker angewiesen.
 
 **Ursprung:** [preThesis/03-recherche/R10-esp32-plattform.md:109-117](../../preThesis/03-recherche/R10-esp32-plattform.md#L109)
-**Belege:** [Espressif Systems · esp_i2s_s3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html) — Fundstelle: Overview of All Modes (aus Stage 1; am Original prüfen); [Espressif Systems · esp_s3_datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) — Seite prüfen; [Zephyr Project · zephyr_s3_board](https://docs.zephyrproject.org/latest/boards/espressif/esp32s3_devkitc/doc/index.html) — Fundstelle: Supported Features (aus Stage 1; am Original prüfen)
+**Belege:** [Espressif Systems · esp_i2s_s3](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html) — Fundstelle: Overview of All Modes (aus Stage 1; am Original prüfen); [Espressif Systems · esp_s3_datasheet](https://documentation.espressif.com/esp32-s3_datasheet_en.pdf) — Seite prüfen; [The Zephyr Project · zephyr_s3_board](https://docs.zephyrproject.org/latest/boards/espressif/esp32s3_devkitc/doc/index.html) — Fundstelle: Supported Features (aus Stage 1; am Original prüfen)
 
 <a id="c011"></a>
 **C011 · LITERATURFAKT / REGEL · QUELLENSET UNVOLLSTÄNDIG**

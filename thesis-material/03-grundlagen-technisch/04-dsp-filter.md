@@ -44,7 +44,7 @@ Der ESP-DSP-Benchmark weist für ESP32-S3 bei `dsps_fir_f32` mit 256 Koeffizient
 Envelope-Energie kann mit RMS-, Hilbert- oder Shannon-Energie des Murmurfensters bestimmt werden.
 
 **Ursprung:** [preThesis/03-recherche/R01-murmur-metrik.md:53](../../preThesis/03-recherche/R01-murmur-metrik.md#L53)
-**Belege:** [Hilbert-envelope features for cardiac disease classi 2022 · hilbert_env](https://www.sciencedirect.com/science/article/pii/S1746809422003780) — Fundstelle: Abstract (publisher page; full text paywalled) (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Arjoune, Y 2024 · shannon_env](https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/) — Seite prüfen; [Noponen, A.-L., Lukkarinen, S., & Sepponen, R · murmur_text](https://accesscardiology.mhmedical.com/content.aspx?bookid=382&sectionid=40663653) — Fundstelle: Chapter 2, Clinical Auscultation and Conventional Phonocardiography (web lines 144–150) (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig
+**Belege:** [Hilbert-envelope features for cardiac disease classi 2022 · hilbert_env](https://www.sciencedirect.com/science/article/pii/S1746809422003780) — Fundstelle: Abstract (publisher page; full text paywalled) (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Youness Arjoune, Trong N · shannon_env](https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/) — Seite prüfen; [Noponen, A.-L., Lukkarinen, S., & Sepponen, R · murmur_text](https://accesscardiology.mhmedical.com/content.aspx?bookid=382&sectionid=40663653) — Fundstelle: Chapter 2, Clinical Auscultation and Conventional Phonocardiography (web lines 144–150) (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig
 
 <a id="a008"></a>
 **A008 · METHODE / PRÜFVERFAHREN**
@@ -52,7 +52,7 @@ Envelope-Energie kann mit RMS-, Hilbert- oder Shannon-Energie des Murmurfensters
 Murmur-Dauer oder Flächenanteil oberhalb eines Hüllkurvenschwellwerts ist stark schwellenabhängig.
 
 **Ursprung:** [preThesis/03-recherche/R01-murmur-metrik.md:55](../../preThesis/03-recherche/R01-murmur-metrik.md#L55)
-**Belege:** [Hilbert-envelope features for cardiac disease classi 2022 · hilbert_env](https://www.sciencedirect.com/science/article/pii/S1746809422003780) — Fundstelle: Abstract (publisher page; full text paywalled) (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Arjoune, Y 2024 · shannon_env](https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/) — Seite prüfen; [Delgado-Trejos, E., Quiceno-Manrique, A 2009 · digital_auscultation_murmur](https://link.springer.com/article/10.1007/s10439-008-9611-z) — Fundstelle: Introduction, murmur and heart cycle description (existing registry reports web lines 71–85) (aus Stage 1; am Original prüfen)
+**Belege:** [Hilbert-envelope features for cardiac disease classi 2022 · hilbert_env](https://www.sciencedirect.com/science/article/pii/S1746809422003780) — Fundstelle: Abstract (publisher page; full text paywalled) (aus Stage 1; am Original prüfen) · 🔒 Volltext kostenpflichtig; [Youness Arjoune, Trong N · shannon_env](https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/) — Seite prüfen; [Delgado-Trejos, E., Quiceno-Manrique, A 2009 · digital_auscultation_murmur](https://link.springer.com/article/10.1007/s10439-008-9611-z) — Fundstelle: Introduction, murmur and heart cycle description (existing registry reports web lines 71–85) (aus Stage 1; am Original prüfen)
 
 <a id="a006"></a>
 **A006 · METHODE / PRÜFVERFAHREN**

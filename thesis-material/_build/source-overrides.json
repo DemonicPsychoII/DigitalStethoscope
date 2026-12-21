@@ -167,5 +167,179 @@
    "doi": "10.1016/j.jmp.2005.11.002"
   },
   "checked": "2026-11-30"
+ },
+ "digital_auscultation_review": {
+  "reference": "Suyi Li, Feng Li, Shijie Tang, Wenji Xiong. *A Review of Computer-Aided Heart Sound Detection Techniques*. BioMed Research International 2020, 5846191, 2020. DOI [10.1155/2020/5846191](https://doi.org/10.1155/2020/5846191).",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7201685/",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Tabelle 1 nennt 50–150 Hz für S1, 50–200 Hz für S2, 25–70 Hz für S3 und unter 30 Hz für S4. Der anschließende Text ordnet Systole und Diastole zu.",
+  "evidence": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC7201685/"
+  ],
+  "bib": {
+   "author": "Suyi Li and Feng Li and Shijie Tang and Wenji Xiong",
+   "title": "A Review of Computer-Aided Heart Sound Detection Techniques",
+   "journal": "BioMed Research International",
+   "volume": "2020",
+   "pages": "5846191",
+   "doi": "10.1155/2020/5846191",
+   "year": "2020",
+   "urldate": "2026-12-21",
+   "howpublished": "BioMed Research International 2020, 5846191"
+  },
+  "checked": "2026-12-21",
+  "doi": "https://doi.org/10.1155/2020/5846191"
+ },
+ "digital_stethoscope_characterization": {
+  "reference": "Youness Arjoune, Trong N. Nguyen, Robin W. Doroshow, Raj Shekhar. *Technical Characterization of Digital Stethoscopes: Toward Scalable Artificial Intelligence-Based Auscultation*. Journal of Medical Engineering & Technology 47(3), 165–178, 2023. DOI [10.1080/03091902.2023.2174198](https://doi.org/10.1080/03091902.2023.2174198).",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10753976/",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Erstautor laut Original ist Arjoune. Abschnitte 2.1–2.3 beschreiben die Geräte, Abbildung 2 zeigt ihre Frequenzgänge. Die Verstärkungsstufen belegen allein keine Verstärkungsfaktoren.",
+  "evidence": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC10753976/"
+  ],
+  "bib": {
+   "author": "Youness Arjoune and Trong N. Nguyen and Robin W. Doroshow and Raj Shekhar",
+   "title": "Technical Characterization of Digital Stethoscopes: Toward Scalable Artificial Intelligence-Based Auscultation",
+   "journal": "Journal of Medical Engineering & Technology",
+   "volume": "47",
+   "pages": "165--178",
+   "doi": "10.1080/03091902.2023.2174198",
+   "number": "3",
+   "year": "2023",
+   "urldate": "2026-12-21",
+   "howpublished": "Journal of Medical Engineering & Technology 47(3), 165--178"
+  },
+  "checked": "2026-12-21",
+  "doi": "https://doi.org/10.1080/03091902.2023.2174198"
+ },
+ "hr_accuracy_review": {
+  "reference": "Leszek Pstras, Tymoteusz Okupnik, Beata Ponikowska, Bartlomiej Paleczny. *Facial video photoplethysmography for measuring average and quasi-instantaneous heart rate: a pilot validation study*. Frontiers in Physiology 16, 1638809, 2025. DOI [10.3389/fphys.2025.1638809](https://doi.org/10.3389/fphys.2025.1638809).",
+  "url": "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1638809/full",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Abschnitt 4.2 zitiert für ANSI/AAMI EC13:2002 (R2007) den größeren Wert aus 5 bpm und 10 Prozent und nennt die Nachfolgenorm. Sekundärbeleg für EKG-Geräte.",
+  "evidence": [
+   "https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1638809/full"
+  ],
+  "bib": {
+   "author": "Leszek Pstras and Tymoteusz Okupnik and Beata Ponikowska and Bartlomiej Paleczny",
+   "title": "Facial video photoplethysmography for measuring average and quasi-instantaneous heart rate: a pilot validation study",
+   "journal": "Frontiers in Physiology",
+   "volume": "16",
+   "pages": "1638809",
+   "doi": "10.3389/fphys.2025.1638809",
+   "year": "2025",
+   "urldate": "2026-12-21",
+   "howpublished": "Frontiers in Physiology 16, 1638809"
+  },
+  "checked": "2026-12-21",
+  "doi": "https://doi.org/10.3389/fphys.2025.1638809"
+ },
+ "shannon_env": {
+  "reference": "Youness Arjoune, Trong N. Nguyen, Robin W. Doroshow, Raj Shekhar. *A Noise-Robust Heart Sound Segmentation Algorithm Based on Shannon Energy*. IEEE Access 12, 7747–7761, 2024. DOI [10.1109/ACCESS.2024.3351570](https://doi.org/10.1109/ACCESS.2024.3351570).",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Abschnitt zur Hüllkurve beschreibt normierte Bandpassdaten und die Mittelung in überlappenden 20-ms-Fenstern. Die HTML-Fassung von Gleichung (1) zeigt vor dem Logarithmus keinen Exponenten.",
+  "evidence": [
+   "https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/"
+  ],
+  "bib": {
+   "author": "Youness Arjoune and Trong N. Nguyen and Robin W. Doroshow and Raj Shekhar",
+   "title": "A Noise-Robust Heart Sound Segmentation Algorithm Based on Shannon Energy",
+   "journal": "IEEE Access",
+   "volume": "12",
+   "pages": "7747--7761",
+   "doi": "10.1109/ACCESS.2024.3351570",
+   "year": "2024",
+   "urldate": "2026-12-21",
+   "howpublished": "IEEE Access 12, 7747--7761"
+  },
+  "checked": "2026-12-21",
+  "doi": "https://doi.org/10.1109/ACCESS.2024.3351570"
+ },
+ "mems_cardiorespiratory_review": {
+  "reference": "Yasaman Torabi, Shahram Shirani, James P. Reilly, Gail M. Gauvreau. *MEMS and ECM Sensor Technologies for Cardiorespiratory Sound Monitoring—A Comprehensive Review*. arXiv:2406.12432, 2024.",
+  "url": "https://arxiv.org/pdf/2406.12432",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Die Vergleichstabellen zu ECM und MEMS enthalten Baugrößen, Frequenzbereiche, SNR und Schnittstellen einzelner Sensoren.",
+  "evidence": [
+   "https://arxiv.org/pdf/2406.12432"
+  ],
+  "bib": {
+   "author": "Yasaman Torabi and Shahram Shirani and James P. Reilly and Gail M. Gauvreau",
+   "title": "MEMS and ECM Sensor Technologies for Cardiorespiratory Sound Monitoring—A Comprehensive Review",
+   "howpublished": "arXiv:2406.12432",
+   "year": "2024",
+   "urldate": "2026-12-21"
+  },
+  "checked": "2026-12-21"
+ },
+ "sharma_audio_haptic_2023": {
+  "reference": "Gyanendra Sharma, Hiroshi Yasuda, Manuel Kuehner. *Detection Threshold of Audio Haptic Asynchrony in a Driving Context*. arXiv:2307.05451v1, 2023.",
+  "url": "https://arxiv.org/pdf/2307.05451",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Versuche zur Wahrnehmung eines Versatzes zwischen Berührung und Schall im Fahrzeug. Keine klinische Latenzgrenze.",
+  "evidence": [
+   "https://arxiv.org/pdf/2307.05451"
+  ],
+  "bib": {
+   "author": "Gyanendra Sharma and Hiroshi Yasuda and Manuel Kuehner",
+   "title": "Detection Threshold of Audio Haptic Asynchrony in a Driving Context",
+   "howpublished": "arXiv:2307.05451v1",
+   "year": "2023",
+   "urldate": "2026-12-21"
+  },
+  "checked": "2026-12-21"
+ },
+ "esp_i2s_s3": {
+  "reference": "Espressif Systems. *Inter-IC Sound (I2S) — ESP32-S3*. ESP-IDF Programming Guide v6.1.1, o. J..",
+  "url": "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Introduction, Standard Mode und PDM Mode beschreiben zwei I2S-Peripherien, Zweikanalbetrieb, Wortbreiten und die Wandlung von PDM nach PCM.",
+  "evidence": [
+   "https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html"
+  ],
+  "bib": {
+   "author": "{Espressif Systems}",
+   "title": "Inter-IC Sound (I2S) — ESP32-S3",
+   "howpublished": "ESP-IDF Programming Guide v6.1.1",
+   "urldate": "2026-12-21",
+   "note": "Publication year not stated on the cited page."
+  },
+  "checked": "2026-12-21"
+ },
+ "zephyr_s3_board": {
+  "reference": "The Zephyr Project. *ESP32-S3-DevKitC*. Zephyr Project Documentation, Stand 27.11.2026, 2026.",
+  "url": "https://docs.zephyrproject.org/latest/boards/espressif/esp32s3_devkitc/doc/index.html",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Board Overview und Supported Features nennen Hersteller, Boardstatus und unterstützte Peripherie.",
+  "evidence": [
+   "https://docs.zephyrproject.org/latest/boards/espressif/esp32s3_devkitc/doc/index.html"
+  ],
+  "bib": {
+   "author": "{The Zephyr Project}",
+   "title": "ESP32-S3-DevKitC",
+   "howpublished": "Zephyr Project Documentation, Stand 27.11.2026",
+   "year": "2026",
+   "urldate": "2026-12-21"
+  },
+  "checked": "2026-12-21"
+ },
+ "gdpr_text": {
+  "reference": "European Parliament and Council of the European Union. *Regulation (EU) 2016/679 (General Data Protection Regulation)*. Official Journal of the European Union, L 119, 4 May 2016, 2016.",
+  "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng",
+  "link_check": "ok — Volltext geprüft am 2026-12-21",
+  "fix_reason": "Artikel 9 Absatz 1 zählt Gesundheitsdaten zu den besonderen Kategorien personenbezogener Daten.",
+  "evidence": [
+   "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+  ],
+  "bib": {
+   "author": "{European Parliament and Council of the European Union}",
+   "title": "Regulation (EU) 2016/679 (General Data Protection Regulation)",
+   "howpublished": "Official Journal of the European Union, L 119, 4 May 2016",
+   "year": "2016",
+   "urldate": "2026-12-21"
+  },
+  "checked": "2026-12-21"
  }
 }

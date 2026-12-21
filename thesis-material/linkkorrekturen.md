@@ -138,6 +138,114 @@ Autoren korrigiert. Titel, Zeitschrift, Seiten und DOI des Ausgangseintrags geh�
 
 **Identitätsnachweise:** [Primärquelle 1](https://api.crossref.org/works/10.1016/j.jmp.2005.11.002)
 
+### digital_auscultation_review
+
+**Geprüft:** 2026-12-21
+
+Tabelle 1 nennt 50–150 Hz für S1, 50–200 Hz für S2, 25–70 Hz für S3 und unter 30 Hz für S4. Der anschließende Text ordnet Systole und Diastole zu.
+
+**Vorher:** https://pubmed.ncbi.nlm.nih.gov/32420352/; DOI: https://doi.org/10.1155/2020/5846191
+
+**Jetzt:** [Fundstelle](https://pmc.ncbi.nlm.nih.gov/articles/PMC7201685/) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC7201685/)
+
+### digital_stethoscope_characterization
+
+**Geprüft:** 2026-12-21
+
+Erstautor laut Original ist Arjoune. Abschnitte 2.1–2.3 beschreiben die Geräte, Abbildung 2 zeigt ihre Frequenzgänge. Die Verstärkungsstufen belegen allein keine Verstärkungsfaktoren.
+
+**Vorher:** https://pmc.ncbi.nlm.nih.gov/articles/PMC10753976/; DOI: https://doi.org/10.1080/03091902.2023.2174198
+
+**Jetzt:** [Fundstelle](https://pmc.ncbi.nlm.nih.gov/articles/PMC10753976/) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC10753976/)
+
+### hr_accuracy_review
+
+**Geprüft:** 2026-12-21
+
+Abschnitt 4.2 zitiert für ANSI/AAMI EC13:2002 (R2007) den größeren Wert aus 5 bpm und 10 Prozent und nennt die Nachfolgenorm. Sekundärbeleg für EKG-Geräte.
+
+**Vorher:** https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1638809/full; DOI: https://doi.org/10.3389/fphys.2025.1638809
+
+**Jetzt:** [Fundstelle](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1638809/full) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2025.1638809/full)
+
+### shannon_env
+
+**Geprüft:** 2026-12-21
+
+Abschnitt zur Hüllkurve beschreibt normierte Bandpassdaten und die Mittelung in überlappenden 20-ms-Fenstern. Die HTML-Fassung von Gleichung (1) zeigt vor dem Logarithmus keinen Exponenten.
+
+**Vorher:** https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/; DOI: https://doi.org/10.1109/ACCESS.2024.3351570
+
+**Jetzt:** [Fundstelle](https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC11469632/)
+
+### mems_cardiorespiratory_review
+
+**Geprüft:** 2026-12-21
+
+Die Vergleichstabellen zu ECM und MEMS enthalten Baugrößen, Frequenzbereiche, SNR und Schnittstellen einzelner Sensoren.
+
+**Vorher:** https://arxiv.org/abs/2406.12432; DOI: unverified
+
+**Jetzt:** [Fundstelle](https://arxiv.org/pdf/2406.12432) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://arxiv.org/pdf/2406.12432)
+
+### sharma_audio_haptic_2023
+
+**Geprüft:** 2026-12-21
+
+Versuche zur Wahrnehmung eines Versatzes zwischen Berührung und Schall im Fahrzeug. Keine klinische Latenzgrenze.
+
+**Vorher:** https://arxiv.org/abs/2307.05451; DOI: unverified
+
+**Jetzt:** [Fundstelle](https://arxiv.org/pdf/2307.05451) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://arxiv.org/pdf/2307.05451)
+
+### esp_i2s_s3
+
+**Geprüft:** 2026-12-21
+
+Introduction, Standard Mode und PDM Mode beschreiben zwei I2S-Peripherien, Zweikanalbetrieb, Wortbreiten und die Wandlung von PDM nach PCM.
+
+**Vorher:** https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html; DOI: unverified
+
+**Jetzt:** [Fundstelle](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/peripherals/i2s.html)
+
+### zephyr_s3_board
+
+**Geprüft:** 2026-12-21
+
+Board Overview und Supported Features nennen Hersteller, Boardstatus und unterstützte Peripherie.
+
+**Vorher:** https://docs.zephyrproject.org/latest/boards/espressif/esp32s3_devkitc/doc/index.html; DOI: unverified
+
+**Jetzt:** [Fundstelle](https://docs.zephyrproject.org/latest/boards/espressif/esp32s3_devkitc/doc/index.html) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://docs.zephyrproject.org/latest/boards/espressif/esp32s3_devkitc/doc/index.html)
+
+### gdpr_text
+
+**Geprüft:** 2026-12-21
+
+Artikel 9 Absatz 1 zählt Gesundheitsdaten zu den besonderen Kategorien personenbezogener Daten.
+
+**Vorher:** https://eur-lex.europa.eu/eli/reg/2016/679/oj; DOI: unverified
+
+**Jetzt:** [Fundstelle](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng) · ok — Volltext geprüft am 2026-12-21
+
+**Identitätsnachweise:** [Primärquelle 1](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng)
+
 ## Korrekturen an Einheiten und Schlüsseln
 
 - [U098](08-evaluation/07-firmware-funktion-ressourcen.md#u098) (2026-10-12): Ursprungsliste in inventory-merged.json/inventory.json war eine Kopie der U100-Ursprünge; inventory.md nennt die Traceability-JSON, die die Aussage tatsächlich belegt. Ursprüngliche Liste: preThesis/02-entscheidungen/widersprueche.md:1-4; preThesis/02-entscheidungen/open-questions.md:7-11; preThesis/05-hardware/hardware.md:32-34; Development/system/coding/bringup-zephyr/README.md:1-160.

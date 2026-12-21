@@ -102,7 +102,7 @@ R07 gibt als Helmholtz-Resonanzabschätzung für 20 Hz ca. 21 ml bei üblichen H
 Berührung, Kabelbewegung, Handdruck, Reibung am Membranring und Leiterplattenvibration werden als mögliche Körperschall-/Handhabungsstörungen benannt.
 
 **Ursprung:** [preThesis/03-recherche/R07-bruststueck-mems.md:149-165](../../preThesis/03-recherche/R07-bruststueck-mems.md#L149)
-**Belege:** [MEMS and ECM Sensor Technologies for Cardiorespirato 2024 · mems_cardiorespiratory_review](https://arxiv.org/abs/2406.12432) — Seite prüfen; [Acoustic Methods for Pulmonary Diagnosis · pulmonary_acoustic_methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC6874908/) — Seite prüfen; [Delgado-Trejos, E., Quiceno-Manrique, A 2009 · digital_auscultation_murmur](https://link.springer.com/article/10.1007/s10439-008-9611-z) — Fundstelle: Introduction, heart cycle/murmur description (web text lines 71–73; 85). (aus Stage 1; am Original prüfen)
+**Belege:** [Yasaman Torabi, Shahram Shirani, James P · mems_cardiorespiratory_review](https://arxiv.org/pdf/2406.12432) — Seite prüfen; [Acoustic Methods for Pulmonary Diagnosis · pulmonary_acoustic_methods](https://pmc.ncbi.nlm.nih.gov/articles/PMC6874908/) — Seite prüfen; [Delgado-Trejos, E., Quiceno-Manrique, A 2009 · digital_auscultation_murmur](https://link.springer.com/article/10.1007/s10439-008-9611-z) — Fundstelle: Introduction, heart cycle/murmur description (web text lines 71–73; 85). (aus Stage 1; am Original prüfen)
 
 <a id="b045"></a>
 **B045 · RISIKO / EINORDNUNG**
