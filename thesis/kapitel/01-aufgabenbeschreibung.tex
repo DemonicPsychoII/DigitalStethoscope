@@ -3,60 +3,69 @@
 \section{Firmenvorstellung}
 
 Die NewTec GmbH ist ein mittelgroßes Unternehmen mit rund 300~Mitarbeitenden, verteilt auf sechs
-Standorte. 
-% https://www.newtec.de/en/about-us
+Standorte \cite{newtec_about}.
 Das Unternehmen ist ein Hard- und Software-Dienstleister, der in den Branchen Bahntechnik,
 Automobilindustrie, Luftfahrt, Off-Highway, Industrie sowie Medizintechnik tätig ist und seinen
-Fokus auf Safety und Security legt.
+Fokus auf Safety und Security legt \cite{newtec_about}.
 
 In jedem dieser Bereiche unterstützt die NewTec GmbH mit Kenntnissen über den gesamten
-Entwicklungsprozess nach dem V-Modell sowie der Umsetzung der einzelnen Phasen, von System- und
+Entwicklungsprozess nach dem V-Modell \cite{newtec_development} sowie der Umsetzung der einzelnen Phasen, von System- und
 Softwareanforderungen über Architektur und Feindesign bis hin zur Implementierung und den
-zugehörigen Tests (Unit-, Integrations-, System- und Abnahmetests). Zusätzlich zu diesem
-Prozesswissen bietet das Unternehmen Expertise in der Vernetzung von Geräten und Systemen.
+zugehörigen Tests (Unit-, Integrations-, System- und Abnahmetests). Zusätzlich zu diesem % TODO: Die vier Teststufen für alle Geschäftsbereiche bei NewTec bestätigen.
+Prozesswissen bietet das Unternehmen Expertise in der Vernetzung von Geräten und Systemen \cite{newtec_electronics}.
 
 In der Medizintechnik wird dieses Wissen über das interne NT-MedLink-Projekt weiter vertieft und
 aktiv angewandt. Ziel ist es, neben dem Wissensaufbau auch Demonstratoren zu entwickeln, die bei
 Schulungen und auf Messen als physische Beispielprodukte eingesetzt werden können. Beispielsweise
-entstanden im Rahmen dieses Projekts bereits ein Pulsoxymeter sowie ein Server-Backend auf Basis
-von \ac{FHIR}, das ein Krankenhausnetzwerk simuliert.
+entstanden im Rahmen dieses Projekts bereits ein Pulsoxymeter \cite{pulsoxy_fhirservice_pinned} sowie ein Server-Backend auf Basis
+von \ac{FHIR}, das ein Krankenhausnetzwerk simuliert. % TODO: Interne Quelle für NT-MedLink, Schulungen, Messen und die Krankenhaussimulation ergänzen.
 
 \section{Ausgangssituation und Motivation}
 
 Bei Stethoskopen wird zwischen akustischen, elektronischen und digitalen Stethoskopen
-unterschieden. Die genauen Unterschiede werden im Stand der Technik (\cref{chap:stand-der-technik})
+unterschieden \cite{seah_stethoscopes_2023}. Die genauen Unterschiede werden im Stand der Technik (\cref{chap:stand-der-technik})
 betrachtet. Bei einem akustischen Stethoskop hört der Arzt die Körpergeräusche des Patienten direkt
 über eine luftdichte Verbindung bis zum Trommelfell, während elektronische und digitale Stethoskope
-die Signale so aufbereiten, dass die Diagnose erleichtert wird.
+die Signale so aufbereiten, dass die Diagnose erleichtert wird \cite{seah_stethoscopes_2023,leng_electronic_stethoscope_2015}.
 
 Mit dem Wechsel zu digitalen Systemen lassen sich die aufgenommenen und gemessenen Daten
-weiterverarbeiten, entweder direkt auf dem Gerät oder auf einem leistungsstärkeren Server. Diese
-Automatisierung kann den Arzt bei Routineaufgaben entlasten und Diagnosen verbessern. Dafür muss
+weiterverarbeiten, entweder direkt auf dem Gerät oder auf einem leistungsstärkeren Server \cite{fda_k233609_eko_core500_2024,fda_k192004_eko_analysis_2020}. Diese
+Automatisierung kann den Arzt bei Routineaufgaben entlasten und Diagnosen verbessern. Dafür muss % TODO: Entlastung im Routinebetrieb und klinischen Nutzen getrennt belegen.
 das Stethoskop jedoch das vor Ort eingesetzte Protokoll des Krankenhauses oder der Praxis sprechen,
 um Auskultations- und Messdaten nach außen zu übertragen. Ein verbreiteter Standard dafür ist
-\ac{HL7}~\ac{FHIR}. % https://www.hl7.org/fhir/summary.html
+\ac{HL7}~\ac{FHIR} \cite{hl7_fhir_r4_summary_2019}.
 Weil in einem Krankenhausnetzwerk viele verschiedene Geräte zusammenarbeiten müssen, würde ein
 eigenes Protokoll pro Hersteller hohen Integrationsaufwand erzeugen. Aus diesem Grund ist ein
-gemeinsamer Standard nötig.
+gemeinsamer Standard nötig \cite{lehne_interoperability_2019}.
 
 % evtl. als Ergänzung: einleitung von https://onlinelibrary.wiley.com/doi/10.1155/2020/5846191 mit aufführen und zitieren
 
 \section{Aufgabenstellung und Zielsetzung}
+
+% 1. Entwicklungsziel eingrenzen
+% FHIR ist die Unternehmensvorgabe. Begründe die Herzfrequenz als Messgröße
+% aus dem Herzschallsignal und begrenze das Hörziel auf die Wahrnehmung.
+% Eine diagnostische Verbesserung lässt sich aus Hörurteilen nicht ableiten.
 
 Im Rahmen von NT-MedLink besteht die Aufgabe dieser Arbeit darin, den Produktentwicklungsprozess
 nach dem V-Modell für ein digitales Stethoskop zu durchlaufen. Das umfasst Hardware und Software.
 Die geforderten Kernfunktionen sind:
 \begin{itemize}
   \item Audiosignale eines Stethoskop-Bruststücks über ein Mikrofon aufnehmen
-  \item die aufgenommenen Audiodaten so aufbereiten, dass sie die Diagnose für den Arzt
-    vereinfachen
+  \item die aufgenommenen Audiodaten so aufbereiten, dass Herztöne (S1 und S2) sowie
+    Herzgeräusche (Murmurs) klar hervorgehoben und besser wahrnehmbar werden
   \item die Herzfrequenz automatisiert bestimmen und über \ac{FHIR} an das NT-MedLink-Backend
     übermitteln
   \item die aufbereiteten Audiodaten ohne hörbare Verzögerung ausgeben
 \end{itemize}
 
-Nicht Bestandteil dieser Arbeit sind die Prüfung des Endgeräts nach medizintechnischen Normen sowie
-eine klinische Validierung.
+% 2. Untersuchungsfragen nach den Kernfunktionen
+% Wie beurteilen die Teilnehmenden Deutlichkeit und störende Geräusche je Hörfilter?
+% Wie wirken sich Filtervarianten auf Genauigkeit und Zuverlässigkeit der
+% Herzfrequenzbestimmung aus? Beide Fragen ergebnisoffen formulieren.
+
+Nicht Bestandteil dieser Arbeit sind die Prüfung des Endgeräts nach medizintechnischen Normen, eine
+klinische Validierung sowie der Nachweis einer diagnostischen Verbesserung.
 
 \section{Aufbau der Arbeit}
 
