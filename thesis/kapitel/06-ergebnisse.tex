@@ -7,3 +7,32 @@ Arbeitskapiteln beschrieben wurden. Schwerpunkte in diesem Kapitel sind:
   \item Wertung der Ergebnisse
   \item Sachliche Kritik
 \end{itemize}
+
+
+% 1. Technische Verifikation am Gerät
+% Je Anforderungs-ID Prüfaufbau, Kriterium und Ergebnis zuordnen. Die beiden
+% Messungen mit Pulsoximeter sind explorativ. Den formalen VT-06 separat führen.
+% Beleg: Development/system/testing/evidence/2026-12-01-target-bpm-timing-and-delivery.md
+% Firmware 5f53417c und f44852ca. Zeitgleich abgelesene Bereiche sind keine
+% zeitlich zugeordneten Referenzmittelwerte.
+%
+% 2. Filtervergleich in Software
+% Lokales Archiv im Hauptcheckout (über .git/info/exclude ausgeblendet):
+% C:/GIT/DigitalStethoscope/sidequest/heart-filter-study/results-repair/
+% SUMMARY.md und SELECTION.md für die Auswahl der Verfahren heranziehen.
+% Bei gleichem Verfahren Filter in ephnogram_filters_paired.csv vergleichen.
+% Eigene Aufnahmen (akustische Referenz) und EPHNOGRAM (EKG) getrennt auswerten.
+% TODO: Datensatz und Auswerteskript mit Version und Quelle belegen.
+%
+% 3. Sitzungen und Zeitfenster auseinanderhalten
+% Softwarelauf vom 23.11.2026, ephnogram_req06_session_detail.csv,
+% population = "test half, rest level", repaired:median gegen reference_bpm.
+% 476 von 512 Sitzungen erfüllen abs(Median - Referenz) <= max(5, 0.1 * Referenz).
+% Gegenprüfung: ephnogram_req06_sessions.csv, within_median. Der simulierte
+% Eingangspegel "rest level" beschreibt die Skalierung, keine Aktivitätsauswahl.
+% Einschluss, fehlende Werte und Bezugsgröße je Kennzahl erläutern.
+%
+% 4. Hörstudie mit Stimulator und Prototyp
+% Deutlichkeit, Störgeräusche und subjektiven Zählaufwand getrennt auswerten.
+% Feste Einstellungen und freie Präferenzwahl trennen. Gleiche Reglerstellung
+% garantiert keine gleiche wahrgenommene Lautstärke. Ablaufvarianten kennzeichnen.
