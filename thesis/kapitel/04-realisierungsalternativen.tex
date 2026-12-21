@@ -1,12 +1,236 @@
-\chapter{Arbeitsspezifisches Kapitel (z.\,B. Realisierungsalternativen)}\label{chap:realisierungsalternativen}
+\chapter{Feinentwurf und Implementierung}\label{chap:realisierungsalternativen}
 
-Vor dem Einstieg in Unterkapitel kann noch ein Text stehen, der inhaltlich über den Unterkapiteln
-steht.
+% ============================================================================
+% Schreibhilfe für Kapitel 4 (Feindesign & Implementierung -- Spitze des V-Modells)
+% Regel: Hier kommen jetzt die konkreten Entwurfsentscheidungen, Zahlenwerte,
+% Filterparameter, Algorithmus-Stufen, Protokolldetails und Zustandsübergänge
+% aus Development/system/design/ hinein. Testergebnisse & Messreihen folgen
+% erst im Verifikations- und Evaluationskapitel!
+% ============================================================================
 
-\section{Alternative 1}
+\section{Hardwareaufbau und akustische Kopplung}
+% Material: Development/system/spec/product-scope.md
+%           Development/system/architecture/AUDIO/audio-processing.md
+%           thesis-material/06-systemarchitektur.md
+% TODO: Foto oder Schaltplan des Prototyps einfügen
 
-Hier folgt der Text zum Unterkapitel.
+Der Entwicklungsaufbau und damit der Prototyp des digitalen Stethoskops besteht aus einem
+ESP32-S3-N16R8 DevKit v1.0 mit WS2812-RGB-LED sowie Breakoutboards mit dem Mikrofon INMP441, dem
+\ac{DAC} PCM5102A, einem Taster mit integrierter roter LED, einem 3-Positions-Schalter sowie einem
+Potentiometer. Alle diese Komponenten sitzen auf einer selbst erstellten Trägerplatine \cite{stetho_carrier_2026}.
 
-\section{Alternative 2}
+Da die Pins des ESP-DevKits auf der Platine fest mit den Komponenten verbunden sind, müssen diese
+für Zephyr im Devicetree zugeordnet (gemappt) werden. Dieser legt fest, welche Komponente über
+welche Pins und welches Protokoll angebunden ist, sodass das RTOS und dessen Treiber wissen, wie
+jeder Teil anzusprechen ist \cite{zephyr_devicetree_scope,zephyr_pin_control}.
 
-Hier folgt der Text zum Unterkapitel.
+Dafür ist es jedoch wichtig zu wissen, welche Funktion jeder einzelne Pin übernimmt. Aufgrund
+fehlender Datenblätter und mangelnden initialen Wissens zu einzelnen Breakoutboards mussten Teile
+davon direkt an der realen Hardware abgeleitet werden. Aus diesem Grund wurden zunächst Annahmen
+getroffen, die sich bei der Inbetriebnahme als falsch herausstellten.
+Zum einen erwartet der Schalter-Footprint auf der Trägerplatine den Common-Pin auf Pad~1, der
+tatsächlich verbaute 3-Positions-Schalter besitzt diesen jedoch auf Pad~2, d.\,h.\ an GPIO~18 \cite{stetho_carrier_2026}. % TODO: Pad-Scan am 10.11.2026 dokumentiert. Revision der damals eingesetzten Scan-Firmware nachtragen.
+Um die Platine nicht neu entwerfen zu müssen, wurde hierfür eine Softwarelösung umgesetzt: Zum
+Einsatz kommt ein aktiver GPIO-Scan-Decoder, bei dem zuerst GPIO~18 gegen Masse geprüft wird, um
+Position~1 abzufragen; steht der Schalter nicht in dieser Position, wird GPIO~18 auf Low gezogen,
+um für die übrigen beiden GPIO-Pins (21 und 38) als Common-Leitung zu fungieren und die anderen
+zwei Positionen unterscheiden zu können \cite{stetho_carrier_2026}.
+Ein weiterer Punkt, der erst durch Tests auffiel, war, über welchen Pin die auf dem DevKit verbaute
+RGB-LED anzusprechen ist. Dieser unterscheidet sich je nach DevKit-Version (v1.0 an GPIO~48, v1.1
+an GPIO~38) \cite{espressif_devkitc_v11}, was bekannt sein muss, um Pin-Konflikte mit dem Filterschalter zu vermeiden.
+
+% TODO: CAD-Skizze / Foto des Mikrofon-Adapters einfügen
+Nun ergibt sich das Problem, dass das vom akustischen Stethoskop vorhandene Bruststück mittels des
+vorhandenen Silikonschlauchs mit dem Mikrofon-Breakoutboard verbunden werden muss. Dazu benötigt es
+einen Adapter mit den Anforderungen einer möglichst kurzen und luftdichten Verbindung zwischen
+beiden Teilen.
+Nachdem diese nahezu luftdichte Verbindung zum Einsatz kam, trat jedoch folgendes Problem auf: Bei
+vollständig luftdichter Kopplung führen dynamische Druckänderungen auf der Membran (etwa beim
+Aufsetzen oder Anheben des Bruststücks) zu tieffrequenten Schwingungen bei 20~Hz und darunter, die
+das Mikrofon sättigen und übersteuern lassen, sodass es kurzzeitig aussetzt und keine brauchbaren
+Audiodaten liefert. % TODO: Messprotokoll mit Datum und Firmwarestand für Druckstöße bis 20 Hz und Aussetzer ergänzen.
+Da vom Mikrofon in diesem Moment keine brauchbaren Daten ankommen, lässt sich das Problem nicht
+rein digital lösen. Mechanisch benötigt der Adapter deshalb eine gezielte Druckausgleichsöffnung,
+welche diese tiefen Druckstöße dämpft. Um die passende Lochgröße herauszufinden, wurden in einen
+dichten Adapter Öffnungen gebohrt und das Mikrofonverhalten geprüft; getestete Bohrergrößen waren
+hierbei 0,5~mm, 0,8~mm sowie 1~mm. % TODO: Versuchsreihe mit 0,5, 0,8 und 1 mm einschließlich Firmwarestand belegen. Der Sweep vergleicht nur geschlossen mit 0,8 mm.
+Schnell wurde deutlich: Je größer die Öffnung ist, desto besser können Druckstöße zur Außenluft
+entweichen und desto stärker wird die Übersteuerung reduziert. Diese Wirkung ist zum einen
+vorteilhaft, da brauchbare Audiodaten zuverlässiger vom Mikrofon geliefert werden und deutlich
+weniger Aussetzer bei einer Untersuchung auftreten als im luftdichten System. Zum anderen wirkt die % TODO: Größenabhängigkeit und Häufigkeit der Aussetzer für alle Bohrungen belegen.
+Öffnung jedoch wie ein Hochpass, der im Bereich von 80--150~Hz bis zu ca.\ 75\,\% der Amplitude
+kostet, was genau im für die Auskultation relevanten Frequenzbereich liegt. Zu höheren Frequenzen % TODO: 75 Prozent laut Besprechung mit dem Sweep abgleichen. Bei 125 Hz entsprechen 14,8 bzw. 17,9 dB rund 82 bzw. 87 Prozent Amplitudenverlust.
+hin nähert sich der Verlauf wieder der Basislinie des geschlossenen Systems an \cite{stetho_sweep_2026}.
+Entschieden wurde sich schließlich für eine 0,8-mm-Öffnung, da sie einen guten Kompromiss zwischen
+Übersteuerungsvermeidung und tieffrequenter Dämpfung darstellt, wobei die verbleibende Dämpfung
+bewusst in Kauf genommen wurde \cite{stetho_vent_decision_2026}.
+
+\section{Echtzeit-Audiosignalverarbeitung und digitale Filter}
+% Material: Development/system/design/AUDIO/audio-processing.md
+%           Development/system/design/AUDIO/interfaces-and-behavior.md
+%           Development/system/planning/mvp-decisions-2026-12-02.md & 2026-12-03.md
+
+Die Grundfunktion des Gerätes ist das Hören der mit dem Mikrofon aufgenommenen Töne, die vom Körper
+über das Bruststück kommen. Dabei sind sowohl das Mikrofon als auch der \ac{DAC} jeweils über eine
+eigene \ac{I2S}-Schnittstelle angebunden \cite{stetho_carrier_2026}. \ac{I2S} ist ein serielles Bussystem, das für den Transfer
+von Stereo-Audio ausgelegt ist und über eine Taktleitung (BCK) den Bittakt sowie über eine
+Wortauswahlleitung (WS) den linken und rechten Kanal vorgibt \cite{nxp_i2s_2022}.
+Die verwendete Abtastrate beträgt hier 16~kHz (was bei zwei 32-Bit-Kanälen einem Bittakt von
+1,024~MHz entspricht) \cite{stetho_audio_interfaces_2026,ti_pcm510xa_datasheet_2015} aus mehreren Gründen. Die mögliche Abtastrate des Mikrofons INMP441 reicht von
+7,8~kHz bis 50~kHz \cite{tdk_inmp441_datasheet_2014}. Die vom \ac{DAC} PCM5102A reicht grundsätzlich
+von 8~kHz bis 384~kHz; da jedoch auf der Platine der Systemtakteingang (SCK) auf Masse liegt \cite{stetho_carrier_2026} und der
+\ac{DAC} über seine interne PLL aus dem Bittakt taktet, beträgt die kleinste nutzbare Abtastrate
+16~kHz \cite{ti_pcm510xa_datasheet_2015}, während der ESP32-S3 selbst diesen Bereich nicht
+einschränkt. Da für Herzschall bis etwa 1~kHz und darunter nach Nyquist-Shannon zwar bereits mehr als 2~kHz 
+ausreichen \cite{shannon_communication_noise_1949}, die kleinste gemeinsam unterstützte Abtastrate durch den \ac{DAC} jedoch bei 16~kHz
+liegt, wird genau diese minimale Abtastrate von 16~kHz verwendet, um Datenmenge und Rechenaufwand
+gering zu halten \cite{stetho_audio_interfaces_2026,espressif_esp32s3_trm_v18}.
+
+Obwohl das Mikrofon nach Datenblatt zunächst im Standard-\ac{I2S}-Format konfiguriert wurde, stellte
+sich heraus, dass die Datenworte um 1~Bit zu weit links am ESP32-S3 ankommen. Dadurch geht das
+Vorzeichenbit verloren und die vorzeichenbehafteten Audiosamples werden verfälscht. Korrigiert wird
+dies, indem der Empfangspfad (RX) auf \texttt{LEFT\_JUSTIFIED} sowie \texttt{FRAME\_CLK\_INV}
+umgestellt wird: \texttt{LEFT\_JUSTIFIED} schaltet die übliche 1-Bit-Verzögerung nach der WS-Flanke
+ab (tastet also einen Bittakt früher ab), während \texttt{FRAME\_CLK\_INV} den linken Kanal
+weiterhin auf WS-Low hält, sodass das 24-Bit-Mikrofonwort exakt in den Bits~31 bis~8 des
+32-Bit-Slots landet; der Sendepfad (TX) zum \ac{DAC} bleibt im Standard-\ac{I2S}-Format
+\cite{stetho_audio_interfaces_2026}.
+
+Die ankommenden Audiodaten müssen zur Verarbeitung temporär zwischengespeichert werden, was mittels
+logischer DMA-Blöcke gelöst wird. Ein Block entspricht dabei 4~ms Audiodaten, also 64~Frames bei
+16~kHz. Als Alternativen wurden kleinere Blöcke mit 32~Frames (2~ms) und größere Blöcke mit
+128~Frames (8~ms) betrachtet: 32~Frames senken zwar die geschätzte Raw-Latenz leicht auf rund 18~ms,
+verdoppeln jedoch die Anzahl der Thread-Wake-ups und damit den Verwaltungsaufwand; 128~Frames
+reduzieren die Wake-ups, erhöhen die geschätzte Raw-Latenz jedoch auf rund 34~ms und überschreiten
+damit das angestrebte 30-ms-Ziel \cite{stetho_audio_interfaces_2026}. Die gewählten 4~ms legen
+zugleich die Obergrenze der Rechenzeit pro Block fest, denn sobald die Rechenzeit die Blockfülldauer
+übersteigt, treffen mehr Daten ein, als verarbeitet werden können, und der Puffer läuft voll. Das
+Rechenbudget liegt deshalb bei 3~ms pro Block, um 1~ms Reserve zu behalten und einen durch Interrupts
+entstandenen Rückstand von einem Block innerhalb von vier Blöcken wieder aufholen zu können.
+Zusätzlich sind jeweils fünf Blöcke für Eingang und Ausgang vorgesehen, wobei zu Beginn vier stumme
+Ausgangsblöcke vorgefüllt werden. Nach Start einer Untersuchung herrschen somit 16~ms Stille, und
+es ergibt sich eine konstante Transportverzögerung von 16~ms (bzw.\ rund 22~ms geschätzte
+Raw-Latenz inklusive Lookahead und Wandlerlaufzeiten) von Eingang zu Ausgang
+\cite{stetho_audio_interfaces_2026}.
+
+Das Beenden einer Untersuchung im Stop-Fall erfolgt über ein asynchrones Ereignis, bei dem die
+Audiowiedergabe gestoppt und alle Puffer sauber aufgeräumt werden müssen. Der
+\texttt{DROP}-Befehl im Zephyr-ESP32-Treiber gibt jedoch nur wartende, nicht aber den gerade aktiven
+DMA-Block frei, sodass bei jeder Untersuchung ein Block pro Richtung verloren gehen würde. Die
+Lösung ist eine geordnete Stop-Sequenz: Nach dem \texttt{STOP}-Befehl wird 8~ms (zweimal die
+Blockfülldauer) gewartet, bevor per \texttt{DROP} die Pufferblöcke freigegeben werden, gefolgt von
+einer Prüfung der Speicherpools, ob tatsächlich alle Blöcke wieder frei sind
+\cite{stetho_audio_interfaces_2026}.
+
+% === HIER WEITERSCHREIBEN ===
+%
+% Absatz 2 (Filterentwurf, verworfener Equalizer & Lookahead-Limiter, 1-2 Absätze + Tabelle):
+% - IIR-Butterworth-Biquad-Kaskaden (geringe Ordnung/Latenz, vgl. Kap. 2.3.2);
+%   alle drei Hörpfade laufen durch + 20 ms Crossfade gegen Umschalt-Knacken;
+%   Analysefilter (40-150 Hz) speist BPM-Messung und wird im BPM-Hörmodus geteilt.
+% - Problem 4 (Equalizer-Rücknahme wegen Rauschen!): Erster Murmur-Entwurf
+%   versuchte den 0,8-mm-Tieftonverlust per Equalizer (62 Hz HP, +4 dB Make-up, 
+%   Peaks bei 125 Hz & 300 Hz -> ca. +7,6 bis +8,4 dB) auszugleichen. Ergebnis:
+%   bei hoher Lautstärke deutlich mehr Rauschen als in Raw, weil Amplituden-Boost
+%   das SNR nicht verbessert -> Peaking-Stufen & Make-up entfernt, finaler
+%   Murmur-Filter ist reiner Bandpass 2. Ordnung (40 Hz HP + 1 kHz TP).
+% - Problem 5 (Verzerrung bei Verstärkung -> Lookahead-Limiter): Leise Herztöne
+%   brauchen bis 16x (+24 dB) Verstärkung. Erster statischer Waveshaper erzeugte
+%   starke Oberwellen (+19,4 dB in 1-4 kHz im PC-Vergleich) -> ersetzt durch
+%   1-Block-Lookahead-Limiter (4 ms Latenz, 85 % Ceiling, 150 ms Release, lineare
+%   Rampe -> -1,7 dB), hinter der Lautstärke (BPM-Pfad bleibt unbeeinflusst).
+% TODO: Filterparameter-Tabelle & Signalfluss-Diagramm einfügen
+
+
+\section{Algorithmus zur automatischen Herzfrequenzbestimmung}
+% Material: Development/system/design/AUDIO/audio-processing.md (Stage A-E)
+%           Development/system/testing/evidence/2026-12-01-target-bpm-timing-and-delivery.md
+
+% Absatz 1 (Wahl der Autokorrelation & Hüllkurven-Reduktion / Stage A, 1 Absatz):
+% - Warum normierte Autokorrelation der Hüllkurve statt FFT (gewöhnliche 8-s-FFT
+%   hat 0,125 Hz = 7,5 BPM Bin-Abstand) oder ML (Rechen-/Trainingsaufwand)?
+% - Stage A: 40-150 Hz Bandpass -> Betrag |x| -> zwei 1-Pol-Tiefpässe (5 Hz) ->
+%   Dezimation 160:1 von 16 kHz auf 100 Werte/s.
+% - Speicher- & Auflösungs-Trade-off: 8-s-Fenster braucht 3,2 KB (800 Werte)
+%   statt 512 KB; bei 50 Hz wäre der Schrittfehler bei 200 BPM schon 6,5 BPM
+%   (außerhalb +-5 BPM), bei 200 Hz vervierfacht sich die Korrelationsarbeit ->
+%   100 Hz (3,3 BPM nächster Schritt, weiter verfeinert per Parabel) ist der Sweet Spot.
+
+% Absatz 2 (S1/S2-Oktavfehler-Abwehr & Gültigkeitsregeln / Stage B-E, 1-2 Absätze):
+% - Stage B: Ringpuffer (900 Werte = 800 + 1 s Reserve gegen Überholen; sonst
+%   explizite Ablehnung "analysis late"), jede Sekunde 1 überlappendes 8-s-Fenster.
+% - Problem 6 (S1/S2-Oktavfehler & Rausch-Peaks):
+%   - Log-Kompression (einzelner lauter Klopfer dominiert nicht) + Overlap-Gewichtung.
+%   - Teiler-Suche (4, 3, 2) gegen Halbierung; erhöhte Schwelle (0,6 -> 0,95 ab
+%     70 BPM) gegen S1/S2-Verdopplung; Shifts 20-29 (201-300 BPM) gegen schnelle
+%     Oktav-Aliase; Hold-Regel (Wechsel erst nach 10 Abweichungen); Parabel-Refinement.
+%   - Mindest-Korrelationsstärke >= 0,4 gegen reine Rausch-Peaks + Clipping-/Stille-Prüfung.
+% - Problem 7 (Aggregation & überlappende Fenster): Median statt Mittelwert
+%   (festes 1.701-Bin-Histogramm, 6,8 KB, wächst nicht mit Sitzungsdauer) gegen
+%   einzelne Ausreißer; zusätzlich doppelte Gültigkeitsregel (>= 50 % akzeptierte
+%   Fenster UND >= 80 % abgedeckte Sitzungszeit ohne Doppelzählung).
+
+% Absatz 3 (CPU-Budget-Überschreitung & Compiler-Diagnose, 1 Absatz):
+% - Problem 8 (BPM-Worker überschritt 4-ms-Budget): Instrumentierte Target-Messung
+%   (1. Dez.) zeigte 8,64 ms Median (8,74 ms Max) im BPM-Worker statt <= 4 ms
+%   (bei 0 Audio-Drops, Audio-Block max. 398 us). Disassembly zeigte: -Os spillte
+%   den Akkumulator in jeder Schleifeniteration auf den Stack (13,03 Zyklen/MAC).
+% - Lösung: Gezielt -O2 und -ffp-contract=fast nur für die BPM-Übersetzungseinheit
+%   (Register-Allokation & FMA-Befehle im Assembly verifiziert; Messung folgt in Kap. 5/6).
+% TODO: Ablaufdiagramm der BPM-Pipeline (Stage A-E) einfügen
+
+
+\section{Netzwerkanbindung, HL7-FHIR-Kommunikation und Sicherheit}
+% Material: Development/system/architecture/COMMUNICATION/
+%           Development/system/design/COMMUNICATION/server-communication.md
+
+% Absatz 1 (WLAN-Setup-Portal, Server-Profil & SNTP-Zeitanker, 1 Absatz):
+% - Offenes Hotspot-Portal (bei fehlenden Zugangsdaten oder 2 s Hold im Leerlauf),
+%   persistente NVS-Speicherung (KOM-F1, KOM-F3) -- offenes Restrisiko unverschlüsseltes
+%   Setup-Portal/NVS für Diskussion vormerken.
+% - Separates Server-Profil-Image (HTTPS-Endpoint + Zertifikat + CRC-32), damit
+%   ein Zertifikatswechsel keinen neuen Firmware-Build erfordert.
+% - SNTP vor jedem neuen TLS-Handshake; abgeleitetes 12,5-h-Gültigkeitslimit
+%   aus Quarzdrift (20 ppm) für korrekte Messzeitstempel.
+
+% Absatz 2 (TLS 1.3, FHIR-Registrierung & Idempotenz bei verlorenem ACK, 1-2 Absätze):
+% - TLS 1.3 (mbedTLS) mit Server-Zertifikatsprüfung (kein Client-Zertifikat).
+% - Persistente Device-Registrierung gebunden an Hardware-ID + Server-Base-URL
+%   (verhindert Fehlzuordnung bei Serverwechsel); Patientenreferenz getrennt von
+%   aktiver Sitzung gehalten, nur bei akzeptiertem Start übernommen, sonst ohne subject.
+% - Problem 9 (Verlorene Bestätigungspakete -> Duplikate vs. Datenverlust):
+%   Einfache POST-Retries können bei verlorenem ACK doppelte Observations anlegen.
+%   Lösung: stabile Mess-ID aus Device-ID + Messend-UTC, einmal serialisieren,
+%   Conditional Create (If-None-Exist), HTTP 201 ODER 200 akzeptieren, max. 4 Versuche
+%   innerhalb einer 10-s-Deadline ab Stop; danach Fehleranzeige & Verwerfen.
+% - Koordination mit Audio: expliziter Handover vor Hörstart (aktives Netzwerk
+%   abbrechen, Teardown abwarten, bestehende WLAN-Assoziation bleibt erhalten).
+% TODO: Sequenzdiagramm (Server-Write -> verlorenes ACK -> Conditional Retry -> HTTP 200) einfügen
+
+
+\section{Ablaufsteuerung, Bedienung und Fehlerbehandlung}
+% Material: Development/system/architecture/CONTROL/
+%           Development/system/design/CONTROL/
+
+% Absatz 1 (Zustandsautomat in L2 & Konflikte bei Übergängen, 1 Absatz):
+% - Zustände: Idle, Auskultation, Abschlussanalyse, Versand, WLAN-Setup,
+%   Offline-Modus, Fehler/Sicherer Zustand.
+% - Wichtige Sonderfälle aus der Entwicklung:
+%   - Übergang in Auskultation erst nach bestätigtem AUDIO-Start (kein Schein-Start).
+%   - Start während Versand bricht Versand ab (Untersuchung hat Vorrang), Start
+%     während Abschlussanalyse bleibt Busy (Ergebnisintegrität).
+%   - TLS-Verbindungsaufbau startet erst nach finalisiertem Ergebnis (spart Arbeit
+%     bei <15 s Abbruch), teilt sich aber die 10-s-Deadline ab Stop.
+% TODO: Zustandsdiagramm + kleine Tabelle der Ausnahmeübergänge einfügen
+
+% Absatz 2 (Einzeltaster-Logik, Schalterübergang & Fehlerkatalog, 1 Absatz):
+% - Einzeltaster ohne Mehrdeutigkeit: kurzer Druck quittiert nur einen Fehler
+%   (kein impliziter Start, BED-F5); 2-s-Hold startet Setup-Portal und unterdrückt
+%   normalen Klick.
+% - Schalter zwischen Kontakten (kurz offen): letzten stabilen Modus halten;
+%   gleichzeitige Kontakte -> Fehler.
+% - Nicht-Audio-Fehler während Auskultation werden gepuffert und erst nach Stop
+%   angezeigt (RGB-Kontextfarbe + gezählte rote Blinkcodes); Audiofehler schaltet
+%   sofort stumm und sperrt bis Neustart (BED-F6).
+% - Kurze Überleitung in das nächste Kapitel: L1-Trennung ermöglichte automatisierte
+%   Host-Unit-Tests vor der Geräte-Verifikation.
