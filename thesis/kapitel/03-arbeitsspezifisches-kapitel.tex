@@ -1,59 +1,338 @@
-\chapter{Arbeitsspezifisches Kapitel (z.\,B. Hardwareentwurf)}\label{chap:arbeitsspezifisch}
+\chapter{Anforderungen und Systemarchitektur}\label{chap:anforderungen-systemarchitektur}
 
-\section{Vorgehensweise}
+\section{Anwendungsfälle und Systemabgrenzung}
+% Material: Development/system/spec/product-scope.md
+%           Development/system/requirements/use-cases.md
+%           thesis-material/05-anforderungen.md
 
-Hier beginnt der eigentliche Teil der Arbeit. Kernpunkt sind folgende Überlegungen:
-\begin{itemize}
-  \item Dokumentation der Vorgehensweise
-  \item Beschreibung der Ergebnisse
-  \item größere Diagramme, Berechnungen, Bilder, Tabellen usw.\ in den Anhang
-\end{itemize}
+% 1. Anwendung und Versuch unterscheiden
+% Wer hört was und wohin gelangt der Messwert? Im Anwendungsszenario liefert
+% der Patient den Herzschall. In der Hörstudie spielt der Stimulator Aufnahmen
+% am Bruststück ein. Den Versuchsablauf im Methodenteil beschreiben.
 
-\paragraph{Schreibstil}
-Der Stil sollte sachlich sein (keine Erzählung in Ich-Form). Die erste Person wird nicht verwendet.
-Also nicht \enquote{Ich habe Messungen vorgenommen.} sondern \enquote{Es wurden Messungen
-vorgenommen.} Sachverhalte werden in der Gegenwartsform (Präsens) beschrieben, durchgeführte
-Tätigkeiten in der Vergangenheit (Imperfekt).
+Ziel dieser Arbeit ist die Entwicklung eines Forschungsprototyps eines digitalen Stethoskops, das
+für folgenden Anwendungsfall gedacht ist:
+Der Bediener setzt ein Bruststück eines akustischen Stethoskops auf, schließt über den
+3,5-mm-Line-Ausgang einen externen Kopfhörerverstärker mit Kopfhörern an und hört den mittels eines
+Mikrofons vom Bruststück aufgenommenen Herzschall in Echtzeit mit. Das Gerät selbst
+modifiziert das an den Hörer ausgegebene Signal basierend auf der gewählten Stellung des Filterschalters, misst
+währenddessen die Herzfrequenz und sendet diese am Ende einer Untersuchung an einen \ac{FHIR}-Server.
+Dabei sind die externen Akteure der Bediener selbst (medizinisches Personal), der Patient (Schallquelle), für die
+Einrichtung des WLANs ein Smartphone-Browser, ein lokaler \ac{FHIR}-Server, bei dem die Herzfrequenz-Messwerte ankommen,
+sowie ein lokaler oder öffentlicher Zeitdienst für die Zeitsynchronisation (\ac{SNTP}) \cite{stetho_scope_2026}.
 
-\paragraph{Umfang}
-Für den Umfang einer Abschlussarbeit gibt es keine Vorschriften. Üblich ist ein Hauptteil mit
-30--60 Seiten. Zusammen mit den zusätzlich notwendigen Blättern und dem Anhang ergeben sich dann
-leicht bis zu 100 Seiten.
+% 2. Systemgrenze am Signalweg erklären
+% Vom Bruststück bis zum Line-Ausgang verfolgen. Verstärker, Kopfhörer und
+% Server liegen außerhalb. Die konkrete Bauteilwahl in der Architektur begründen.
+%
+% 3. Untersuchungsumfang abgrenzen
+% Begründe die Auswahl anhand der Forschungsfragen. Die abgestimmte Eingrenzung
+% der Wiedergabefunktionen und den Ausschluss klinischer Aussagen getrennt nennen.
 
-Wenn ein sehr umfangreicher Anhang entsteht, ist zu klären, ob dieser nur in digitaler Form
-abgegeben wird.
+Zu dem Gerät selbst gehören nach dieser Abgrenzung das Bruststück, die Kopplung zum Mikrofon, das Mikrofon selbst, der
+Mikrocontroller bzw.\ das zugehörige Development-Kit, Bedienelemente wie ein Taster mit integrierter LED, ein 3-Positions-Schalter,
+ein Potentiometer, eine RGB-Status-LED sowie ein \ac{DAC} mit 3,5-mm-Klinkenanschluss (Line-Ausgang).
+Nicht mehr dazu gehören der externe Kopfhörerverstärker und die Kopfhörer selbst sowie alle genannten
+externen Akteure.
+Zur Eingrenzung des Projektumfangs wurden ein Gehäuse, die dauerhafte Speicherung von Audio, eine
+\ac{ML}-basierte Klassifikation von Herzgeräuschen \cite{stetho_scope_2026} sowie weitere Auskultationsmodi wie ein
+Lungenmodus oder eine verlangsamte Wiedergabe bewusst ausgeschlossen. Da es sich um einen
+Forschungsprototyp handelt, sind zudem eigenständige Diagnosefunktionen, ein klinischer
+Nutzennachweis sowie eine Medizinproduktezulassung nicht Bestandteil dieser Arbeit.
 
-\paragraph{Schriftart und -größe, Zeilenabstand}
-Übliche Schriftgröße 12 Punkte, eineinhalbzeilig; Serifenschrift im Text verbessert die Lesbarkeit
-(z.\,B. ist Times eine Serifenschrift, Arial ist serifenlos). Abweichungen hiervon können von Fall zu
-Fall sinnvoll sein. Diese Vorlage setzt den Text mit dem 1,3-fachen Zeilenabstand der Word-Vorlage
-der Hochschule (\texttt{\textbackslash setstretch} in \texttt{THA-Abschlussarbeit.sty}).
+% 4. Vier Anwendungsfälle als Ausgangspunkt
+% Was löst Auskultation, Einrichtung, Übermittlung und Fehlerrückmeldung aus?
+% Jeweils das sichtbare Ergebnis nennen. Große Ablaufdiagramme im Anhang verorten.
 
-Eineinhalbzeiliger Abstand erscheint meist übertrieben groß. Fragen Sie am besten Ihren betreuenden
-Professor, ob er unbedingt eineinhalbzeiligen Abstand wünscht.
+Der bereits genannte Hauptanwendungsfall ist aber nur einer von vier. Andere Anwendungsfälle umfassen das Einrichten des WLANs, die
+automatische Ergebnisübermittlung an den \ac{FHIR}-Server sowie die Fehlererkennung und Rückmeldung über die RGB-Status- sowie
+die rote Fehler-LED \cite{stetho_use_cases_2026}.
+% TODO: Use-Case-Diagramme mit kurzen Beschreibungen einfügen (Diagramme sind groß d.h. in den Anhang)
 
-\paragraph{Farbe}
-Farben sollen gezielt eingesetzt werden. Überschriften, Tabellen und einfache Grafiken brauchen nicht
-farbig zu sein.
+\section{Systemanforderungen}
+% Material: Development/system/requirements/system-requirements.md (REQ-01 bis REQ-15)
+%           thesis-material/05-anforderungen.md
 
-\paragraph{Rechtschreibung}
-Achten Sie auf korrekte Rechtschreibung! Besonders auffällig sind Rechtschreibfehler in
-Überschriften. Verwenden Sie eine Rechtschreibprüfung im Editor und lassen Sie eine weitere Person
-Korrektur lesen.
+Damit ein solches Stethoskop als Gesamtsystem funktioniert und auch das wird, was man sich vorstellt, braucht es verifizierbare Regeln,
+die die Kerneigenschaften festhalten und die immer erfüllt sein müssen. Verifizierbar heißt hier klar testbar \cite{fda_validation_2002}, entweder physisch am
+fertigen Prototypen oder per Messung an den Schaltkreisen selbst. Diese Art von Regeln nennt man Anforderungen und sie sind Bestandteil des
+V-Modells sowie jedes Produktes.
 
-\section{Weiteres Unterkapitel}
+Die Anforderungen stammen aus drei verschiedenen Quellen. Zum einen hat man die Aufgabenstellung der Bachelorarbeit, welche Anforderungen
+mit sich bringt, die erfüllt sein müssen. Da diese Arbeit bei einem Unternehmen stattfand, gibt es von dem Unternehmen selbst Vorgaben,
+die erfüllt werden müssen (Kommunikation mit einem Server über das \ac{FHIR}-Protokoll). Zuletzt gibt es noch eine dritte Quelle für Anforderungen,
+und zwar die selbstgesetzten Projektziele für den Prototypen (das Minimum Viable Product, kurz MVP) \cite{stetho_requirements_2026}.
+Im Folgenden werden diese Regeln in vier thematische Gruppen aufgeteilt. Diese sind Audio (AUD), Herzfrequenz (HF), Kommunikation (KOM)
+und Bedienung (BED). Die Unteraufteilung dieser erfolgt jeweils in Funktion (F) und Qualität (Q), also was das Gerät machen soll sowie wie gut, schnell
+oder sicher etwas sein soll.
 
-\subsection{Unterkapitel der nächsten Stufe}
+\clearpage
+\subsection{Audiosignalerfassung und Wiedergabe}
 
-Es müssen mindestens zwei Unterkapitel sein, wenn Sie sich für diese Unterteilung entscheiden. Ein
-Kapitel mit nur einem Unterpunkt ist sinnlos, dann stellt ja der Unterpunkt den eigentlichen
-Kapitelinhalt dar.
+Die Geräusche, auf die ein Arzt bei der Auskultation achtet, liegen in unterschiedlichen Frequenzbereichen. Auf der einen Seite stehen die
+Herztöne S1 und S2, die in einem tiefen Frequenzbereich liegen. Daneben treten bei krankhaften Veränderungen, etwa bei einem Herzklappenfehler
+mit turbulenten Blutströmungen, auch Herzgeräusche (Murmurs) auf, die deutlich höher in das Frequenzspektrum hineinreichen \cite{digital_auscultation_review,gupta_shea_auscultation_2026,cester_heart_sounds_2022}.
+Daraus ergeben sich drei klar abgegrenzte Hörziele, die der Forschungsprototyp unterstützen muss: Erstens der Modus \textit{Raw}, der das vom
+Mikrofon aufgenommene Signal ohne zusätzlichen Bandfilter (bei weiterhin aktiver Lautstärkeregelung) als neutrale Vergleichsreferenz für die
+Hörstudie an den \ac{DAC} weitergibt. Zweitens der Modus \textit{BPM}, der das Frequenzband gezielt auf den tiefen Bereich der Herztöne S1 und
+S2 eingrenzt. Drittens der Modus \textit{Murmur}, der ein breiteres Frequenzspektrum durchlässt, damit auch höherfrequente Herzgeräusche
+hörbar bleiben. Aus diesen drei Hörmodi leitet sich die technische Wahl eines 3-Positions-Schalters ab. Die automatische
+Herzfrequenzbestimmung läuft dabei in allen drei Hörmodi unverändert mit.
 
-\subsubsection{Weitere Unterteilung}
+Die konkreten Anforderungen an die Audiosignalerfassung und Wiedergabe sind in \cref{tab:systemanforderungen} zusammengefasst \cite{stetho_requirements_2026}.
 
-Eine Unterteilung in die 4.~Stufe sollte vermieden werden. Diese Kapitel werden nicht mehr im
-Inhaltsverzeichnis aufgeführt.
+\begin{center}\begin{minipage}{\linewidth}
+\small
+\captionof{table}{Audiosignalerfassung und Wiedergabe}\label{tab:systemanforderungen}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Anforderung \\
+\midrule
+AUD-F1 & Das System muss Herzschall über das analoge Bruststück erfassen und digitalisieren. \\
+AUD-F2 & Während der Auskultation muss das System das aufgenommene Signal fortlaufend am Line-Ausgang bereitstellen. \\
+AUD-F3 & Der Bediener muss während der Wiedergabe zwischen Raw ohne Bandfilter und den Hörfiltern Murmur und \acs{BPM} wechseln können. \\
+AUD-Q1 & Gegenüber Raw müssen beide Filter einen 2-kHz-Ton stärker dämpfen als einen 100-Hz-Ton. Bei 400~Hz muss der \acs{BPM}-Filter stärker dämpfen als Murmur. \\
+AUD-Q2 & Bei anliegendem Herzschall muss die Wiedergabe spätestens 2~s nach dem Start einsetzen. \\
+AUD-Q3 & Beim Antippen des Bruststücks muss die prüfende Person Berührung und Wiedergabe als gleichzeitig wahrnehmen. \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\end{center}
 
-\subsection{Unterkapitel der nächsten Stufe}
+Nachdem diese Anforderungen festgeschrieben sind, stellt sich natürlich auch die Frage, wie sie
+geprüft werden können und wo bei der Prüfung die Grenzen liegen. Die funktionalen Anforderungen in
+\cref{tab:systemanforderungen} sind einfach zu überprüfen, da sie sich direkt an der zugehörigen
+Implementierung zeigen lassen. Bei den Qualitätsanforderungen stößt man hingegen schneller an Grenzen:
+Während AUD-Q1 noch recht einfach belegbar ist, indem definierte Prüftöne bei konstanter Lautstärke
+abgespielt und mit dem Raw-Modus verglichen werden, ist AUD-Q3 deutlich schwieriger zu prüfen. Hier
+kann ein Hörtest (Klopftest) zwar die subjektiv empfundene Gleichzeitigkeit prüfen, er liefert auf der
+anderen Seite jedoch keine exakte Latenz in Millisekunden. Zusätzlich dazu sind AUD-Q2 und AUD-Q3,
+also die Startzeit bis zum Einsetzen der Wiedergabe und die tatsächliche Signallaufzeit, zwei
+verschiedene Dinge.
 
-Es müssen mindestens zwei Unterkapitel sein, und hier ist nun das zweite Unterkapitel.
+\subsection{Herzfrequenzbestimmung}
+
+Schaut man sich nun die Anforderungen für die Herzfrequenzbestimmung in
+\cref{tab:herzfrequenzanforderungen} an, ist hier vor allem die Unabhängigkeit (HF-Q1) besonders
+wichtig. Das liegt daran, dass der Nutzer des Stethoskops während einer Untersuchung den Hörfilter
+sowie die Lautstärke verstellen kann, was die automatische Herzfrequenzmessung auf keinen Fall
+verändern oder verfälschen darf. Auf Architekturebene bedeutet das, dass der Audiopfad vom Bruststück
+zu den Kopfhörern ein anderer sein muss als der Pfad, der für die Herzfrequenzmessung genutzt wird \cite{stetho_signal_paths_2026}.
+Um eine \ac{BPM}-Messung mit ausreichender Sicherheit bestimmen zu können, benötigt das Verfahren
+zudem eine gewisse Messdauer, die im Projekt auf mindestens 15~s festgelegt wurde (HF-F1 und HF-F2);
+kürzere Messungen erzeugen kein Ergebnis, und bei dauerhaft unbrauchbarem Signal meldet das Gerät
+statt eines unsicheren Zahlenwerts einen Messfehler (HF-F3) \cite{stetho_requirements_2026}.
+Für die Bewertung der Messgenauigkeit (HF-Q2) wurden als eigenes Projektziel $\pm 5\,\text{BPM}$ oder
+$\pm 10\,\%$ (je nachdem, welcher Wert größer ist) angesetzt, angelehnt an die in
+\cref{sec:bpm-verfahren} genannten \ac{EKG}-Normen für Herzfrequenzmesser \cite{hr_accuracy_review}.
+
+Um diese Messgenauigkeit am Forschungsprototyp zu überprüfen, wird parallel zur Messung ein
+Referenzgerät wie ein Pulsoxymeter oder eine Smartwatch genutzt, um den Referenzwert über denselben
+Zeitraum zu erfassen und die Abweichung jedes per \ac{FHIR} übertragenen Werts zu prüfen \cite{stetho_requirements_2026}. Dabei
+werden fehlende Werte bei geeignetem Signal als Ausfall gewertet. Da ein Referenzgerät jedoch nur den
+Referenz-Pulswert liefert und nicht beurteilen kann, ob am Bruststück akustisch ein brauchbares
+Signal anlag, werden Referenzwert und akustische Signaleignung getrennt voneinander betrachtet.
+% TODO: Referenzwahl und Ausschlussregeln für den Gerätetest präzisieren.
+
+\begin{center}\begin{minipage}{\linewidth}
+\small
+\captionof{table}{Herzfrequenzbestimmung}\label{tab:herzfrequenzanforderungen}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Anforderung \\
+\midrule
+HF-F1 & Endet die Auskultation vor Ablauf von 15~s, darf das System keinen Herzfrequenzwert ausgeben. \\
+HF-F2 & Bei mindestens 15~s Messdauer und geeignetem Herzschallsignal muss das System nach Messende automatisch die Herzfrequenz ausgeben. \\
+HF-F3 & Bei ungeeignetem Signal muss das System nach mindestens 15~s einen Messfehler melden und die Wertausgabe unterdrücken. Prüffälle sind durchgehendes Reiben an Kleidung und ein frei in der Luft gehaltenes Bruststück. \\
+HF-Q1 & Bei identischem digitalem Eingangssignal und Messintervall muss das Ergebnis unabhängig von Hörfilter und Lautstärke gleich bleiben. \\
+HF-Q2 & Je geeigneter Messung darf die absolute Abweichung vom Referenzwert höchstens den größeren der beiden Grenzwerte betragen (5~\acs{BPM} oder 10~\% des Referenzwerts). \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\end{center}
+
+\clearpage
+\subsection{Kommunikation und Datenübertragung}
+
+Auch die Kommunikation und Datenübertragung über das \ac{FHIR}-Protokoll an das Backend bringen
+eigene Anforderungen mit sich (\cref{tab:kommunikationsanforderungen}). Zum generellen Ablauf lässt
+sich festhalten, dass nach Messende und Vorliegen eines gültigen \ac{BPM}-Werts dieser zusammen mit
+dem Messzeitpunkt und der festen Geräteregistrierung als allgemeine Observation an den Server
+übertragen wird (KOM-F2 bis KOM-F4) \cite{stetho_requirements_2026,hl7_fhir_r4_observation_2019}. Anforderung KOM-F5 legt dabei fest, dass das Gerät niemals
+selbst einen Patienten auswählt, da am Gerät selbst keine Möglichkeit besteht, diesen manuell
+einzutragen. Folglich übernimmt das Gerät eine Patientenreferenz nur dann unverändert, wenn der
+Server sie mittels eines Auftrags vorgegeben hat; ansonsten lässt das Gerät das Feld \texttt{subject}
+vollständig weg \cite{hl7_fhir_r4_observation_2019,stetho_requirements_2026}, sodass eine Zuordnung bei Bedarf nachträglich auf Serverseite erfolgen kann.
+Obwohl \ac{FHIR} R4 eine verschlüsselte Übertragung lediglich empfiehlt \cite{hl7_fhir_r4_security_2019}, wurde sie im Projekt
+verbindlich festgelegt (KOM-Q3 und KOM-Q4): Messdaten dürfen ausschließlich über \ac{TLS}~1.3
+verschlüsselt und nur bei gültigem Serverzertifikat (ohne Client-Zertifikat) übertragen werden \cite{stetho_transport_2026}.
+
+Zusätzlich dazu muss festgelegt werden, wann ein laufender Versand abgebrochen und das Ergebnis
+verworfen wird (KOM-F6 und KOM-F7). Ein erneuter Start bricht eine laufende Übertragung ab und
+verwirft das ausstehende Ergebnis. Diese Regel hat zwei Gründe: Zum einen hat die nächste
+Untersuchung stets Vorrang, zum anderen werden alte Messwerte auf dem Gerät bewusst nicht dauerhaft
+zwischengespeichert. Gleichzeitig legt die Qualitätsanforderung KOM-Q1 fest, dass ein gültiges
+Ergebnis bei erreichbarem Server spätestens 10~s nach Stop vorliegen muss, wodurch auch
+Wiederholversuche zeitlich begrenzt bleiben. Zusammen mit KOM-Q2 wird zudem verhindert, dass bei
+einem verlorenen Bestätigungspaket doppelte Observations angelegt werden \cite{stetho_requirements_2026}; die genaue Umsetzung von
+Wiederholversuchen und Duplikatschutz wird im Entwurf in \cref{chap:realisierungsalternativen} behandelt.
+
+\begin{center}\begin{minipage}{\linewidth}
+\small
+\captionof{table}{Kommunikation und Datenübertragung}\label{tab:kommunikationsanforderungen}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Anforderung \\
+\midrule
+KOM-F1 & Der Bediener muss ein WLAN auswählen und bei Bedarf Zugangsdaten eingeben können. \\
+KOM-F2 & Das Gerät muss sich am konfigurierten \acs{FHIR}-Server registrieren. \\
+KOM-F3 & Nach einem Neustart muss das Gerät die gespeicherte WLAN-Konfiguration und seine Registrierung am selben Server weiterverwenden. \\
+KOM-F4 & Das Gerät muss gültige Herzfrequenzwerte mit dem Zeitpunkt des Messendes und der Gerätereferenz als \acs{FHIR}-Observation übertragen. \\
+KOM-F5 & Eine Patientenreferenz muss das Gerät genau dann unverändert übernehmen, wenn der zugehörige Serverauftrag sie enthält. \\
+KOM-F6 & Scheitert der Versand endgültig, muss das Gerät den Fehler anzeigen und das Ergebnis lokal verwerfen. \\
+KOM-F7 & Bei erneutem Start muss das Gerät eine laufende Übertragung abbrechen und das ausstehende Ergebnis lokal verwerfen. \\
+KOM-Q1 & Bei verfügbarer Verbindung und erreichbarem Server muss das Ergebnis spätestens 10~s nach Stop vorliegen, sofern kein erneuter Start den Versand abbricht. \\
+KOM-Q2 & Auch bei Verlust der Empfangsbestätigung darf je Messung höchstens eine Observation entstehen. \\
+KOM-Q3 & Das Gerät darf Messdaten nur verschlüsselt übertragen. \\
+KOM-Q4 & Bei nicht vertrauenswürdigem Aussteller, abgelaufenem Zertifikat oder falschem Servernamen muss das Gerät den Versand verhindern. \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\end{center}
+
+\subsection{Bedienung und Fehlerverhalten}
+
+Auch für die Bedienung und das Fehlerverhalten des Gerätes gelten klare Anforderungen
+(\cref{tab:bedienanforderungen}). Zu den Grundanforderungen gehören ein eindeutiges
+Start-Stopp-Verhalten (BED-F1) sowie Stille nach dem Einschalten (BED-F2), sodass ein Benutzer, der
+bereits Kopfhörer trägt, beim Verbinden mit der Stromversorgung keinen ungewollten Geräuschen oder
+Gehörbelastungen ausgesetzt wird. Zudem ist eine stufenlose und knackfreie Lautstärkeregelung
+gefordert (BED-F3 und BED-Q1), damit beim Verstellen der Lautstärke keine zusätzlichen Störgeräusche
+entstehen. Außerdem muss eine eindeutige Status- und Fehleranzeige vorhanden sein (BED-F4), über die
+sich Betriebszustand und Fehlerart direkt am Gerät ablesen lassen. Umgesetzt wird dies am Prototypen
+über eine RGB-LED, die den Zustand farblich anzeigt, sowie eine rote LED am Taster, die Fehlercodes
+über definierte Blinkmuster signalisiert.
+Hinzu kommt, dass das Quittieren eines Fehlers, sofern es zulässig ist, niemals aus Versehen sofort
+eine neue Messung oder einen Versand auslösen darf (BED-F5) \cite{stetho_requirements_2026}.
+Das Kernprinzip des Ausfallverhaltens lässt sich kurz zusammenfassen: Audio geht immer vor Netzwerk.
+Konkret bedeutet das, dass das Abhören bei einem WLAN-Ausfall normal weiterläuft und neue
+Untersuchungen möglich bleiben (BED-Q2). Fällt dagegen das Mikrofon aus, ist die
+Grundfunktionalität des Gerätes nicht mehr gegeben; der Audioausgang wird sofort stummgeschaltet und
+alle Eingaben bleiben bis zum Neustart gesperrt (BED-F6), damit der Benutzer keinen Störgeräuschen
+oder unerwartet lauten Signalen ausgesetzt wird \cite{stetho_requirements_2026}.
+
+\begin{center}\begin{minipage}{\linewidth}
+\small
+\captionof{table}{Bedienung und Fehlerverhalten}\label{tab:bedienanforderungen}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X@{}}
+\toprule
+ID & Anforderung \\
+\midrule
+BED-F1 & Der Bediener muss die Auskultation starten und beenden können. \\
+BED-F2 & Nach dem Einschalten muss der Ausgang bis zum ersten Start stumm bleiben. \\
+BED-F3 & Während der Auskultation muss der Bediener die Lautstärke stufenlos von stumm bis zum Maximalwert einstellen können. \\
+BED-F4 & Das Gerät muss den Betriebszustand und im Fehlerfall die Fehlerart anzeigen. \\
+BED-F5 & Das Quittieren eines Fehlers darf weder eine Messung noch einen Versand auslösen. \\
+BED-F6 & Bei einem Audiofehler muss das Gerät den Ausgang stummschalten und bis zum Neustart alle Bedieneingaben sperren. \\
+BED-Q1 & Beim Verstellen der Lautstärke darf kein Knacken hörbar sein. \\
+BED-Q2 & Bei WLAN-Ausfall muss die Wiedergabe weiterlaufen und eine neue Auskultation möglich bleiben. \\
+\bottomrule
+\end{tabularx}
+\end{minipage}\end{center}
+
+\clearpage
+\section{Hardware- und Systemarchitektur}
+% Material: Development/system/spec/product-scope.md
+%           thesis-material/06-systemarchitektur.md
+
+Auf Basis der genannten Anforderungen wurden die Hardwarekomponenten entsprechend ausgewählt.
+Als Mikrocontroller wurde der ESP32-S3 gewählt. Dabei handelt es sich um einen Dual-Core-Prozessor
+mit integriertem WLAN-Transceiver sowie zwei \ac{I2S}-Peripherien, sodass Audioeingang und Audioausgang
+gleichzeitig und getrennt voneinander bedient werden können \cite{espressif_esp32s3_wroom1_datasheet_v18,esp_i2s_s3}. In der eingesetzten Variante
+(WROOM-1-N16R8) stehen laut Datenblatt 16~MB Flash-Speicher sowie 8~MB PSRAM zur Verfügung \cite{espressif_esp32s3_wroom1_datasheet_v18}. Zudem
+wird der ESP32-S3 direkt von Espressif im Zephyr~RTOS unterstützt, wodurch bereits erprobte
+Bibliotheken für \ac{TLS}, HTTP/Netzwerk und die benötigten Peripherietreiber zur Verfügung stehen \cite{zephyr_networking,zephyr_s3_board}. % TODO: Direkte Pflege durch Espressif und Erprobungsumfang prüfen. Zephyr nennt Espressif als Hersteller.
+
+Als Mikrofon kommt der INMP441 zum Einsatz, ein kompaktes \ac{I2S}-\ac{MEMS}-Mikrofon mit direktem
+Digitalausgang. Dadurch ist kein externer \ac{ADU} notwendig, da der Baustein direkt über \ac{I2S}
+mit dem Mikrocontroller kommuniziert \cite{tdk_inmp441_datasheet_2014}. Wie in \cref{sec:schallaufnahme} beschrieben, weisen
+\ac{MEMS}-Mikrofone einen unteren Frequenzabfall auf, der beim INMP441 bei etwa 60~Hz \cite{tdk_inmp441_datasheet_2014} einsetzt und % TODO: 60 Hz ist der Punkt bei −3 dB laut Tabelle 1, kein definierter Beginn des Abfalls.
+damit bereits im relevanten Bereich der Herztöne S1 und S2 liegt, was bei der späteren
+Filterauslegung berücksichtigt wird. Für die Audioausgabe wird der \ac{I2S}-Line-\ac{DAC} PCM5102A
+eingesetzt, der einen sauberen analogen Line-Ausgang \cite{ti_pcm510xa_datasheet_2015} über eine 3,5-mm-Klinkenbuchse für den externen
+Kopfhörerverstärker bereitstellt.
+Für die akustische Ankopplung an den Körper wird ein vorhandenes Bruststück eines akustischen
+Stethoskops mit Membran und Bell genutzt \cite{stetho_sweep_2026}. Die Verbindung zum Mikrofon erfolgt über den vorhandenen
+Silikonschlauch sowie einen 3D-gedruckten Adapter direkt am Mikrofon. Dabei tritt ein
+Zielkonflikt auf: Während unkontrollierte Undichtigkeiten tiefe Frequenzen stark dämpfen, führte
+ein vollständig luftdicht abgeschlossener Kanal bei sehr tieffrequenten Druckänderungen (bei 20~Hz
+und darunter, etwa beim Aufsetzen des Bruststücks) zu einer Übersteuerung des Mikrofons. Durch eine
+gezielt eingebrachte Druckausgleichsöffnung von etwa 0,8~mm Durchmesser im Adapter \cite{stetho_vent_decision_2026} kann dieser
+Überdruck gezielt entweichen, was die Übersteuerung reduziert, zugleich jedoch eine kontrollierte
+tieffrequente Dämpfung bewirkt, die im Feinentwurf berücksichtigt wird \cite{stetho_sweep_2026}. % TODO: Druckstöße bei höchstens 20 Hz separat nachweisen. Der Sweep mit unversionierter Firmware erfasst den Frequenzgang, keine Aufsetzvorgänge.
+
+% TODO: Hardware-Blockschaltbild einfügen
+Wie im Hardware-Blockschaltbild dargestellt, werden alle Komponenten an den ESP32-S3 angebunden.
+Über \ac{I2S} sind das Mikrofon als Eingang und der \ac{DAC} als Ausgang angeschlossen. Über
+GPIO-Leitungen werden der Start/Stop-Taster, die rote Fehler-LED sowie der 3-Positions-Filterschalter
+betrieben; zusätzlich wird über eine WS2812-Datenleitung die auf dem Entwicklungsboard integrierte
+RGB-Status-LED angesteuert. Das Lautstärke-Potentiometer ist an einen analogen Eingang (\ac{ADU})
+angebunden, der die Spannung zeit- und wertdiskret erfasst, sodass sich die Lautstärke für den
+Bediener praktisch stufenlos einstellen lässt \cite{stetho_carrier_2026}.
+Da der WLAN-Transceiver im ESP32-S3 und die Leiterplattenantenne auf dem WROOM-1-Modul integriert
+sind \cite{espressif_esp32s3_wroom1_datasheet_v18}, lässt sich für die WLAN-Einrichtung ein eigener Access-Point (Hotspot-Portal) aufspannen,
+über den sich ein Smartphone verbinden kann \cite{stetho_requirements_2026}. Nach erfolgter Einbindung in das lokale WLAN stellt
+der Mikrocontroller darüber die Verbindung zum \ac{FHIR}-Server sowie zu einem \ac{SNTP}-Zeitdienst her.
+
+
+\section{Software- und Schichtenarchitektur}
+% Material: Development/system/architecture/
+%           thesis-material/06-systemarchitektur.md
+
+Für den Softwareaufbau des Forschungsprototyps wird die Firmware in drei Schichten (L0 bis L2)
+aufgeteilt. Auf der untersten Ebene (L0) liegen Zephyr~RTOS, die Hardwaretreiber sowie die
+Plattformkonfiguration, in der unter anderem die Pinbelegung festgelegt wird. Die zweite Schicht
+(L1) bildet die Service-Ebene und umfasst sowohl Hardware-Adapter als auch hardwareunabhängige
+Bibliotheken, wie die selbst entwickelten Bibliotheken für digitale Filterung,
+Herzfrequenzbestimmung sowie die \ac{FHIR}-Kommunikation und den Aufbau der Observations. In der
+obersten Schicht (L2) befindet sich die Businesslogik mit der zentralen Ablaufsteuerung, der
+eigentlichen Audioverarbeitung sowie den Kommunikationsabläufen \cite{stetho_firmware_2026}.
+Diese Aufteilung schafft klare Zuständigkeiten (Separation of Concerns), erleichtert die Wartbarkeit
+und ermöglicht es, die hardwareunabhängigen Bibliotheken in L1 direkt am PC per Unit-Tests ohne
+Hardware zu prüfen \cite{stetho_firmware_2026}. Bei einem Wechsel der Hardwarebasis bleiben die hardwareunabhängigen Module
+und die Ablaufsteuerung unverändert, während lediglich L0 und die betroffenen Adapter angepasst
+werden müssen.
+% TODO: Schichten-/Moduldiagramm einfügen
+
+Betrachtet man erneut die Qualitätsanforderung HF-Q1, teilt sich der Audiostrom in der
+Signalverarbeitung in zwei logisch getrennte Pfade auf. Zum einen gibt es den Hörpfad, den der
+Bediener zu hören bekommt: Das vom Mikrofon aufgenommene Signal durchläuft je nach Stellung des
+3-Positions-Schalters den ausgewählten Hörfilter (oder bleibt im Raw-Modus ungefiltert) sowie die
+Lautstärkeregelung und wird anschließend an den \ac{DAC} weitergegeben, der es über den
+Line-Ausgang ausgibt. Parallel dazu zweigt der Analysepfad direkt vom Rohsignal des Mikrofons ab
+und führt in einen festen Analysefilter für die \ac{BPM}-Berechnung. Durch diese
+Architekturentscheidung kann der Bediener Lautstärke und Hörfilter beliebig verstellen, ohne dass
+das ermittelte Herzfrequenzergebnis verfälscht wird, was die Grundlage zur Erfüllung von HF-Q1
+bildet \cite{stetho_signal_paths_2026}.
+
+Um trotz paralleler Aufgaben ein flüssiges Mithören sicherzustellen (AUD-Q3 und BED-Q2), ist die
+Rechenlast auf getrennte Threads verteilt. Neben dem Kommunikations-Worker rechnet ein eigener
+\ac{BPM}-Worker parallel zur Audiowiedergabe und entkoppelt damit die Herzfrequenzbestimmung vom
+Audio-Thread. Der Audio-Thread besitzt die höchste Priorität unter den Anwendungsthreads (unterhalb
+der Zephyr-System-Workqueue), sodass er die \ac{BPM}-Berechnung jederzeit unterbrechen kann, sobald
+ein neuer Audioblock vom Mikrofon eintrifft. Eine bestehende WLAN-Verbindung darf während des
+Abhörens aktiv bleiben; rechen- und zeitintensive Netzwerkoperationen wie Verbindungsaufbau,
+Reconnect und Datenversand bleiben jedoch während der Auskultation gesperrt und laufen erst nach
+Stop \cite{stetho_firmware_2026}.
+
+Nach dem Drücken der Stopptaste koordiniert die Ablaufsteuerung in L2 den Abschluss der Untersuchung
+mit drei möglichen Ausgängen: Endet die Sitzung vor Ablauf von 15~s, wird sie ohne Übertragung
+abgebrochen (HF-F1). Ab einer Messdauer von mindestens 15~s wertet L2 die Signalqualität des
+\ac{BPM}-Workers aus: Bei geeignetem Signal entsteht eine numerische \ac{FHIR}-Observation mit dem
+ermittelten Herzfrequenzwert, bei unbrauchbarem Signal hingegen eine Observation mit Fehlerstatus
+(\texttt{dataAbsentReason = error}) ohne Zahlenwert \cite{hl7_fhir_r4_observation_2019,hl7_fhir_r4_data_absent_reason_2019,stetho_fhir_messages_2026} (HF-F2 und HF-F3); beide Fälle folgen den
+festgelegten Versandregeln. Wird während des Versands erneut Start gedrückt, bricht L2 die
+Übertragung zugunsten der neuen Untersuchung ab (KOM-F7); während der kurzen Abschlussanalyse des
+\ac{BPM}-Workers wird ein Start hingegen abgewiesen \cite{stetho_firmware_2026}.
+Tritt während einer Untersuchung ein WLAN-Fehler auf, wird dieser erst nach Stop angezeigt und lässt
+sich per Tastendruck quittieren, sodass der Bediener im Offline-Modus weiterhin abhören kann
+(BED-Q2). Bei einem Audiofehler wechselt das Gerät dagegen sofort in einen sicheren Zustand: Der
+Audioausgang wird stummgeschaltet und sämtliche Bedieneingaben bleiben bis zu einem vollständigen
+Neustart gesperrt (BED-F6) \cite{stetho_requirements_2026}.
