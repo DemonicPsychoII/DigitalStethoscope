@@ -8,7 +8,8 @@ that checks the results against data-sheet limits and the design targets of
 
 ```sh
 python run_simulations.py                 # LTspice from C:\Program Files\ADI\LTspice; --ltspice <exe> for another path
-python run_simulations.py --keep <folder> # keeps the netlists, parameter file, logs and waveforms
+python run_simulations.py --keep <folder> # keeps all outputs and full waveforms in a new or empty folder
+python run_simulations.py --full-waveforms # records every trace with automatic waveform retention
 python run_simulations.py --vendor-models <folder>   # adds the converter simulation with TI's model
 ```
 
@@ -18,6 +19,23 @@ them with the data-sheet figures into `params.inc`, runs every netlist once in L
 time, and prints one table: block, quantity, minimum, median and maximum over the runs, the limit and its
 source, and the result. The exit code is 1 if a limit fails. On its first start LTspice asks once whether to
 send usage data; batch runs wait until that dialog is answered.
+
+The runner prints the work folder. By default it keeps the inputs, LTspice logs, per-step measurement
+plots (`.log.raw`) and operating-point output (`.op.raw`) in its temporary work folder. It discards
+the main simulation waveform after reading the log and checking the measurements for that run. It keeps
+the waveform on an execution or log error, a missing measurement for a check, or a failed check. For
+waveform inspection or review, pass `--keep` to retain every waveform, including those from individual
+vendor startup scenarios. Use a new or empty folder for each `--keep` run so existing files are protected.
+
+Automatic runs reduce peak disk use during `power_latch.net` by adding an LTspice `.save` directive to
+the work-folder copy. It records time and `V(3v3)`, `V(power_hold)`, `V(buck_enable)` and `V(press)` for
+the measurements and the normal and forced switch-off plots. Every step remains available in the log.
+Other netlists record their usual waveforms. Use `--full-waveforms` to record every trace while keeping
+automatic cleanup after successful checks. Use `--keep` for full diagnostic waveforms, or combine it
+with `--compact-waveforms` to retain the compact power-latch waveform for review.
+
+Run the runner's tests with `python -m unittest discover -s Product/hardware/simulation`
+from the repository root. The tests use the standard library and exercise the runner without LTspice.
 
 ## Simulations
 
