@@ -1,20 +1,24 @@
 """Runs the circuit simulations of the rev-B board in LTspice and checks the results against their limits.
 
     python run_simulations.py [--ltspice <LTspice.exe>] [--keep <folder>] [--vendor-models <folder>]
-                              [--netlists <name.net> ...]
+                              [--netlists <name.net> ...] [--compact-waveforms | --full-waveforms]
 
 Component values come from the generator's design table (kicad/generator/design.py) and are written into
 params.inc together with the data-sheet figures below; the netlists only refer to them. Every netlist runs
 once in LTspice batch mode, one at a time, in a temporary folder (or --keep). The .meas results of the logs
 are compared with the limits in CHECKS, the calculations in calculated_checks() add the checks that need no
-simulation, and one table is printed. The exit code is 1 if a check fails.
+simulation, and one table is printed. The exit code is 1 if a check fails. The automatic work folder keeps
+logs and inputs, but discards waveforms after successful checks. Use --keep with a new or empty folder
+to retain all waveforms.
 
 --vendor-models names a folder with Texas Instruments' TPS63802 PSpice transient model (TPS63802_TRANS.LIB,
 README.md); its licence keeps it out of the repository. With it, converter_startup.net runs as well. The model
 writes the XOR of its XNOR2 gate as "^", which LTspice reads as a power; the copy in the work folder states the
 same gate as an inequality of the two comparisons. Its scenarios run as separate LTspice runs, because
-LTspice writes the measurements of a stepped run only at its end and one scenario takes up to 40 minutes;
-their waveform files are deleted after each run. --netlists runs only the named netlists.
+LTspice writes the measurements of a stepped run only at its end and one scenario takes up to 40 minutes.
+--netlists runs only the named netlists.
+Automatic runs save only the measurement and review traces for power_latch.net unless --full-waveforms
+is set. --keep records the full waveform unless --compact-waveforms is set.
 """
 
 from __future__ import annotations
@@ -453,19 +457,35 @@ def read_log(path: pathlib.Path) -> tuple[list[dict], dict[str, dict[int, float 
 
 
 def run_ltspice(ltspice: pathlib.Path, work: pathlib.Path, netlist: str, time_limit: int):
-    log = work / netlist.replace(".net", ".log")
-    log.unlink(missing_ok=True)
+    log = (work / netlist).with_suffix(".log")
+    messages = []
     try:
-        subprocess.run([str(ltspice), "-b", str(work / netlist)], cwd=work, timeout=time_limit, capture_output=True)
-    except subprocess.TimeoutExpired:
-        print(f"{netlist}: stopped after {time_limit} s")
-    if not log.exists():
+        process = subprocess.run([str(ltspice), "-b", str(work / netlist)], cwd=work,
+                                 timeout=time_limit, capture_output=True)
+    except subprocess.TimeoutExpired as error:
+        messages.append(f"stopped after {time_limit} s")
+        process = error
+    else:
+        if process.returncode:
+            messages.append(f"LTspice exited with status {process.returncode}")
+    if messages:
+        print(f"{netlist}: {messages[0]}", flush=True)
+    has_log = log.is_file()
+    if not has_log:
         print(f"{netlist}: LTspice wrote no log")
-        return [], {}, ["no log"]
-    return read_log(log)
+        messages.append("no log")
+    if messages:
+        for output in (process.stdout, process.stderr):
+            if output:
+                print(output.decode(errors="replace"), file=sys.stderr)
+    if not has_log:
+        return [], {}, messages
+    steps, measurements, errors = read_log(log)
+    return steps, measurements, messages + errors
 
 
-def run_scenarios_separately(ltspice: pathlib.Path, work: pathlib.Path, netlist: str, time_limit: int):
+def run_scenarios_separately(ltspice: pathlib.Path, work: pathlib.Path, netlist: str, time_limit: int,
+                             *, keep_waveforms: bool, checks: list[Check], setpoint_shift: dict[str, float]):
     """Runs every scenario of a stepped netlist on its own and merges the results as steps of one run."""
     text = (work / netlist).read_text(encoding="utf-8")
     steps, measurements, errors = [], {}, []
@@ -473,8 +493,11 @@ def run_scenarios_separately(ltspice: pathlib.Path, work: pathlib.Path, netlist:
         name = netlist.replace(".net", f"_scenario_{scenario}.net")
         (work / name).write_text(text.replace(VENDOR_SCENARIO_STEP, f".param scenario={scenario}"), encoding="utf-8")
         _steps, found, messages = run_ltspice(ltspice, work, name, time_limit)
-        (work / name.replace(".net", ".raw")).unlink(missing_ok=True)
-        steps.append({"scenario": float(scenario)})
+        step = {"scenario": float(scenario)}
+        if not keep_waveforms:
+            applicable = [check for check in checks if matches_step(check, step)]
+            discard_waveform(work, name, ([step], found, messages), applicable, setpoint_shift)
+        steps.append(step)
         for measurement, values in found.items():
             measurements.setdefault(measurement, {})[len(steps)] = values.get(1)
         errors += messages
@@ -482,11 +505,15 @@ def run_scenarios_separately(ltspice: pathlib.Path, work: pathlib.Path, netlist:
     return steps, measurements, errors
 
 
+def matches_step(check: Check, step: dict) -> bool:
+    return all(step.get(key) in value if isinstance(value, list) else step.get(key) == value
+               for key, value in check.select.items())
+
+
 def selected_values(check: Check, steps: list[dict], measurement: dict[int, float | None]) -> tuple[list[float], int]:
     values, missing = [], 0
     for index, step in enumerate(steps or [{}], start=1):
-        if any((step.get(key) not in value if isinstance(value, list) else step.get(key) != value)
-               for key, value in check.select.items()):
+        if not matches_step(check, step):
             continue
         result = measurement.get(index)
         if result is None:
@@ -494,6 +521,34 @@ def selected_values(check: Check, steps: list[dict], measurement: dict[int, floa
         else:
             values.append(result * check.scale)
     return values, missing
+
+
+def measurement_result(check: Check, steps: list[dict], measurements: dict, setpoint_shift: dict[str, float]):
+    found, missing = selected_values(check, steps, measurements.get(check.measurement, {}))
+    found = [value + setpoint_shift[check.setpoint] for value in found]
+    if not found:
+        return found, "NO RESULT", missing
+    if check.low is None and check.high is None:
+        return found, "info", missing
+    low_ok = check.low is None or min(found) >= check.low
+    high_ok = check.high is None or max(found) <= check.high
+    return found, "pass" if low_ok and high_ok and not missing else "FAIL", missing
+
+
+def discard_waveform(work: pathlib.Path, netlist: str, result: tuple, checks: list[Check],
+                     setpoint_shift: dict[str, float]) -> None:
+    steps, measurements, errors = result
+    if errors:
+        return
+    for check in checks:
+        _, verdict, missing = measurement_result(check, steps, measurements, setpoint_shift)
+        if verdict in {"FAIL", "NO RESULT"} or missing:
+            return
+    waveform = (work / netlist).with_suffix(".raw")
+    try:
+        waveform.unlink(missing_ok=True)
+    except OSError as error:
+        print(f"Could not remove waveform {waveform}: {error}", file=sys.stderr)
 
 
 def output_voltages(values: dict[str, float]) -> tuple[float, float, float]:
@@ -563,17 +618,33 @@ def calculated_checks(values: dict[str, float]) -> list[tuple]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--ltspice", type=pathlib.Path)
-    parser.add_argument("--keep", type=pathlib.Path)
+    parser.add_argument("--keep", type=pathlib.Path, help="retain all outputs in a new or empty folder")
+    waveform_options = parser.add_mutually_exclusive_group()
+    waveform_options.add_argument("--compact-waveforms", action="store_true",
+                                  help="record only measurement and review traces for power_latch.net, even with --keep")
+    waveform_options.add_argument("--full-waveforms", action="store_true",
+                                  help="record every trace in automatic work folders")
     parser.add_argument("--vendor-models", type=pathlib.Path)
     parser.add_argument("--netlists", nargs="+")
     arguments = parser.parse_args()
     ltspice = arguments.ltspice or next((path for path in LTSPICE_CANDIDATES if path.exists()), None)
     if ltspice is None:
         raise SystemExit("LTspice.exe not found; pass --ltspice")
-    work = arguments.keep.resolve() if arguments.keep else pathlib.Path(tempfile.mkdtemp(prefix="board-simulation-"))
-    work.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(HERE / "models", work / "models", dirs_exist_ok=True)
+    keep_waveforms = arguments.keep is not None
+    compact_waveforms = arguments.compact_waveforms or not (keep_waveforms or arguments.full_waveforms)
+    if keep_waveforms:
+        work = arguments.keep.resolve()
+        work.mkdir(parents=True, exist_ok=True)
+        if any(work.iterdir()):
+            parser.error(f"--keep requires a new or empty folder: {work}")
+    else:
+        work = pathlib.Path(tempfile.mkdtemp(prefix="board-simulation-"))
+    # Creating the models directory reserves the work folder if two invocations choose it at once.
+    shutil.copytree(HERE / "models", work / "models")
+    print(f"work folder: {work}", file=sys.stderr, flush=True)
     values = write_parameters(work)
+    lowest, nominal, highest = output_voltages(values)
+    setpoint_shift = {"": 0.0, "lowest": lowest - nominal, "highest": highest - nominal}
     results = {}
     netlists = [netlist for netlist in NETLISTS if not arguments.netlists or netlist in arguments.netlists]
     for netlist, model in VENDOR_NETLISTS.items():
@@ -587,40 +658,41 @@ def main() -> int:
         (work / model).write_text(text.replace(XNOR_IN_PSPICE, XNOR_IN_LTSPICE), encoding="latin-1")
         netlists.append(netlist)
     for netlist in netlists:
-        shutil.copyfile(HERE / netlist, work / netlist)
+        source = HERE / netlist
+        destination = work / netlist
+        if compact_waveforms and netlist == "power_latch.net":
+            title, newline, body = source.read_bytes().partition(b"\n")
+            line_end = b"\r\n" if title.endswith(b"\r") else b"\n"
+            # Keep the .meas operands and the traces used to plot the normal and forced switch-off.
+            save = b".save V(3v3) V(power_hold) V(buck_enable) V(press)"
+            destination.write_bytes(title + newline + save + line_end + body)
+        else:
+            shutil.copyfile(source, destination)
+        checks = [check for check in CHECKS if check.netlist == netlist]
         if netlist in VENDOR_NETLISTS and VENDOR_SCENARIO_STEP in (HERE / netlist).read_text(encoding="utf-8"):
-            results[netlist] = run_scenarios_separately(ltspice, work, netlist, 2 * 3600)
+            results[netlist] = run_scenarios_separately(ltspice, work, netlist, 2 * 3600,
+                                                       keep_waveforms=keep_waveforms, checks=checks,
+                                                       setpoint_shift=setpoint_shift)
         else:
             results[netlist] = run_ltspice(ltspice, work, netlist, 2 * 3600 if netlist in VENDOR_NETLISTS else 1800)
+            if not keep_waveforms:
+                discard_waveform(work, netlist, results[netlist], checks, setpoint_shift)
         steps, measurements, errors = results[netlist]
         print(f"{netlist}: {max(len(steps), 1)} steps, measurements {sorted(measurements)}" + (f", messages {errors[:3]}" if errors else ""))
 
     rows = []
     failed = False
-    lowest, nominal, highest = output_voltages(values)
-    setpoint_shift = {"": 0.0, "lowest": lowest - nominal, "highest": highest - nominal}
     for check in CHECKS:
         if check.netlist not in results:
             rows.append((check.block, check.quantity, None, None, None, check.low, check.high, check.unit, check.source,
                          "not run", 0))
             continue
-        steps, measurements, _errors = results.get(check.netlist, ([], {}, []))
-        found, missing = selected_values(check, steps, measurements.get(check.measurement, {}))
-        found = [value + setpoint_shift[check.setpoint] for value in found]
-        if not found:
-            verdict = "NO RESULT"
-            failed = True
-            rows.append((check.block, check.quantity, None, None, None, check.low, check.high, check.unit, check.source, verdict, missing))
-            continue
-        low_ok = check.low is None or min(found) >= check.low
-        high_ok = check.high is None or max(found) <= check.high
-        if check.low is None and check.high is None:
-            verdict = "info"
-        else:
-            verdict = "pass" if low_ok and high_ok and not missing else "FAIL"
-        failed |= verdict == "FAIL"
+        steps, measurements, _errors = results[check.netlist]
+        found, verdict, missing = measurement_result(check, steps, measurements, setpoint_shift)
+        failed |= verdict in {"FAIL", "NO RESULT"}
         ordered = sorted(found)
-        rows.append((check.block, check.quantity, ordered[0], ordered[len(ordered) // 2], ordered[-1], check.low, check.high,
+        minimum, median, maximum = (ordered[0], ordered[len(ordered) // 2], ordered[-1]) if ordered else (None, None, None)
+        rows.append((check.block, check.quantity, minimum, median, maximum, check.low, check.high,
                      check.unit, check.source, verdict, missing))
     for block, quantity, minimum, typical, maximum, low, high, unit, source in calculated_checks(values):
         if low is None and high is None:
