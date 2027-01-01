@@ -147,6 +147,8 @@ class WaveformRetentionTests(unittest.TestCase):
             self.assertEqual(log.read_text(encoding="ascii"), MEASUREMENT_LOG)
             self.assertEqual(run_simulations.read_log(log)[1], {"marker": {1: 2, 2: 2.5}})
         self.assertEqual(self.stdout.getvalue().count("| test | pass |"), 2)
+        self.assertIn(f"{STARTUP}: not run", self.stdout.getvalue())
+        self.assertEqual(self.stdout.getvalue().count("| test | not run |"), 1)
 
     def test_keep_retains_regular_and_all_split_vendor_waveforms(self):
         keep = self.root / "review"
@@ -235,6 +237,27 @@ class WaveformRetentionTests(unittest.TestCase):
         self.assertEqual(len(list(work.glob("*.log"))), 6)
         self.assertIn("| 2 | 2 | 4 | 1 … 3 | V | test | FAIL |", self.stdout.getvalue())
 
+    def test_failed_scenario_with_passing_readings_fails_the_batch(self):
+        vendor = self.root / "vendor"
+        vendor.mkdir()
+        (vendor / "TPS63802_TRANS.LIB").touch()
+        failed_scenario = "converter_startup_scenario_2"
+
+        def simulate(command, **options):
+            failed = pathlib.Path(command[-1]).stem == failed_scenario
+            voltage = 2.5 if failed else 2
+            self.write_outputs(command, f"marker: V(test)={voltage}\n")
+            return subprocess.CompletedProcess(command, 7 if failed else 0)
+
+        status = self.run_batch(simulate, "--vendor-models", str(vendor), "--netlists", STARTUP)
+        work = self.automatic_folder()
+        self.assertEqual(list(work.glob("*.raw")), [work / f"{failed_scenario}.raw"])
+        self.assertEqual(len(list(work.glob("*.log"))), 6)
+        self.assertIn(f"{failed_scenario}.net: LTspice exited with status 7", self.stdout.getvalue())
+        self.assertIn(f"{STARTUP}: 6 steps", self.stdout.getvalue())
+        self.assertIn("| 2 | 2 | 2.5 | 1 … 3 | V | test | pass |", self.stdout.getvalue())
+        self.assertEqual(status, 1)
+
     def test_existing_keep_directory_is_protected(self):
         keep = self.root / "existing"
         keep.mkdir()
@@ -250,14 +273,15 @@ class WaveformRetentionTests(unittest.TestCase):
         simulate.assert_not_called()
         self.assertEqual({path.name: path.read_bytes() for path in keep.iterdir()}, files)
 
-    def test_failures_preserve_waveform_and_available_log(self):
-        for failure, log, process_message, exit_code in (
-            ("missing log", None, "no log", 1),
-            ("log error", MEASUREMENT_LOG + "\nERROR: engine diagnostic\n", "engine diagnostic", 0),
-            ("timeout", MEASUREMENT_LOG, "stopped after 1800 s", 0),
-            ("nonzero exit", MEASUREMENT_LOG, "LTspice exited with status 7", 0),
-            ("missing measurement", MEASUREMENT_LOG.replace("2.5", "FAIL'ed"), "without a result", 1),
-            ("non-finite measurement", MEASUREMENT_LOG.replace("2.5", "NaN"), "without a result", 1),
+    def test_failures_preserve_evidence_and_survive_a_later_success(self):
+        for failure, log, process_message in (
+            ("missing log", None, "no log"),
+            ("log error", MEASUREMENT_LOG + "\nERROR: engine diagnostic\n", "engine diagnostic"),
+            ("singular matrix", MEASUREMENT_LOG + "\nSingular matrix\n", "Singular matrix"),
+            ("timeout", MEASUREMENT_LOG, "stopped after 1800 s"),
+            ("nonzero exit", MEASUREMENT_LOG, "LTspice exited with status 7"),
+            ("missing measurement", MEASUREMENT_LOG.replace("2.5", "FAIL'ed"), "without a result"),
+            ("non-finite measurement", MEASUREMENT_LOG.replace("2.5", "NaN"), "without a result"),
         ):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory(dir=self.root) as case:
                 self.arguments[:] = self.arguments[:3]
@@ -267,6 +291,9 @@ class WaveformRetentionTests(unittest.TestCase):
                 self.stderr.truncate()
 
                 def simulate(command, **options):
+                    if pathlib.Path(command[-1]).name == SECOND:
+                        self.write_outputs(command)
+                        return subprocess.CompletedProcess(command, 0)
                     self.write_outputs(command, log)
                     if failure == "timeout":
                         raise subprocess.TimeoutExpired(command, options["timeout"], stderr=b"timeout details")
@@ -277,14 +304,19 @@ class WaveformRetentionTests(unittest.TestCase):
                     return subprocess.CompletedProcess(command, 0)
 
                 with mock.patch.object(tempfile, "tempdir", case):
-                    self.assertEqual(self.run_batch(simulate, "--netlists", FIRST), exit_code)
+                    status = self.run_batch(simulate)
                 work, = pathlib.Path(case).glob("board-simulation-*")
                 self.assertEqual((work / FIRST).with_suffix(".raw").read_bytes(), WAVEFORM)
+                self.assertFalse((work / SECOND).with_suffix(".raw").exists())
+                self.assertEqual((work / SECOND).with_suffix(".log").read_text(encoding="ascii"), MEASUREMENT_LOG)
                 if log is not None:
                     self.assertEqual((work / FIRST).with_suffix(".log").read_text(encoding="ascii"), log)
+                if failure in {"log error", "singular matrix", "timeout", "nonzero exit"}:
+                    self.assertEqual(self.stdout.getvalue().count("| 2 | 2.5 | 2.5 | 1 … 3 | V | test | pass |"), 2)
                 self.assertIn(process_message, self.stdout.getvalue())
                 if failure in {"timeout", "nonzero exit", "missing log"}:
                     self.assertIn("details", self.stderr.getvalue())
+                self.assertEqual(status, 1)
 
     def test_locked_waveform_reports_cleanup_failure_and_keeps_results(self):
         def simulate(command, **options):

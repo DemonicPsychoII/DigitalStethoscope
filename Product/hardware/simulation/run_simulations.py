@@ -3,13 +3,14 @@
     python run_simulations.py [--ltspice <LTspice.exe>] [--keep <folder>] [--vendor-models <folder>]
                               [--netlists <name.net> ...] [--compact-waveforms | --full-waveforms]
 
-Component values come from the generator's design table (kicad/generator/design.py) and are written into
-params.inc together with the data-sheet figures below; the netlists only refer to them. Every netlist runs
-once in LTspice batch mode, one at a time, in a temporary folder (or --keep). The .meas results of the logs
-are compared with the limits in CHECKS, the calculations in calculated_checks() add the checks that need no
-simulation, and one table is printed. The exit code is 1 if a check fails. The automatic work folder keeps
-logs and inputs, but discards waveforms after successful checks. Use --keep with a new or empty folder
-to retain all waveforms.
+The runner writes component values from the generator's design table (kicad/generator/design.py) and
+the data-sheet figures below into params.inc. LTspice runs the selected netlists one at a time in batch
+mode. The runner compares the .meas readings with the limits in CHECKS and prints them in one table
+with the results of calculated_checks(). A failed check, LTspice execution error, missing log or
+detected log error sets exit code 1 even if all available readings pass.
+
+The temporary work folder keeps the inputs and logs. The runner discards waveforms only for successful
+runs with complete checks. Use --keep with a new or empty folder to retain all waveforms.
 
 --vendor-models names a folder with Texas Instruments' TPS63802 PSpice transient model (TPS63802_TRANS.LIB,
 README.md); its licence keeps it out of the repository. With it, converter_startup.net runs as well. The model
@@ -705,6 +706,7 @@ def main() -> int:
         text = source.read_text(encoding="latin-1")
         (work / model).write_text(text.replace(XNOR_IN_PSPICE, XNOR_IN_LTSPICE), encoding="latin-1")
         netlists.append(netlist)
+    failed = False
     for netlist in netlists:
         source = HERE / netlist
         destination = work / netlist
@@ -726,10 +728,10 @@ def main() -> int:
             if not keep_waveforms:
                 discard_waveform(work, netlist, results[netlist], checks, setpoint_shift)
         steps, measurements, errors = results[netlist]
+        failed |= bool(errors)
         print(f"{netlist}: {max(len(steps), 1)} steps, measurements {sorted(measurements)}" + (f", messages {errors[:3]}" if errors else ""))
 
     rows = []
-    failed = False
     for check in CHECKS:
         if check.netlist not in results:
             rows.append((check.block, check.quantity, None, None, None, check.low, check.high, check.unit, check.source,
