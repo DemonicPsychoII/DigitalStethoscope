@@ -528,10 +528,11 @@ def selected_values(check: Check, steps: list[dict], measurement: dict[int, floa
         if not matches_step(check, step):
             continue
         result = measurement.get(index)
-        if result is None:
+        value = result * check.scale if result is not None else None
+        if value is None or not math.isfinite(value):
             missing += 1
         else:
-            values.append(result * check.scale)
+            values.append(value)
     return values, missing
 
 

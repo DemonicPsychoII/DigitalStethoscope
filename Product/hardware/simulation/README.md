@@ -23,9 +23,10 @@ send usage data; batch runs wait until that dialog is answered.
 The runner prints the work folder. By default it keeps the inputs, LTspice logs, per-step measurement
 plots (`.log.raw`) and operating-point output (`.op.raw`) in its temporary work folder. It discards
 the main simulation waveform after reading the log and checking the measurements for that run. It keeps
-the waveform on an execution or log error, a missing measurement for a check, or a failed check. For
-waveform inspection or review, pass `--keep` to retain every waveform, including those from individual
-vendor startup scenarios. Use a new or empty folder for each `--keep` run so existing files are protected.
+the waveform on an execution or log error, a missing measurement for a check, or a failed check.
+Non-finite readings count as missing. For waveform inspection or review, pass `--keep` to retain
+every waveform, including those from individual vendor startup scenarios. Use a new or empty folder
+for each `--keep` run so existing files are protected.
 
 Automatic runs reduce peak disk use during `power_latch.net` by adding an LTspice `.save` directive to
 the work-folder copy. It records time and `V(3v3)`, `V(power_hold)`, `V(buck_enable)` and `V(press)` for

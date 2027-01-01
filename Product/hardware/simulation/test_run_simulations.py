@@ -51,12 +51,14 @@ class ChargerTests(unittest.TestCase):
         check, = [item for item in run_simulations.CHECKS if item.measurement == "cell_charge_current"
                   and item.high is not None]
         steps = [{"scenario": 2, "usb": 1}, {"scenario": 7, "usb": 1}]
-        for reading, expected in ((0.450, "pass"), (0.450001, "FAIL"), (None, "FAIL")):
+        for reading, expected, missing_count in ((0.450, "pass", 0), (0.450001, "FAIL", 0), (None, "FAIL", 1),
+                                                 (float("nan"), "FAIL", 1), (float("-inf"), "FAIL", 1),
+                                                 (float("inf"), "FAIL", 1)):
             with self.subTest(reading=reading):
                 measurements = {"cell_charge_current": {1: 0.441, 2: reading}}
                 _, verdict, missing = run_simulations.measurement_result(check, steps, measurements, {"": 0.0})
                 self.assertEqual(verdict, expected)
-                self.assertEqual(missing, int(reading is None))
+                self.assertEqual(missing, missing_count)
 
     def test_missing_current_reduction_fails_the_minimum_input_corner(self):
         with mock.patch.object(run_simulations, "charge_ceiling", side_effect=lambda request, limit, load: request):
@@ -255,6 +257,7 @@ class WaveformRetentionTests(unittest.TestCase):
             ("timeout", MEASUREMENT_LOG, "stopped after 1800 s", 0),
             ("nonzero exit", MEASUREMENT_LOG, "LTspice exited with status 7", 0),
             ("missing measurement", MEASUREMENT_LOG.replace("2.5", "FAIL'ed"), "without a result", 1),
+            ("non-finite measurement", MEASUREMENT_LOG.replace("2.5", "NaN"), "without a result", 1),
         ):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory(dir=self.root) as case:
                 self.arguments[:] = self.arguments[:3]
