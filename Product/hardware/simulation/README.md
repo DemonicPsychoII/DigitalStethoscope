@@ -15,10 +15,17 @@ python run_simulations.py --vendor-models <folder>   # adds the converter simula
 
 Python 3.10 or later with the standard library and LTspice 24 or later. The runner reads the component
 values from the generator's design table [`kicad/generator/design.py`](../kicad/generator/design.py), writes
-them with the data-sheet figures into `params.inc`, runs every netlist once in LTspice batch mode, one at a
-time, and prints one table: block, quantity, minimum, median and maximum over the runs, the limit and its
-source, and the result. The exit code is 1 if a limit fails. On its first start LTspice asks once whether to
-send usage data; batch runs wait until that dialog is answered.
+them with the data-sheet figures into `params.inc` and runs the selected netlists one at a time in LTspice
+batch mode. One table shows the block, quantity, minimum, median and maximum over the runs, the limit
+and its source, and the result. On its first start LTspice asks once whether to send usage data.
+Batch runs wait until that dialog is answered.
+
+The runner exits with code 1 if a check reports `FAIL` or `NO RESULT`, or if any LTspice run fails.
+A nonzero exit, a timeout, a missing log or an error detected in the log counts as a failed run.
+This applies to each converter startup scenario. The runner continues with the remaining runs and
+reports the available readings, so the table can show passing measurements even when the batch fails.
+Checks excluded by `--netlists` or skipped because the vendor model is absent appear as `not run` and
+do not cause failure.
 
 The runner prints the work folder. By default it keeps the inputs, LTspice logs, per-step measurement
 plots (`.log.raw`) and operating-point output (`.op.raw`) in its temporary work folder. It discards
