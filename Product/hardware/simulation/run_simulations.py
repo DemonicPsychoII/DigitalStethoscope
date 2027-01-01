@@ -129,6 +129,13 @@ DATASHEET_FIGURES = {
     "coupling_tolerance": (0.2, "GRM31 ...M (+-20 %)"),
 }
 
+# BQ25185 Table 6-1, 4.2 V settings only. Section 5.5 gives minimum, typical and maximum ILIM at VIN = 5 V.
+INPUT_LIMITS_MILLIAMPERES = {
+    24e3: (80.0, 90.0, 98.0),
+    18e3: (450.0, 475.0, 498.0),
+    13e3: (995.0, 1050.0, 1100.0),
+}
+
 # Resistance at 0 C from the resistance-temperature table, B25/50 from the table's R(50 C) and the tolerances of R25
 # and B: RT2 from TDK's characteristic 8016 (TDK), RT1 from Murata's NCP15XV103 table (MURATA).
 NTC_TABLES = {
@@ -277,6 +284,9 @@ CHECKS = [
           "cell_charge_current", {"scenario": [1, 2], "usb": 1}, 5.0, None, "mA", "charging works with the detector fitted", scale=1e3),
     Check("4 Cell input", "dead pack (0 V, protection open) with USB: charge current into the pack", "reverse_cell.net",
           "cell_charge_current", {"scenario": 7, "usb": 1}, 5.0, None, "mA", "the charger wakes a deeply discharged pack", scale=1e3),
+    Check("6 Charger", "nominal cell current with USB, forward cell or dead pack", "reverse_cell.net",
+          "cell_charge_current", {"scenario": [1, 2, 3, 7], "usb": 1}, None, 450.0, "mA",
+          "DESIGN nominal request fits minimum ILIM before SYS load (BQ25185 §5.5)", scale=1e3),
     Check("4 Cell input", "reversed cell -2.5 to -4.2 V with USB: charger current through Q3", "reverse_cell.net",
           "q3_current", {"scenario": [4, 5, 6], "usb": 1}, None, 0.01, "mA", "no charge current into a reversed cell (finding A4)", scale=1e3),
     Check("4 Cell input", "reversed cell with USB: CE (charging stopped)", "reverse_cell.net", "charge_enable_end",
@@ -416,6 +426,8 @@ def write_parameters(folder: pathlib.Path) -> dict[str, float]:
     k1, k2, k3 = cubic_fit(DC_BIAS["CL21A226MAQNNN"])
     values.update(c8_k1=k1, c8_k2=k2, c8_k3=k3)
     lines.append(f".param c8_k1={k1:.6g} c8_k2={k2:.6g} c8_k3={k3:.6g}  ; C8 DC bias, Samsung CL21A226MAQNNN")
+    if values["value_R3"] not in INPUT_LIMITS_MILLIAMPERES:
+        raise SystemExit(f"R3 = {values['value_R3']:g} ohm does not select a 4.2 V charging mode (BQ25185 Table 6-1)")
     charge_current = 300.0 / values["value_R4"]
     values["charge_current"] = charge_current
     lines.append(f".param charge_current={charge_current:.6g}  ; BQ25185 §6.1.1.4 ICHG = 300 A ohm / R4")
@@ -559,6 +571,50 @@ def output_voltages(values: dict[str, float]) -> tuple[float, float, float]:
     return min(outputs), feedback * (1 + r8 / r9), max(outputs)
 
 
+def charge_ceiling(request: float, input_limit: float, system_load: float) -> float:
+    """Upper bound in mA. SYS has priority and the cell can supplement an overloaded input (BQ25185 §6.3.2–3)."""
+    return min(request, max(0.0, input_limit - system_load))
+
+
+def charger_checks(values: dict[str, float]) -> list[tuple]:
+    input_limits = INPUT_LIMITS_MILLIAMPERES[values["value_R3"]]
+    current = values["charge_current"] * 1e3
+    tolerance = values["resistor_tolerance"]
+    lowest_setpoint = current / (1 + tolerance)
+    highest_setpoint = current / (1 - tolerance)
+    lowest_request = lowest_setpoint * 0.9
+    highest_request = highest_setpoint * 1.1
+    rows = [
+        ("6 Charger", "input limit at U3 from fitted R3, VIN = 5 V", *input_limits, 450.0, 500.0, "mA",
+         "DESIGN ILIM500 at 4.2 V, BQ25185 Table 6-1 and §5.5"),
+        ("6 Charger", "fast-charge setpoint before SYS load, typical KISET and R4 +-1 %",
+         lowest_setpoint, current, highest_setpoint, None, 450.0, "mA",
+         "DESIGN nominal request fits minimum ILIM (BQ25185 §5.5 and §6.1.1.4)"),
+        ("6 Charger", "charge current ICHG from R4, accuracy +-10 %", current * 0.9, current, current * 1.1, None, 1920.0,
+         "mA", "BQ25185 §6.1.1.4, §5.5 ICHG_ACC; CELL 1.0 C of 1920 mAh"),
+        ("6 Charger", "unlimited request including R4 +-1 % and ICHG accuracy +-10 %",
+         lowest_request, current, highest_request, None, 1920.0, "mA", "CELL 1.0 C of 1920 mAh"),
+    ]
+    # At minimum ILIM the input has to cover both SYS and the regulated charge current.
+    for load in (0, 360):
+        allocated = [load + charge_ceiling(request, input_limits[0], load)
+                     for request in (lowest_request, current, highest_request)]
+        rows.append(("6 Charger", f"SYS {load} mA plus charging at minimum ILIM, R4 and ICHG corners",
+                     *allocated, None, 450.0, "mA", "BQ25185 §5.5 ILIM500 minimum and §6.3.2 SYS priority"))
+    # Higher ILIM devices can deliver more than 450 mA to the cell.
+    for request, setting, load in ((current * 1.1, "nominal R4", 0), (highest_request, "R4 -1 %", 0),
+                                   (highest_request, "R4 -1 %", 360)):
+        ceilings = [charge_ceiling(request, limit, load) for limit in input_limits]
+        rows.append(("6 Charger", f"charge ceiling at ICHG +10 %, {setting}, SYS {load} mA", *ceilings, None, None,
+                     "mA", "BQ25185 §6.3.2, ILIM minimum / typical / maximum, DESIGN USB budget"))
+    lowest_charge_current = charge_ceiling(lowest_request, input_limits[0], 0)
+    constant_current_time = 1920.0 / lowest_charge_current * 60
+    rows.append(("6 Charger", "constant-current time for 1920 mAh, R4 +1 %, ICHG -10 %, minimum ILIM, SYS 0 mA",
+                 constant_current_time, constant_current_time, constant_current_time, None, 360.0, "min",
+                 "BQ25185 §5.5 tMAXCHG 360 min safety timer; CELL 1920 mAh typical"))
+    return rows
+
+
 def calculated_checks(values: dict[str, float]) -> list[tuple]:
     """Checks by calculation: (block, quantity, minimum, typical, maximum, low, high, unit, source)."""
     rows = []
@@ -581,16 +637,7 @@ def calculated_checks(values: dict[str, float]) -> list[tuple]:
                  values["input_capacitance_minimum"] * 1e6, values["value_C5"] * (1 + interpolate(DC_BIAS["CL10A226MQ8NRN"], 4.5) / 100) * 1e6,
                  values["input_capacitance_maximum"] * 1e6, 4.0, None, "uF",
                  "TPS63802 §8.3 4 uF effective minimum; Samsung DC-bias data of CL10A226MQ8NRN"))
-    current = values["charge_current"] * 1e3
-    rows.append(("6 Charger", "charge current ICHG from R4, accuracy +-10 %", current * 0.9, current, current * 1.1, None, 1920.0,
-                 "mA", "BQ25185 §6.1.1.4, §5.5 ICHG_ACC; CELL 1.0 C of 1920 mAh"))
-    rows.append(("6 Charger", "charge current ICHG against the input limit (minimum 450 mA)", current * 0.9, current, current * 1.1,
-                 None, 450.0, "mA", "BQ25185 §5.5 ILIM 450 mA minimum at the 500 mA setting"))
-    lowest_charge_current = min(current * 0.9, 450.0)
-    constant_current_time = 1920.0 / lowest_charge_current * 60
-    rows.append(("6 Charger", "constant-current time of 1920 mAh at the lowest charge current (ICHG -10 % or the input limit)",
-                 constant_current_time, constant_current_time, constant_current_time, None, 360.0, "min",
-                 "BQ25185 §5.5 tMAXCHG 360 min safety timer; CELL 1920 mAh typical"))
+    rows.extend(charger_checks(values))
     for temperature, current in (("25 C", 0.35), ("55 C", 2.96), ("85 C", 25.0)):
         rows.append(("4 Cell input", f"off-state current added by D8 (reverse current at about 3.3 V), {temperature}",
                      current, current, current, None, None, "uA",
@@ -711,6 +758,10 @@ def main() -> int:
     for block, quantity, minimum, typical, maximum, low, high, unit, source, verdict, missing in rows:
         limit = f"{number(low)} … {number(high)}"
         note = f" ({missing} runs without a result)" if missing else ""
+        if low is not None and minimum is not None and minimum < low and number(minimum) == number(low):
+            note += f" ({minimum} < {low} {unit})"
+        if high is not None and maximum is not None and maximum > high and number(maximum) == number(high):
+            note += f" ({maximum} > {high} {unit})"
         print(f"| {block} | {quantity} | {number(minimum)} | {number(typical)} | {number(maximum)} | {limit} | {unit} | {source} | {verdict}{note} |")
     print(f"\nwork folder: {work}")
     return 1 if failed else 0
