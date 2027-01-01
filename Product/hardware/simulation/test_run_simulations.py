@@ -1,4 +1,5 @@
 import contextlib
+import dataclasses
 import io
 import pathlib
 import subprocess
@@ -15,6 +16,75 @@ STARTUP = "converter_startup.net"
 POWER_LATCH = "power_latch.net"
 WAVEFORM = b"waveform data"
 MEASUREMENT_LOG = ".step load=16\n.step load=32\nMeasurement: marker\n step value\n  1 2\n  2 2.5\n"
+
+
+class ChargerTests(unittest.TestCase):
+    def calculate(self, **resistors: str) -> tuple[int, str]:
+        parts = [dataclasses.replace(part, value=resistors.get(part.reference, part.value))
+                 for part in run_simulations.design.PARTS]
+        with (tempfile.TemporaryDirectory() as folder, mock.patch.object(tempfile, "tempdir", folder),
+              mock.patch.object(run_simulations.design, "PARTS", parts),
+              mock.patch.object(run_simulations, "NETLISTS", []),
+              mock.patch.object(run_simulations.sys, "argv", ["run_simulations.py", "--ltspice", "LTspice.exe"]),
+              contextlib.redirect_stdout(io.StringIO()) as output, contextlib.redirect_stderr(io.StringIO())):
+            status = run_simulations.main()
+            return status, output.getvalue()
+
+    def test_revision_b_keeps_the_unlimited_request_and_checks_the_input_budget(self):
+        status, output = self.calculate()
+        self.assertEqual(status, 0)
+        self.assertIn("| 397.1 | 441.2 | 485.3 | - … 1920 | mA |", output)
+        self.assertIn("| 393.1 | 441.2 | 490.2 | - … 1920 | mA |", output)
+        self.assertIn("| 436.8 | 441.2 | 445.6 | - … 450 | mA |", output)
+        self.assertIn("| 450 | 475 | 498 | 450 … 500 | mA |", output)
+        self.assertIn("| 450 | 475 | 485.3 |", output)
+        self.assertIn("| 450 | 475 | 490.2 |", output)
+        self.assertIn("| 90 | 115 | 138 |", output)
+        self.assertIn("| 293 | 293 | 293 | - … 360 | min |", output)
+
+    def test_system_load_has_priority_even_when_it_consumes_the_entire_input(self):
+        for load, expected in ((0, 441), (9, 441), (10, 440), (360, 90), (450, 0), (600, 0)):
+            with self.subTest(load=load):
+                self.assertEqual(run_simulations.charge_ceiling(441, 450, load), expected)
+
+    def test_nominal_cell_current_must_be_present_and_within_the_input_budget(self):
+        check, = [item for item in run_simulations.CHECKS if item.measurement == "cell_charge_current"
+                  and item.high is not None]
+        steps = [{"scenario": 2, "usb": 1}, {"scenario": 7, "usb": 1}]
+        for reading, expected, missing_count in ((0.450, "pass", 0), (0.450001, "FAIL", 0), (None, "FAIL", 1),
+                                                 (float("nan"), "FAIL", 1), (float("-inf"), "FAIL", 1),
+                                                 (float("inf"), "FAIL", 1)):
+            with self.subTest(reading=reading):
+                measurements = {"cell_charge_current": {1: 0.441, 2: reading}}
+                _, verdict, missing = run_simulations.measurement_result(check, steps, measurements, {"": 0.0})
+                self.assertEqual(verdict, expected)
+                self.assertEqual(missing, missing_count)
+
+    def test_missing_current_reduction_fails_the_minimum_input_corner(self):
+        with mock.patch.object(run_simulations, "charge_ceiling", side_effect=lambda request, limit, load: request):
+            status, output = self.calculate()
+        self.assertEqual(status, 1)
+        self.assertRegex(output, r"SYS 0 mA.*490\.2 .* … 450 .*FAIL")
+        self.assertRegex(output, r"SYS 360 mA.*850\.2 .* … 450 .*FAIL")
+
+    def test_wrong_input_setting_fails_even_with_a_valid_charge_setpoint(self):
+        for resistance in ("13k", "24k"):
+            with self.subTest(resistance=resistance):
+                status, output = self.calculate(R3=resistance)
+                self.assertEqual(status, 1)
+                self.assertRegex(output, r"R3.*450 … 500.*FAIL")
+
+    def test_other_voltage_and_open_input_setting_cannot_use_the_charging_model(self):
+        for resistance in ("75k", "220k"):
+            with self.subTest(resistance=resistance), self.assertRaisesRegex(SystemExit, r"R3.*4\.2 V"):
+                self.calculate(R3=resistance)
+
+    def test_input_limiting_cannot_mask_an_excessive_setpoint_or_a_slow_charge(self):
+        for resistance, limit in (("670", "450"), ("150", "1920"), ("1k", "360")):
+            with self.subTest(resistance=resistance):
+                status, output = self.calculate(R4=resistance)
+                self.assertEqual(status, 1)
+                self.assertRegex(output, rf"6 Charger.* … {limit} .*FAIL")
 
 
 class WaveformRetentionTests(unittest.TestCase):
@@ -187,6 +257,7 @@ class WaveformRetentionTests(unittest.TestCase):
             ("timeout", MEASUREMENT_LOG, "stopped after 1800 s", 0),
             ("nonzero exit", MEASUREMENT_LOG, "LTspice exited with status 7", 0),
             ("missing measurement", MEASUREMENT_LOG.replace("2.5", "FAIL'ed"), "without a result", 1),
+            ("non-finite measurement", MEASUREMENT_LOG.replace("2.5", "NaN"), "without a result", 1),
         ):
             with self.subTest(failure=failure), tempfile.TemporaryDirectory(dir=self.root) as case:
                 self.arguments[:] = self.arguments[:3]
@@ -226,6 +297,16 @@ class WaveformRetentionTests(unittest.TestCase):
         self.assertTrue((work / FIRST).with_suffix(".raw").is_file())
         self.assertIn("waveform is busy", self.stderr.getvalue())
         self.assertIn("| test | pass |", self.stdout.getvalue())
+
+    def test_rounding_cannot_hide_a_limit_violation(self):
+        def simulate(command, **options):
+            self.write_outputs(command, MEASUREMENT_LOG.replace("1 2\n  2 2.5", "1 0.99999\n  2 3.00001"))
+            return subprocess.CompletedProcess(command, 0)
+
+        self.assertEqual(self.run_batch(simulate, "--netlists", FIRST), 1)
+        self.assertIn("0.99999 < 1 V", self.stdout.getvalue())
+        self.assertIn("3.00001 > 3 V", self.stdout.getvalue())
+        self.assertTrue((self.automatic_folder() / FIRST).with_suffix(".raw").exists())
 
     def test_log_parsing_exception_preserves_the_log_and_waveform(self):
         malformed = "marker: V(test)=1e\n"

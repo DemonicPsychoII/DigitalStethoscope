@@ -23,9 +23,10 @@ send usage data; batch runs wait until that dialog is answered.
 The runner prints the work folder. By default it keeps the inputs, LTspice logs, per-step measurement
 plots (`.log.raw`) and operating-point output (`.op.raw`) in its temporary work folder. It discards
 the main simulation waveform after reading the log and checking the measurements for that run. It keeps
-the waveform on an execution or log error, a missing measurement for a check, or a failed check. For
-waveform inspection or review, pass `--keep` to retain every waveform, including those from individual
-vendor startup scenarios. Use a new or empty folder for each `--keep` run so existing files are protected.
+the waveform on an execution or log error, a missing measurement for a check, or a failed check.
+Non-finite readings count as missing. For waveform inspection or review, pass `--keep` to retain
+every waveform, including those from individual vendor startup scenarios. Use a new or empty folder
+for each `--keep` run so existing files are protected.
 
 Automatic runs reduce peak disk use during `power_latch.net` by adding an LTspice `.save` directive to
 the work-folder copy. It records time and `V(3v3)`, `V(power_hold)`, `V(buck_enable)` and `V(press)` for
@@ -62,6 +63,39 @@ feedback resistor, the inductance of L1 against the converter's range, the effec
 capacitance from the DC-bias data [17], the charge current set by R4 against the cell and the input limit,
 the off-state current of D8, USB_POWER_SENSE at VBUS 4.4 to 5.5 V, the jack-detect level without a plug,
 upper bounds of the LED currents and the USB-C CC pull-downs.
+
+### Charger current and input budget
+
+The charging configuration has R3 fitted. At 18 kΩ it selects 4.2 V and ILIM500 on U3 pin 7.
+At 5 V on IN, the input limit is 450 mA minimum, 475 mA typical and 498 mA maximum [1, §5.5,
+Table 6-1]. The runner checks this setting against the [rev-B power tree](../design-notes.md#2-power-tree).
+The other 4.2 V settings (24 kΩ and 13 kΩ) fail the input budget. Other voltage settings and an open
+ILIM/VSET pin are outside the charging model. An open pin disables charging on the bench [1, §6.3.6].
+
+R4 on pin 8 sets the requested fast-charge current [1, §6.1.1.4, equation 1]. At typical KISET,
+300 A·Ω / 680 Ω gives 441.2 mA. With R4 (0402WGF6800TCE) at ±1 % [21, §§2.3–2.4] the target
+spans 436.8 to 445.6 mA.
+The runner checks this target and the nominal cell currents in `reverse_cell.net` against the
+450 mA budget before SYS load. That netlist uses the nominal BAT source without input regulation.
+The separate cell check uses the full request before any reduction. At nominal R4 the ±10 % charge
+accuracy gives 397.1 to 485.3 mA [1, §5.5, ICHG_ACC]. Including R4 tolerance gives 393.1 to
+490.2 mA, below the cell's 1.0 C limit [11]. The calculation uses ICHG_ACC as the total charger
+error at a fixed resistance and counts the KISET spread only once.
+
+SYS has priority. The steady-state charging ceiling is the smaller of the request and
+`max(0, ILIM − SYS load)` [1, §§6.1, 6.3.2–3]. At minimum ILIM the runner checks the sum of SYS
+load and regulated charging against 450 mA over the request range. The ceiling rows vary ILIM
+from minimum through typical to maximum. At a 485.3 mA request and zero SYS load the ceilings are
+450, 475 and 485.3 mA. The minimum corner requires 35.3 mA of reduction. At the 360 mA SYS load
+in the USB budget, at most 90, 115 and 138 mA remain. The cell can supplement the input when
+SYS needs more than ILIM. Zero charging then says nothing about discharge current.
+
+The ceilings neglect quiescent current, thermal regulation and input voltage droop. They apply at U3.
+The charge light and other loads connected directly to VBUS draw additional current at J2.
+At zero SYS load, 1920 mAh / 393.1 mA gives about 293 minutes of constant current against the
+360-minute safety timer [1, §§5.5, 6.3.7.7] [11]. Precharge, voltage taper, system load and
+temperature can increase the elapsed time. The calculation establishes neither a complete charge
+within the timer nor the total USB port current.
 
 ## Models
 
@@ -105,7 +139,7 @@ TPS63802 and the module. Only the two converter netlists need a vendor model fil
 
 ## Sources
 
-1. Texas Instruments, *BQ25185 1-Cell, 1A Standalone Linear Battery Charger With Power Path*, SLUSF65B, rev. August 2026. https://www.ti.com/lit/ds/symlink/bq25185.pdf, accessed 2026-12-05.
+1. Texas Instruments, *BQ25185 1-Cell, 1A Standalone Linear Battery Charger With Power Path, Factory Mode, and Battery Tracking VINDPM*, SLUSF65B, revised August 2026. https://www.ti.com/lit/ds/symlink/bq25185.pdf, accessed 2027-01-01.
 2. Texas Instruments, *TPS63802 2-A, High-Efficient Buck-Boost Converter*, SLVSEU9D, rev. January 2021. https://www.ti.com/lit/ds/symlink/tps63802.pdf, accessed 2026-12-05.
 3. Texas Instruments, *TPS342x Low-Power, Push-Button Controllers With Configurable Delay*, SBVS211B, revised April 2015. https://www.ti.com/lit/ds/symlink/tps3420.pdf, accessed 2026-12-05.
 4. Texas Instruments, *TMP390 Ultra-Small, Dual-Channel (Hot and Cold Trip), 0.5-µA, Resistor-Programmable Temperature Switch*, SBOS904A, revised August 2020. https://www.ti.com/lit/ds/symlink/tmp390.pdf, accessed 2026-12-03.
@@ -115,7 +149,7 @@ TPS63802 and the module. Only the two converter netlists need a vendor model fil
 8. Nexperia, *BAT54C Schottky barrier diode*, product data sheet, 2022-07-01, Fig. 2. https://datasheet.lcsc.com/datasheet/pdf/753e903e66757b8dda70f97ac4e46c1b.pdf, accessed 2026-12-01.
 9. Texas Instruments, *TLV320DAC3100 Low-Power Stereo Audio DAC With Audio Processing and Mono Class-D Speaker Amplifier*, SLAS671C, rev. January 2017. https://www.ti.com/lit/ds/symlink/tlv320dac3100.pdf, accessed 2026-12-01.
 10. Murata Manufacturing, *GRM31CR60J227ME11#* characteristic data, C-DC bias at 25 °C and 0.5 Vrms. https://www.murata.com/en-global/products/productdetail?partno=GRM31CR60J227ME11%23, accessed 2026-12-03.
-11. Jauch Quartz, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520, Rev. 1.1, 08/2024 (overcharge detection 4.28 V, overdischarge detection 3.00 V, cable 70 ± 5 mm AWG24). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2026-11-30.
+11. Jauch Quartz, *LP103450JH+PCM 2 wires 70 mm*, MATD 246520, Rev. 1.1, 08/2024 (overcharge detection 4.28 V, overdischarge detection 3.00 V, cable 70 ± 5 mm AWG24). https://www.jauch.com/downloadfile/66cedf5839843f10180fc6f4cdf848212/matd_246520_lp103450jhpcm2ic2_wires_70mm.pdf, accessed 2027-01-01.
 12. USB Implementers Forum, *Universal Serial Bus Specification*, Revision 2.0, 2000-04-27 (VBUS at the receptacle). https://www.usb.org/document-library/usb-20-specification, accessed 2026-12-01.
 13. Texas Instruments, *TCA6416A Low-Voltage 16-Bit I2C and SMBus I/O Expander With Voltage Translation, Interrupt Output, Reset Input, and Configuration Registers*, SCPS194F, revised January 2023, §6.3. https://www.ti.com/lit/ds/symlink/tca6416a.pdf, accessed 2026-12-03.
 14. Texas Instruments, *TPS63802 Unencrypted PSpice Transient Model Package*, SLVMCX1C. https://www.ti.com/lit/zip/slvmcx1c, accessed 2026-12-05.
@@ -125,3 +159,4 @@ TPS63802 and the module. Only the two converter netlists need a vendor model fil
 18. onsemi, *MMBT3904L, SMMBT3904L General Purpose Transistor NPN Silicon*, MMBT3904LT1/D Rev. 15, September 2026. https://www.onsemi.com/pdf/datasheet/mmbt3904lt1-d.pdf, accessed 2026-12-06.
 19. Texas Instruments, *SN74AXC4T774 4-Bit Dual-Supply Bus Transceiver with Independent Direction Control, Configurable Voltage Translation, and Tri-State Outputs*, SCES898C, revised May 2022. https://www.ti.com/lit/ds/symlink/sn74axc4t774.pdf, accessed 2026-12-12.
 20. TDK Electronics (EPCOS), *NTC thermistors for temperature measurement, miniature sensors with bendable wires, series B57861S*, data sheet, March 2013, R/T characteristic 8016 (B57861S0103+040). LCSC C209896, https://www.lcsc.com/product-detail/C209896.html, accessed 2026-12-12.
+21. Uniroyal Electronics Global Co., Ltd., *Thick Film Chip Resistors*, data sheet, V.3, 2019-02-12, p. 2, §§2.3–2.4. https://datasheet.lcsc.com/datasheet/pdf/0a975aaa49b7c97f38a963127be4a823.pdf?productCode=C25130, accessed 2027-01-01.
