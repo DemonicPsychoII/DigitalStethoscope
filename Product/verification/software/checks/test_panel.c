@@ -148,8 +148,8 @@ static void test_live_dependencies(bool rotated)
     const unsigned int sourceTop = (unsigned int)top / edge;
     assert((unsigned int)right / edge == sourceLeft + width - 1U);
     assert((unsigned int)bottom / edge == sourceTop + height - 1U);
-    assert(DISPLAY_LIVE_BLOCK_EDGE == edge && DISPLAY_LIVE_MASK_ROWS == side);
-    assert(DISPLAY_LIVE_BLOCK_COLUMNS == width && DISPLAY_LIVE_BLOCK_ROWS == height);
+    assert((int)DISPLAY_LIVE_BLOCK_EDGE == (int)edge && (int)DISPLAY_LIVE_MASK_ROWS == (int)side);
+    assert((int)DISPLAY_LIVE_BLOCK_COLUMNS == (int)width && (int)DISPLAY_LIVE_BLOCK_ROWS == (int)height);
 
     const int32_t sine = display_sine(40), cosine = display_sine(130);
     const int32_t last = DISPLAY_SIDE - 1;

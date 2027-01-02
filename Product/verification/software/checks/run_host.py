@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 
 from topology import generate
@@ -54,7 +55,6 @@ def require(value: object, reason: str) -> None:
 
 
 def check_source() -> int:
-    import sys
     sys.path.insert(0, str(ROOT / "port"))
     import prepare
 
@@ -110,6 +110,9 @@ def run(compiler: list[str], sanitize: bool) -> dict:
     sources.update(ROOT / f"port/{file}" for file in ("prepare.py", "runtime.c", "board.c"))
     sources.add(ROOT.parent / "production/diagnostics/main.c")
     sources.add(CHECKS / "transitions.py")
+    generator = ROOT / "display/generate_live_rotation.py"
+    subprocess.run([sys.executable, "-B", str(generator), "--check"], check=True)
+    sources.add(generator)
     for name in INCLUDE:
         sources.update(name.rglob("*.h"))
     results["evidence_inputs"] = {
