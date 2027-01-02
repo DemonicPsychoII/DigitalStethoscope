@@ -108,6 +108,7 @@ void pilot_screen_snapshot(const struct pilot_device *device, struct pilot_displ
 bool pilot_take_action(struct pilot_device *device, struct pilot_action *out);
 void pilot_delivery_result(struct pilot_device *device, uint32_t identity, bool accepted);
 void pilot_abort_measurement(struct pilot_device *device, const char *reason);
+bool pilot_clip_selected(const struct pilot_device *device);
 bool pilot_audio_block(struct pilot_device *device, const int32_t microphone[PILOT_BLOCK_SAMPLES],
                        int32_t output[PILOT_BLOCK_SAMPLES]);
 /** Consume the session signals under the producer lock, then run the worker on this snapshot. */

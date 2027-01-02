@@ -203,6 +203,16 @@ static bool stream_permitted(void)
     return permitted;
 }
 
+static bool lock_clip_source(void)
+{
+    lock_state();
+    if (pilot_clip_selected(&instrument)) {
+        return true;
+    }
+    unlock_state();
+    return false;
+}
+
 static void run_audio(void *first, void *second, void *third)
 {
     ARG_UNUSED(first);
@@ -225,21 +235,29 @@ static void run_audio(void *first, void *second, void *third)
         if (running) {
             timing_audio_start();
         }
+        bool clip_expected = false;
         while (running && !status && !atomic_get(&terminating)) {
             int32_t microphone[PILOT_BLOCK_SAMPLES];
             int32_t output[PILOT_BLOCK_SAMPLES] = {0};
             uint64_t processor_start = timing_processor();
-            status = pilot_stream_receive(microphone);
+            bool clip_locked = false;
+            /* A prior clip block is a hint. RX can wait while the source changes. */
+            status = clip_expected ?
+                pilot_stream_receive_selected(microphone, &clip_locked, lock_clip_source, unlock_state) :
+                pilot_stream_receive(microphone);
             if (status) {
                 break;
             }
-            lock_state();
+            if (!clip_locked) {
+                lock_state();
+            }
             bool stop = !stream_allowed || instrument.mode == PILOT_FAULT ||
                         instrument.mode == PILOT_POWER_DOWN;
             if (!stop && instrument.mode == PILOT_MEASURE && !instrument.session_open) {
                 instrument.mode_since = instrument.now;
             }
-            bool wake = !stop && pilot_audio_block(&instrument, microphone, output);
+            bool wake = !stop && pilot_audio_block(&instrument, clip_locked ? NULL : microphone, output);
+            clip_expected = !stop && pilot_clip_selected(&instrument);
             bool mute = stop || !pilot_output_enabled(&instrument, &controls);
             if (wake) {
                 notify_estimator();

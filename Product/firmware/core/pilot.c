@@ -737,6 +737,11 @@ static int16_t replay_sample(const struct pilot_device *device, unsigned sample)
     return (int16_t)(distance < 80U ? value * (int32_t)distance / 80 : value);
 }
 
+bool pilot_clip_selected(const struct pilot_device *device)
+{
+    return device->mode == PILOT_DEMO || device->mode == PILOT_REPLAY;
+}
+
 bool pilot_audio_block(struct pilot_device *device, const int32_t microphone[PILOT_BLOCK_SAMPLES],
                        int32_t output[PILOT_BLOCK_SAMPLES])
 {
@@ -744,7 +749,7 @@ bool pilot_audio_block(struct pilot_device *device, const int32_t microphone[PIL
     float analysis[PILOT_BLOCK_SAMPLES];
     bool wake = false;
     bool microphone_active = microphone_mode(device) && !device->inputs.external_power;
-    bool playback = device->mode == PILOT_DEMO || device->mode == PILOT_REPLAY;
+    bool playback = pilot_clip_selected(device);
     if ((!microphone_active && !playback) || device->warning) {
         memset(output, 0, sizeof(source));
         return false;
