@@ -1,0 +1,63 @@
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pinctrl/esp32s3-pinctrl.h>
+
+/ {
+    zephyr,user
+    {
+        /* R19 holds the active-low reset asserted during GPIO45 strap sampling. */
+        pilot-dac-reset-gpios = <&gpio1 13 GPIO_ACTIVE_LOW>;
+        pilot-i2s-idle-gpios = <&gpio0 4 GPIO_ACTIVE_HIGH>, <&gpio0 5 GPIO_ACTIVE_HIGH>,
+                               <&gpio0 8 GPIO_ACTIVE_HIGH>, <&gpio1 8 GPIO_ACTIVE_HIGH>,
+                               <&gpio1 9 GPIO_ACTIVE_HIGH>, <&gpio1 10 GPIO_ACTIVE_HIGH>;
+    };
+};
+
+&pinctrl
+{
+    pilot_microphone_pins: pilot-microphone-pins
+    {
+        group1
+        {
+            pinmux = <I2S0_I_BCK_GPIO4>, <I2S0_I_WS_GPIO5>;
+            output-enable;
+        };
+
+        group2
+        {
+            pinmux = <I2S0_I_SD_GPIO6>;
+            input-enable;
+        };
+    };
+
+    pilot_dac_pins: pilot-dac-pins
+    {
+        group1
+        {
+            pinmux = <I2S1_MCLK_GPIO8>, <I2S1_O_BCK_GPIO40>, <I2S1_O_WS_GPIO41>, <I2S1_O_SD_GPIO42>;
+            output-enable;
+        };
+    };
+};
+
+&dma
+{
+    status = "okay";
+};
+
+&i2s0
+{
+    status = "okay";
+    pinctrl-0 = <&pilot_microphone_pins>;
+    pinctrl-names = "default";
+    dmas = <&dma 2>;
+    dma-names = "rx";
+};
+
+&i2s1
+{
+    status = "okay";
+    pinctrl-0 = <&pilot_dac_pins>;
+    pinctrl-names = "default";
+    dmas = <&dma 5>;
+    dma-names = "tx";
+};

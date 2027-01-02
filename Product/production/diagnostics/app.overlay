@@ -1,0 +1,7 @@
+&i2s0 {
+    status = "disabled";
+};
+
+&i2s1 {
+    status = "disabled";
+};

@@ -1,0 +1,45 @@
+Device,Pad,Pin,GpioOrPort0Bit,Net,Mode,Contract
+U1,4,IO4,4,MICROPHONE_CLOCK,clock,"BCLK master, 64 clocks per WS period"
+U1,5,IO5,5,MICROPHONE_WORD_SELECT,clock,WS low selects left slot
+U1,6,IO6,6,MICROPHONE_DATA,input,"T5848 left I2S via U15, 1.8 V to 3.3 V"
+U1,7,IO7,7,VOLUME_LEFT_A,input,E1 A active low
+U1,8,IO15,15,XTAL_32K_P,reserved,"Keep unused. Y1 and C33/C34 unpopulated. Internal RTC slow clock required."
+U1,9,IO16,16,XTAL_32K_N,reserved,"Keep unused. Y1 and C33/C34 unpopulated. Internal RTC slow clock required."
+U1,10,IO17,17,START_STOP_LIGHT,output,1 illuminates D9
+U1,11,IO18,18,FILTER_RAW,input,"0 selects Raw, SW2 detent c at housing X48 Y+2 mm, verify both poles"
+U1,12,IO8,8,DAC_MASTER_CLOCK_MCU,clock,DAC MCLK
+U1,13,IO19,19,USB_DATA_MINUS_MODULE,USB,D-
+U1,14,IO20,20,USB_DATA_PLUS_MODULE,USB,D+
+U1,15,IO3,3,START_STOP_BUTTON,input,"0 pressed through D3, strap at reset"
+U1,16,IO46,46,POWER_HOLD,output,"1 latches system enable after boot, leave low at reset (strap), assert early"
+U1,17,IO9,9,I2C_DATA,open-drain,SDA external pullup
+U1,18,IO10,10,I2C_CLOCK,open-drain,SCL external pullup
+U1,19,IO11,11,DISPLAY_DATA_MCU,output,SPI MOSI
+U1,20,IO12,12,DISPLAY_CLOCK_MCU,clock,SPI SCLK
+U1,21,IO13,13,DISPLAY_DATA_COMMAND,output,"LCD command 0, data 1"
+U1,22,IO14,14,unconnected-(U1-IO14-Pad22),NC,unused
+U1,23,IO21,21,FILTER_MURMUR,input,"0 selects Murmur, SW2 detent b at housing X48 Y0 mm, verify both poles"
+U1,24,IO47,47,unconnected-(U1-IO47-Pad24),NC,unused
+U1,25,IO48,48,unconnected-(U1-IO48-Pad25),NC,unused
+U1,26,IO45,45,DAC_RESET,output,"DAC reset 0, strap low at reset"
+U1,27,IO0,0,BOOT,input,"BOOT low for download, strap high normally"
+U1,28,IO35,35,unconnected-(U1-IO35-Pad28),reserved,octal PSRAM
+U1,29,IO36,36,unconnected-(U1-IO36-Pad29),reserved,octal PSRAM
+U1,30,IO37,37,unconnected-(U1-IO37-Pad30),reserved,octal PSRAM
+U1,31,IO38,38,DISPLAY_BACKLIGHT_MCU,PWM,"LCD backlight high enables, check module current"
+U1,32,IO39,39,VOLUME_LEFT_B,input,E1 B active low
+U1,33,IO40,40,DAC_BIT_CLOCK,clock,DAC BCLK
+U1,34,IO41,41,DAC_WORD_CLOCK,clock,DAC WCLK
+U1,35,IO42,42,DAC_DATA,output,DAC DIN
+U1,36,RXD0,44,UART_RECEIVE,input,"UART RX at MCU, J5.6"
+U1,37,TXD0,43,UART_TRANSMIT,output,"UART TX at MCU, J5.5"
+U1,38,IO2,2,VOLUME_RIGHT_B,input,E2 B active low
+U1,39,IO1,1,VOLUME_RIGHT_A,input,E2 A active low
+U16,1,P00,0,FILTER_BPM,input,"0 selects BPM, SW2 detent a at housing X48 Y-2 mm, verify both poles"
+U16,2,P01,1,HEADPHONE_DETECT,input,"1 when jack switch opens, verify with plug"
+U16,3,P02,2,FUEL_GAUGE_ALERT,input,0 gauge alert
+U16,4,P03,3,CHARGER_FAULT,input,"STAT1, 0 means fault, decode pair with STAT2"
+U16,5,P04,4,CHARGER_STATUS,input,"STAT2, 0 charging only if STAT1 high, qualify with VBUS"
+U16,6,P05,5,USB_POWER_SENSE,input,1 VBUS detected
+U16,7,P06,6,DISPLAY_RESET,output,0 reset LCD
+U16,8,P07,7,DISPLAY_CHIP_SELECT,output,0 select LCD on SPI
