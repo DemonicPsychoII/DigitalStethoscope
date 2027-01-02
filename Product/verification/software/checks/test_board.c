@@ -2,19 +2,29 @@
 #include "pilot_display.h"
 
 static void count_render(const struct pilot_display *state, uint16_t *pixels);
+static void count_waveform(const struct pilot_display *state, uint16_t *pixels);
 #define B117_TIMING
 #define pilot_render count_render
+#define pilot_render_live_waveform count_waveform
 #include "board.c"
 #undef pilot_render
+#undef pilot_render_live_waveform
 
-static unsigned rendered, timed, timed_bytes, wire_bytes;
+static unsigned rendered, waveforms_rendered, timed, timed_bytes, wire_bytes;
 static uint16_t panel_pixels[PANEL_PIXELS];
-static uint16_t reference_logical[PANEL_PIXELS], reference_panel[PANEL_PIXELS];
+static uint16_t expected_logical[PANEL_PIXELS], expected_panel[PANEL_PIXELS];
 
 static void count_render(const struct pilot_display *state, uint16_t *pixels)
 {
     ++rendered;
     pilot_render(state, pixels);
+}
+
+static void count_waveform(const struct pilot_display *state, uint16_t *pixels)
+{
+    ++rendered;
+    ++waveforms_rendered;
+    pilot_render_live_waveform(state, pixels);
 }
 
 void timing_display_frame(uint32_t duration_ms, unsigned bytes)
@@ -27,6 +37,9 @@ void timing_display_frame(uint32_t duration_ms, unsigned bytes)
 static void receive_strip(unsigned x, unsigned y, const struct display_buffer_descriptor *descriptor,
                           const void *data)
 {
+    if (writes + 1U == fail_write) {
+        return;
+    }
     const uint8_t *bytes = data;
     for (unsigned row = 0; row < descriptor->height; ++row) {
         for (unsigned column = 0; column < descriptor->width; ++column) {
@@ -41,12 +54,12 @@ static unsigned check_frame(const struct pilot_display *state, bool expect_rende
 {
     unsigned rendered_before = rendered, writes_before = writes, timed_before = timed;
     wire_bytes = 0;
-    pilot_render(state, reference_logical);
-    pilot_rotate_panel(reference_logical, reference_panel, 40);
+    pilot_render(state, expected_logical);
+    pilot_rotate_panel(expected_logical, expected_panel, 40);
     CHECK(board_render(state) == 0);
     CHECK(rendered == rendered_before + expect_render && timed == timed_before + 1U);
     CHECK(timed_bytes == wire_bytes);
-    CHECK(memcmp(panel_pixels, reference_panel, sizeof(panel_pixels)) == 0);
+    CHECK(memcmp(panel_pixels, expected_panel, sizeof(panel_pixels)) == 0);
     return writes - writes_before;
 }
 
@@ -86,6 +99,10 @@ static void test_start(void)
     CHECK(board_render(&splash) == -EIO && !previous_valid && writes == 31);
     CHECK(board_render(&splash) == 0 && previous_valid && writes == 61);
     CHECK(board_render(&splash) == 0 && writes == 61);
+    started = false;
+    polls = 0;
+    CHECK(board_initializePanel() == 0 && !previous_valid);
+    CHECK(board_render(&splash) == 0 && previous_valid && writes == 91);
     CHECK(board_set_brightness(100U) == 0 && power == 40000);
     CHECK(board_set_brightness(101U) == -EINVAL && power == 40000);
     CHECK(board_set_brightness(20U) == 0 && power == 8000);
@@ -93,6 +110,7 @@ static void test_start(void)
     board_clear_frames();
     check_zero(logical, sizeof(logical));
     check_zero(transformed, sizeof(transformed));
+    check_zero(&window_plan, sizeof(window_plan));
     check_zero(strip, sizeof(strip));
     check_zero(&last_frame, sizeof(last_frame));
     CHECK(!previous_valid && !last_frame_valid);
@@ -282,6 +300,222 @@ static void test_display_invalidation(void)
     puts("PASS first, middle and last write failures, clear and panel reset force full resend");
 }
 
+static uint16_t reference_logical[2][PANEL_PIXELS];
+static uint16_t reference_panel[PANEL_PIXELS], full_panel[PANEL_PIXELS];
+static struct panel_plan reference_plan;
+static uint8_t reference_strip[PANEL_TRANSFER_CAPACITY];
+static unsigned reference_buffer, reference_band;
+static bool reference_valid;
+
+static bool next_reference_strip(struct panel_slice *slice)
+{
+    while (reference_band < PANEL_BANDS) {
+        if (panel_encode_window(reference_panel, &reference_plan, reference_band, reference_strip, slice)) {
+            return true;
+        }
+        ++reference_band;
+    }
+    return false;
+}
+
+static void check_display_write(unsigned x, unsigned y,
+                                const struct display_buffer_descriptor *descriptor, const void *data)
+{
+    struct panel_slice slice;
+    CHECK(next_reference_strip(&slice));
+    CHECK(x == slice.x && y == slice.y && descriptor->width == slice.width);
+    CHECK(descriptor->height == slice.height && descriptor->buf_size == slice.length);
+    CHECK(memcmp(data, reference_strip, slice.length) == 0);
+}
+
+static void check_display_frame(const struct pilot_display *state, unsigned fail_after)
+{
+    uint16_t *current = reference_logical[reference_buffer];
+    const uint16_t *previous = reference_valid ? reference_logical[1U - reference_buffer] : NULL;
+    pilot_render(state, current);
+    pilot_rotate_changed(current, previous, reference_panel, 40, &reference_plan);
+    pilot_rotate_panel(current, full_panel, 40);
+    CHECK(memcmp(reference_panel, full_panel, sizeof(full_panel)) == 0);
+
+    reference_band = 0;
+    unsigned before_writes = writes;
+    unsigned before_buffer = next_buffer;
+    unsigned before_render = rendered;
+    fail_write = fail_after ? writes + fail_after : 0U;
+    CHECK(board_render(state) == (fail_after ? -EIO : 0));
+    if (fail_after) {
+        CHECK(writes - before_writes == fail_after && next_buffer == before_buffer);
+        CHECK(!previous_valid);
+        reference_valid = false;
+        return;
+    }
+
+    struct panel_slice unused;
+    CHECK(!next_reference_strip(&unused));
+    CHECK(previous_valid);
+    if (rendered == before_render) {
+        CHECK(writes == before_writes && next_buffer == before_buffer);
+    } else {
+        CHECK(rendered == before_render + 1U && next_buffer != before_buffer);
+    }
+    CHECK(memcmp(logical[1U - next_buffer], current, sizeof(reference_logical[0])) == 0);
+    CHECK(memcmp(transformed, full_panel, sizeof(full_panel)) == 0);
+    reference_valid = true;
+    reference_buffer = 1U - reference_buffer;
+}
+
+static void test_live_waveform(void)
+{
+    struct pilot_display state = {.screen = SCREEN_LIVE, .battery = 85, .bpm_tenths = 720, .wifi = true};
+    on_display_write = check_display_write;
+    board_clear_frames();
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready);
+    state.waveform[0] = INT8_MIN;
+    state.waveform[119] = INT8_MAX;
+    check_display_frame(&state, 0);
+    CHECK(live_buffers_ready);
+    for (unsigned frame = 0; frame < 256; ++frame) {
+        for (unsigned sample = 0; sample < sizeof(state.waveform); ++sample) {
+            state.waveform[sample] = (int8_t)((int)((frame + sample * 127U) % 256U) + INT8_MIN);
+        }
+        state.milliseconds += 33U;
+        state.elapsed += 33U;
+        check_display_frame(&state, 0);
+    }
+    unsigned before_writes = writes;
+    check_display_frame(&state, 0);
+    CHECK(writes == before_writes);
+
+    memset(state.waveform, 0, sizeof(state.waveform));
+    check_display_frame(&state, 2);
+    CHECK(live_buffers_ready && previous_live_layout.eligible);
+    before_writes = writes;
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready && writes - before_writes == 30U);
+
+    state.bpm_tenths = 725;
+    check_display_frame(&state, 1);
+    CHECK(previous_live_layout.bpm_tenths == 720U);
+    check_display_frame(&state, 0);
+    CHECK(previous_live_layout.bpm_tenths == 725U);
+
+    state.wifi = false;
+    check_display_frame(&state, 0);
+    state.battery = 16;
+    check_display_frame(&state, 0);
+    state.charging = true;
+    check_display_frame(&state, 0);
+    state.filter = 2;
+    check_display_frame(&state, 0);
+    state.confidence = 75;
+    check_display_frame(&state, 0);
+    state.bpm_tenths = 9999;
+    check_display_frame(&state, 0);
+    state.connected = true;
+    state.elapsed = 14999U;
+    check_display_frame(&state, 0);
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready);
+    state.waveform[5] = INT8_MIN;
+    check_display_frame(&state, 0);
+    CHECK(live_buffers_ready);
+    state.elapsed = 15000U;
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready);
+    state.bpm_tenths = 10000;
+    check_display_frame(&state, 0);
+    state.bpm_tenths = 0;
+    check_display_frame(&state, 0);
+
+    char notice[] = "Preparing clip";
+    state.notice = notice;
+    check_display_frame(&state, 0);
+    CHECK(!previous_live_layout.eligible);
+    notice[0] = '\0';
+    check_display_frame(&state, 0);
+    state.notice = "Tap to cancel";
+    state.screen = SCREEN_SENDING;
+    check_display_frame(&state, 0);
+    state.notice = NULL;
+    state.screen = SCREEN_LIVE;
+    state.rotated = true;
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready);
+    const unsigned before_waveforms = waveforms_rendered;
+    for (unsigned repeat = 0; repeat < 8; ++repeat) {
+        check_display_frame(&state, 0);
+        CHECK(!live_buffers_ready && waveforms_rendered == before_waveforms);
+    }
+    state.waveform[8] = INT8_MAX;
+    check_display_frame(&state, 0);
+    CHECK(live_buffers_ready && waveforms_rendered == before_waveforms);
+    for (unsigned frame = 0; frame < 256; ++frame) {
+        for (unsigned sample = 0; sample < sizeof(state.waveform); ++sample) {
+            state.waveform[sample] = (int8_t)((int)((frame + sample * 127U) % 256U) + INT8_MIN);
+        }
+        check_display_frame(&state, 0);
+    }
+    CHECK(waveforms_rendered - before_waveforms == 256U);
+    memset(state.waveform, 0, sizeof(state.waveform));
+    check_display_frame(&state, 2);
+    CHECK(waveforms_rendered - before_waveforms == 257U);
+    before_writes = writes;
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready && writes - before_writes == 30U);
+    state.waveform[119] = INT8_MIN;
+    check_display_frame(&state, 0);
+    CHECK(live_buffers_ready);
+    state.battery = 40;
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready);
+    state.waveform[0] = INT8_MAX;
+    check_display_frame(&state, 0);
+    CHECK(live_buffers_ready);
+    state.rotated = false;
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready);
+
+    state.screen = SCREEN_ACQUIRING;
+    const unsigned blink_times[] = {499, 500, 999, 1000};
+    for (unsigned index = 0; index < ARRAY_SIZE(blink_times); ++index) {
+        state.milliseconds = blink_times[index];
+        check_display_frame(&state, 0);
+    }
+    state.screen = SCREEN_HOLD;
+    state.notice = "Wi-Fi setup";
+    check_display_frame(&state, 0);
+    state.screen = SCREEN_WIFI_SETUP;
+    char setup_notice[] = "12345678";
+    state.notice = setup_notice;
+    check_display_frame(&state, 0);
+    access_forget(setup_notice, sizeof(setup_notice));
+    board_clear_frames();
+    check_zero(logical, sizeof(logical));
+    check_zero(transformed, sizeof(transformed));
+    check_zero(strip, sizeof(strip));
+    check_zero(&previous_live_layout, sizeof(previous_live_layout));
+    CHECK(!previous_valid && !live_buffers_ready);
+
+    reference_valid = false;
+    state.screen = SCREEN_LIVE;
+    state.notice = NULL;
+    check_display_frame(&state, 0);
+    check_display_frame(&state, 0);
+    CHECK(!live_buffers_ready);
+    state.waveform[5] = INT8_MAX;
+    check_display_frame(&state, 0);
+    CHECK(live_buffers_ready);
+    polls = 0;
+    CHECK(board_initializePanel() == 0);
+    reference_valid = false;
+    before_writes = writes;
+    check_display_frame(&state, 0);
+    CHECK(writes - before_writes == 30U);
+    on_display_write = NULL;
+    puts("PASS Live waveform pixels, panel windows and bytes across layout, failure and reset transitions");
+}
+
 static void read_sample(struct board_sample *state, uint32_t time)
 {
     CHECK(board_sample_inputs(state, time) == 0);
@@ -396,6 +630,7 @@ int main(void)
     test_display_equivalence();
     test_display_fields();
     test_display_invalidation();
+    test_live_waveform();
     test_inputs();
     test_shutdown();
     return 0;

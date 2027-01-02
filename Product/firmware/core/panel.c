@@ -2,39 +2,59 @@
 
 #include <stddef.h>
 
-_Static_assert(PANEL_WIDTH == 240U && PANEL_STRIP_HEIGHT == 8U, "One row of thirty tiles");
+_Static_assert(PANEL_WIDTH <= UINT8_MAX, "Panel coordinates must fit in one byte");
 _Static_assert(PANEL_TRANSFER_CAPACITY <= 4092U, "SPI transfer exceeds ESP32 limit");
 
-bool panel_encode_strip(const uint16_t *current, uint32_t *changes,
-                        unsigned row, uint8_t *destination, struct panel_slice *slice)
+static unsigned payload_length(struct panel_bounds bounds)
 {
-    if (!current || !changes || row > PANEL_WIDTH - PANEL_STRIP_HEIGHT || !destination || !slice) {
+    return 2U * (unsigned)(bounds.right - bounds.left) * (unsigned)(bounds.bottom - bounds.top);
+}
+
+bool panel_encode_window(const uint16_t *current, struct panel_plan *plan,
+                         unsigned band, uint8_t *destination, struct panel_slice *slice)
+{
+    if (!current || !plan || band >= PANEL_BANDS || !destination || !slice) {
         return false;
     }
-    uint32_t pending = *changes & UINT32_C(0x3fffffff);
-    if (!pending) {
+    struct panel_band *pending = &plan->bands[band];
+    if (pending->next == pending->count) {
         return false;
     }
-    unsigned first = 0;
-    while ((pending & (UINT32_C(1) << first)) == 0) {
-        ++first;
-    }
-    unsigned last = first;
-    /* Bridge short gaps. Separate opposite arcs of the ring to avoid sending the entire disk. */
-    for (unsigned index = first + 1U; index < 30U && index <= last + 4U; ++index) {
-        if (pending & (UINT32_C(1) << index)) {
-            last = index;
+    struct panel_bounds bounds = pending->windows[pending->next++];
+    unsigned length = payload_length(bounds);
+    /* A merge saves one column/row/write command sequence. Bound the payload by
+     * the existing strip buffer and charge any new overdraw against that saving. */
+    for (unsigned below = band + 1U; below < PANEL_BANDS && length < PANEL_TRANSFER_CAPACITY; ++below) {
+        struct panel_band *next = &plan->bands[below];
+        if (next->next == next->count) {
+            break;
         }
+        struct panel_bounds other = next->windows[next->next];
+        struct panel_bounds merged = {
+            .left = bounds.left < other.left ? bounds.left : other.left,
+            .right = bounds.right > other.right ? bounds.right : other.right,
+            .top = bounds.top,
+            .bottom = other.bottom,
+        };
+        unsigned merged_length = payload_length(merged);
+        if (merged_length > PANEL_TRANSFER_CAPACITY ||
+            merged_length > length + payload_length(other) + PANEL_WINDOW_COMMAND_BYTES) {
+            break;
+        }
+        bounds = merged;
+        length = merged_length;
+        ++next->next;
     }
-    *changes = pending & (UINT32_MAX << (last + 1U));
-    unsigned left = first * 8U;
-    unsigned right = (last + 1U) * 8U;
-    *slice = (struct panel_slice){.x = left, .y = row, .width = right - left, .height = PANEL_STRIP_HEIGHT};
-    for (unsigned line = row; line < row + PANEL_STRIP_HEIGHT; ++line) {
-        for (unsigned column = left; column < right; ++column) {
-            uint16_t pixel = current[line * PANEL_WIDTH + column];
-            destination[slice->length++] = (uint8_t)(pixel >> 8U);
-            destination[slice->length++] = (uint8_t)pixel;
+    *slice = (struct panel_slice){
+        .x = bounds.left, .y = bounds.top, .width = bounds.right - bounds.left,
+        .height = bounds.bottom - bounds.top, .length = length,
+    };
+    for (unsigned line = bounds.top; line < bounds.bottom; ++line) {
+        const uint16_t *pixels = current + line * PANEL_WIDTH;
+        for (unsigned column = bounds.left; column < bounds.right; ++column) {
+            uint16_t pixel = pixels[column];
+            *destination++ = (uint8_t)(pixel >> 8U);
+            *destination++ = (uint8_t)pixel;
         }
     }
     return true;

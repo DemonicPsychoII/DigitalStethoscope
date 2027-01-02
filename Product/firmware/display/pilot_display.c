@@ -1,4 +1,5 @@
 #include "pilot_display.h"
+#include "panel.h"
 
 #include <stddef.h>
 
@@ -29,6 +30,15 @@
 #define DISPLAY_EM_DASH                95U
 #define DISPLAY_ELLIPSIS               96U
 #define DISPLAY_GLYPH_LIMIT            64U
+#define DISPLAY_TRACE_FIRST_COLUMN     32
+#define DISPLAY_TRACE_LAST_COLUMN      208
+#define DISPLAY_TRACE_CENTER_ROW       162
+#define DISPLAY_TRACE_AMPLITUDE        92
+#define DISPLAY_TRACE_MAX_OFFSET       (-INT8_MIN * DISPLAY_TRACE_AMPLITUDE / INT8_MAX)
+#define DISPLAY_TRACE_LEFT             (DISPLAY_TRACE_FIRST_COLUMN - 1)
+#define DISPLAY_TRACE_RIGHT            (DISPLAY_TRACE_LAST_COLUMN + 1)
+#define DISPLAY_TRACE_TOP              ((DISPLAY_TRACE_CENTER_ROW * 8 - DISPLAY_TRACE_MAX_OFFSET) / 8 - 1)
+#define DISPLAY_TRACE_BOTTOM           ((DISPLAY_TRACE_CENTER_ROW * 8 + DISPLAY_TRACE_MAX_OFFSET) / 8 + 1)
 
 enum display_font
 {
@@ -592,7 +602,8 @@ static void display_drawConfidence(const struct pilot_display *state, uint16_t *
     }
 }
 
-static void display_drawTraceSegment(uint16_t *pixels, int startX, int startY, int endX, int endY)
+static void display_drawTraceSegment(uint16_t *pixels, int startX, int startY, int endX, int endY,
+                                     bool rotated)
 {
     /* Coverage for a 1.6 px round stroke, indexed by squared distance in eighths of a pixel. */
     static const uint8_t coverage[] = {
@@ -604,12 +615,15 @@ static void display_drawTraceSegment(uint16_t *pixels, int startX, int startY, i
     const int bottom = (((startY > endY) ? startY : endY) / 8 + 1);
     const int left = ((startX / 8) - 1);
     const int right = ((endX / 8) + 1);
+    const int columnStep = rotated ? -1 : 1;
 
     for(int row = top; row <= bottom; ++row)
     {
         const int vertical = ((row * 8) + 4 - startY);
+        const int first = row * DISPLAY_SIDE + left;
+        int position = rotated ? DISPLAY_AREA - 1 - first : first;
 
-        for(int column = left; column <= right; ++column)
+        for(int column = left; column <= right; ++column, position += columnStep)
         {
             const int horizontal = ((column * 8) + 4 - startX);
             const int projection = ((horizontal * deltaX) + (vertical * deltaY));
@@ -635,7 +649,6 @@ static void display_drawTraceSegment(uint16_t *pixels, int startX, int startY, i
 
             if((unsigned int)squared < sizeof(coverage))
             {
-                const int position = ((row * DISPLAY_SIDE) + column);
                 const uint16_t color = display_blend(DISPLAY_FACE, DISPLAY_ORANGE, coverage[squared]);
 
                 /* Shared end caps take the larger coverage to avoid bright dots at sample boundaries. */
@@ -648,21 +661,48 @@ static void display_drawTraceSegment(uint16_t *pixels, int startX, int startY, i
     }
 }
 
-static void display_drawWaveform(const struct pilot_display *state, uint16_t *pixels)
+static void display_drawWaveform(const struct pilot_display *state, uint16_t *pixels, bool rotated)
 {
-    int previousX = (32 * 8);
-    int previousY = ((162 * 8) - (((int)state->waveform[0] * 92) / 127));
+    const int width = (DISPLAY_TRACE_LAST_COLUMN - DISPLAY_TRACE_FIRST_COLUMN);
+    int previousX = (DISPLAY_TRACE_FIRST_COLUMN * 8);
+    int previousY = ((DISPLAY_TRACE_CENTER_ROW * 8) - (((int)state->waveform[0] * DISPLAY_TRACE_AMPLITUDE) / INT8_MAX));
 
     for(int index = 1; index < 120; ++index)
     {
-        const int nextX = ((32 * 8) + (((index * 176 * 8) + 59) / 119));
-        const int nextY = ((162 * 8) - (((int)state->waveform[index] * 92) / 127));
+        const int nextX = ((DISPLAY_TRACE_FIRST_COLUMN * 8) + (((index * width * 8) + 59) / 119));
+        const int nextY = ((DISPLAY_TRACE_CENTER_ROW * 8) - (((int)state->waveform[index] * DISPLAY_TRACE_AMPLITUDE) / INT8_MAX));
 
-        display_drawTraceSegment(pixels, previousX, previousY, nextX, nextY);
+        display_drawTraceSegment(pixels, previousX, previousY, nextX, nextY, rotated);
 
         previousX = nextX;
         previousY = nextY;
     }
+}
+
+/* Reflect the opposite inclusive endpoints about (119.5, 119.5). */
+static void display_traceBounds(bool rotated, int *left, int *top, int *right, int *bottom)
+{
+    *left = rotated ? DISPLAY_SIDE - 1 - DISPLAY_TRACE_RIGHT : DISPLAY_TRACE_LEFT;
+    *top = rotated ? DISPLAY_SIDE - 1 - DISPLAY_TRACE_BOTTOM : DISPLAY_TRACE_TOP;
+    *right = rotated ? DISPLAY_SIDE - 1 - DISPLAY_TRACE_LEFT : DISPLAY_TRACE_RIGHT;
+    *bottom = rotated ? DISPLAY_SIDE - 1 - DISPLAY_TRACE_TOP : DISPLAY_TRACE_BOTTOM;
+}
+
+void pilot_render_live_waveform(const struct pilot_display *state, uint16_t *pixels)
+{
+    int left, top, right, bottom;
+    display_traceBounds(state->rotated, &left, &top, &right, &bottom);
+    /* The trace bounds include the stroke margin for every int8_t sample. The Live
+     * labels, icons and ring lie outside this rectangle of solid face colour. */
+    for(int row = top; row <= bottom; ++row)
+    {
+        for(int column = left; column <= right; ++column)
+        {
+            pixels[row * DISPLAY_SIDE + column] = DISPLAY_FACE;
+        }
+    }
+
+    display_drawWaveform(state, pixels, state->rotated);
 }
 
 static void display_formatNumber(char text[16], unsigned int tenths, bool keepFraction, const char *suffix)
@@ -708,6 +748,41 @@ static bool display_hasRate(const struct pilot_display *state)
     return ((state->bpm_tenths > 0U) && (state->bpm_tenths <= 9999U) && (state->screen != SCREEN_ACQUIRING) && (state->screen != SCREEN_DEMO));
 }
 
+static bool display_canFinishMeasurement(const struct pilot_display *state, bool hasRate)
+{
+    return (state->connected && hasRate && (state->elapsed >= DISPLAY_MEASUREMENT_MINIMUM_MS));
+}
+
+bool pilot_live_layout_matches(const struct pilot_display *state, const struct pilot_live_layout *previous,
+                               struct pilot_live_layout *current)
+{
+    if((state->screen != SCREEN_LIVE) || (state->notice != NULL))
+    {
+        *current = (struct pilot_live_layout){0};
+        return false;
+    }
+
+    *current = (struct pilot_live_layout){
+        .eligible = true,
+        .battery = state->battery,
+        .confidence = state->confidence,
+        .bpm_tenths = state->bpm_tenths,
+        .filter = state->filter,
+        .wifi = state->wifi,
+        .connected = state->connected,
+        .charging = state->charging,
+        .finish_prompt = display_canFinishMeasurement(state, display_hasRate(state)),
+        .rotated = state->rotated,
+    };
+
+    /* Live has a steady ring. The measurement prompt is its only timed layout change. */
+    return previous->eligible && (current->battery == previous->battery) &&
+           (current->confidence == previous->confidence) && (current->bpm_tenths == previous->bpm_tenths) &&
+           (current->filter == previous->filter) && (current->wifi == previous->wifi) &&
+           (current->connected == previous->connected) && (current->charging == previous->charging) &&
+           (current->finish_prompt == previous->finish_prompt) && (current->rotated == previous->rotated);
+}
+
 static void display_drawSignal(const struct pilot_display *state, uint16_t *pixels, const struct display_filter *filter)
 {
     const bool hasRate = display_hasRate(state);
@@ -725,7 +800,7 @@ static void display_drawSignal(const struct pilot_display *state, uint16_t *pixe
 
     display_drawLine(pixels, 94, DISPLAY_FONT_VALUE, DISPLAY_WHITE, DISPLAY_ICON_NONE, value);
     display_drawLine(pixels, 134, DISPLAY_FONT_LABEL, DISPLAY_GREY, DISPLAY_ICON_PULSE_17, "BPM");
-    display_drawWaveform(state, pixels);
+    display_drawWaveform(state, pixels, false);
 
     switch(state->screen)
     {
@@ -776,7 +851,7 @@ static void display_drawSignal(const struct pilot_display *state, uint16_t *pixe
         {
             label = state->notice;
         }
-        else if(state->connected && hasRate && (state->elapsed >= DISPLAY_MEASUREMENT_MINIMUM_MS))
+        else if(display_canFinishMeasurement(state, hasRate))
         {
             label = "Press to finish";
         }
@@ -943,7 +1018,7 @@ static void display_drawStartupTrace(const struct pilot_display *state, uint16_t
     {
         int x = (66 + 4*(int)index) * 8;
         display_drawTraceSegment(pixels, x, 166 * 8 + pulse[index] * scale,
-                                 x + 32, 166 * 8 + pulse[index + 1U] * scale);
+                                 x + 32, 166 * 8 + pulse[index + 1U] * scale, false);
     }
 }
 
@@ -1107,11 +1182,12 @@ void pilot_rotate_panel(const uint16_t *source, uint16_t *destination, int degre
 
 
 static void display_changedTiles(const uint16_t *source, const uint16_t *previous,
-                                 int32_t cosine, int32_t sine, uint32_t rows[30])
+                                 int32_t cosine, int32_t sine, uint32_t rows[30],
+                                 int left, int top, int right, int bottom)
 {
-    for(int row = 0; row < 30; ++row)
+    for(int row = top; row < bottom; ++row)
     {
-        for(int column = 0; column < 30; ++column)
+        for(int column = left; column < right; ++column)
         {
             bool different = false;
             const int first = (row * 8 * DISPLAY_SIDE) + (column * 8);
@@ -1157,28 +1233,41 @@ static void display_changedTiles(const uint16_t *source, const uint16_t *previou
     }
 }
 
-void pilot_rotate_changed(const uint16_t *source, const uint16_t *previous,
-                          uint16_t *destination, int degrees, uint32_t changes[30])
+static void display_addTileBounds(struct panel_band *band, unsigned tile, struct panel_bounds bounds)
+{
+    if(band->count != 0U)
+    {
+        struct panel_bounds *last = &band->windows[band->count - 1U];
+        const unsigned lastTile = (last->right - 1U) / PANEL_STRIP_HEIGHT;
+        if(tile <= lastTile + PANEL_BRIDGE_TILES + 1U)
+        {
+            last->right = bounds.right;
+            last->top = last->top < bounds.top ? last->top : bounds.top;
+            last->bottom = last->bottom > bounds.bottom ? last->bottom : bounds.bottom;
+            return;
+        }
+    }
+    band->windows[band->count++] = bounds;
+}
+
+static void display_rotateChanges(const uint16_t *source, const uint16_t *previous,
+                                  uint16_t *destination, int angle,
+                                  int traceLeft, int traceTop, int traceRight, int traceBottom,
+                                  struct panel_plan *plan)
 {
     uint32_t tiles[30] = {0};
-    const int angle = ((degrees % 360) + 360) % 360;
     const int32_t sine = display_sine(angle);
     const int32_t cosine = display_sine((angle + 90) % 360);
-    if(previous == NULL)
-    {
-        pilot_rotate_panel(source, destination, angle);
-        for(unsigned int index = 0; index < 30U; ++index)
-        {
-            changes[index] = UINT32_C(0x3fffffff);
-        }
-        return;
-    }
-    display_changedTiles(source, previous, cosine, sine, tiles);
+    display_changedTiles(source, previous, cosine, sine, tiles,
+                         traceLeft / 8, traceTop / 8, traceRight / 8 + 1, traceBottom / 8 + 1);
+
     const int32_t initialX = 239 * (32768 - cosine - sine);
     const int32_t initialY = 239 * (32768 - cosine + sine);
     for(int ty = 0; ty < 30; ++ty)
     {
-        changes[ty] = 0;
+        struct panel_band *band = &plan->bands[ty];
+        band->count = 0U;
+        band->next = 0U;
         for(int tx = 0; tx < 30; ++tx)
         {
             const uint32_t bit = UINT32_C(1) << (unsigned int)tx;
@@ -1186,8 +1275,12 @@ void pilot_rotate_changed(const uint16_t *source, const uint16_t *previous,
             {
                 continue;
             }
+            unsigned columns = 0U;
+            unsigned top = (ty + 1) * 8;
+            unsigned bottom = ty * 8;
             for(int row = ty * 8; row < (ty + 1) * 8; ++row)
             {
+                unsigned rowChanges = 0U;
                 int position = row * DISPLAY_SIDE + tx * 8;
                 int32_t x = initialX + row * 2 * sine + tx * 16 * cosine;
                 int32_t y = initialY + row * 2 * cosine - tx * 16 * sine;
@@ -1197,13 +1290,61 @@ void pilot_rotate_changed(const uint16_t *source, const uint16_t *previous,
                     if(destination[position] != value)
                     {
                         destination[position] = value;
-                        changes[ty] |= bit;
+                        rowChanges |= 1U << column;
                     }
                     ++position;
                     x += 2 * cosine;
                     y -= 2 * sine;
                 }
+                if(rowChanges != 0U)
+                {
+                    if(columns == 0U)
+                    {
+                        top = row;
+                    }
+                    bottom = row + 1;
+                    columns |= rowChanges;
+                }
+            }
+            if(columns != 0U)
+            {
+                display_addTileBounds(band, tx, (struct panel_bounds){
+                    .left = tx * 8 + __builtin_ctz(columns),
+                    .right = tx * 8 + 32U - __builtin_clz(columns),
+                    .top = top, .bottom = bottom,
+                });
             }
         }
     }
+}
+
+void pilot_rotate_changed(const uint16_t *source, const uint16_t *previous,
+                          uint16_t *destination, int degrees, struct panel_plan *plan)
+{
+    const int angle = ((degrees % 360) + 360) % 360;
+    if(previous == NULL)
+    {
+        pilot_rotate_panel(source, destination, angle);
+        for(unsigned int band = 0; band < PANEL_BANDS; ++band)
+        {
+            plan->bands[band].count = 1U;
+            plan->bands[band].next = 0U;
+            plan->bands[band].windows[0] = (struct panel_bounds){
+                .left = 0U, .right = PANEL_WIDTH, .top = band * PANEL_STRIP_HEIGHT,
+                .bottom = (band + 1U) * PANEL_STRIP_HEIGHT,
+            };
+        }
+        return;
+    }
+    display_rotateChanges(source, previous, destination, angle,
+                          0, 0, DISPLAY_SIDE - 1, DISPLAY_SIDE - 1, plan);
+}
+
+void pilot_rotate_live_waveform(const uint16_t *source, const uint16_t *previous,
+                                uint16_t *destination, int degrees, bool rotated, struct panel_plan *plan)
+{
+    const int angle = ((degrees % 360) + 360) % 360;
+    int left, top, right, bottom;
+    display_traceBounds(rotated, &left, &top, &right, &bottom);
+    display_rotateChanges(source, previous, destination, angle, left, top, right, bottom, plan);
 }
