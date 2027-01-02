@@ -6,6 +6,7 @@
 #include "panel.h"
 
 #include <errno.h>
+#include <string.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/display.h>
 #include <zephyr/drivers/gpio.h>
@@ -55,6 +56,17 @@ static uint16_t transformed[PANEL_PIXELS] __attribute__((section(".ext_ram.bss")
 static uint8_t strip[PANEL_TRANSFER_CAPACITY] __aligned(4);
 static unsigned next_buffer;
 static bool previous_valid;
+
+struct display_frame {
+    enum pilot_screen screen;
+    unsigned visible_time, progress, volume, battery, confidence, bpm_tenths, filter, menu, demo;
+    bool wifi, connected, charging, rotated, has_notice;
+    int8_t waveform[sizeof(((struct pilot_display *)0)->waveform)];
+    char notice[32];
+};
+
+static struct display_frame last_frame;
+static bool last_frame_valid;
 K_MUTEX_DEFINE(bus_lock);
 
 int board_bus_take(void)
@@ -139,6 +151,7 @@ int board_start(void)
 
 int board_initializePanel(void)
 {
+    previous_valid = false;
     /* Verify an explicit reset as the generic controller ignores the reset return code. */
     if (gpio_pin_configure_dt(&reset_panel, GPIO_OUTPUT_ACTIVE) != 0) {
         return -EIO;
@@ -308,9 +321,99 @@ int board_sample_inputs(struct board_sample *sample, uint32_t now)
     return 0;
 }
 
+/* Match the blink, timer labels and finish prompt in pilot_render. */
+static unsigned display_visible_time(const struct pilot_display *state)
+{
+    switch (state->screen) {
+    case SCREEN_ACQUIRING: return (state->milliseconds % 1000U) >= 500U;
+    case SCREEN_RECORD: return MIN(state->elapsed, 10000U) / 100U;
+    case SCREEN_HOLD: return MIN(state->elapsed, 5000U) / 1000U;
+    case SCREEN_LIVE: return state->elapsed >= 15000U;
+    default: return 0;
+    }
+}
+
+static unsigned display_visible_progress(const struct pilot_display *state)
+{
+    switch (state->screen) {
+    case SCREEN_RECORD:
+    case SCREEN_REPLAY:
+    case SCREEN_DEMO:
+    case SCREEN_HOLD:
+    case SCREEN_STARTUP:
+        return state->progress;
+    default:
+        return 0;
+    }
+}
+
+static bool display_shows_waveform(enum pilot_screen screen)
+{
+    return (unsigned)screen <= SCREEN_SENDING && screen != SCREEN_MENU;
+}
+
+static bool display_frame_matches(const struct pilot_display *state, unsigned visible_time, unsigned progress)
+{
+    return last_frame.screen == state->screen &&
+           last_frame.visible_time == visible_time && last_frame.progress == progress &&
+           last_frame.volume == state->volume && last_frame.battery == state->battery &&
+           last_frame.confidence == state->confidence && last_frame.bpm_tenths == state->bpm_tenths &&
+           last_frame.filter == state->filter && last_frame.menu == state->menu && last_frame.demo == state->demo &&
+           last_frame.wifi == state->wifi && last_frame.connected == state->connected &&
+           last_frame.charging == state->charging && last_frame.rotated == state->rotated &&
+           last_frame.has_notice == (state->notice != NULL) &&
+           (!last_frame.has_notice || strcmp(last_frame.notice, state->notice) == 0) &&
+           (!display_shows_waveform(state->screen) ||
+            memcmp(last_frame.waveform, state->waveform, sizeof(last_frame.waveform)) == 0);
+}
+
+static bool display_remember_frame(const struct pilot_display *state, unsigned visible_time, unsigned progress)
+{
+    /* A setup notice can contain the temporary key. Render it without retaining a snapshot. */
+    if (state->screen == SCREEN_WIFI_SETUP || (unsigned)state->screen > SCREEN_STARTUP) {
+        return false;
+    }
+    if (state->notice != NULL) {
+        size_t length = 0;
+        while (length < sizeof(last_frame.notice) && state->notice[length] != '\0') {
+            ++length;
+        }
+        if (length == sizeof(last_frame.notice)) {
+            return false;
+        }
+        memcpy(last_frame.notice, state->notice, length + 1U);
+    }
+    last_frame.screen = state->screen;
+    last_frame.visible_time = visible_time;
+    last_frame.progress = progress;
+    last_frame.volume = state->volume;
+    last_frame.battery = state->battery;
+    last_frame.confidence = state->confidence;
+    last_frame.bpm_tenths = state->bpm_tenths;
+    last_frame.filter = state->filter;
+    last_frame.menu = state->menu;
+    last_frame.demo = state->demo;
+    last_frame.wifi = state->wifi;
+    last_frame.connected = state->connected;
+    last_frame.charging = state->charging;
+    last_frame.rotated = state->rotated;
+    last_frame.has_notice = state->notice != NULL;
+    if (display_shows_waveform(state->screen)) {
+        memcpy(last_frame.waveform, state->waveform, sizeof(last_frame.waveform));
+    }
+    return true;
+}
+
 int board_render(const struct pilot_display *state)
 {
     uint32_t start = k_uptime_get_32();
+    unsigned visible_time = display_visible_time(state);
+    unsigned progress = display_visible_progress(state);
+    if (previous_valid && last_frame_valid && display_frame_matches(state, visible_time, progress)) {
+        timing_display_frame(k_uptime_get_32() - start, 0);
+        return 0;
+    }
+
     unsigned bytes = 0;
     uint16_t *current = logical[next_buffer];
     const uint16_t *previous = previous_valid ? logical[1U - next_buffer] : NULL;
@@ -334,6 +437,7 @@ int board_render(const struct pilot_display *state)
             }
         }
     }
+    last_frame_valid = display_remember_frame(state, visible_time, progress);
     timing_display_frame(k_uptime_get_32() - start, bytes);
     previous_valid = true;
     next_buffer = 1U - next_buffer;
@@ -345,6 +449,8 @@ void board_clear_frames(void)
     access_forget(logical, sizeof(logical));
     access_forget(transformed, sizeof(transformed));
     access_forget(strip, sizeof(strip));
+    access_forget(&last_frame, sizeof(last_frame));
+    last_frame_valid = false;
     previous_valid = false;
 }
 

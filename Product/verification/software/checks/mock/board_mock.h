@@ -193,6 +193,9 @@ static int display_blanking_off(const struct device *hardware)
     CHECK(device_is_ready(hardware) && writes == expected_writes);
     return 0;
 }
+static void (*on_display_write)(unsigned x, unsigned y,
+                                const struct display_buffer_descriptor *desc, const void *data);
+
 static int display_write(const struct device *hardware, unsigned x, unsigned y,
                          const struct display_buffer_descriptor *desc, const void *data)
 {
@@ -201,7 +204,9 @@ static int display_write(const struct device *hardware, unsigned x, unsigned y,
     CHECK(desc->buf_size <= 4092U && x + desc->width <= 240U && y + desc->height <= 240U);
     ++writes;
     if (y == 0) { ++frames; }
-    return writes == fail_write ? -EIO : 0;
+    if (writes == fail_write) { return -EIO; }
+    if (on_display_write) { on_display_write(x, y, desc, data); }
+    return 0;
 }
 static bool pwm_is_ready_dt(const struct pwm_dt_spec *pwm) { return pwm->period != 0; }
 static int pwm_set_pulse_dt(const struct pwm_dt_spec *pwm, unsigned pulse)
