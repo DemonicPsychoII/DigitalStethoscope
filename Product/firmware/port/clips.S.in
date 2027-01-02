@@ -1,0 +1,13 @@
+.section .rodata.pilot_clips, "a"
+.balign 4
+.global pilot_heart
+pilot_heart:
+.incbin "@CMAKE_CURRENT_BINARY_DIR@/sounds/heart.pcm"
+.balign 4
+.global pilot_murmur
+pilot_murmur:
+.incbin "@CMAKE_CURRENT_BINARY_DIR@/sounds/murmur.pcm"
+.balign 4
+.global pilot_breathing
+pilot_breathing:
+.incbin "@CMAKE_CURRENT_BINARY_DIR@/sounds/breathing.pcm"

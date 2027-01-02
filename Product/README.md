@@ -10,10 +10,15 @@ for the MVP and is not edited for product work.
 | [requirements](requirements/README.md) | Product needs and requirements that extend or replace the MVP requirements |
 | [hardware](hardware/README.md) | Altium Designer project, libraries and released manufacturing data of the custom PCB |
 | [mechanical](mechanical/README.md) | Fusion designs of the housing and the chestpiece-to-microphone adapter, with exports |
-| [firmware](firmware/README.md) | Zephyr board definition of the custom PCB and product-only firmware configuration |
-| [verification](verification/README.md) | Product tests: board bring-up, acoustics, power, mechanics, EMC pre-compliance |
-| [production](production/README.md) | Assembly instructions, end-of-line test and labelling for built units |
+| [firmware](firmware/README.md) | [B117P3-T live application](firmware/README.md) with synthetic demo, recording, BPM and staging FHIR |
+| [verification](verification/README.md) | [Independent software suite and fixture checks](verification/software/README.md), acoustics, power, mechanics and EMC |
+| [production](production/README.md) | [Muted factory diagnostic](production/diagnostics/README.md), assembly instructions and labelling |
 | [regulatory](regulatory/README.md) | Intended purpose, classification, risk management and the technical documentation |
+
+The B117P3-T Organic B + TPU software uses the transverse SW2 and N16R8 module.
+The Rev-B assembly and pin map under hardware are a separate revision. Keep both
+B117P3-T images off hardware until the exact unit, fixture and power sequence are cleared.
+Software checks do not authorize charging, listening, human contact or clinical use.
 
 ## Branches
 

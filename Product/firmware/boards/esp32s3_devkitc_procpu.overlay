@@ -1,0 +1,121 @@
+#include "../../../Development/system/coding/app/boards/flash-layout.dtsi"
+#include <zephyr/dt-bindings/display/panel.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+#include "../stream/audio.dtsi"
+
+&pinctrl {
+    pilot_backlight_pin: pilot_backlight_pin {
+        group1 {
+            pinmux = <LEDC_CH0_GPIO38>;
+            output-enable;
+        };
+    };
+};
+
+&ledc0 {
+    pinctrl-0 = <&pilot_backlight_pin>;
+    pinctrl-names = "default";
+    status = "okay";
+    #address-cells = <1>;
+    #size-cells = <0>;
+    channel@0 {
+        reg = <0>;
+        timer = <0>;
+    };
+};
+
+&wdt0 {
+    status = "okay";
+};
+
+/* Both ESP32-S3 banks use the same GPIO register base and distinct member offsets. */
+&gpio {
+    ranges = <0x60004000 0x60004000 0x800>,
+             <0x60004800 0x60004000 0x800>;
+};
+
+&psram0 {
+    status = "okay";
+    size = <DT_SIZE_M(8)>;
+};
+
+&i2c0_default {
+    group1 {
+        pinmux = <I2C0_SDA_GPIO9>, <I2C0_SCL_GPIO10>;
+        bias-pull-up;
+        drive-open-drain;
+        output-high;
+    };
+};
+
+&i2c0 {
+    status = "okay";
+    clock-frequency = <I2C_BITRATE_FAST>;
+
+    /* The TCA6416A uses the same two-bank register layout as PCA9555. */
+    pilot_expander: gpio@20 {
+        compatible = "nxp,pca9555";
+        reg = <0x20>;
+        gpio-controller;
+        #gpio-cells = <2>;
+        ngpios = <16>;
+    };
+};
+
+&spim2_default {
+    group1 {
+        pinmux = <SPIM2_SCLK_GPIO12>;
+    };
+    group2 {
+        pinmux = <SPIM2_MOSI_GPIO11>;
+    };
+};
+
+&spi2 {
+    status = "okay";
+};
+
+&spi3 {
+    status = "disabled";
+};
+
+/ {
+    chosen {
+        zephyr,display = &pilot_panel;
+    };
+
+    pilot_mipi {
+        compatible = "zephyr,mipi-dbi-spi";
+        spi-dev = <&spi2>;
+        dc-gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;
+        reset-gpios = <&pilot_expander 6 GPIO_ACTIVE_LOW>;
+        write-only;
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        pilot_panel: display@0 {
+            compatible = "galaxycore,gc9x01x";
+            zephyr,deferred-init;
+            reg = <0>;
+            mipi-max-frequency = <20000000>;
+            pixel-format = <PANEL_PIXEL_FORMAT_RGB_565>;
+            width = <240>;
+            height = <240>;
+            display-inversion;
+        };
+    };
+
+    zephyr,user {
+        power-hold-gpios = <&gpio1 14 GPIO_ACTIVE_HIGH>;
+        key-gpios = <&gpio0 3 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
+        key-light-gpios = <&gpio0 17 GPIO_ACTIVE_HIGH>;
+        pwms = <&ledc0 0 PWM_HZ(25000) PWM_POLARITY_NORMAL>;
+        panel-select-gpios = <&pilot_expander 7 GPIO_ACTIVE_LOW>;
+        encoder-gpios = <&gpio0 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                        <&gpio1 7 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                        <&gpio0 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                        <&gpio0 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+        switch-gpios = <&gpio0 18 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>,
+                       <&gpio0 21 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+    };
+};
