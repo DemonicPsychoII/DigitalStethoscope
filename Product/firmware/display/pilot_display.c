@@ -2,6 +2,7 @@
 #include "panel.h"
 
 #include <stddef.h>
+#include <string.h>
 
 #define DISPLAY_SIDE                   240
 #define DISPLAY_CENTER                 120
@@ -39,6 +40,8 @@
 #define DISPLAY_TRACE_RIGHT            (DISPLAY_TRACE_LAST_COLUMN + 1)
 #define DISPLAY_TRACE_TOP              ((DISPLAY_TRACE_CENTER_ROW * 8 - DISPLAY_TRACE_MAX_OFFSET) / 8 - 1)
 #define DISPLAY_TRACE_BOTTOM           ((DISPLAY_TRACE_CENTER_ROW * 8 + DISPLAY_TRACE_MAX_OFFSET) / 8 + 1)
+
+#include "pilot_display_live_rotation.h"
 
 enum display_font
 {
@@ -1340,9 +1343,133 @@ void pilot_rotate_changed(const uint16_t *source, const uint16_t *previous,
                           0, 0, DISPLAY_SIDE - 1, DISPLAY_SIDE - 1, plan);
 }
 
+static void display_markLiveDependency(uint16_t needed[DISPLAY_LIVE_MASK_ROWS], uint32_t entry)
+{
+    /* Six bits select the first physical block row. Each of three rows then
+     * has a four-bit column offset from its band origin and a three-bit mask. */
+    const unsigned int top = entry & 63U;
+    entry >>= 6U;
+    for(unsigned int row = top; row < top + 3U; ++row, entry >>= 7U)
+    {
+        needed[row] |= (uint16_t)(((entry >> 4U) & 7U) << (entry & 15U));
+    }
+}
+
+static void display_markLiveChanges(const uint16_t *source, const uint16_t *previous, bool rotated,
+                                    uint16_t needed[DISPLAY_LIVE_MASK_ROWS])
+{
+    int left, top, right, bottom;
+    display_traceBounds(rotated, &left, &top, &right, &bottom);
+    const unsigned int edge = DISPLAY_LIVE_BLOCK_EDGE;
+    const unsigned int start = ((unsigned int)top / edge * DISPLAY_SIDE + (unsigned int)left / edge) * edge;
+    const uint32_t *dependency = display_liveDependencies[rotated];
+    for(unsigned int row = 0; row < DISPLAY_LIVE_BLOCK_ROWS; ++row)
+    {
+        unsigned int position = start + row * edge * DISPLAY_SIDE;
+        for(unsigned int column = 0; column < DISPLAY_LIVE_BLOCK_COLUMNS; ++column, position += edge, ++dependency)
+        {
+            unsigned int offset = position;
+            for(unsigned int line = 0; line < edge; ++line, offset += DISPLAY_SIDE)
+            {
+                if(memcmp(source + offset, previous + offset, edge * sizeof(*source)) != 0)
+                {
+                    display_markLiveDependency(needed, *dependency);
+                    break;
+                }
+            }
+        }
+    }
+}
+
+/* Keep the fixed-geometry work mask off the generic-angle stack. */
+static __attribute__((noinline)) void display_rotateLiveChanges(const uint16_t *source, const uint16_t *previous,
+                                                               uint16_t *destination, bool rotated, struct panel_plan *plan)
+{
+    /* Every output block that reads a changed 4 x 4 source block is marked.
+     * Unmarked pixels have the same four inputs as the prior rotation. */
+    uint16_t needed[DISPLAY_LIVE_MASK_ROWS] = {0};
+    display_markLiveChanges(source, previous, rotated, needed);
+    const int32_t sine = display_sine(DISPLAY_LIVE_ANGLE);
+    const int32_t cosine = display_sine(DISPLAY_LIVE_ANGLE + 90);
+    const int32_t initialX = (DISPLAY_SIDE - 1) * (32768 - cosine - sine);
+    const int32_t initialY = (DISPLAY_SIDE - 1) * (32768 - cosine + sine);
+    const unsigned int edge = DISPLAY_LIVE_BLOCK_EDGE;
+    for(unsigned int index = 0; index < PANEL_BANDS; ++index)
+    {
+        struct panel_band *band = &plan->bands[index];
+        band->count = 0U;
+        band->next = 0U;
+        const unsigned int upper = needed[2U * index];
+        const unsigned int lower = needed[2U * index + 1U];
+        unsigned int remaining = upper | lower;
+        while(remaining != 0U)
+        {
+            /* Visit the original 8 x 8 tiles in order and trim to changed pixels. */
+            const unsigned int pair = (unsigned int)__builtin_ctz(remaining) & ~1U;
+            remaining &= ~(3U << pair);
+            const unsigned int tileLeft = (display_liveOrigins[rotated][index] + pair) * edge;
+            const unsigned int tileTop = index * PANEL_STRIP_HEIGHT;
+            const unsigned int halves[] = {(upper >> pair) & 3U, (lower >> pair) & 3U};
+            unsigned int columns = 0U, top = tileTop + PANEL_STRIP_HEIGHT, bottom = tileTop;
+            for(unsigned int half = 0; half < 2U; ++half)
+            {
+                if(halves[half] == 0U)
+                {
+                    continue;
+                }
+                const unsigned int first = (halves[half] & 1U) != 0U ? 0U : edge;
+                const unsigned int end = (halves[half] & 2U) != 0U ? 2U * edge : edge;
+                const unsigned int firstRow = tileTop + half * edge;
+                for(unsigned int row = firstRow; row < firstRow + edge; ++row)
+                {
+                    unsigned int rowChanges = 0U;
+                    const int32_t columnStart = (int32_t)(tileLeft + first);
+                    unsigned int position = row * DISPLAY_SIDE + (unsigned int)columnStart;
+                    int32_t x = initialX + (int32_t)row * 2 * sine + columnStart * 2 * cosine;
+                    int32_t y = initialY + (int32_t)row * 2 * cosine - columnStart * 2 * sine;
+                    for(unsigned int column = first; column < end; ++column)
+                    {
+                        const uint16_t value = display_interpolate(source, x, y);
+                        if(destination[position] != value)
+                        {
+                            destination[position] = value;
+                            rowChanges |= 1U << column;
+                        }
+                        ++position;
+                        x += 2 * cosine;
+                        y -= 2 * sine;
+                    }
+                    if(rowChanges != 0U)
+                    {
+                        if(columns == 0U)
+                        {
+                            top = row;
+                        }
+                        bottom = row + 1U;
+                        columns |= rowChanges;
+                    }
+                }
+            }
+            if(columns != 0U)
+            {
+                display_addTileBounds(band, tileLeft / PANEL_STRIP_HEIGHT, (struct panel_bounds){
+                    .left = tileLeft + (unsigned int)__builtin_ctz(columns),
+                    .right = tileLeft + 32U - (unsigned int)__builtin_clz(columns),
+                    .top = top, .bottom = bottom,
+                });
+            }
+        }
+    }
+}
+
 void pilot_rotate_live_waveform(const uint16_t *source, const uint16_t *previous,
                                 uint16_t *destination, int degrees, bool rotated, struct panel_plan *plan)
 {
+    if(degrees == DISPLAY_LIVE_ANGLE)
+    {
+        display_rotateLiveChanges(source, previous, destination, rotated, plan);
+        return;
+    }
     const int angle = ((degrees % 360) + 360) % 360;
     int left, top, right, bottom;
     display_traceBounds(rotated, &left, &top, &right, &bottom);

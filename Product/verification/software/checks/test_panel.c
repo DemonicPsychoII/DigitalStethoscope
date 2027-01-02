@@ -135,6 +135,140 @@ static void test_all_frames(void)
     puts("PASS 17 modes, both orientations, all startup ticks and isolated pixels");
 }
 
+static void test_live_dependencies(bool rotated)
+{
+    /* Build absolute column sets by walking the inverse transform for every
+     * physical pixel. No relative origins or packed offsets enter the oracle. */
+    enum { edge = 4, side = 60, width = 46, height = 7 };
+    static uint64_t targets[height * width][side];
+    memset(targets, 0, sizeof(targets));
+    int left, top, right, bottom;
+    display_traceBounds(rotated, &left, &top, &right, &bottom);
+    const unsigned int sourceLeft = (unsigned int)left / edge;
+    const unsigned int sourceTop = (unsigned int)top / edge;
+    assert((unsigned int)right / edge == sourceLeft + width - 1U);
+    assert((unsigned int)bottom / edge == sourceTop + height - 1U);
+    assert((int)DISPLAY_LIVE_BLOCK_EDGE == (int)edge && (int)DISPLAY_LIVE_MASK_ROWS == (int)side);
+    assert((int)DISPLAY_LIVE_BLOCK_COLUMNS == (int)width && (int)DISPLAY_LIVE_BLOCK_ROWS == (int)height);
+
+    const int32_t sine = display_sine(40), cosine = display_sine(130);
+    const int32_t last = DISPLAY_SIDE - 1;
+    int32_t rowX = last * (32768 - cosine - sine);
+    int32_t rowY = last * (32768 - cosine + sine);
+    for(unsigned int row = 0; row < PANEL_WIDTH; ++row, rowX += 2 * sine, rowY += 2 * cosine)
+    {
+        int32_t x = rowX, y = rowY;
+        for(unsigned int column = 0; column < PANEL_WIDTH; ++column, x += 2 * cosine, y -= 2 * sine)
+        {
+            if(x < 0 || y < 0 || x > last * 65536 || y > last * 65536)
+            {
+                continue;
+            }
+            const unsigned int sourceX = (unsigned int)(x / 65536);
+            const unsigned int sourceY = (unsigned int)(y / 65536);
+            const unsigned int columns[] = {sourceX, sourceX + (sourceX < (unsigned int)last)};
+            const unsigned int rows[] = {sourceY, sourceY + (sourceY < (unsigned int)last)};
+            for(unsigned int vertical = 0; vertical < 2; ++vertical)
+            {
+                for(unsigned int horizontal = 0; horizontal < 2; ++horizontal)
+                {
+                    const unsigned int dependencyRow = rows[vertical] / edge - sourceTop;
+                    const unsigned int dependencyColumn = columns[horizontal] / edge - sourceLeft;
+                    if(dependencyRow < height && dependencyColumn < width)
+                    {
+                        targets[dependencyRow * width + dependencyColumn][row / edge] |=
+                            UINT64_C(1) << (column / edge);
+                    }
+                }
+            }
+        }
+    }
+    for(unsigned int block = 0; block < width * height; ++block)
+    {
+        const uint32_t entry = display_liveDependencies[rotated][block];
+        assert((entry >> 27U) == 0U && (entry & 63U) + 2U < side);
+        for(uint32_t field = entry >> 6U; field != 0U; field >>= 7U)
+        {
+            assert(((((field >> 4U) & 7U) << (field & 15U)) >> 16U) == 0U);
+        }
+        uint16_t decoded[side] = {0};
+        display_markLiveDependency(decoded, entry);
+        bool any = false;
+        for(unsigned int row = 0; row < side; ++row)
+        {
+            const unsigned int origin = display_liveOrigins[rotated][row / 2U];
+            assert(origin < side && (origin & 1U) == 0U);
+            assert((uint64_t)decoded[row] < (UINT64_C(1) << (side - origin)));
+            assert(((uint64_t)decoded[row] << origin) == targets[block][row]);
+            any |= decoded[row] != 0U;
+        }
+        assert(any);
+    }
+}
+
+static void check_live_block(int degrees, bool rotated, int left, int top, int right, int bottom)
+{
+    static struct panel_plan legacy;
+    int traceLeft, traceTop, traceRight, traceBottom;
+    display_traceBounds(rotated, &traceLeft, &traceTop, &traceRight, &traceBottom);
+    memcpy(logical, last, sizeof(logical));
+    memcpy(running, physical, sizeof(running));
+    for(int row = top; row <= bottom; ++row)
+    {
+        for(int column = left; column <= right; ++column)
+        {
+            if(row >= traceTop && row <= traceBottom && column >= traceLeft && column <= traceRight)
+            {
+                logical[row * DISPLAY_SIDE + column] ^= 0xffffU;
+            }
+        }
+    }
+    pilot_rotate_live_waveform(logical, last, running, degrees, rotated, &plan);
+    pilot_rotate_panel(logical, expected, degrees);
+    assert(memcmp(running, expected, sizeof(running)) == 0);
+    memcpy(expected, physical, sizeof(expected));
+    display_rotateChanges(logical, last, expected, ((degrees % 360) + 360) % 360,
+                          traceLeft, traceTop, traceRight, traceBottom, &legacy);
+    assert(memcmp(running, expected, sizeof(running)) == 0);
+    for(unsigned int band = 0; band < PANEL_BANDS; ++band)
+    {
+        assert(plan.bands[band].count == legacy.bands[band].count && plan.bands[band].next == 0U);
+        assert(plan.bands[band].count <= PANEL_WINDOWS_PER_BAND);
+        assert(memcmp(plan.bands[band].windows, legacy.bands[band].windows,
+                      plan.bands[band].count * sizeof(struct panel_bounds)) == 0);
+    }
+}
+
+static void test_live_rotation(void)
+{
+    for(unsigned int pixel = 0; pixel < PANEL_PIXELS; ++pixel)
+    {
+        last[pixel] = (uint16_t)(pixel * 1877U);
+    }
+    for(unsigned int orientation = 0; orientation < 2U; ++orientation)
+    {
+        const bool rotated = orientation != 0U;
+        test_live_dependencies(rotated);
+        int left, top, right, bottom;
+        display_traceBounds(rotated, &left, &top, &right, &bottom);
+        pilot_rotate_panel(last, physical, 40);
+        for(int row = top / 4 * 4; row <= bottom; row += 4)
+        {
+            for(int column = left / 4 * 4; column <= right; column += 4)
+            {
+                check_live_block(40, rotated, column, row, column + 3, row + 3);
+            }
+        }
+        const int angles[] = {-40, 0, 45, 180, 400};
+        for(unsigned int turn = 0; turn < sizeof(angles) / sizeof(angles[0]); ++turn)
+        {
+            pilot_rotate_panel(last, physical, angles[turn]);
+            check_live_block(angles[turn], rotated, left, top, right, bottom);
+        }
+    }
+    puts("PASS both Live maps, all four-tap dependencies, isolated blocks, windows and angle fallback");
+}
+
 static void test_window_bounds(void)
 {
     memset(last, 0, sizeof(last));
@@ -209,6 +343,7 @@ int main(void)
 {
     test_text();
     test_all_frames();
+    test_live_rotation();
     test_window_bounds();
     test_animation(SCREEN_LIVE, "live");
     test_animation(SCREEN_ACQUIRING, "acquisition");
