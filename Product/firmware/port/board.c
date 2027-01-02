@@ -53,6 +53,7 @@ static struct pilot_encoder encoders[2];
 static bool hold_ready;
 static uint16_t logical[2][PANEL_PIXELS] __attribute__((section(".ext_ram.bss"), aligned(4)));
 static uint16_t transformed[PANEL_PIXELS] __attribute__((section(".ext_ram.bss"), aligned(4)));
+static struct panel_plan window_plan __attribute__((section(".ext_ram.bss"), aligned(4)));
 static uint8_t strip[PANEL_TRANSFER_CAPACITY] __aligned(4);
 static unsigned next_buffer;
 static bool previous_valid;
@@ -67,6 +68,8 @@ struct display_frame {
 
 static struct display_frame last_frame;
 static bool last_frame_valid;
+static struct pilot_live_layout previous_live_layout;
+static bool live_buffers_ready;
 K_MUTEX_DEFINE(bus_lock);
 
 int board_bus_take(void)
@@ -417,12 +420,21 @@ int board_render(const struct pilot_display *state)
     unsigned bytes = 0;
     uint16_t *current = logical[next_buffer];
     const uint16_t *previous = previous_valid ? logical[1U - next_buffer] : NULL;
-    uint32_t changes[30];
-    pilot_render(state, current);
-    pilot_rotate_changed(current, previous, transformed, 40, changes);
-    for (unsigned row = 0; row < PANEL_WIDTH; row += PANEL_STRIP_HEIGHT) {
+    struct pilot_live_layout layout;
+    const bool matching_live_layout = pilot_live_layout_matches(state, &previous_live_layout, &layout) && previous != NULL;
+    if (matching_live_layout && live_buffers_ready) {
+        pilot_render_live_waveform(state, current);
+    } else {
+        pilot_render(state, current);
+    }
+    if (matching_live_layout) {
+        pilot_rotate_live_waveform(current, previous, transformed, 40, state->rotated, &window_plan);
+    } else {
+        pilot_rotate_changed(current, previous, transformed, 40, &window_plan);
+    }
+    for (unsigned band = 0; band < PANEL_BANDS; ++band) {
         struct panel_slice slice;
-        while (panel_encode_strip(transformed, &changes[row / PANEL_STRIP_HEIGHT], row, strip, &slice)) {
+        while (panel_encode_window(transformed, &window_plan, band, strip, &slice)) {
             const struct display_buffer_descriptor descriptor = {
                 .width = slice.width,
                 .height = slice.height,
@@ -430,7 +442,7 @@ int board_render(const struct pilot_display *state)
                 .buf_size = slice.length,
             };
             int result = display_write(panel, slice.x, slice.y, &descriptor, strip);
-            bytes += 11U + slice.length;
+            bytes += PANEL_WINDOW_COMMAND_BYTES + slice.length;
             if (result != 0) {
                 previous_valid = false;
                 return result;
@@ -439,6 +451,9 @@ int board_render(const struct pilot_display *state)
     }
     last_frame_valid = display_remember_frame(state, visible_time, progress);
     timing_display_frame(k_uptime_get_32() - start, bytes);
+    previous_live_layout = layout;
+    /* Two successful frames with the same layout seed both logical buffers. */
+    live_buffers_ready = matching_live_layout;
     previous_valid = true;
     next_buffer = 1U - next_buffer;
     return 0;
@@ -448,9 +463,12 @@ void board_clear_frames(void)
 {
     access_forget(logical, sizeof(logical));
     access_forget(transformed, sizeof(transformed));
+    access_forget(&window_plan, sizeof(window_plan));
     access_forget(strip, sizeof(strip));
     access_forget(&last_frame, sizeof(last_frame));
     last_frame_valid = false;
+    access_forget(&previous_live_layout, sizeof(previous_live_layout));
+    live_buffers_ready = false;
     previous_valid = false;
 }
 
