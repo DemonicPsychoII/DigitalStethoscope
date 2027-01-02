@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -187,6 +188,23 @@ def build_cases(workspace: Workspace, sources: dict[str, Path]):
         return expect_accept("diagnostics", directory)
 
     yield "accept diagnostics with '# CONFIG_... is not set' lines for forbidden symbols", accept_not_set_comments
+
+    for pins in ("spim2_default", "pilot_backlight_pin", "uart0_default"):
+        def reject_wrong_signal(label=pins):
+            directory = workspace.copy("live")
+            path = directory / "zephyr/zephyr.dts"
+            tree = path.read_text(encoding="utf-8")
+            start = tree.index(label + ":")
+            signal = re.search(r"pinmux\s*=\s*<\s*(0x[0-9a-fA-F]+)", tree[start:])
+            if not signal:
+                raise HarnessError(f"no pinmux for {label}")
+            # Keep the low six GPIO bits and change only the output function.
+            wrong = int(signal[1], 16) ^ (1 << 15)
+            path.write_text(tree[:start + signal.start(1)] + hex(wrong) + tree[start + signal.end(1):],
+                            encoding="utf-8")
+            return expect_reject("live", directory)
+
+        yield f"reject wrong peripheral function on the correct GPIO for {pins}", reject_wrong_signal
 
     for build_target in TARGETS:
         for claimed_target in TARGETS:

@@ -11,6 +11,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from topology import generate
+from transitions import extract
 
 SUITE = Path(__file__).resolve().parents[1]
 ROOT = SUITE.parents[1] / "firmware"
@@ -30,6 +31,7 @@ CONTROLS = [
 PANEL = [ROOT / "core/panel.c", ROOT / "display/pilot_display.c"]
 CASES = {
     "controls": [CHECKS / "test_controls.c", *CONTROLS],
+    "shutdown": [CHECKS / "test_shutdown.c", *CONTROLS],
     "access": [CHECKS / "test_access.c", ROOT / "port/access.c"],
     "board": [CHECKS / "test_board.c", ROOT / "core/encoder.c", *PANEL],
     "diagnostics": [CHECKS / "test_diagnostics.c", ROOT / "core/encoder.c", *PANEL],
@@ -76,6 +78,25 @@ def check_source() -> int:
     return checked
 
 
+def shutdown_fixture(folder: Path) -> None:
+    import prepare
+
+    runtime = (ROOT / "port/runtime.c").read_text(encoding="utf-8")
+    access = (ROOT / "port/access.c").read_text(encoding="utf-8")
+    communication = prepare.build_communication()
+    functions = [
+        extract(runtime, "#define AUDIO_START_TIMEOUT_MS ", "\n"),
+        extract(runtime, "#define AUDIO_STOP_TIMEOUT_MS ", "\n"),
+        extract(runtime, "static void mark_progress(", "\n}"),
+        extract(runtime, "static bool expired(", "\n}"),
+        extract(access, "void access_forget(", "\n}"),
+        extract(communication, "bool pilot_radio_stopped(void)\n{", "\n}"),
+        extract(communication, "static void communication_thread(void *arg1, void *arg2, void *arg3)\n{", "\n}"),
+        extract(runtime, "static void stop_instrument(bool running)", "\n}"),
+    ]
+    (folder / "shutdown.inc").write_text("\n".join(functions), encoding="utf-8")
+
+
 def run(compiler: list[str], sanitize: bool) -> dict:
     version = subprocess.check_output(compiler + ["--version"], text=True).splitlines()[0]
     results = {
@@ -88,6 +109,7 @@ def run(compiler: list[str], sanitize: bool) -> dict:
     sources = {src for batch in CASES.values() for src in batch}
     sources.update(ROOT / f"port/{file}" for file in ("prepare.py", "runtime.c", "board.c"))
     sources.add(ROOT.parent / "production/diagnostics/main.c")
+    sources.add(CHECKS / "transitions.py")
     for name in INCLUDE:
         sources.update(name.rglob("*.h"))
     results["evidence_inputs"] = {
@@ -96,11 +118,12 @@ def run(compiler: list[str], sanitize: bool) -> dict:
     with TemporaryDirectory(prefix="b117-host-", ignore_cleanup_errors=True) as directory:
         folder = Path(directory)
         generate(folder)
+        shutdown_fixture(folder)
         # Only the temporary compiler include tree mirrors Zephyr's header layout.
         shutil.copytree(CHECKS / "mock" / "zephyr_api", folder / "zephyr")
         for name, batch in CASES.items():
             output = folder / (name + ".exe")
-            options = ["-O2", "-std=c17", "-Wall", "-Wextra", "-Werror", "-ffp-contract=off"]
+            options = ["-O2", "-std=c17", "-UNDEBUG", "-Wall", "-Wextra", "-Werror", "-ffp-contract=off"]
             if sanitize:
                 options += ["-O1", "-fno-omit-frame-pointer", "-fsanitize=address,undefined",
                             "-fno-sanitize-recover=all", "-no-pie"]

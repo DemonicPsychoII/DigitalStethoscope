@@ -65,7 +65,7 @@ def review(path: Path = TEMPLATE) -> dict[str, str]:
             required = ["Board serial", "Board and component lot", "Station and calibration",
                         "Date and time with zone", "Observed result and units", "Evidence file and hash",
                         "Operator", "Reviewer"]
-            if check >= "C01":
+            if check == "B05" or check >= "C01":
                 required += ["Absolute uncertainty and units", "Ambient degC"]
             if "C04" <= check <= "H04":
                 required += ["Firmware branch and commit", "Pilot source digest", "Image SHA-256", "Port"]

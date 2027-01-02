@@ -251,6 +251,10 @@ void communication_init(void)""")
         communication_setState(COMMUNICATION_STATE_RUNNING);
         return;
     }""")
+    text = once(text, "        communication_setState(COMMUNICATION_STATE_OFFLINE);",
+                """        /* No station interface exists. The worker exits without starting any services. */
+        atomic_set(&pilotShutdownComplete, 1);
+        communication_setState(COMMUNICATION_STATE_OFFLINE);""")
     text = once(text, "    (void)k_thread_create(&communication_ThreadData,", """    if(atomic_get(&pilotShutdownRequested))
     {
         return;

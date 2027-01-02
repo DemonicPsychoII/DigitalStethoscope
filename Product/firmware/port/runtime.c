@@ -553,8 +553,26 @@ static void stop_instrument(bool running)
         if (communication_started && schedule.radio == RADIO_ACTIVE) {
             (void)communication_postEvent(COMMUNICATION_EVENT_LISTENING_STARTED);
         }
-        bool audio_done = k_sem_take(&stream_ended, K_MSEC(AUDIO_STOP_TIMEOUT_MS)) == 0;
+        /* A muted start can outlast the normal stop deadline. Keep the supervisor's
+         * original startup deadline and let the worker finish its guarded shutdown. */
+        bool audio_done = false;
+        while (atomic_get(&audio_active) && !atomic_get(&audio_running) &&
+               !atomic_get(&audio_stopping) && !atomic_get(&cutoff) &&
+               !expired(&audio_progress, AUDIO_START_TIMEOUT_MS)) {
+            if (k_sem_take(&stream_ended, K_MSEC(20)) == 0) {
+                audio_done = true;
+                break;
+            }
+            mark_progress(&control_progress);
+        }
+        if (!audio_done) {
+            audio_done = k_sem_take(&stream_ended, K_MSEC(AUDIO_STOP_TIMEOUT_MS)) == 0;
+        }
         (void)pilot_stream_inhibit();
+        if (audio_done) {
+            /* The worker no longer owns the samples, even if another subsystem stalls. */
+            access_forget(recording, sizeof(recording));
+        }
         bool analysis_done = k_sem_take(&estimator_ended, K_MSEC(300)) == 0;
         mark_progress(&control_progress);
         bool radio_done = !communication_started ||
@@ -582,7 +600,6 @@ static void stop_instrument(bool running)
                 (void)storage_write("pilot/ui", preferences, sizeof(preferences));
             }
         }
-        access_forget(recording, sizeof(recording));
         access_forget(&instrument, sizeof(instrument));
         access_forget(&schedule, sizeof(schedule));
     }

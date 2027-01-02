@@ -24,7 +24,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cc", default="cc", help="GCC, Clang or Zig executable")
     parser.add_argument("--report", type=Path, help="write JSON outside the checkout")
+    parser.add_argument("--sanitize", action="store_true", help="run C checks with ASan and UBSan on Linux")
     arguments = parser.parse_args()
+    if arguments.sanitize and not sys.platform.startswith("linux"):
+        parser.error("--sanitize needs a Linux GCC or Clang toolchain")
+    sanitize = ["--sanitize"] if arguments.sanitize else []
     compiler = [arguments.cc]
     if Path(arguments.cc).stem.lower() == "zig":
         compiler.append("cc")
@@ -36,11 +40,11 @@ def main() -> int:
         stages = {
             "manufacturing": [SUITE / "manufacturing/test_check_order.py", "-v"],
             "records": [SUITE / "test_bench.py", "-v"],
-            "host": [SUITE / "checks/run_host.py", "--output", work / "host.json", *compiler],
-            "stream": [SUITE / "stream/tests/run.py", "--work", work / "stream", "--cc", arguments.cc],
+            "host": [SUITE / "checks/run_host.py", "--output", work / "host.json", *sanitize, *compiler],
+            "stream": [SUITE / "stream/tests/run.py", "--work", work / "stream", "--cc", arguments.cc, *sanitize],
             "synthesis": [FIRMWARE / "sounds/generate_sounds.py", "--output", sounds],
             "audio": [SUITE / "sounds/check_audio.py", "--sounds", sounds],
-            "transitions": [SUITE / "checks/transitions.py", "--clip", sounds / "heart.pcm", *compiler],
+            "transitions": [SUITE / "checks/transitions.py", "--clip", sounds / "heart.pcm", *sanitize, *compiler],
         }
         for name, command in stages.items():
             process = subprocess.run([sys.executable, "-B", *command], cwd=work, text=True,

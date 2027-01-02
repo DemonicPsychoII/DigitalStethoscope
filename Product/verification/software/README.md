@@ -30,6 +30,10 @@ The JSON report lists the 48 physical rows separately as pending.
 | Synthesis and audio | Three synthetic loops match the reference PCM hashes. [Signal checks](sounds/check_audio.py) inspect levels, frequency bands, loop boundaries, dropout, quiet and interference vectors. |
 | Transitions | [Worker tests](checks/transitions.py) exercise restart, recording, cancellation and USB interruption with simulated time. |
 
+On Linux, add `--sanitize` with GCC or Clang to run the host, stream and transition checks
+under AddressSanitizer and UndefinedBehaviorSanitizer. The host checks exercise shutdown
+during a muted codec start, after offline Wi-Fi initialization and during worker timeouts.
+
 The tests use the product C sources with host substitutes. They establish no assembled
 contact, clock, analog, scheduling, wireless or clinical behavior.
 

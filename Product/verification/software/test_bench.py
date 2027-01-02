@@ -45,6 +45,20 @@ class RecordTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.review()
 
+    def test_thermistor_requires_uncertainty(self) -> None:
+        row = next(item for item in self.rows if item["Check"] == "B05")
+        for field in self.fields[7:]:
+            row[field] = "fixture"
+        row["Disposition"] = "PASS"
+        row["Ambient degC"] = "25"
+        row["Observed result and units"] = "10.0 kOhm"
+        row["Evidence file and hash"] = "result.csv " + sha256(b"example").hexdigest()
+        (self.folder / "result.csv").write_bytes(b"example")
+        row["Absolute uncertainty and units"] = ""
+        self.assertEqual(self.review()["B05"], "INCONCLUSIVE")
+        row["Absolute uncertainty and units"] = "0.02 kOhm"
+        self.assertEqual(self.review()["B05"], "PASS")
+
     def test_evidence(self) -> None:
         row = next(item for item in self.rows if item["Check"] == "D01")
         for field in self.fields[7:]:

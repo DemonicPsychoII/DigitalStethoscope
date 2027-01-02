@@ -210,14 +210,18 @@ def check_wires(path: Path, diagnostics: bool):
     require(binding("pilot_mipi", "dc-gpios") == [("gpio0", gpio["DISPLAY_DATA_COMMAND"], 0)], "DC")
     require(binding("pilot_mipi", "reset-gpios") == [("pilot_expander", 6, 1)], "reset")
     require(binding("zephyr,user", "panel-select-gpios") == [("pilot_expander", 7, 1)], "CS")
+    # ESP32-S3 GPIO matrix selectors are independent of the physical pad number.
+    # A selector of 511 leaves that direction disconnected.
     for bus, pins, signals in (
-        ("spi2", "spim2_default", ["DISPLAY_CLOCK_MCU", "DISPLAY_DATA_MCU"]),
-        ("ledc0", "pilot_backlight_pin", ["DISPLAY_BACKLIGHT_MCU"]),
-        ("uart0", "uart0_default", ["UART_TRANSMIT", "UART_RECEIVE"]),
+        ("spi2", "spim2_default", [("DISPLAY_CLOCK_MCU", 511, 101), ("DISPLAY_DATA_MCU", 511, 103)]),
+        ("ledc0", "pilot_backlight_pin", [("DISPLAY_BACKLIGHT_MCU", 511, 73)]),
+        ("uart0", "uart0_default", [("UART_TRANSMIT", 511, 12), ("UART_RECEIVE", 12, 511)]),
     ):
         require(prop(node(bus), "pinctrl-0") == f"< &{pins} >", bus)
         pinmux = re.findall(r"pinmux\s*=\s*([^;]+);", node(pins))
-        require([v & 63 for v in numbers(" ".join(pinmux))] == [gpio[s] for s in signals], pins)
+        connections = [(value & 63, (value >> 6) & 511, (value >> 15) & 511)
+                       for value in numbers(" ".join(pinmux))]
+        require(connections == [(gpio[signal], source, output) for signal, source, output in signals], pins)
     return {"signal_map": digest(SUITE / "Signals.csv"), "partitions": PARTITIONS}
 
 
