@@ -138,6 +138,10 @@ static void *test_ClearBeforeFree;
 static size_t test_ClearBytes;
 static int32_t *test_LostBlock;
 static int32_t test_InputFrames[256];
+static bool test_ClipAvailable;
+static bool test_NextClipAvailable;
+static bool test_ClipLocked;
+static unsigned int test_ClipSelections;
 static int32_t test_LastOutput[128];
 
 #ifdef _WIN32
@@ -329,6 +333,7 @@ static void *test_dequeue(struct test_link *link)
 
 static void test_tick(void)
 {
+    assert(!test_ClipLocked);
     test_TimeMs += 4;
 
     if(test_Output.running)
@@ -352,6 +357,7 @@ static void test_tick(void)
 
         ++test_Captured;
         test_enqueue(&test_Input, frames);
+        test_ClipAvailable = test_NextClipAvailable;
         test_Input.running = !test_Input.stopping;
     }
 }
@@ -1146,6 +1152,75 @@ static void test_normalCycle(void)
     test_checkIdle();
 }
 
+static bool test_lockClip(void)
+{
+    assert(!test_ClipLocked && (test_ClearBeforeFree != NULL));
+    ++test_ClipSelections;
+    test_ClipLocked = test_ClipAvailable;
+    return test_ClipLocked;
+}
+
+static void test_unlockClip(void)
+{
+    assert(test_ClipLocked);
+    test_ClipLocked = false;
+}
+
+static void test_clipSelection(void)
+{
+    int32_t expected[64];
+    int32_t mono[64];
+    int32_t frames[3][256];
+
+    for(size_t block = 0U; block < ARRAY_SIZE(frames); ++block)
+    {
+        for(size_t index = 0U; index < ARRAY_SIZE(frames[block]); ++index)
+        {
+            frames[block][index] = (int32_t)(794953U * (index + (59U * block))) - 169238923;
+        }
+        pilot_microphone_decimate(frames[block], expected);
+    }
+
+    assert(pilot_stream_initialize() == 0);
+    assert(pilot_stream_start() == 0);
+    const unsigned int transfers = test_Transactions;
+    const int64_t started = test_TimeMs;
+    for(size_t block = 0U; block < ARRAY_SIZE(frames); ++block)
+    {
+        const bool playback = (block < 2U);
+        bool clipLocked = !playback;
+        (void)memcpy(test_InputFrames, frames[block], sizeof(test_InputFrames));
+        (void)memset(mono, 0x7F, sizeof(mono));
+        test_NextClipAvailable = playback;
+
+        assert(pilot_stream_receive_selected(mono, &clipLocked, test_lockClip, test_unlockClip) == 0);
+        assert(clipLocked == playback && test_ClipLocked == playback);
+        if(playback)
+        {
+            for(size_t index = 0U; index < ARRAY_SIZE(mono); ++index)
+            {
+                assert(mono[index] == INT32_C(0x7F7F7F7F));
+            }
+            test_unlockClip();
+        }
+        else
+        {
+            assert(memcmp(mono, expected, sizeof(mono)) == 0);
+        }
+        assert(test_ClearBeforeFree == NULL);
+        assert(pilot_stream_transmit(mono) == 0);
+        for(size_t index = 0U; index < ARRAY_SIZE(test_LastOutput); ++index)
+        {
+            assert(test_LastOutput[index] == 0);
+        }
+    }
+    assert(test_TimeMs == started + 12);
+    assert(test_ClipSelections == ARRAY_SIZE(frames));
+    assert(test_Transactions == transfers + 3U);
+    assert(pilot_stream_stop() == 0);
+    test_checkIdle();
+}
+
 static int test_transferBlocks(size_t count)
 {
     int result = 0;
@@ -1338,8 +1413,12 @@ static void test_transferFailure(enum test_fault fault)
 
     if((fault == TEST_MALFORMED_SIZE) || (fault == TEST_OVERSIZED) || (fault == TEST_NULL_BLOCK) || (fault == TEST_READ))
     {
+        bool clipLocked = true;
+        test_ClipAvailable = true;
+        test_NextClipAvailable = true;
         (void)memset(test_InputFrames, 0x5C, sizeof(test_InputFrames));
-        assert(pilot_stream_receive(mono) < 0);
+        assert(pilot_stream_receive_selected(mono, &clipLocked, test_lockClip, test_unlockClip) < 0);
+        assert(!clipLocked && !test_ClipLocked && (test_ClipSelections == 0U));
         assert((mono[0] == 0) && (mono[1] == 0));
     }
     else if(fault == TEST_NULL_RX)
@@ -1595,6 +1674,22 @@ static void test_competingInhibit(enum test_fault fault)
     assert(test_InhibitCompleted && test_ResetAsserted);
 }
 
+static void test_selectedInhibit(void)
+{
+    int32_t mono[64] = {INT32_MIN, INT32_MAX};
+    bool clipLocked = true;
+
+    test_startPlaying();
+    test_NextClipAvailable = true;
+    test_Fault = TEST_INHIBIT_READ;
+    assert(pilot_stream_receive_selected(mono, &clipLocked, test_lockClip, test_unlockClip) == -EIO);
+    assert(!clipLocked && !test_ClipLocked);
+    assert(test_ClipSelections == 1U);
+    assert((mono[0] == 0) && (mono[1] == 0));
+    assert(test_InhibitCompleted);
+    test_checkLockout();
+}
+
 struct test_case
 {
     const char *name;
@@ -1721,6 +1816,16 @@ int main(int argc, char **argv)
     else if((argc == 2) && (strcmp(argv[1], "revoked") == 0))
     {
         test_revokedStart();
+    }
+    else if((argc == 2) && (strcmp(argv[1], "clip-selection") == 0))
+    {
+        test_clipSelection();
+        (void)puts("Clip selection during RX, resumed microphone history, pacing and mute passed.");
+    }
+    else if((argc == 2) && (strcmp(argv[1], "selected-inhibit") == 0))
+    {
+        test_selectedInhibit();
+        (void)puts("Inhibit during selected RX released the source lock before shutdown.");
     }
     else if((argc == 2) && (strcmp(argv[1], "list") == 0))
     {

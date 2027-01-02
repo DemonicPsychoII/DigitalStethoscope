@@ -163,7 +163,7 @@ static int stream_supplySilence(void)
     return stream_queueBlock(NULL);
 }
 
-static int stream_readBlock(int32_t *mono)
+static int stream_readBlock(int32_t *mono, bool *clipLocked, bool (*lockClip)(void))
 {
     void *block = NULL;
     size_t size = 0U;
@@ -185,6 +185,11 @@ static int stream_readBlock(int32_t *mono)
             if(size != STREAM_RX_BYTES)
             {
                 result = -EMSGSIZE;
+            }
+            else if((lockClip != NULL) && lockClip())
+            {
+                *clipLocked = true;
+                pilot_microphone_advance_history(block);
             }
             else if(mono != NULL)
             {
@@ -469,7 +474,7 @@ int pilot_stream_start_guarded(bool (*permitted)(void))
                 result = stream_shutdown(0, receiveStarted, transmitStarted);
                 return result == 0 ? -ECANCELED : result;
             }
-            result = stream_readBlock(NULL);
+            result = stream_readBlock(NULL, NULL, NULL);
 
             if(result == 0)
             {
@@ -492,13 +497,19 @@ int pilot_stream_start_guarded(bool (*permitted)(void))
     return result;
 }
 
-int pilot_stream_receive(int32_t mono[64])
+static int stream_receive(int32_t *mono, bool *clipLocked, bool (*lockClip)(void), void (*unlockClip)(void))
 {
     int result = -EPIPE;
 
     if((stream_State == STREAM_MUTED) || (stream_State == STREAM_PLAYING))
     {
-        const int error = (mono == NULL) ? -EINVAL : stream_readBlock(mono);
+        const int error = (mono == NULL) ? -EINVAL : stream_readBlock(mono, clipLocked, lockClip);
+
+        if((error != 0) && (clipLocked != NULL) && *clipLocked)
+        {
+            unlockClip();
+            *clipLocked = false;
+        }
 
         result = stream_checkTransfer(error);
     }
@@ -509,6 +520,17 @@ int pilot_stream_receive(int32_t mono[64])
     }
 
     return result;
+}
+
+int pilot_stream_receive(int32_t mono[64])
+{
+    return stream_receive(mono, NULL, NULL, NULL);
+}
+
+int pilot_stream_receive_selected(int32_t mono[64], bool *clipLocked, bool (*lockClip)(void), void (*unlockClip)(void))
+{
+    *clipLocked = false;
+    return stream_receive(mono, clipLocked, lockClip, unlockClip);
 }
 
 int pilot_stream_transmit(const int32_t mono[64])

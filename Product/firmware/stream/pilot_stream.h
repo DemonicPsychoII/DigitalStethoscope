@@ -24,6 +24,14 @@ int pilot_stream_start_guarded(bool (*permitted)(void));
 /** Read 4 ms of 16 kHz mono. Each signed 24-bit sample occupies bits 31 through 8. */
 int pilot_stream_receive(int32_t mono[64]);
 
+/** After a valid RX read, try to lock the clip source for this block.
+ * If lock_clip returns true, leave mono untouched and advance its FIR history.
+ * On success with clip_locked true, the caller owns the source lock through source
+ * selection. A receive failure releases the lock before shutting down the stream.
+ * If lock_clip returns false, it holds no lock and the full mono block is returned. */
+int pilot_stream_receive_selected(int32_t mono[64], bool *clip_locked,
+                                  bool (*lock_clip)(void), void (*unlock_clip)(void));
+
 /** Queue 4 ms of 16 kHz mono on both outputs. While muted the queued block is silent. */
 int pilot_stream_transmit(const int32_t mono[64]);
 

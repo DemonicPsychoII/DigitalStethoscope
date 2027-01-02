@@ -54,7 +54,8 @@ def exercise(compiler, sanitize, clips):
             path.write_text('#include "mock_zephyr.h"\n', encoding="ascii")
         runtime, stream = [file.read_text(encoding="utf-8-sig") for file in originals]
         worker = "\n".join(extract(runtime, start, "\n}") for start in
-                           ("static bool stream_permitted(void)\n{", "static void run_audio(void *first,"))
+                           ("static bool stream_permitted(void)\n{", "static bool lock_clip_source(void)\n{",
+                            "static void run_audio(void *first,"))
         (work / "audio_worker.inc").write_text(worker + "\n", encoding="utf-8")
         stream = substitute(stream, "    test_TimeMs += 4;", "    test_TimeMs += 4;\n    apply_controls();")
         (work / "stream_mock.inc").write_text(stream, encoding="utf-8")

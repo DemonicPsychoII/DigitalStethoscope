@@ -28,6 +28,16 @@ static const int32_t microphone_Coefficients[MICROPHONE_CENTER_TAP + 1U] = {
 
 static int32_t microphone_Samples[MICROPHONE_HISTORY_SIZE + MICROPHONE_INPUT_FRAMES];
 
+_Static_assert(MICROPHONE_INPUT_FRAMES >= MICROPHONE_HISTORY_SIZE,
+               "One block replaces the entire FIR history");
+
+static int32_t microphone_unpackSample(int32_t sample)
+{
+    /* Bias before the unsigned shift to discard the four unused bits and eight undriven bits. */
+    const uint32_t biased = (((uint32_t)sample ^ UINT32_C(0x80000000)) >> 12);
+    return ((int32_t)biased - 524288);
+}
+
 static int32_t microphone_filterSample(const int32_t *window)
 {
     int64_t accumulator = ((int64_t)microphone_Coefficients[MICROPHONE_CENTER_TAP] * window[MICROPHONE_CENTER_TAP]);
@@ -67,9 +77,7 @@ void pilot_microphone_decimate(const int32_t stereo[256], int32_t mono[64])
 {
     for(size_t frame = 0U; frame < MICROPHONE_INPUT_FRAMES; ++frame)
     {
-        /* Bias before the unsigned shift to discard the four unused bits and eight undriven bits. */
-        const uint32_t biased = (((uint32_t)stereo[2U * frame] ^ UINT32_C(0x80000000)) >> 12);
-        microphone_Samples[MICROPHONE_HISTORY_SIZE + frame] = ((int32_t)biased - 524288);
+        microphone_Samples[MICROPHONE_HISTORY_SIZE + frame] = microphone_unpackSample(stereo[2U * frame]);
     }
 
     for(size_t frame = 0U; frame < MICROPHONE_OUTPUT_FRAMES; ++frame)
@@ -79,4 +87,14 @@ void pilot_microphone_decimate(const int32_t stereo[256], int32_t mono[64])
 
     (void)memmove(microphone_Samples, &microphone_Samples[MICROPHONE_INPUT_FRAMES], MICROPHONE_HISTORY_SIZE * sizeof(int32_t));
     pilot_clearSamples(&microphone_Samples[MICROPHONE_HISTORY_SIZE], MICROPHONE_INPUT_FRAMES * sizeof(int32_t));
+}
+
+void pilot_microphone_advance_history(const int32_t stereo[256])
+{
+    /* Only the newest frames contribute to a later block. The working area stays clear. */
+    for(size_t index = 0U; index < MICROPHONE_HISTORY_SIZE; ++index)
+    {
+        const size_t frame = MICROPHONE_INPUT_FRAMES - MICROPHONE_HISTORY_SIZE + index;
+        microphone_Samples[index] = microphone_unpackSample(stereo[2U * frame]);
+    }
 }

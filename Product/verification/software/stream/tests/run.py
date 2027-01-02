@@ -47,6 +47,8 @@ def check_stream(program, work):
 
     print(run(), flush=True)
     print(run("revoked"), flush=True)
+    print(run("clip-selection"), flush=True)
+    print(run("selected-inhibit"), flush=True)
     # Each fault gets a fresh boot. Production has no facility to clear the inhibit latch.
     cases = run("list").splitlines()
     assert cases and len(cases) == len(set(cases))
