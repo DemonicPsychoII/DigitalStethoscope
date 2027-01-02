@@ -220,6 +220,34 @@ static void test_display_equivalence(void)
     puts("PASS frame reuse, mutable notices, setup, rotated pixels and timer boundaries");
 }
 
+static void test_display_fields(void)
+{
+    /* Change one visible input at a time so another change cannot mask a stale frame. */
+    struct pilot_display state = {.screen = SCREEN_LIVE, .bpm_tenths = 720};
+    board_clear_frames();
+    CHECK(check_frame(&state, true) > 0);
+    state.bpm_tenths = 730;
+    CHECK(check_frame(&state, true) > 0);
+    state.confidence = 100;
+    CHECK(check_frame(&state, true) > 0);
+    state.filter = 1;
+    CHECK(check_frame(&state, true) > 0);
+    state.screen = SCREEN_REPLAY;
+    CHECK(check_frame(&state, true) > 0);
+    state.progress = 50;
+    CHECK(check_frame(&state, true) > 0);
+    state.screen = SCREEN_DEMO;
+    CHECK(check_frame(&state, true) > 0);
+    state.demo = 1;
+    CHECK(check_frame(&state, true) > 0);
+    state.screen = SCREEN_VOLUME;
+    CHECK(check_frame(&state, true) > 0);
+    state.volume = 50;
+    CHECK(check_frame(&state, true) > 0);
+    CHECK(check_frame(&state, false) == 0);
+    puts("PASS individual display field changes and repeated volume frame");
+}
+
 static void test_display_invalidation(void)
 {
     const struct pilot_display idle = {.screen = SCREEN_MENU, .battery = 85};
@@ -366,6 +394,7 @@ int main(void)
 {
     test_start();
     test_display_equivalence();
+    test_display_fields();
     test_display_invalidation();
     test_inputs();
     test_shutdown();
